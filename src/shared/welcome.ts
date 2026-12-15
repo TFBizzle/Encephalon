@@ -41,6 +41,13 @@ function starters() {
   ] as const;
 }
 
+/**
+ * Whether the app offers moving a person's work over from kunchenguid/firstmate:
+ * the welcome starter, the greeting's row, Add project's button and the
+ * command. Off in Encephalon, whose people did not come from it.
+ */
+export const OFFER_MOVE_FROM_FIRSTMATE = false;
+
 /** The quieter starter under the three, for people moving from kunchenguid/firstmate. */
 function firstmateStarter() {
   return {
@@ -351,7 +358,7 @@ const startersHtml = () => {
         `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`,
     )
     .join("")}</div>
-<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>`;
+${OFFER_MOVE_FROM_FIRSTMATE ? `<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>` : ""}`;
 };
 
 /** The mark a saved welcome body carries, so a window draws it again in its own language. */

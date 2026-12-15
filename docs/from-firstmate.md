@@ -1,9 +1,11 @@
 # Moving from kunchenguid/firstmate
 
-Moving from kunchenguid/firstmate (`resources/runbooks/from-firstmate/`, id `from-firstmate`) is a built-in runbook, on by default after Moving secrets in, that guides the first mate and a crewmate through moving a person's projects, queued work, standing preferences and secrets files from a `kunchenguid/firstmate` folder into Infinitary.
+Moving from kunchenguid/firstmate (`resources/runbooks/from-firstmate/`, id `from-firstmate`) is a built-in runbook, on by default after Moving secrets in (off in Encephalon), that guides the first mate and a crewmate through moving a person's projects, queued work, standing preferences and secrets files from a `kunchenguid/firstmate` folder into Infinitary.
 Its label names `kunchenguid/firstmate` explicitly so it is never confused with Infinitary's own first mate agent.
 A move starts from three places: the quieter line under the stage greeting's four starters ("Used kunchenguid/firstmate in a terminal before?" + Move my projects over, `src/renderer/src/app/StageGreeting.tsx`, and kept on saved welcome cards in `src/shared/welcome.ts`), the fourth Add project pill in Settings → Projects ("Migrate a kunchenguid/firstmate setup", `src/renderer/src/settings/AddProject.tsx`), or the `projects.move-from-firstmate` command with no default key (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`).
 On the first mate's own computer each opens the folder picker and drafts the migration ask with the chosen path in the message box without sending (Cancel changes nothing); in a view or on the phone it drafts the words alone, and the Settings button and command refuse while the message box is held.
+
+Encephalon turns the move off: `OFFER_MOVE_FROM_FIRSTMATE` in `src/shared/welcome.ts` is false, which removes the greeting line, the welcome starter and the Add project pill and makes `startFirstmateMove` do nothing, and the runbook declares `startsOff`.
 
 ## What the runbook holds
 

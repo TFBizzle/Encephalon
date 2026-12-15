@@ -1,7 +1,7 @@
 import { inLanguage } from "./i18n/current";
 import { SOURCE_LANGUAGE } from "./i18n/languages";
 import * as m from "./i18n/messages.generated";
-import { WELCOME_FIRSTMATE_STARTER } from "./welcome";
+import { OFFER_MOVE_FROM_FIRSTMATE, WELCOME_FIRSTMATE_STARTER } from "./welcome";
 
 const english = <T>(word: () => T): T => inLanguage(SOURCE_LANGUAGE, word);
 
@@ -54,7 +54,9 @@ export const STAGE_GREETING_ANSWER = `<p>${STAGE_GREETING_SUB}</p>
       `${starter.label} (opens the system's folder picker, adds the chosen folder as a project, and puts “In <project>, ” in the message box; a window on another computer or phone puts “${starter.words.trim()}” in the message box)`
     : // i18n-exempt: served to the first mate in English
       `${starter.label} (puts “${starter.words.trim()}” in the message box)`,
-).join(", ")}. ${
+).join(", ")}.${
   // i18n-exempt: served to the first mate in English
-  `${WELCOME_FIRSTMATE_STARTER.lead} ${WELCOME_FIRSTMATE_STARTER.label} (opens the system's folder picker and puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” with the chosen folder path in the message box; a window on another computer or phone puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” in the message box)`
-}.</p>`;
+  !OFFER_MOVE_FROM_FIRSTMATE
+    ? ""
+    : ` ${WELCOME_FIRSTMATE_STARTER.lead} ${WELCOME_FIRSTMATE_STARTER.label} (opens the system's folder picker and puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” with the chosen folder path in the message box; a window on another computer or phone puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” in the message box).`
+}</p>`;

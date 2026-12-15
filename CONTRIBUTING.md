@@ -75,4 +75,4 @@ The maintainers' crew keeps that pull request up to date with `main`, writing yo
 
 ## Reporting a security issue
 
-Write privately to Infinitary Labs, Inc. at help@getinfinitary.com rather than opening an issue.
+Report it privately at https://github.com/TFBizzle/Encephalon/security/advisories/new rather than opening an issue.

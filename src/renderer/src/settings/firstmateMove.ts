@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import { OFFER_MOVE_FROM_FIRSTMATE } from "@shared/welcome";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { isView } from "../devices/viewWords";
@@ -25,6 +26,7 @@ export function firstmateMoveDraft(path: string | null): string {
 export async function startFirstmateMove(
   options: { goHome?: boolean } = {},
 ): Promise<FirstmateMoveOutcome> {
+  if (!OFFER_MOVE_FROM_FIRSTMATE) return { kind: "cancelled" };
   const { goHome = true } = options;
   const shell = useShellStore.getState();
   const held = mainMessageRefusal(shell);

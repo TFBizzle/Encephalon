@@ -72,6 +72,8 @@ export type NoteInput = {
   pictures?: ReadonlyMap<string, HeroPicture>;
   /** The ask to star the project (./starAsk), after the highlights; only a note that lists changes draws it. */
   starAsk?: boolean;
+  /** The closing line that follows the project on X; Encephalon leaves it out (PROMOTE_UPSTREAM). */
+  followOnX?: boolean;
 };
 
 export type NoteText = { title: string; body: string };
@@ -319,7 +321,7 @@ export function renderNote(input: NoteInput): NoteText {
         : "Incomplete history · available offline"
     }</p>`,
     `<p>${READ_AGAIN}</p>`,
-    followLine(),
+    input.followOnX ? followLine() : "",
   );
   return { title: `What’s new in ${versionName(to)}`, body: parts.join("") };
 }

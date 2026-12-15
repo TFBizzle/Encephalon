@@ -92,6 +92,8 @@ export type ReleaseNotesDeps = {
   keepPicture: (file: string) => (ShownPicture & { id: string }) | undefined;
   /** A github.com sign-in is on file, for the star ask (./starAsk). */
   githubSignedIn: () => boolean;
+  /** Whether a note asks for a star and points at the project on X: PROMOTE_UPSTREAM in the app. */
+  promoteUpstream: boolean;
   now: () => number;
 };
 
@@ -280,13 +282,15 @@ export class ReleaseNotesService {
     const { version, source } = this.identity;
     const { shown, pictures } = this.heroPictures(selection, load);
     const now = this.deps.now();
-    const starAsk = starAskDue({
-      listsChanges: selection.coverage !== "unavailable" && listedEntries(selection).length > 0,
-      thirdCrewmateDoneAt: this.deps.settings.getFirstRun().thirdCrewmateDoneAt,
-      githubSignedIn: this.deps.githubSignedIn(),
-      ask: starAskOf(tracking),
-      now,
-    });
+    const starAsk =
+      this.deps.promoteUpstream &&
+      starAskDue({
+        listsChanges: selection.coverage !== "unavailable" && listedEntries(selection).length > 0,
+        thirdCrewmateDoneAt: this.deps.settings.getFirstRun().thirdCrewmateDoneAt,
+        githubSignedIn: this.deps.githubSignedIn(),
+        ask: starAskOf(tracking),
+        now,
+      });
     const note = renderNote({
       mode,
       from: mode === "upgrade" ? (known?.version ?? null) : null,
@@ -294,6 +298,7 @@ export class ReleaseNotesService {
       selection,
       pictures: shown,
       starAsk,
+      followOnX: this.deps.promoteUpstream,
     });
     this.deps.createNote({ ...note, ...(pictures.length > 0 ? { pictures } : {}) }, (cardId) => {
       this.deps.settings.setReleaseTracking({

@@ -21,7 +21,7 @@ import { catalogFor, ENTRIES, RELEASES } from "./testCatalog";
 
 const RELEASE_TITLE = /^What’s new in |^Your app is updated$|^Your alpha is now stable$/;
 
-function setup(profile: "fresh" | "legacy" = "legacy") {
+function setup(profile: "fresh" | "legacy" = "legacy", promoteUpstream = true) {
   const db = openInMemoryDatabase();
   const settings = new SettingsStore(db);
   settings.setReleaseTracking({ ...settings.getReleaseTracking(), profile });
@@ -65,6 +65,7 @@ function setup(profile: "fresh" | "legacy" = "legacy") {
         },
         keepPicture: (file) => keepPictureFile(file, { dir: keptDir, taskId: "release-notes" }),
         githubSignedIn: () => githubSignedIn,
+        promoteUpstream,
         now,
       },
       { version, source: null },
@@ -263,6 +264,16 @@ describe("the star ask", () => {
     expect(f.top()?.title).toBe("What’s new in stable 0.1.27");
     expect(f.top()?.body).not.toContain(ASK);
     expect(f.tracking().starAsk?.shownAt).toEqual([deliveredAt]);
+  });
+
+  it("is left out, with the line about X, when the app does not promote the project", () => {
+    const f = setup("legacy", false);
+    f.seed("0.1.25");
+    crewFinishedThree(f);
+    f.launch("0.1.26");
+    expect(f.top()?.body).not.toContain(ASK);
+    expect(f.top()?.body).not.toContain("x.com/getinfinitary");
+    expect(f.tracking().starAsk).toBeUndefined();
   });
 
   it("counts no show when the delivery's write fails", () => {

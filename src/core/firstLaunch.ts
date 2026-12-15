@@ -2,6 +2,7 @@ import { RELEASE_NOTES_PICTURE_OWNER } from "@shared/cardPictures";
 import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { GITHUB_COM } from "@shared/forge";
+import { PROMOTE_UPSTREAM } from "@shared/releaseTracking";
 import type { DeviceSetup } from "./devices/deviceSetup";
 import type { CoreEventSink } from "./events";
 import { crewFacts, FirstRunService, hasPriorActivity, presentFirstCrewmateNote } from "./firstRun";
@@ -185,6 +186,7 @@ export function startFirstLaunch(options: {
           // Read from the sign-in's file: the note is built before the
           // sign-ins are first checked, and never waits on GitHub.
           githubSignedIn: () => new ForgeSignInStore(paths.forgesDir).present(GITHUB_COM),
+          promoteUpstream: PROMOTE_UPSTREAM,
           now,
         },
         { version: host.app.version, source: bundledSource(notesDir, host.app.version) },

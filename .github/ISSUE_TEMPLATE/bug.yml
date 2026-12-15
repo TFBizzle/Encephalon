@@ -7,7 +7,7 @@ body:
       value: |
         Thank you for taking the time to report this. A maintainer usually answers within two working days.
         From inside the app, `/feedback` in the message box writes this report for you, with the app's version and diagnostics and no personal details.
-        Please do not post a security issue here: write to help@getinfinitary.com instead.
+        Please do not post a security issue here: report it privately through the repository's Security tab instead.
   - type: textarea
     id: what-happened
     attributes:

@@ -246,6 +246,8 @@ A run from source on the person's own data records nothing, since its package.js
 
 ## The star ask
 
+Encephalon ships it off with the closing line about X: `PROMOTE_UPSTREAM` in `src/shared/releaseTracking.ts` is false, so no note carries either and the star is never read.
+The rest of this section describes the logic as it stands for a build that turns it on.
 The captain's INF-6429 choices: a note that lists changes may carry one panel after the highlights, before the full list, asking the person to star the project on GitHub (`src/core/releaseNotes/starAsk.ts`).
 It is never a card, toast or setting of its own, and it offers no reward.
 
