@@ -167,8 +167,8 @@ In Infinitary's Settings → Projects → Encephalon:
 
 ### Draft rule
 
-See `repo-files/.infinitary/rules/upstream-sync.json` and `.md`.
-Commit them to `.infinitary/rules/` once the captain approves committing the sync rule.
+The rule is committed at `.infinitary/rules/upstream-sync.json` and `.md`.
+It arrives turned off; the captain turns it on after the baseline.
 
 
 ## §12 · Ways of working

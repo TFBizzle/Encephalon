@@ -30,7 +30,7 @@ These files record every decision made so far, so any agent or crewmate starting
 | 2-fork-and-workflow.md | §03 Fork setup<br>§04 Update factory<br>§12 Ways of working | Decided<br>Decided<br>Decided |
 | 3-infrastructure.md | §05 Builds and checks<br>§06 Development and test machines<br>§07 Signing and releases | Decided; journeys Mac round open<br>Decided; Oracle OS to confirm<br>Decided for the private phase |
 | 4-conversion-and-interface.md | §11 Conversion inventory: everything that still points at Kun or Infinitary<br>§08 Interface map: logic to keep, visuals to replace<br>§09 Design direction | Strategy decided; some items open<br>Reference<br>Open |
-| repo-files/ | Draft files to commit into the repo (the update rule) | Draft, held outside the repo until the captain approves committing the sync rule |
+| .infinitary/rules/upstream-sync.* | The daily update rule, committed in the repo (04) | Committed; arrives turned off until the captain turns it on after the baseline |
 
 ### Glossary
 
