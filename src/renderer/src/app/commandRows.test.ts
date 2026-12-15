@@ -12,6 +12,7 @@ import { DEFAULT_SAVED_KEYMAP, resolveBindings } from "@shared/keymap";
 import { describe, expect, it } from "vitest";
 import {
   commandMatches,
+  commandOffered,
   commandRows,
   SEARCHED_COMMANDS,
   selectedSearchIndex,
@@ -52,6 +53,12 @@ describe("command search's list", () => {
   });
 
   // INF-1690's accepted answer: no Secrets tab, and so no Open Secrets, until storage is enabled.
+  // Encephalon turns the move from kunchenguid/firstmate off (docs/encephalon/4, C2).
+  it("never lists Migrate a kunchenguid/firstmate setup, which this build does not offer", () => {
+    expect(commandRows("kunchenguid", () => null, DEFAULT_BINDINGS)).toEqual([]);
+    expect(commandOffered("projects.move-from-firstmate", {})).toBe(false);
+  });
+
   it("lists Open Secrets only where this build keeps protected storage", () => {
     const ids = (secrets: boolean) =>
       commandRows("open secrets", () => null, DEFAULT_BINDINGS, { secrets }).map((row) => row.id);

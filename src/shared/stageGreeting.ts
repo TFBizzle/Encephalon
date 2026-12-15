@@ -9,7 +9,8 @@ const english = <T>(word: () => T): T => inLanguage(SOURCE_LANGUAGE, word);
  * The stage greeting (INF-9573, the captain's Approve and build;
  * docs/first-launch.md "The stage greeting"): after sign-in on a new profile,
  * the empty stage asks what to work on first with four outcome starters and
- * the quieter kunchenguid/firstmate line under them. App copy, never a model's.
+ * the quieter kunchenguid/firstmate line under them (left out while
+ * `OFFER_MOVE_FROM_FIRSTMATE` is false, as in Encephalon). App copy, never a model's.
  */
 export type StageGreetingStarterId = "build" | "folder" | "clone" | "find";
 
