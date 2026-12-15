@@ -275,7 +275,7 @@ describe("the phone's link command", () => {
 
   it("says an open Infinitary with no door is too old", async () => {
     const home = scratchDir("infinitary-phone-door-home-");
-    const data = join(home, "Library", "Application Support", "infinitary");
+    const data = join(home, "Library", "Application Support", "encephalon");
     mkdirSync(data, { recursive: true });
     // Chromium's single-instance lock names the running app's host and process.
     symlinkSync(`a-mac-${process.pid}`, join(data, "SingletonLock"));
@@ -339,7 +339,7 @@ describe("the computer link command", () => {
     expect(readComputerLinkAnswer(await run("/bin/sh", LINE, { HOME: home }))).toEqual({
       none: "not-open",
     });
-    const data = join(home, "Library", "Application Support", "infinitary");
+    const data = join(home, "Library", "Application Support", "encephalon");
     mkdirSync(data, { recursive: true });
     // Chromium's single-instance lock names the running app's host and process.
     symlinkSync(`a-mac-${process.pid}`, join(data, "SingletonLock"));

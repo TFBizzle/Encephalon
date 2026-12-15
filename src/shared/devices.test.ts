@@ -31,7 +31,7 @@ describe("the pairing link", () => {
   it("reads back exactly what the home wrote, for any address a device can dial", () => {
     for (const at of ["192.168.1.20:47623", "[fd7a:115c:a1e0::1]:47623", "studio.tail.ts.net:9"])
       expect(parsePairingLink(` ${buildPairingLink({ ...link, at })}\n`)).toEqual({ ...link, at });
-    expect(buildPairingLink(link)).toMatch(/^infinitary:\/\/join\?as=view&at=/);
+    expect(buildPairingLink(link)).toMatch(/^encephalon:\/\/join\?as=view&at=/);
     // A link for a computer that reaches its home only through the home's
     // SSH connection says so, and reads back the same.
     const overSsh: PairingLink = { ...link, kind: "work", at: "127.0.0.1:47623", via: "ssh" };
