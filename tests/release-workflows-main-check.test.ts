@@ -28,13 +28,13 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
   // INF-2267: keep these smoke-workflow assertions separate from the native bundle checks.
   it("checks the dev bundle's git the way the release gate does", () => {
     expect(read(".github/workflows/verify.yml")).toContain(
-      'scripts/check-bundled-git.sh "dist/mac-universal/Infinitary Dev.app"',
+      'scripts/check-bundled-git.sh "dist/mac-universal/Encephalon Dev.app"',
     );
   });
 
   it("checks the dev bundle's separate data folder in the package smoke", () => {
     expect(read(".github/workflows/verify.yml")).toContain(
-      'scripts/check-user-data-dir.sh "dist/mac-universal/Infinitary Dev.app" infinitary-dev',
+      'scripts/check-user-data-dir.sh "dist/mac-universal/Encephalon Dev.app" encephalon-dev',
     );
   });
 
@@ -46,7 +46,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
    */
   it("starts the built app to run work, on the dev bundle and on the signed app", () => {
     expect(read(".github/workflows/verify.yml")).toContain(
-      'scripts/check-helper.sh "dist/mac-universal/Infinitary Dev.app"',
+      'scripts/check-helper.sh "dist/mac-universal/Encephalon Dev.app"',
     );
     // Each workflow's summary names the stage by its step id.
     expect(read(".github/workflows/verify.yml")).toContain(`helper=\${{ steps.helper.outcome }}`);

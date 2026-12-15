@@ -66,7 +66,7 @@ async function archiveAt(root: string, version: string, corrupt = false): Promis
 // stderr. Exercise the fixture's actual command runner without invoking Apple,
 // a signature tool, or any keychain; the child only replays that observed result.
 it("retains stdout, status and signal when a verification command fails", () => {
-  const reason = "Infinitary.app does not have a ticket stapled to it.";
+  const reason = "Encephalon.app does not have a ticket stapled to it.";
   expect(() =>
     runInstallerCommand(
       process.execPath,
@@ -100,7 +100,7 @@ it("retains stdout, status and signal when a verification command fails", () => 
 // build validated, offline, and must fail on a missing, changed or unreadable one.
 it("requires the installed stapled ticket to match the build-validated ticket without a live lookup", () => {
   const root = scratchDir("inf-installed-ticket-");
-  const app = join(root, "Infinitary.app");
+  const app = join(root, "Encephalon.app");
   const ticket = join(app, "Contents/CodeResources");
   const archive = join(root, "fixture.zip");
   mkdirSync(dirname(ticket), { recursive: true });
@@ -114,7 +114,7 @@ it("requires the installed stapled ticket to match the build-validated ticket wi
       `
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as archive:
-    archive.write(sys.argv[2], "Infinitary.app/Contents/CodeResources")
+    archive.write(sys.argv[2], "Encephalon.app/Contents/CodeResources")
 `,
       archive,
       ticket,
@@ -304,7 +304,7 @@ describe("installed-update observations", () => {
 
   it("reads one archive when replacement occurs between the ASAR reader's opens", async () => {
     const root = scratchDir("inf-installed-version-");
-    const app = join(root, "Infinitary.app");
+    const app = join(root, "Encephalon.app");
     const live = join(app, "Contents/Resources/app.asar");
     const snapshot = join(root, "observation.asar");
     mkdirSync(dirname(live), { recursive: true });
@@ -334,7 +334,7 @@ describe("installed-update observations", () => {
 
   it("reports a missing replacement as unobserved and still rejects malformed content", async () => {
     const root = scratchDir("inf-installed-version-refusal-");
-    const app = join(root, "Infinitary.app");
+    const app = join(root, "Encephalon.app");
     const live = join(app, "Contents/Resources/app.asar");
     const snapshot = join(root, "observation.asar");
     expect(readInstalledVersion(app, snapshot)).toBeUndefined();
