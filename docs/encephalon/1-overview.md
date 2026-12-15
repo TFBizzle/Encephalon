@@ -1,6 +1,7 @@
 # Encephalon planning · Overview, brief, licenses and checkpoint
 
-Part of the Encephalon planning docs (4 files, in `docs/encephalon/`). Start with 1-overview.md.
+Part of the Encephalon planning docs (4 files, in `docs/encephalon/`).
+Start with 1-overview.md.
 
 Sections are numbered §01 to §12; a reference such as "see 03" or "(11, A)" means that section. §01 in 1-overview.md; §02 in 1-overview.md; §03 in 2-fork-and-workflow.md; §04 in 2-fork-and-workflow.md; §05 in 3-infrastructure.md; §06 in 3-infrastructure.md; §07 in 3-infrastructure.md; §08 in 4-conversion-and-interface.md; §09 in 4-conversion-and-interface.md; §10 in 1-overview.md; §11 in 4-conversion-and-interface.md; §12 in 2-fork-and-workflow.md.
 
@@ -8,14 +9,17 @@ Sections are numbered §01 to §12; a reference such as "see 03" or "(11, A)" me
 
 Status: living index · Last updated: 2026-12-09
 
-Encephalon is a private fork of Infinitary (Kun Chen's MIT-licensed first-mate app). It keeps Infinitary's back end and behavior and replaces the visual layer with Max's own design. These files record every decision made so far, so any agent or crewmate starting work on Encephalon has the full context.
+Encephalon is a private fork of Infinitary (Kun Chen's MIT-licensed first-mate app).
+It keeps Infinitary's back end and behavior and replaces the visual layer with Max's own design.
+These files record every decision made so far, so any agent or crewmate starting work on Encephalon has the full context.
 
 ### How agents should use these files
 
 - Read this index first, then the file for the area you are working on.
 - A section marked **Decided** is settled: follow it, do not reopen it without the captain.
 - A section marked **Open** is not settled: do not act on it; raise a card instead.
-- Kun's own rules (`AGENTS.md`, `docs/`, `primitives/README.md`, the design skill) still apply in full unless a file here says otherwise. Encephalon adopts them as they are (see 01).
+- Kun's own rules (`AGENTS.md`, `docs/`, `primitives/README.md`, the design skill) still apply in full unless a file here says otherwise.
+  Encephalon adopts them as they are (see 01).
 - These files live in `docs/encephalon/` so they never collide with Kun's files during upstream merges.
 
 ### Files and sections
@@ -30,10 +34,13 @@ Encephalon is a private fork of Infinitary (Kun Chen's MIT-licensed first-mate a
 
 ### Glossary
 
-- **Upstream**: Kun's repository, `infinitary-labs/infinitary-apps`. Pull only.
-- **Home**: the computer that runs the first mate. For Encephalon: the Mac Mini.
+- **Upstream**: Kun's repository, `infinitary-labs/infinitary-apps`.
+  Pull only.
+- **Home**: the computer that runs the first mate.
+  For Encephalon: the Mac Mini.
 - **Work computer**: a computer that runs tasks for the home.
-- **Stable release**: a Kun release tagged `vX.Y.Z` and not marked prerelease. Alphas are tagged `vX.Y.Z-alpha.N`.
+- **Stable release**: a Kun release tagged `vX.Y.Z` and not marked prerelease.
+  Alphas are tagged `vX.Y.Z-alpha.N`.
 
 ## §01 · Project brief
 
@@ -41,9 +48,12 @@ Status: **Decided** · Last updated: 2026-12-08
 
 ### What Encephalon is
 
-A private fork of Infinitary with a new look. Infinitary's orchestration (the first mate, crew, tasks, cards, devices, sign-in, cross-platform support) stays exactly as it is. Only the visuals, UI and UX change.
+A private fork of Infinitary with a new look.
+Infinitary's orchestration (the first mate, crew, tasks, cards, devices, sign-in, cross-platform support) stays exactly as it is.
+Only the visuals, UI and UX change.
 
-The name Encephalon is reused from an earlier, unrelated voice-layer project. This is a fresh start; nothing carries over from that project.
+The name Encephalon is reused from an earlier, unrelated voice-layer project.
+This is a fresh start; nothing carries over from that project.
 
 ### Goals
 
@@ -63,15 +73,23 @@ The name Encephalon is reused from an earlier, unrelated voice-layer project. Th
 | Mac, Windows and Linux | |
 | | iPhone and Android apps (parked, 12) |
 
-The card system stays. Cards keep their structure; only how they are presented changes.
+The card system stays.
+Cards keep their structure; only how they are presented changes.
 
 ### Principles
 
-- **Adopt Kun's way of working as-is (12).** His `AGENTS.md`, checks, testing rules, delivery workflow and repo rules are kept unchanged. His approach matches the captain's, and every untouched file is one less merge conflict.
-- **Build beside, do not edit.** New visuals go in new files. Kun's originals stay in the tree, unused, so upstream changes merge cleanly (see 08).
-- **Change only what points at Kun's accounts.** Signing, update feed, usage stats, push relay, iPhone app ID and the user-facing name.
-- **Private until ready.** The repository stays private until the captain decides to release.
-- **Decisions live in the repo.** Automation rules and these docs are committed, versioned and readable.
+- **Adopt Kun's way of working as-is (12).**
+  His `AGENTS.md`, checks, testing rules, delivery workflow and repo rules are kept unchanged.
+  His approach matches the captain's, and every untouched file is one less merge conflict.
+- **Build beside, do not edit.**
+  New visuals go in new files.
+  Kun's originals stay in the tree, unused, so upstream changes merge cleanly (see 08).
+- **Change only what points at Kun's accounts.**
+  Signing, update feed, usage stats, push relay, iPhone app ID and the user-facing name.
+- **Private until ready.**
+  The repository stays private until the captain decides to release.
+- **Decisions live in the repo.**
+  Automation rules and these docs are committed, versioned and readable.
 
 ### Delivery order
 
@@ -92,18 +110,21 @@ Status: **Decided** · Last updated: 2026-12-08 · Not legal advice: check the a
 
 - Repository: `infinitary-labs/infinitary-apps` (Infinitary, by Kun Chen).
 - License: MIT for Infinitary's own code and docs.
-- Firstmate (`kunchenguid/firstmate`) is Kun's earlier, script-based version of the same idea. Encephalon does not use it.
+- Firstmate (`kunchenguid/firstmate`) is Kun's earlier, script-based version of the same idea.
+  Encephalon does not use it.
 
 ### What MIT requires
 
 - Keep Kun's `LICENSE` file and copyright notice in every copy shared with anyone.
 - Add Encephalon's own copyright line beside his; do not remove his.
 - MIT covers code, not the name or branding: the app must not be called Infinitary (see 03).
-- Kun's Contributor License Agreement applies only to changes sent back to his project. Encephalon sends nothing back.
+- Kun's Contributor License Agreement applies only to changes sent back to his project.
+  Encephalon sends nothing back.
 
 ### Bundled parts with their own licenses
 
-Keep their license texts in any shipped build. The repo's `NOTICE` file and `licenses/` folder already carry them.
+Keep their license texts in any shipped build.
+The repo's `NOTICE` file and `licenses/` folder already carry them.
 
 | Part | License | Duty |
 | --- | --- | --- |
@@ -122,7 +143,10 @@ None of these forces Encephalon's own changes to be open-sourced.
 
 ### The one non-open-source dependency
 
-`@anthropic-ai/claude-agent-sdk` is governed by Anthropic's Commercial Terms of Service, not an open-source license. Anthropic also does not allow third-party products to offer claude.ai subscription login without approval. This does not matter for private, personal use. It must be reviewed before Encephalon is ever offered to other people.
+`@anthropic-ai/claude-agent-sdk` is governed by Anthropic's Commercial Terms of Service, not an open-source license.
+Anthropic also does not allow third-party products to offer claude.ai subscription login without approval.
+This does not matter for private, personal use.
+It must be reviewed before Encephalon is ever offered to other people.
 
 ### To do before any release
 
@@ -162,7 +186,8 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 
 **Builds and checks (05)**
 - Workers run `pnpm check:changed` on the captain's machines before every push.
-- Builds: Mac on the Mac Mini, Windows on the gaming desktop, Linux ARM64 on the Oracle server, Linux x64 on the PS5. Mac only at first.
+- Builds: Mac on the Mac Mini, Windows on the gaming desktop, Linux ARM64 on the Oracle server, Linux x64 on the PS5.
+  Mac only at first.
 - GitHub: `ci.yml` and requested `journeys.yml` runs now (merge path A), on self-hosted runners chosen through repository variables; release workflows later; batch, phone, contributor and Kun-service workflows never (05).
 - Runner machines (decision 3): the PS5 for Linux now, the Oracle server later once it runs Ubuntu 24.04; the Mac Mini and the gaming desktop once Mac and Windows checks are switched on.
 
@@ -174,9 +199,13 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 - PS5: Linux x64.
 
 **Backups (decided 2026-12-09)**
-- Before the conversion touches anything, the crew snapshots Infinitary's record on the Mac Mini into a dated folder outside Infinitary's folder: now, right before conversion step 1's check beside Infinitary, and before the baseline. Caches, spare working copies and builds for other computers stay out; the two databases are copied with SQLite's own backup. The snapshot stays on the Mac Mini.
+- Before the conversion touches anything, the crew snapshots Infinitary's record on the Mac Mini into a dated folder outside Infinitary's folder: now, right before conversion step 1's check beside Infinitary, and before the baseline.
+  Caches, spare working copies and builds for other computers stay out; the two databases are copied with SQLite's own backup.
+  The snapshot stays on the Mac Mini.
 - To restore: quit Infinitary fully, move its folder aside, copy the snapshot back, then open Infinitary.
-- Ongoing: a live copy on the gaming desktop, ready to take over. The captain turns it on in Settings → Devices → the gaming desktop → Keep a copy here. It follows each change within seconds, so only a snapshot guards against a mistake.
+- Ongoing: a live copy on the gaming desktop, ready to take over.
+  The captain turns it on in Settings → Devices → the gaming desktop → Keep a copy here.
+  It follows each change within seconds, so only a snapshot guards against a mistake.
 
 **Signing and releases (07)**
 - Mac signing with the captain's existing Apple Developer account.
@@ -184,10 +213,12 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 - Windows installer unsigned while private.
 
 **Ways of working (12)**
-- Work exactly Kun's way: his rules and checks unchanged. Batched pull requests were chosen, then replaced by merge path A (decision 1): one pull request per change, merge commits only.
+- Work exactly Kun's way: his rules and checks unchanged.
+  Batched pull requests were chosen, then replaced by merge path A (decision 1): one pull request per change, merge commits only.
 - Merge permission (decision 2): "Ask before merging" stays on; each daily Kun sync task merges on its own through its own Merging setting.
 - Build Encephalon with the official Infinitary first; switch later.
-- Tasks live in Infinitary's own task record. No Linear.
+- Tasks live in Infinitary's own task record.
+  No Linear.
 - Everything runs on the captain's Claude subscription, with Claude Code signed in on every work machine.
 - Mac, Windows and Linux only; phone apps parked.
 
@@ -202,14 +233,23 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 
 ### Found in today's verification rounds
 
-- **Batches break upstream syncs (most important):** a batch rewrites each change as one new commit, so a sync would lose its link to Kun's release and later syncs would conflict more and more. Resolved by merge path A, one pull request per change with merge commits only (12).
-- **The sync must use the task's own branch,** not a fixed `upstream-sync` branch, and must add the read-only `upstream` remote itself in Infinitary's copy of the repo. Rule and docs corrected.
+- **Batches break upstream syncs (most important):** a batch rewrites each change as one new commit, so a sync would lose its link to Kun's release and later syncs would conflict more and more.
+  Resolved by merge path A, one pull request per change with merge commits only (12).
+- **The sync must use the task's own branch,** not a fixed `upstream-sync` branch, and must add the read-only `upstream` remote itself in Infinitary's copy of the repo.
+  Rule and docs corrected.
 
-- **Merge-permission conflict:** "Ask before merging" is one switch for the whole project, so letting Kun's clean releases land on their own also lets every green change of the captain's land without a click. Resolved by decision 2: each task has its own Merging setting that overrides the project's, so the sync task merges on its own while the project asks first (12).
-- **Kun's batches rely on GitHub checks:** Under merge path A only `ci.yml` and requested `journeys.yml` runs happen, all on Linux except a Mac round for each edited journey file and for tests tagged as needing a Mac. A batch would have run most of its jobs on GitHub's own machines whatever the variables say: 64 of 68 in Kun's batch of 2026-12-09, 18 of them Macs.
-- **Runner choice needs no file edits:** Kun's workflows read `LINUX_RUNNER`, `MAC_RUNNER` and `WINDOWS_RUNNER` (and their queue variables) from repository settings, except `linux-startup.yml`, the batch, most of the journeys Mac round from Kun's next stable, and the ARM64 package legs. An unset variable falls back to paid GitHub machines, except 8 jobs in Kun's Mac installer, Mac update, Windows, release, phone and iPhone release workflows. Those fall back to Kun's own runner labels and wait in the queue. Two more names are needed: a `<LINUX_RUNNER>-gate` runner label and `WINDOWS_CLEAN_RUNNER`.
-- **File 06 said to install Encephalon as home.** Corrected: the official Infinitary is home for now.
-- **File 03 named a non-existent builder file.** Corrected to `electron-builder.win.yml`.
+- **Merge-permission conflict:** "Ask before merging" is one switch for the whole project, so letting Kun's clean releases land on their own also lets every green change of the captain's land without a click.
+  Resolved by decision 2: each task has its own Merging setting that overrides the project's, so the sync task merges on its own while the project asks first (12).
+- **Kun's batches rely on GitHub checks:** Under merge path A only `ci.yml` and requested `journeys.yml` runs happen, all on Linux except a Mac round for each edited journey file and for tests tagged as needing a Mac.
+  A batch would have run most of its jobs on GitHub's own machines whatever the variables say: 64 of 68 in Kun's batch of 2026-12-09, 18 of them Macs.
+- **Runner choice needs no file edits:** Kun's workflows read `LINUX_RUNNER`, `MAC_RUNNER` and `WINDOWS_RUNNER` (and their queue variables) from repository settings, except `linux-startup.yml`, the batch, most of the journeys Mac round from Kun's next stable, and the ARM64 package legs.
+  An unset variable falls back to paid GitHub machines, except 8 jobs in Kun's Mac installer, Mac update, Windows, release, phone and iPhone release workflows.
+  Those fall back to Kun's own runner labels and wait in the queue.
+  Two more names are needed: a `<LINUX_RUNNER>-gate` runner label and `WINDOWS_CLEAN_RUNNER`.
+- **File 06 said to install Encephalon as home.**
+  Corrected: the official Infinitary is home for now.
+- **File 03 named a non-existent builder file.**
+  Corrected to `electron-builder.win.yml`.
 - **Earlier corrections still stand:** ARM64 Linux is supported; repo rules are time-only; never add a new identity spelling; the updater trusts only the teams in `release-identity.json`; the release-target file also routes feedback; builds ship their own source; the Android app is barely started; a Windows PC joined as a view must rejoin to run work.
 
 ### To decide next
@@ -221,7 +261,8 @@ Then: design direction (09).
 ### Facts to confirm
 
 - [ ] Which Linux the Oracle server runs, and the account's current Always Free limits before rebuilding (06)
-- [x] Whether Kun's Linux check jobs run on ARM64 (05). Yes (SCR-133): typecheck, `pnpm check`, the Tailscale helper tests and 1,928 unit tests pass as ARM64; Kun's alpha installs and builds on ARM64 Ubuntu 24.04.
+- [x] Whether Kun's Linux check jobs run on ARM64 (05).
+  Yes (SCR-133): typecheck, `pnpm check`, the Tailscale helper tests and 1,928 unit tests pass as ARM64; Kun's alpha installs and builds on ARM64 Ubuntu 24.04.
 - [ ] That build-time word substitution works safely (11, D)
 
 ### First actions once planning is done

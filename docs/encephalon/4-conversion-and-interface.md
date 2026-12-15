@@ -1,6 +1,7 @@
 # Encephalon planning · Conversion inventory, interface map and design direction
 
-Part of the Encephalon planning docs (4 files, in `docs/encephalon/`). Start with 1-overview.md.
+Part of the Encephalon planning docs (4 files, in `docs/encephalon/`).
+Start with 1-overview.md.
 
 Sections are numbered §01 to §12; a reference such as "see 03" or "(11, A)" means that section. §01 in 1-overview.md; §02 in 1-overview.md; §03 in 2-fork-and-workflow.md; §04 in 2-fork-and-workflow.md; §05 in 3-infrastructure.md; §06 in 3-infrastructure.md; §07 in 3-infrastructure.md; §08 in 4-conversion-and-interface.md; §09 in 4-conversion-and-interface.md; §10 in 1-overview.md; §11 in 4-conversion-and-interface.md; §12 in 2-fork-and-workflow.md.
 
@@ -14,7 +15,9 @@ The conversion phase makes the fork Encephalon's own before any redesign starts:
 
 **Decided (2026-12-09).**
 
-Kun's own rename (Firstmate 3000 to Infinitary, `docs/infinitary-rename.md`) took 11 steps and renamed every internal code name too. Encephalon should not repeat that. Two kinds of name exist:
+Kun's own rename (Firstmate 3000 to Infinitary, `docs/infinitary-rename.md`) took 11 steps and renamed every internal code name too.
+Encephalon should not repeat that.
+Two kinds of name exist:
 
 | Kind | Examples | Encephalon |
 | --- | --- | --- |
@@ -23,7 +26,8 @@ Kun's own rename (Firstmate 3000 to Infinitary, `docs/infinitary-rename.md`) too
 
 Why leave the plumbing: it does not point at Kun, renaming it would touch thousands of lines that conflict with every upstream merge, and the `inf:` channels are the protocol between computers, so renaming them would break pairing with phones and work computers.
 
-Keep the identity table's spelling as `inf`. Never add a new spelling after it: the app moves an older spelling's data folder into the newer one (`src/core/folderMove/`), which would move a real Infinitary install's data into Encephalon.
+Keep the identity table's spelling as `inf`.
+Never add a new spelling after it: the app moves an older spelling's data folder into the newer one (`src/core/folderMove/`), which would move a real Infinitary install's data into Encephalon.
 
 ### A. Identity and data separation
 
@@ -87,28 +91,44 @@ The scan of every web address in the app's code found no other service Kun contr
 | D6 | On-screen words outside the catalog | About 400 English-only code strings | See "D6: on-screen words outside the catalog" below |
 | D7 | Lowercase `infinitary` as a command or an account | Two English messages (`shellGateCommandsMac`, `devicesHomeAccountAsk`) | To check with A9. The rule leaves them, so they stay right only while those names stay `infinitary` |
 
-**Decided (2026-12-09): build-time substitution (option 2).** Kun's catalogs and prompts stay untouched. First job: confirm it works safely, with rules so it never changes links, Kun's project names or quoted history.
+**Decided (2026-12-09): build-time substitution (option 2).**
+Kun's catalogs and prompts stay untouched.
+First job: confirm it works safely, with rules so it never changes links, Kun's project names or quoted history.
 
-Checked 2026-12-09: safe for the window's words, not as a blanket step for prompts. A narrow rule run through Kun's own message compiler on all 12 languages kept his message check passing. The same swap on prompts and runbooks would break redaction and rename names the operating system reads. Still unverified until the conversion's step 3: the app build, unit tests and journey tests with the rule on.
+Checked 2026-12-09: safe for the window's words, not as a blanket step for prompts.
+A narrow rule run through Kun's own message compiler on all 12 languages kept his message check passing.
+The same swap on prompts and runbooks would break redaction and rename names the operating system reads.
+Still unverified until the conversion's step 3: the app build, unit tests and journey tests with the rule on.
 
-**Decided (2026-12-09): one naming line in the prompt.** Prompts and runbooks keep Kun's text; models learn the on-screen name from one naming line added to the prompt, for example: "On screen this app is called Encephalon; commands, tools and folders keep their infinitary names."
+**Decided (2026-12-09): one naming line in the prompt.**
+Prompts and runbooks keep Kun's text; models learn the on-screen name from one naming line added to the prompt, for example: "On screen this app is called Encephalon; commands, tools and folders keep their infinitary names."
 
 The two options considered:
 
-1. **Edit every catalog file.** Simple, but every upstream change near those 5,364 mentions (4,503 on stable v0.8.16) becomes a merge conflict.
-2. **Substitute at build time.** Leave Kun's catalogs untouched and replace the product name when messages are compiled (`scripts/generate-messages.ts`), applied to the desktop outputs only, in Encephalon's builds only, through a 3-line hook in `writeCompiledMessages` and `inlineCatalogPlugin`. Prompts and runbooks keep Kun's text; models learn the on-screen name from one naming line in the prompt. Far fewer conflicts. Feasibility to confirm.
+1. **Edit every catalog file.**
+   Simple, but every upstream change near those 5,364 mentions (4,503 on stable v0.8.16) becomes a merge conflict.
+2. **Substitute at build time.**
+   Leave Kun's catalogs untouched and replace the product name when messages are compiled (`scripts/generate-messages.ts`), applied to the desktop outputs only, in Encephalon's builds only, through a 3-line hook in `writeCompiledMessages` and `inlineCatalogPlugin`.
+   Prompts and runbooks keep Kun's text; models learn the on-screen name from one naming line in the prompt.
+   Far fewer conflicts.
+   Feasibility to confirm.
 
 #### D6: on-screen words outside the catalog
 
-About 400 English-only code strings name Infinitary and never pass through the catalog. They include the command-line helper's terminal output (`src/core/helper/words.ts`, 49), remote setup progress (`src/shared/remoteLogin.ts`, 46), start-at-boot and Task Scheduler descriptions, error texts, the tray tooltip (`src/main/trayIcon.ts`), native dialog titles (`src/main/app.ts`, `src/main/personWord.ts`) and the sign-in finish page's title (`loopback.ts`, `viewBackend.ts`).
+About 400 English-only code strings name Infinitary and never pass through the catalog.
+They include the command-line helper's terminal output (`src/core/helper/words.ts`, 49), remote setup progress (`src/shared/remoteLogin.ts`, 46), start-at-boot and Task Scheduler descriptions, error texts, the tray tooltip (`src/main/trayIcon.ts`), native dialog titles (`src/main/app.ts`, `src/main/personWord.ts`) and the sign-in finish page's title (`loopback.ts`, `viewBackend.ts`).
 
-Kun's raw-words check ledgers these and moves them into the catalog over time; the rule covers each one once it moves. Recommended: the tray tooltip, dialog titles and finish page title take the app name from `APP_IDENTITIES` in the identity change, with the first-run Mac command path (`firstRunGateWords.ts:67`) following the product name. The rest can wait for Kun.
+Kun's raw-words check ledgers these and moves them into the catalog over time; the rule covers each one once it moves.
+Recommended: the tray tooltip, dialog titles and finish page title take the app name from `APP_IDENTITIES` in the identity change, with the first-run Mac command path (`firstRunGateWords.ts:67`) following the product name.
+The rest can wait for Kun.
 
-Outside services also see "Infinitary" as a client name: MCP sign-in, the Slack app manifest, Codex's client info and the download quarantine mark. Those belong with section B, not the word rule.
+Outside services also see "Infinitary" as a client name: MCP sign-in, the Slack app manifest, Codex's client info and the download quarantine mark.
+Those belong with section B, not the word rule.
 
 ### E. Plumbing left as is
 
-`INFINITARY_*` settings (198), `inf:` channels, `window.infinitary`, `data-inf-*`, `@infinitary/ui`, `infinitary-*-axi`, `mcp__infinitary__*`, `refs/infinitary/*`, `.infinitary/` project folder, internal process labels. None points at Kun.
+`INFINITARY_*` settings (198), `inf:` channels, `window.infinitary`, `data-inf-*`, `@infinitary/ui`, `infinitary-*-axi`, `mcp__infinitary__*`, `refs/infinitary/*`, `.infinitary/` project folder, internal process labels.
+None points at Kun.
 
 ### F. Repository paperwork
 
@@ -123,14 +143,17 @@ Outside services also see "Infinitary" as a client name: MCP sign-in, the Slack 
 
 ### G. Versions and tags
 
-The mirror brings Kun's `vX.Y.Z` tags. Encephalon's own versions must not collide with them.
+The mirror brings Kun's `vX.Y.Z` tags.
+Encephalon's own versions must not collide with them.
 
-**Decided (2026-12-09): Encephalon's own plain version numbers, starting at 0.1.0, tagged `encephalon-vX.Y.Z`.** Bare `vX.Y.Z` tags stay Kun's alone; the update factory syncs only those.
+**Decided (2026-12-09): Encephalon's own plain version numbers, starting at 0.1.0, tagged `encephalon-vX.Y.Z`.**
+Bare `vX.Y.Z` tags stay Kun's alone; the update factory syncs only those.
 
 - Kun's version plus a suffix was ruled out: `src/shared/semver.ts` reads `0.8.16-encephalon.1` or `0.8.16+encephalon.1` as neither stable nor alpha, so the updater and the release notes refuse it.
 - Kun's release script numbers from the newest bare `vX.Y.Z` tag, so unchanged it would give Encephalon's first release Kun's next tag name.
 - Alphas, if kept (07): `X.Y.Z-alpha.N`, tagged `encephalon-alpha-vX.Y.Z-alpha.N`, as Kun's are.
-- Now, while builds are installed by hand: stamp each build with its own number (`-c.extraMetadata.version=…`) and tag its commit. Without a new number per build, Devices cannot tell an old copy from a new one.
+- Now, while builds are installed by hand: stamp each build with its own number (`-c.extraMetadata.version=…`) and tag its commit.
+  Without a new number per build, Devices cannot tell an old copy from a new one.
 - Later, with the release workflow work (05): point `stable_tags` and the `refs/tags/v…` lookups in `scripts/resolve-release.sh`, `scripts/release-notes.ts` and `scripts/release-signing-team.ts` at `encephalon-v`; set `TAP_TAG_PREFIX` to `encephalon-`; stop numbering from Kun's `release-notes/archive.json`.
 
 ### H. Kun's checks that touch the rename
@@ -154,13 +177,19 @@ The mirror brings Kun's `vX.Y.Z` tags. Encephalon's own versions must not collid
 
 ### Order of work
 
-**Decided (2026-12-09): a series in this order, one step at a time.** Each step is its own task, pull request and merge card. Step 1 lands alone and is checked on the Mac Mini beside Infinitary before later steps build on it. A snapshot of the Mac Mini's records comes right before step 1's check and before step 4 (10, Backups). Step 4 needs steps 1 to 3 merged: the trial sync merges into `main`, and repository rules are read from the default branch only.
+**Decided (2026-12-09): a series in this order, one step at a time.**
+Each step is its own task, pull request and merge card.
+Step 1 lands alone and is checked on the Mac Mini beside Infinitary before later steps build on it.
+A snapshot of the Mac Mini's records comes right before step 1's check and before step 4 (10, Backups).
+Step 4 needs steps 1 to 3 merged: the trial sync merges into `main`, and repository rules are read from the default branch only.
 
-1. A1 to A9, A11 to A13 and B1 to B3 in one change: identity, data, release target, signing team. Verify on the Mac Mini beside Infinitary.
+1. A1 to A9, A11 to A13 and B1 to B3 in one change: identity, data, release target, signing team.
+   Verify on the Mac Mini beside Infinitary.
 2. B5, B9 to B11 and C2 to C4: switch off what reports to or promotes Kun.
 3. D: the words, by the method chosen.
 4. Baseline: all checks pass, the app runs on the Mac Mini, connects to the work computers, and survives one trial upstream sync.
-5. B6 and B7: the lower-urgency decisions. A10 and G are decided; A10's change lands before step 4 connects the work computers.
+5. B6 and B7: the lower-urgency decisions.
+   A10 and G are decided; A10's change lands before step 4 connects the work computers.
 6. I: only if phones are reopened.
 
 
@@ -168,7 +197,9 @@ The mirror brings Kun's `vX.Y.Z` tags. Encephalon's own versions must not collid
 
 Status: **Reference** (mapped from Infinitary stable v0.8.16 source, 2026-12-08) · Paths are relative to `src/renderer/src/` unless they start with `src/`.
 
-A full visual redesign that keeps all behavior is realistic. About 40% of the desktop interface code is pure logic to keep, and the avatar is a clean swap. The hard part is the settings screens, where data loading and drawing share files.
+A full visual redesign that keeps all behavior is realistic.
+About 40% of the desktop interface code is pure logic to keep, and the avatar is a clean swap.
+The hard part is the settings screens, where data loading and drawing share files.
 
 ### Size of each layer
 
@@ -233,7 +264,8 @@ Method, without editing Kun's files:
 
 ### The avatar and crew orbit
 
-One component draws the avatar, `character/Firstmate.tsx`, mounted once in `app/HomeMate.tsx`. A new figure that takes the same inputs and drains the same signals replaces it with no other change.
+One component draws the avatar, `character/Firstmate.tsx`, mounted once in `app/HomeMate.tsx`.
+A new figure that takes the same inputs and drains the same signals replaces it with no other change.
 
 | Input | Meaning |
 | --- | --- |
@@ -248,7 +280,8 @@ One component draws the avatar, `character/Firstmate.tsx`, mounted once in `app/
 
 Signals collected each frame (`character/emoteSignal.ts`, `flicker.ts`): emotes (greet, celebrate, ponder, confused, fidget, reply emotes), a pulse when an unseen card lands, send-off and return of a crewmate, a token flicker after each model request, a fidget when the last card is cleared.
 
-Crew orbit (`character/crew/CrewOrbit.tsx`) is handed an orbit model, each crewmate's facts (task, status, activity, model), display names, the project in focus and a click handler. Facts come from `crew/useCrewBoard.ts` (keep).
+Crew orbit (`character/crew/CrewOrbit.tsx`) is handed an orbit model, each crewmate's facts (task, status, activity, model), display names, the project in focus and a click handler.
+Facts come from `crew/useCrewBoard.ts` (keep).
 
 Rule to keep: light and motion report real state only, never invented activity.
 
@@ -314,9 +347,12 @@ Agents: do not start visual redesign work until this file is marked Decided.
 
 ### Constraints from the code
 
-- Cards stay card-shaped data from the core. Their frame, the inside stylesheet, their placement and their motion can all change.
-- New colors and card styling reach the iPhone app by regenerating its theme and card bundle. A new layout or avatar needs separate Swift work.
-- Kun's checks expect tokens, translations in 12 languages, right-to-left support and keyboard access for every feature. Decide which to keep.
+- Cards stay card-shaped data from the core.
+  Their frame, the inside stylesheet, their placement and their motion can all change.
+- New colors and card styling reach the iPhone app by regenerating its theme and card bundle.
+  A new layout or avatar needs separate Swift work.
+- Kun's checks expect tokens, translations in 12 languages, right-to-left support and keyboard access for every feature.
+  Decide which to keep.
 
 ### To decide
 

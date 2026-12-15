@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-planning-docs-check",
+      "reason": "Puts the four Encephalon planning files at one sentence per line and classifies their table's mention of Firstmate 3000 as history in the old-name ledger, so the project's checks pass; documentation and checks only, nothing a person notices."
+    }
+  ]
+}
