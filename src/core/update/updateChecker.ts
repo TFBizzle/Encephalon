@@ -22,13 +22,7 @@ import {
   readLinuxInstallation,
 } from "./linuxInstall";
 import { createMacUpdateChecker, type MacUpdateDriver } from "./macUpdates";
-import {
-  BUILDS_URL,
-  type BuildDownload,
-  buildOfferFor,
-  parseBuilds,
-  WINDOWS_INSTALLER,
-} from "./releaseBuilds";
+import { type BuildDownload, buildOfferFor, parseBuilds, WINDOWS_INSTALLER } from "./releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "./releaseSource";
 import { createSourceUpdateChecker } from "./sourceUpdates";
 import {

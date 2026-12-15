@@ -468,7 +468,7 @@ A move takes two releases on each channel.
 The bridge release, still signed by the old team, lists both teams, and copies reach it through ordinary updates.
 The switch changes `teamId`, `signer` and `electron-builder.yml`'s `mac.identity` to the new team, and keeps both teams in `acceptedTeamIds`, so a release the old team signs stays installable while any channel still needs one.
 Dropping the old team from `acceptedTeamIds` is a later change, once no release the old team signs is left to publish.
-Releases now sign with Infinitary Labs, Inc. (team `Y44V95NP6K`); sources from before the switch name the personal team `9T2J7MNUP9`.
+Releases now sign with MAXIMILIAN COOK (team `5LX3D99YFX`); sources from before the switch name Kun's teams, the company team `Y44V95NP6K` and the personal team `9T2J7MNUP9`.
 
 Each release signs with the team its own source names.
 `release.yml`'s resolve job reads it with the workflow's own `scripts/release-signing-team.ts`, which also names the prefix of the release secrets that hold that team's Developer ID certificate and App Store Connect key: `COMPANY_` for Infinitary Labs, none for the personal team.

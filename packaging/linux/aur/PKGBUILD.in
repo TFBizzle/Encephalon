@@ -42,10 +42,9 @@ package() {
   # makes it.
   sed -i 's|^Exec=/opt/encephalon/encephalon |Exec=/opt/encephalon/resources/launcher/encephalon |' \
     "$pkgdir/usr/share/applications/encephalon.desktop"
-  # Your own command by its short name, and its old name for one release
+  # No /usr/bin links for the infinitary-axi commands: Infinitary's package
+  # owns those paths, and pacman refuses a second package that claims them
   # (docs/linux-packages.md, "Your own command").
-  ln -s /opt/encephalon/resources/axi-bin/infinitary-axi "$pkgdir/usr/bin/infinitary-axi"
-  ln -s /opt/encephalon/resources/axi-bin/infinitary-inbox-axi "$pkgdir/usr/bin/infinitary-inbox-axi"
   install -Dm644 "$pkgdir/opt/encephalon/LICENSE.electron.txt" \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE.electron.txt"
   install -Dm644 "$pkgdir/opt/encephalon/resources/licenses/Infinitary-LICENSE.txt" \

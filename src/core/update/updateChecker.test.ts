@@ -1272,8 +1272,8 @@ describe("choosing Stable or Alpha outside a Mac", () => {
 });
 
 describe("a release source with no update feed", () => {
-  // The review of Encephalon's identity change: an installed Encephalon must
-  // never offer another app's release, so with no feed it offers nothing and asks no one.
+  // An installed Encephalon must never offer another app's release, so with
+  // no feed it offers nothing and asks no one.
   it("offers nothing and sends no request on a Mac, a Linux copy or a Windows copy", async () => {
     for (const kind of ["mac", "linux", "windows"] as const) {
       const fetchImpl = vi.fn(

@@ -50,7 +50,7 @@ function fixture() {
 }
 
 describe("pre-storage download fallback", () => {
-  it("offers the existing tap's Linux package when the new domain cannot resolve", async () => {
+  it("offers nothing and reads no other app's tap when the release source has no feed", async () => {
     const f = fixture();
     const checker = createUpdateChecker({
       currentVersion: "0.5.0",
@@ -59,25 +59,19 @@ describe("pre-storage download fallback", () => {
       fetchImpl: f.fetchImpl,
       openExternal: () => {},
     });
-    expect(await checker.getStatus()).toMatchObject({
-      latestVersion: version,
-      updateAvailable: true,
-      releaseUrl: target.releaseUrl,
-    });
-    expect(f.requests).toEqual([publicBuildsUrl, BUILDS_URL]);
+    expect(await checker.getStatus()).toMatchObject({ updateAvailable: false });
+    expect(f.requests).not.toContain(BUILDS_URL);
   });
 
-  it("resolves the exact paired-computer package through the tap without trusting an absent host", async () => {
+  it("resolves no paired-computer package from another app's tap when the host is absent", async () => {
     const f = fixture();
     const published = new PublishedBuilds({
       version,
       dir: join(scratchDir("infinitary-source-fallback-"), "builds"),
       fetchImpl: f.fetchImpl,
     });
-    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toEqual(
-      download,
-    );
-    expect(f.requests.at(-1)).toBe(BUILDS_URL);
+    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toBeNull();
+    expect(f.requests).not.toContain(BUILDS_URL);
   });
 
   it("does not reinterpret a deliberately supplied source as permission to fall back", async () => {

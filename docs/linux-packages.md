@@ -45,8 +45,8 @@ They leave Firstmate 3000's program path and command, `/opt/firstmate-3000/first
 
 Each package puts the person's own command on everyone's search path, so a script runs `infinitary-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `infinitary-inbox-axi` until the captain retires it.
 The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/encephalon`.
-The Arch package owns the same links, and the Nix package links them in its `bin` to the commands in its `lib/encephalon/resources/axi-bin`.
-Settings reads the `/usr/bin/infinitary-axi` link as linked; the Nix link is on the person's path but Settings does not look for it, so it offers the full path.
+The Arch and Nix packages make no such links: Infinitary's packages own those paths, and a second package that claims them fails with a file conflict in pacman and a collision in a Nix profile. The commands stay in `resources/axi-bin` under each package's own folder.
+Settings reads the `/usr/bin/infinitary-axi` link as linked; with no link, as on Arch and Nix, it offers the full path.
 
 ## Arch, Omarchy and NixOS
 

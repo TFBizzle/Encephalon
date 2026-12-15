@@ -185,7 +185,7 @@ function scratchWorld(installed: string, version: string) {
   // The stand-in app: the real bundle's name and shape, the stand-in's id,
   // numeric bundle versions, and its logical version where the test reads it.
   const artifactsByVersion = new Map<string, { zip: string; sha256: string }>();
-  const standIn = (version: string, name = "Infinitary", bundleId = STAND_IN_BUNDLE_ID) => {
+  const standIn = (version: string, name = "Encephalon", bundleId = STAND_IN_BUNDLE_ID) => {
     const known = artifactsByVersion.get(`${name} ${version}`);
     if (known) return known;
     const app = join(artifacts, name, version, `${name}.app`);
@@ -258,7 +258,7 @@ function scratchWorld(installed: string, version: string) {
       join(root, "scripts", "tap-publication.ts"),
       "advance",
       ...["--tap", tap, "--channel", channel, "--version", version],
-      ...["--asset", `Infinitary-${version}-universal.zip`],
+      ...["--asset", `Encephalon-${version}-universal.zip`],
       ...["--sha256", sha256, "--source-commit", COMMIT],
     ]);
     return commitWritten(result, `${channel} ${version}`);
@@ -303,8 +303,8 @@ function scratchWorld(installed: string, version: string) {
   };
 
   const appSupport = join(home, "Library", "Application Support");
-  const dataRoot = join(appSupport, "infinitary");
-  const installedVersion = (app = "Infinitary") =>
+  const dataRoot = join(appSupport, "encephalon");
+  const installedVersion = (app = "Encephalon") =>
     readFileSync(
       join(applications, `${app}.app`, "Contents", "Resources", "logical-version"),
       "utf8",
@@ -338,12 +338,13 @@ function scratchWorld(installed: string, version: string) {
     const tapped = brewOk("--repository", TAP).trim();
     // INF-643's revised requirement: actual cask installation chooses the Homebrew reader,
     // not merely a matching marker in shared saved data. Native effects must remain untouched.
-    const installation = readMacInstallation(join(applications, "Infinitary.app"));
+    const installation = readMacInstallation(join(applications, "Encephalon.app"));
     expect(installation.kind).toBe("homebrew");
     const native = { installation, check: vi.fn(), download: vi.fn(), install: vi.fn() };
     const checker = createInstalledUpdateChecker({
       app: { packaged: true, platform: "darwin", version, userDataDir: dataRoot },
       macDriver: native,
+      hasFeed: true,
       openExternal: () => {},
       fetchImpl: async () => new Response(readFileSync(join(tapped, UPDATE_TARGETS_FILE), "utf8")),
     });
@@ -495,7 +496,7 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
             const target = buildUpdateTarget(
               {
                 version: appVersion,
-                assetName: `Infinitary-${appVersion}-universal.zip`,
+                assetName: `Encephalon-${appVersion}-universal.zip`,
                 sha256: world.standIn(appVersion).sha256,
                 sourceCommit: COMMIT,
               },
@@ -621,7 +622,7 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
         const target = buildUpdateTarget(
           {
             version: artifactVersion,
-            assetName: `Infinitary-${artifactVersion}-universal.zip`,
+            assetName: `Encephalon-${artifactVersion}-universal.zip`,
             sha256: artifact.sha256,
             sourceCommit: COMMIT,
           },
@@ -647,7 +648,7 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
           const staged = join(world.prefix, "Caskroom", token, artifactVersion);
           mkdirSync(staged, { recursive: true });
           checked("/usr/bin/ditto", ["-x", "-k", artifact.zip, staged]);
-          const app = join(staged, "Infinitary.app");
+          const app = join(staged, "Encephalon.app");
           const resource = join(app, MAC_INSTALLATION_RESOURCE);
           // Safari-format download quarantine on both the bundle and the file whose receipt changes.
           // Read it back before the hooks so the assertion compares actual filesystem values.
@@ -865,17 +866,17 @@ hooks.sort_by { |artifact| phases.index(artifact.class.dsl_key) }.each(&:install
       expect(world.marker()).toEqual({ schemaVersion: 1, channel: "stable" });
       expect(world.savedWork()).toEqual(seeded);
       // INF-643: copying the direct artifact over a Homebrew copy must not inherit its ownership.
-      expect(readMacInstallation(join(world.applications, "Infinitary.app")).kind).toBe("homebrew");
+      expect(readMacInstallation(join(world.applications, "Encephalon.app")).kind).toBe("homebrew");
       const direct = join(world.dir, "direct-installer");
       const extract = world.run("ditto", ["-x", "-k", world.standIn("0.1.28").zip, direct]);
       expect(extract.status, extract.stderr).toBe(0);
       // The copy operation used by the signed disk-image verifier, including a pre-existing bundle.
       const copy = world.run("ditto", [
-        join(direct, "Infinitary.app"),
-        join(world.applications, "Infinitary.app"),
+        join(direct, "Encephalon.app"),
+        join(world.applications, "Encephalon.app"),
       ]);
       expect(copy.status, copy.stderr).toBe(0);
-      expect(readMacInstallation(join(world.applications, "Infinitary.app"))).toEqual({
+      expect(readMacInstallation(join(world.applications, "Encephalon.app"))).toEqual({
         kind: "direct",
       });
       expect(world.savedWork()).toEqual(seeded);
@@ -995,8 +996,8 @@ hooks.sort_by { |artifact| phases.index(artifact.class.dsl_key) }.each(&:install
         "Firstmate 3000 is in private alpha.",
         FIRSTMATE_TAP,
       )
-        .replaceAll("Infinitary.app", "Firstmate 3000.app")
-        .replaceAll("Application Support/infinitary/", "Application Support/firstmate-3000/")
+        .replaceAll("Encephalon.app", "Firstmate 3000.app")
+        .replaceAll("Application Support/encephalon/", "Application Support/firstmate-3000/")
         .replaceAll(',\\"cameThroughOldCask\\":true', "")
         .replaceAll(',"cameThroughOldCask":true', "")
         .replace(`uninstall quit: "${BUNDLE_ID}"`, `uninstall quit: "${older.bundleId}"`);
@@ -1033,7 +1034,7 @@ hooks.sort_by { |artifact| phases.index(artifact.class.dsl_key) }.each(&:install
           join(root, "scripts", "tap-publication.ts"),
           "advance",
           ...["--tap", oldTap, "--names", "firstmate", "--channel", "alpha", "--version", next],
-          ...["--asset", `Infinitary-${next}-universal.zip`],
+          ...["--asset", `Encephalon-${next}-universal.zip`],
           ...["--sha256", world.standIn(next).sha256, "--source-commit", COMMIT],
         ]),
         `switch to infinitary ${next}`,
@@ -1061,6 +1062,7 @@ hooks.sort_by { |artifact| phases.index(artifact.class.dsl_key) }.each(&:install
         currentVersion: next,
         channel: () => resolveUpdateChannel(world.dataRoot, next),
         tap: () => resolveUpdateTap(world.dataRoot, next),
+        hasFeed: true,
         fetchImpl: async (url) => {
           requests.push(String(url));
           return new Response(readFileSync(join(tapped, FIRSTMATE_TAP.targetsFile), "utf8"));

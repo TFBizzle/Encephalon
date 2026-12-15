@@ -140,10 +140,9 @@ stdenv.mkDerivation {
           vulkan-loader
         ]
       }
-    # Your own command by its short name, and its old name for one release
+    # No bin links for the infinitary-axi commands: Infinitary's package puts
+    # the same names in a profile's bin, and a profile reports the collision
     # (docs/linux-packages.md, "Your own command").
-    ln -s "$out/lib/encephalon/resources/axi-bin/infinitary-axi" "$out/bin/infinitary-axi"
-    ln -s "$out/lib/encephalon/resources/axi-bin/infinitary-inbox-axi" "$out/bin/infinitary-inbox-axi"
     substituteInPlace "$out/share/applications/encephalon.desktop" \
       --replace-fail "/opt/encephalon/encephalon" "$out/bin/encephalon"
     # What the app's update notice reads (src/core/update/linuxInstall.ts): a

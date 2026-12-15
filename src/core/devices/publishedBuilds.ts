@@ -18,7 +18,7 @@ import type { DeviceChip } from "@shared/devices";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../update/releaseSource";
-import { buildDownloadUrl, INFINITARY_TAP, publicTagFor, TAP_REPO } from "../update/updateChannels";
+import { buildDownloadUrl, publicTagFor, TAP_REPO } from "../update/updateChannels";
 import { LINUX_APP_FILE } from "./farSystems";
 
 /**
@@ -190,31 +190,26 @@ export class PublishedBuilds {
   ): Promise<{ url: string; sha256: string } | null> {
     const { version } = this.options;
     // Only this build's own release source: another app's tap holds that app's builds.
-    const sources = [
-      { url: this.options.buildsUrl ?? publicBuildsUrl, names: PUBLIC_RELEASE_NAMES },
-    ];
-    for (const source of sources) {
-      const allowUnreachable = !this.options.buildsUrl && source.url === publicBuildsUrl;
-      const builds = await this.readJson(source.url, signal, allowUnreachable);
-      const parsed = builds === null ? null : parseBuilds(builds, source.names);
-      for (const entry of [parsed?.channels.stable, parsed?.channels.alpha]) {
-        if (entry?.version !== version) continue;
-        const download = entry.systems[want.system]?.[want.chip]?.[want.kind];
-        if (download) return download;
-      }
-      if (!asset) continue;
-      const url = buildDownloadUrl(version, asset, source.names);
-      const sidecar = await this.readText(`${url}.sha256`, signal, allowUnreachable);
-      if (sidecar === null) continue;
-      const sha256 = /^([0-9a-f]{64})\b/.exec(sidecar.trim())?.[1];
-      if (!sha256 || !SHA256.test(sha256))
-        throw new PublishedBuildError(
-          "unreachable",
-          `The checksum published for ${asset} is unreadable.`,
-        );
-      return { url, sha256 };
+    const sourceUrl = this.options.buildsUrl ?? publicBuildsUrl;
+    const allowUnreachable = !this.options.buildsUrl && sourceUrl === publicBuildsUrl;
+    const builds = await this.readJson(sourceUrl, signal, allowUnreachable);
+    const parsed = builds === null ? null : parseBuilds(builds, PUBLIC_RELEASE_NAMES);
+    for (const entry of [parsed?.channels.stable, parsed?.channels.alpha]) {
+      if (entry?.version !== version) continue;
+      const download = entry.systems[want.system]?.[want.chip]?.[want.kind];
+      if (download) return download;
     }
-    return null;
+    if (!asset) return null;
+    const url = buildDownloadUrl(version, asset, PUBLIC_RELEASE_NAMES);
+    const sidecar = await this.readText(`${url}.sha256`, signal, allowUnreachable);
+    if (sidecar === null) return null;
+    const sha256 = /^([0-9a-f]{64})\b/.exec(sidecar.trim())?.[1];
+    if (!sha256 || !SHA256.test(sha256))
+      throw new PublishedBuildError(
+        "unreachable",
+        `The checksum published for ${asset} is unreadable.`,
+      );
+    return { url, sha256 };
   }
 
   private async readJson(

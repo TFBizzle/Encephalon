@@ -1482,8 +1482,8 @@ describe("the Linux packages", () => {
     expect(linux.desktop.entry.Exec).toBeUndefined();
   });
 
-  // The captain's choice on the review of ENCE-13: Encephalon installs beside
-  // Infinitary, so it takes no other app's package name or program path.
+  // Encephalon installs beside Infinitary, so it takes no other app's package
+  // name or program path.
   it("neither replaces, conflicts with nor provides another app's package", () => {
     for (const format of ["deb", "rpm"]) {
       const fpm = (linuxConfig[format] as { fpm: string[] }).fpm;
