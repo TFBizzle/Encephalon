@@ -117,6 +117,13 @@ export const RULES: readonly Rule[] = [
     path: /^tests\/replay-[a-z-]+\.test\.ts$/,
     families: ["tool-server", "card-hook"],
   },
+  {
+    class: "history",
+    why: "a planning file of the Encephalon fork, telling what the ledger Kun's rename left watches for",
+    path: /^docs\/encephalon\//,
+    line: /Watches Firstmate 3000 names only/,
+    families: ["3000"],
+  },
   // --- readers named by the old name itself, or by the sentence around it ---
   {
     class: "reader",

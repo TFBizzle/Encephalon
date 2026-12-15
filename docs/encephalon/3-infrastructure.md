@@ -1,6 +1,7 @@
 # Encephalon planning · Builds, checks, machines, signing and releases
 
-Part of the Encephalon planning docs (4 files, in `docs/encephalon/`). Start with 1-overview.md.
+Part of the Encephalon planning docs (4 files, in `docs/encephalon/`).
+Start with 1-overview.md.
 
 Sections are numbered §01 to §12; a reference such as "see 03" or "(11, A)" means that section. §01 in 1-overview.md; §02 in 1-overview.md; §03 in 2-fork-and-workflow.md; §04 in 2-fork-and-workflow.md; §05 in 3-infrastructure.md; §06 in 3-infrastructure.md; §07 in 3-infrastructure.md; §08 in 4-conversion-and-interface.md; §09 in 4-conversion-and-interface.md; §10 in 1-overview.md; §11 in 4-conversion-and-interface.md; §12 in 2-fork-and-workflow.md.
 
@@ -10,7 +11,9 @@ Status: **Decided** · Last updated: 2026-12-09
 
 ### Checks
 
-**Decided:** checks run on Encephalon's own machines, done by Infinitary's workers before every push, exactly as Kun's workflow does. The command is `pnpm check:changed` after the final change and before every push, per Kun's `AGENTS.md`. They run on whichever computer the task runs on (see 06).
+**Decided:** checks run on Encephalon's own machines, done by Infinitary's workers before every push, exactly as Kun's workflow does.
+The command is `pnpm check:changed` after the final change and before every push, per Kun's `AGENTS.md`.
+They run on whichever computer the task runs on (see 06).
 
 ### Builds
 
@@ -23,15 +26,20 @@ Status: **Decided** · Last updated: 2026-12-09
 | Linux ARM64 | Oracle server | Once it runs Ubuntu 24.04 (see 06) |
 | Linux x64 | PS5 (Linux) | |
 
-**Decided:** early on, build only the Mac version. Build Windows and Linux only when testing on them, or nearer a release.
+**Decided:** early on, build only the Mac version.
+Build Windows and Linux only when testing on them, or nearer a release.
 
-Never package with Kun's release configuration (`electron-builder.yml` release signing) until it points at the captain's own signing identity (see 07). Kun's `AGENTS.md` already forbids packaging with the release config.
+Never package with Kun's release configuration (`electron-builder.yml` release signing) until it points at the captain's own signing identity (see 07).
+Kun's `AGENTS.md` already forbids packaging with the release config.
 
 ### GitHub workflows
 
-Kun's repository has 45 workflow files (upstream `main`, 2026-12-09), not about 50. Encephalon's copy, from `v0.8.16`, has 42; `android.yml`, `android-cache.yml` and `android-release.yml` arrive with the next stable sync. GitHub Actions stays off in the private repo until the runners are set up (see 03).
+Kun's repository has 45 workflow files (upstream `main`, 2026-12-09), not about 50.
+Encephalon's copy, from `v0.8.16`, has 42; `android.yml`, `android-cache.yml` and `android-release.yml` arrive with the next stable sync.
+GitHub Actions stays off in the private repo until the runners are set up (see 03).
 
-**Decided (12):** merge path A, one pull request per change with merge commits only. So the batch workflows stay off.
+**Decided (12):** merge path A, one pull request per change with merge commits only.
+So the batch workflows stay off.
 
 | Phase | Workflows | Why |
 | --- | --- | --- |
@@ -45,11 +53,15 @@ Kun's repository has 45 workflow files (upstream `main`, 2026-12-09), not about 
 | Never: Kun's site, Homebrew, announcements | `docs-site.yml`, `docs-site-publish.yml`, `republish-casks.yml`, `release-announce.yml` | Kun's public services. `docs-site.yml` would also start on every Encephalon branch that edits the design skill's tokens. |
 | Never: Kun's housekeeping and probes | `agent-memory.yml`, `prompt-budget.yml`, `size-warning.yml`, `mac-placement-probe.yml`, `mac-placement-probe-leg.yml`, `windows-feasibility.yml`, `wsl.yml` | After-merge warnings that feed Kun's own automation rules, and one-off investigations. `ci.yml` already refuses a change that grows a file past the size warning line. |
 
-**Switching on.** Turning Actions on enables every workflow at once, including scheduled ones (`app-store-watch.yml` every 4 hours, `test-times.yml` and `waiting-on-author.yml` daily, `android-cache.yml` weekly). Disable each Later and Never workflow by name first (`gh workflow disable <file>`), which edits no file. A workflow file that arrives with an upstream sync starts enabled, so each sync's card lists any new file under `.github/workflows/`.
+**Switching on.**
+Turning Actions on enables every workflow at once, including scheduled ones (`app-store-watch.yml` every 4 hours, `test-times.yml` and `waiting-on-author.yml` daily, `android-cache.yml` weekly).
+Disable each Later and Never workflow by name first (`gh workflow disable <file>`), which edits no file.
+A workflow file that arrives with an upstream sync starts enabled, so each sync's card lists any new file under `.github/workflows/`.
 
 #### Pointing them at your own machines
 
-Repository variables move `ci.yml` and the Linux journeys without file edits. Several other jobs ignore them.
+Repository variables move `ci.yml` and the Linux journeys without file edits.
+Several other jobs ignore them.
 
 | Job | Where it runs | What moves it |
 | --- | --- | --- |
@@ -64,8 +76,10 @@ Repository variables move `ci.yml` and the Linux journeys without file edits. Se
 
 - A job whose label no runner serves waits in GitHub's queue; it never falls back to GitHub's machines.
 - On path A, a task branch with an open pull request runs `ci.yml` twice per push, once for the push and once for the pull request, so the Linux runner takes about twice the jobs.
-- Kun's Linux jobs assume a fresh machine per job: they install packages with `sudo`, install Chromium's sandbox helper as root, and wipe the workspace. Run each self-hosted Linux runner as a throwaway container or virtual machine per job, never on the work computer's own system.
-- A few small jobs always use GitHub's hosted Ubuntu. Self-hosted runners are free on private repositories; GitHub postponed its planned charge for them.
+- Kun's Linux jobs assume a fresh machine per job: they install packages with `sudo`, install Chromium's sandbox helper as root, and wipe the workspace.
+  Run each self-hosted Linux runner as a throwaway container or virtual machine per job, never on the work computer's own system.
+- A few small jobs always use GitHub's hosted Ubuntu.
+  Self-hosted runners are free on private repositories; GitHub postponed its planned charge for them.
 
 **Decided (SCR-130):** Linux runner TFB-PS5_Linux now, Oracle server later once it runs Ubuntu 24.04; Mac Mini and gaming desktop once Mac and Windows checks are switched on.
 
@@ -98,12 +112,19 @@ Status: **Decided**, except the Oracle server's operating system · Last updated
 
 ### Facts this layout relies on (checked in the code)
 
-- One computer runs the real first mate. Every other device is a view of it or runs work for it. Anything done on a view happens on the home.
-- A Windows PC can run work for a Mac home. A PC that joined earlier only as a view must **join again with a new link** to run work.
-- Infinitary runs on Linux x64 and ARM64. A Linux work computer needs no screen; it draws on its own virtual display (Xvfb), which the Linux package installs.
+- One computer runs the real first mate.
+  Every other device is a view of it or runs work for it.
+  Anything done on a view happens on the home.
+- A Windows PC can run work for a Mac home.
+  A PC that joined earlier only as a view must **join again with a new link** to run work.
+- Infinitary runs on Linux x64 and ARM64.
+  A Linux work computer needs no screen; it draws on its own virtual display (Xvfb), which the Linux package installs.
 - A Mac or Linux computer can be added by its SSH address from Devices.
-- On Ubuntu 24.04 or 26.04 the app installs as a proper package. On other Linux systems it falls back to an AppImage, which refuses to run (`sandbox-off`) where the system blocks its security sandbox. This is the likely reason the earlier install on the Oracle server failed.
-- The home only listens on private addresses. A cloud server cannot reach the Mac at home without Tailscale.
+- On Ubuntu 24.04 or 26.04 the app installs as a proper package.
+  On other Linux systems it falls back to an AppImage, which refuses to run (`sandbox-off`) where the system blocks its security sandbox.
+  This is the likely reason the earlier install on the Oracle server failed.
+- The home only listens on private addresses.
+  A cloud server cannot reach the Mac at home without Tailscale.
 
 ### Oracle server
 
@@ -113,7 +134,9 @@ Status: **Decided**, except the Oracle server's operating system · Last updated
 
 Before changing anything:
 
-- [ ] Check the account's current Always Free limits page. One source says Oracle's allowance for new Ampere A1 instances is now 2 OCPUs and 12 GB, half of older guides. A new instance might not get 24 GB free.
+- [ ] Check the account's current Always Free limits page.
+  One source says Oracle's allowance for new Ampere A1 instances is now 2 OCPUs and 12 GB, half of older guides.
+  A new instance might not get 24 GB free.
 - [ ] Prefer reinstalling the boot volume on the existing instance over creating a new one, to keep its current size.
 - [ ] Then install the Infinitary ARM64 package, turn on Tailscale on the server and on the Mac, and add the server from Devices.
 
@@ -133,27 +156,36 @@ Status: **Decided for the private phase**; revisit before any release · Last up
 
 ### Mac signing
 
-**Decided:** use the captain's existing Apple Developer account to sign and notarize Encephalon's Mac builds, so it installs without warnings and can update itself. The same account will cover the iPhone app later.
+**Decided:** use the captain's existing Apple Developer account to sign and notarize Encephalon's Mac builds, so it installs without warnings and can update itself.
+The same account will cover the iPhone app later.
 
 Setup:
 
 - [ ] Create a **Developer ID Application** certificate in the Apple Developer account and install it on the Mac Mini.
 - [ ] Set Encephalon's own bundle ID, `com.tfbizzle.encephalon` (decided, 11 A1; see 03).
-- [ ] Replace Kun's team in `packaging/release-identity.json` (`teamId`, `acceptedTeamIds`, `signer`, `bundleId`) with the captain's. The in-app updater only accepts updates signed by the teams listed there.
+- [ ] Replace Kun's team in `packaging/release-identity.json` (`teamId`, `acceptedTeamIds`, `signer`, `bundleId`) with the captain's.
+  The in-app updater only accepts updates signed by the teams listed there.
 - [ ] Set up notarization credentials (an app-specific password or App Store Connect API key) on the Mac Mini, kept out of the repository.
-- [ ] For local development, Kun's local signing setup (`docs/local-code-signing.md`) covers `pnpm dev` and `pnpm package:mac`. Keychain access needs the captain's consent on a card before a worker uses it.
+- [ ] For local development, Kun's local signing setup (`docs/local-code-signing.md`) covers `pnpm dev` and `pnpm package:mac`.
+  Keychain access needs the captain's consent on a card before a worker uses it.
 
 ### Windows signing
 
-**Decided:** unsigned while private. Kun's Windows installer is not signed either, so Windows shows two warnings on install; click through them on the captain's own PCs. Buy a Windows code-signing certificate before any release.
+**Decided:** unsigned while private.
+Kun's Windows installer is not signed either, so Windows shows two warnings on install; click through them on the captain's own PCs.
+Buy a Windows code-signing certificate before any release.
 
 ### Update feed
 
-**Decided:** no automatic update feed while private. The Mac Mini builds and signs each version, and it is installed by hand on the captain's machines. Set up Encephalon's own feed before any release.
+**Decided:** no automatic update feed while private.
+The Mac Mini builds and signs each version, and it is installed by hand on the captain's machines.
+Set up Encephalon's own feed before any release.
 
 Still required now: `packaging/release-source.json` must not point at Kun's feed, or Kun's updater could replace Encephalon with Infinitary (see 11, B1).
 
-Background: where Encephalon's installed copies get new versions from. Today `packaging/release-source.json` points at Kun's repository and `downloads.getinfinitary.com`. It must point at Encephalon's own feed before any installed copy checks for updates, or Kun's updater could replace Encephalon with Infinitary.
+Background: where Encephalon's installed copies get new versions from.
+Today `packaging/release-source.json` points at Kun's repository and `downloads.getinfinitary.com`.
+It must point at Encephalon's own feed before any installed copy checks for updates, or Kun's updater could replace Encephalon with Infinitary.
 
 Questions for later, before a release:
 
