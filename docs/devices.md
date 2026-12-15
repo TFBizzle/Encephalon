@@ -393,7 +393,7 @@ Ubuntu 24.04 and 26.04 added by address run from Infinitary's Ubuntu package, no
 The owner turns on that computer's SSH server, then types the address and, when the package is missing or another version, that account's password once.
 The look also reads whether the account may install software (`sudo -n true`) and the installed `infinitary` version.
 An account that may not is refused as `cannot-install`, unless the package already matches this computer's version, in which case no password is asked.
-This computer gets the deb for its own version from the tap, checks it, and sends it to root there in one session that also installs it (`RemoteLoginUbuntu`, `src/core/devices/remoteLoginUbuntu.ts`; `STAGE_AS_ROOT`).
+This computer gets the deb for its own version from this build's release source, checks it, and sends it to root there in one session that also installs it (`RemoteLoginUbuntu`, `src/core/devices/remoteLoginUbuntu.ts`; `STAGE_AS_ROOT`).
 That session gives sudo the password first, when one is needed, and sends the deb only once sudo let root's step run and the computer still needs it, so no byte of it is ever read as a password; sudo asking again, known by the app's own prompt in any language, ends the session with nothing sent.
 The send and the install each have the time limit.
 Root receives the deb into a directory of its own under `/tmp`, checks it against the SHA-256, and installs it only when this computer says the install is still needed; the account's own files, its cache included, are never read, written or deleted.
@@ -410,7 +410,7 @@ The work then joins from `/opt/encephalon/encephalon` as `work join --from-home 
 Match asks for the password again and installs the new package the same way.
 Removing the computer leaves the package installed.
 Any other Linux system keeps the AppImage way above.
-Only a home that reads the tap installs the package; one that reads none (below, "Infinitary for another system"), such as a development run or the journeys on a Linux runner, sets up Ubuntu 24.04 and 26.04 the AppImage way too.
+Only a home that reads a release source installs the package; one that reads none (below, "Infinitary for another system"), such as a development run or the journeys on a Linux runner, sets up Ubuntu 24.04 and 26.04 the AppImage way too.
 
 ### Adding, step by step
 
@@ -456,15 +456,15 @@ After either transfer, the row says "Starting Infinitary on Mac mini…" while t
 ### Infinitary for another system
 
 A computer gets this app's own copy when it runs the same system and chip: a Mac home sends its universal bundle to any Mac, as it always has, and a Linux home that runs from an AppImage sends that file to Linux on its own chip (`FarBuilds`, `src/core/devices/farBuilds.ts`).
-Any other computer gets the copy of Infinitary published for its system at this computer's own version, from that version's release on the public tap (`PublishedBuilds`, `src/core/devices/publishedBuilds.ts`; `docs/alpha.md`, "Builds by system and chip"): a Mac the universal zip, Linux on x64 or ARM64 the AppImage, and Ubuntu 24.04 and 26.04 the deb (above, "The Ubuntu package").
-Its SHA-256 is the one the tap's builds file names for this version, written after the release fetched every file back; a version the file no longer names, once a newer one is published, is checked against the `.sha256` its release publishes beside the file.
+Any other computer gets the copy of Infinitary published for its system at this computer's own version, from that version's release at this build's own release source, never another app's tap (`PublishedBuilds`, `src/core/devices/publishedBuilds.ts`; `docs/alpha.md`, "Builds by system and chip"): a Mac the universal zip, Linux on x64 or ARM64 the AppImage, and Ubuntu 24.04 and 26.04 the deb (above, "The Ubuntu package").
+Its SHA-256 is the one the release source's builds file names for this version, written after the release fetched every file back; a version the file no longer names, once a newer one is published, is checked against the `.sha256` its release publishes beside the file.
 The feed says "Getting Infinitary for Studio's system from its published release, and checking it." while it is got, and the row still reads "Preparing Infinitary for Studio…".
-Bytes that do not match are refused as `build-unverified` and kept nowhere; a tap that cannot be reached, or a version with no such build, is `no-build`.
-Matching bytes are kept in `devices/builds/<version>/<system>-<chip>/`, checked again against the published checksum each time they are sent, used as they are when the tap cannot be reached, and deleted once another version's are kept.
+Bytes that do not match are refused as `build-unverified` and kept nowhere; a release source that cannot be reached, a source with no update feed, or a version with no such build, is `no-build`.
+Matching bytes are kept in `devices/builds/<version>/<system>-<chip>/`, checked again against the published checksum each time they are sent, used as they are when the release source cannot be reached, and deleted once another version's are kept.
 The other computer checks the copy against the same SHA-256 when it arrives (`sha256sum`, or a Mac's `shasum`), so a copy cut short is never kept.
 The same build answers a computer that names its system where it gets Infinitary (above, "Getting Infinitary from this Mac"): the command run on a Linux computer, and a computer updated over the connection, which this computer gets and checks before it asks the update order, so its copy starts at once.
 
-Only an installed release reads the tap.
+Only an installed release reads a release source, and a source with no update feed, as this fork's `.invalid` host is, answers `no-build`: that fork cannot send a build to a computer of another system or chip, which gets the app installed by hand.
 A development run, or an installed build that is no release, reads none, so it adds a computer of another system only by a link pasted at that computer's first launch (`docs/view.md`, "Joining"); a test stands in its own tap with `INFINITARY_PUBLISHED_TAP`, a folder laid out as the tap's releases (`standInTapFetch`), which a packaged app never reads.
 
 ### Another first mate's Mac
