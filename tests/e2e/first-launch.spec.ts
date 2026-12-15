@@ -8,7 +8,7 @@ import {
   STAGE_GREETING_SUB,
   STAGE_GREETING_TITLE,
 } from "@shared/stageGreeting";
-import { WELCOME_FIRSTMATE_STARTER, WELCOME_TITLE } from "@shared/welcome";
+import { WELCOME_TITLE } from "@shared/welcome";
 import { GATE_HOME_TITLE, gateIntro } from "../../src/renderer/src/app/firstRunGateWords";
 import { scratchDir } from "../helpers/scratchDirs";
 import { expectClaudeConnected } from "./claudeAccount";
@@ -336,22 +336,9 @@ test("the stage greeting's starters draft by keys, and folder and firstmate star
     expect((await page.evaluate(() => window.infinitary.app.firstRun())).firstTurnAt).toBeNull();
   });
 
-  await test.step("the kunchenguid/firstmate starter opens the folder picker and drafts the migration ask", async () => {
-    const firstmateButton = greeting.locator('[data-stage-starter="firstmate"]');
-    await expect(firstmateButton).toHaveText(WELCOME_FIRSTMATE_STARTER.label);
-    await prompt.fill("");
-    await standInPicker(null);
-    await pressKey(firstmateButton, "Enter");
-    await expect(prompt).toHaveValue("");
-
-    const folder = scratchDir("infinitary-greeting-firstmate-");
-    await standInPicker(folder);
-    await pressKey(firstmateButton, "Enter");
-    await expect(prompt).toBeFocused();
-    await expect(prompt).toHaveValue(
-      `Move my projects over from the kunchenguid/firstmate folder at ${folder}`,
-    );
-    await expect(greeting).toBeVisible();
+  await test.step("the kunchenguid/firstmate starter is not offered", async () => {
+    await expect(greeting.locator('[data-stage-starter="firstmate"]')).toHaveCount(0);
+    await expect(greeting.locator("[data-stage-greeting-firstmate]")).toHaveCount(0);
   });
 });
 

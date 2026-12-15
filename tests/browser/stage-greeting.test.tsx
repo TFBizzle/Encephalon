@@ -5,7 +5,6 @@ import {
   STAGE_GREETING_SUB,
   STAGE_GREETING_TITLE,
 } from "@shared/stageGreeting";
-import { WELCOME_FIRSTMATE_STARTER } from "@shared/welcome";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
@@ -82,12 +81,9 @@ test("stage greeting renders, drafts outcome and migration starters, fits smalle
     ...greeting.querySelectorAll("[data-stage-greeting-starters] [data-stage-starter]"),
   ].map((el) => el.textContent);
   expect(starterLabels).toEqual(STAGE_GREETING_STARTERS.map((s) => s.label));
-  expect(greeting.querySelector("[data-stage-greeting-firstmate]")?.textContent).toContain(
-    WELCOME_FIRSTMATE_STARTER.lead,
-  );
-  expect(greeting.querySelector('[data-stage-starter="firstmate"]')?.textContent).toBe(
-    WELCOME_FIRSTMATE_STARTER.label,
-  );
+  // Encephalon turns the move from kunchenguid/firstmate off (OFFER_MOVE_FROM_FIRSTMATE).
+  expect(greeting.querySelector("[data-stage-greeting-firstmate]")).toBeNull();
+  expect(greeting.querySelector('[data-stage-starter="firstmate"]')).toBeNull();
 
   // Smallest window fit: greeting stays clear of the prompt dock and shows all controls without clipping.
   await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
@@ -119,13 +115,6 @@ test("stage greeting renders, drafts outcome and migration starters, fits smalle
   await userEvent.click(greeting.querySelector('[data-stage-starter="folder"]') as HTMLElement);
   expect(input.value).toBe("In my-app, ");
 
-  // Move my projects over opens picker and drafts migration ask with path.
-  chosenFolder = "/tmp/old-firstmate";
-  await userEvent.click(greeting.querySelector('[data-stage-starter="firstmate"]') as HTMLElement);
-  await expect
-    .poll(() => input.value)
-    .toBe("Move my projects over from the kunchenguid/firstmate folder at /tmp/old-firstmate");
-
   // Picker refusal shows its error while keeping the greeting visible and leaving the box unchanged.
   await userEvent.clear(messageBoxLocator());
   chosenFolder = "/tmp/unreadable";
@@ -139,7 +128,7 @@ test("stage greeting renders, drafts outcome and migration starters, fits smalle
   expect(bridge.requests("inf:converse")).toHaveLength(0);
   refuseSetup = null;
 
-  // On a view of another computer, folder and firstmate starters draft words alone without opening the picker.
+  // On a view of another computer, the folder starter drafts words alone without opening the picker.
   pickerCalls = 0;
   bridge.push("inf:devices:this-mac", {
     role: "view",
@@ -154,16 +143,12 @@ test("stage greeting renders, drafts outcome and migration starters, fits smalle
   await userEvent.click(greeting.querySelector('[data-stage-starter="folder"]') as HTMLElement);
   await expect.poll(() => input.value).toBe("Work in the folder ");
   expect(pickerCalls).toBe(0);
-  await userEvent.click(greeting.querySelector('[data-stage-starter="firstmate"]') as HTMLElement);
-  await expect.poll(() => input.value).toBe(WELCOME_FIRSTMATE_STARTER.words);
-  expect(pickerCalls).toBe(0);
   expect(bridge.requests("inf:converse")).toHaveLength(0);
 
   // While the message box is held (mainMessageRefusal), starter presses do nothing.
   await userEvent.clear(messageBoxLocator());
   useShellStore.setState({ recording: true });
   await userEvent.click(greeting.querySelector('[data-stage-starter="build"]') as HTMLElement);
-  await userEvent.click(greeting.querySelector('[data-stage-starter="firstmate"]') as HTMLElement);
   expect(input.value).toBe("");
   expect(bridge.requests("inf:converse")).toHaveLength(0);
   useShellStore.setState({ recording: false });
