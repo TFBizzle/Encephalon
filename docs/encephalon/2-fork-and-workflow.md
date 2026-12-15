@@ -1,0 +1,241 @@
+# Encephalon planning · Fork setup, update factory and ways of working
+
+Part of the Encephalon planning docs (4 files, in `docs/encephalon/`). Start with 1-overview.md.
+
+Sections are numbered §01 to §12; a reference such as "see 03" or "(11, A)" means that section. §01 in 1-overview.md; §02 in 1-overview.md; §03 in 2-fork-and-workflow.md; §04 in 2-fork-and-workflow.md; §05 in 3-infrastructure.md; §06 in 3-infrastructure.md; §07 in 3-infrastructure.md; §08 in 4-conversion-and-interface.md; §09 in 4-conversion-and-interface.md; §10 in 1-overview.md; §11 in 4-conversion-and-interface.md; §12 in 2-fork-and-workflow.md.
+
+## §03 · Fork setup
+
+Status: **Decided**; the identity rename itself is detailed in 11 · Last updated: 2026-12-09
+
+### Repository
+
+- **Decided:** a private repository named `Encephalon` (`TFBizzle/Encephalon`) on the captain's GitHub account, created 2026-12-09.
+- It is a private copy, not a GitHub fork, because a GitHub fork of a public repository must stay public.
+- Kun's repository is added as a second remote named `upstream`, for pulling only.
+
+#### Setup steps
+
+1. Done: `TFBizzle/Encephalon` exists, private and empty.
+2. **Before pushing anything**, turn GitHub Actions off for the new repository (Settings → Actions → Disable actions). Kun's 42 workflows (45 on his main) would otherwise run on the captain's account (see 05).
+3. Copy the full history:
+   ```sh
+   git init --bare kun.git
+   infinitary-load-axi run --processors 2 --memory-mib 2048 -- \
+     git -C kun.git fetch https://github.com/infinitary-labs/infinitary-apps.git \
+     'refs/heads/main:refs/heads/main' 'refs/tags/*:refs/tags/*'
+   git -C kun.git rev-parse 'v0.8.16^{commit}'
+   #   must print c9229d1e0a6e202b149d770233681644d402ceb4
+   infinitary-load-axi run --processors 2 --memory-mib 2048 -- \
+     git -C kun.git push https://github.com/TFBizzle/Encephalon.git \
+     'c9229d1e0a6e202b149d770233681644d402ceb4:refs/heads/main' 'refs/tags/*:refs/tags/*'
+   rm -rf kun.git
+   ```
+4. In Infinitary's own project folder, add upstream and block pushing to it:
+   ```sh
+   git remote add -t main --tags upstream https://github.com/infinitary-labs/infinitary-apps.git
+   git remote set-url --push upstream DISABLED
+   git fetch upstream --tags
+   ```
+5. Keep Kun's `LICENSE` and `NOTICE`; add Encephalon's copyright line (see 02).
+6. Add these docs under `docs/encephalon/`. Run `node scripts/reflow-docs.ts --write` first; leave out `repo-files/`.
+
+Step 4 gives Infinitary's own project folder the `upstream` remote. If it is ever missing, the sync rule adds it again, read-only (04).
+
+### Branches
+
+Corrected 2026-12-09: an earlier plan had a fixed `upstream-sync` branch; it would be refused by batching.
+
+| Branch | Purpose |
+| --- | --- |
+| `main` | The product: Kun's code plus Encephalon's changes |
+| task branches | Every change, including each upstream sync, on the task's own branch created by Infinitary. Under Kun's batched workflow (12) only a task's own branch can join a batch, so there is no fixed sync branch |
+
+### Rules adopted from Kun
+
+**Decided:** keep his `AGENTS.md`, `docs/`, `primitives/README.md`, checks, test rules and delivery workflow unchanged. Workers on Encephalon follow them exactly as they would on Infinitary. The exceptions are only the items below that point at Kun's own accounts.
+
+### Identity rename
+
+The build must have its own name, app ID and data folder before it is first run on a Mac that also has Infinitary, or the two will share saved data.
+
+#### Known locations
+
+| What | Where | Change to |
+| --- | --- | --- |
+| Identity table (bundle ID, app names) | `src/shared/codeNames.ts`, the values of `APP_IDENTITIES.inf` only | Encephalon values (see warning); bundle ID `com.tfbizzle.encephalon` (11, A1). `OWN_IDENTITY`, `OWN_SPELLING`, `SPELLINGS`, `LONG_SPELLING` and the `fm` entry stay as they are. |
+| Data folder names | `src/shared/userDataFolders.ts` (`RELEASE_USER_DATA_FOLDER`, `DEV_USER_DATA_FOLDER`) | `encephalon`, `encephalon-dev` |
+| Packaged app ID and product name | `electron-builder.yml` (and `electron-builder.dev.yml`, `.linux.yml`, `.win.yml`)<br>`package.json` `name` (`infinitary` → `encephalon`). Electron takes the app's name from it. That name sets Chromium's Keychain item, the Windows install folder and the updater cache.<br>`electron-builder.yml` `mac.identity`, which `tests/release-contract.test.ts` ties to `release-identity.json`'s `signer` and `teamId`. | `com.<captain>.encephalon`, Encephalon |
+| Signing identity the updater trusts | `packaging/release-identity.json` (`teamId`, `acceptedTeamIds`, `signer`, `bundleId`) | The captain's Apple team (see 07) |
+| Update feed | `packaging/release-source.json` (`repository`, `downloadBase`, `releasePage`) | Encephalon's private repo now; no update feed while private (07, 11 B1) |
+| Background service labels | Derived from the bundle ID (`com.getinfinitary.infinitary.work`, `.run`, `.fseventsd-restart`) | Follow the bundle ID |
+| Secrets item names | `src/main/host/nativeSecrets.ts` (`SECRETS_CUSTODY_NAMES`, `SECRET_APPROVER_NAMES`, `SECRET_STANDBY_NAMES`), `src/main/host/linuxSecretCustody.ts` (`LABEL`) | Encephalon Secrets, Encephalon Secret Approvals, Encephalon Standby Secrets, each with its (development) twin. |
+| Kun's hosted services | `push.getinfinitary.com`, `diagnostics.getinfinitary.com`, `docs.getinfinitary.com`, usage stats host | Point at Encephalon's own or switch off |
+| iPhone app bundle IDs | `com.getinfinitary.app.*` in `ios/` | Encephalon's own (later) |
+| User-facing word "Infinitary" | The message catalog in `src/shared/i18n/messages/` (12 languages on main; 11 on stable v0.8.16, where Russian is not yet in) | Encephalon |
+
+#### Warning: do not add a new spelling
+
+The identity table supports several "spellings" because Infinitary was once renamed from Firstmate 3000. An app automatically **moves an older spelling's data folder into its own** on first run (`src/core/folderMove/`). Adding an Encephalon spelling after Infinitary's would move the captain's real Infinitary data into Encephalon. Change the existing `inf` entry's values instead.
+
+#### Open task
+
+- [ ] A worker maps every place the identity is set (start from `docs/infinitary-rename.md`, which records the last rename), confirms the approach above, and proposes the exact change on a card before anything is renamed.
+- [ ] Until the rename lands, run Encephalon from source only with `INFINITARY_USER_DATA_DIR` set to an empty folder, so it never opens the real Infinitary data.
+
+### Done when
+
+- [ ] Private repo exists with full history and upstream tags
+- [ ] Actions disabled before first push
+- [ ] Push to upstream blocked
+- [ ] Identity renamed and verified on a Mac that also has Infinitary installed
+- [ ] These docs committed under `docs/encephalon/`
+
+
+## §04 · Update factory
+
+Status: **Decided** · Last updated: 2026-12-09
+
+The update factory keeps Encephalon current with Kun's Infinitary without the captain doing the merging.
+
+### Decisions
+
+| Question | Decision |
+| --- | --- |
+| What counts as an update | Kun's **stable releases only**. Not alphas (`vX.Y.Z-alpha.N`), not his `main` branch. |
+| What gets merged | The exact code of the release tag (`vX.Y.Z`), so Encephalon always knows which Kun version it is built on. |
+| How often | A **daily rule committed in the repo** (`.infinitary/rules/`), not a rule set up only in the app. |
+| Clean merge, all checks pass | Lands in `main` with no click, as a merge commit. Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, while "Ask before merging" stays on for the project (12) |
+| Conflict | The worker resolves it itself, runs the checks, then brings a card showing what clashed, how it combined both sides and the check results. Lands only on the captain's yes. |
+| Checks fail after a clean merge | Card to the captain. Nothing lands. |
+
+### Warning: merge path
+
+Each sync must reach `main` as a **real merge commit** that keeps Kun's release commits in `main`'s history. Kun's batched workflow rewrites changes as single commits and would break this. See 12, "Blocker found in verification", before switching the rule on.
+
+**Decided (2026-12-09):** merge path A, one pull request per change with merge commits only (12).
+
+### How it works
+
+1. Once a day the repo rule wakes the first mate.
+2. A worker fetches upstream tags and finds the newest stable release not yet merged.
+3. If there is none, it stops and reports nothing.
+4. It merges that tag on the task's own branch, created from `main` by Infinitary as for any task. No fixed sync branch: each sync is its own task with its own pull request (merge path A, 12).
+5. It runs the project's checks (`pnpm check:changed`, per Kun's `AGENTS.md`).
+6. Clean and green: it is merged into `main` by a merge commit, through its own pull request (merge path A, 12). Otherwise it raises a card, as in the table above.
+7. If several stable releases have come out since the last merge, it merges them one at a time, oldest first.
+
+### Conflict rules for the worker
+
+- Kun's logic wins: keep his behavior, data flow and core changes.
+- Encephalon's visuals win: keep Encephalon's look, layout and components.
+- When Kun changes an original component that Encephalon replaced (kept unused, see 08), copy any new or changed calls to the core into Encephalon's replacement, and say so on the card.
+- Never weaken or delete a test to make a merge pass.
+
+### Permissions to set in the app
+
+Files in `.infinitary/` can declare a rule but never grant permissions. In Infinitary's Settings → Projects → Encephalon:
+
+- [ ] **Ask before merging**: leave it on ("Asks first"). This switch covers the whole project, including the captain's own changes. **Decided (12):** each daily sync task merges on its own through its own Merging setting, which overrides the project's.
+- [ ] Turn the rule on in Settings once the change that adds it reaches the default branch; it arrives turned off, as a draft. A later edit to its files applies on its own only through a merge the captain clicks; otherwise Settings shows Apply.
+
+### Facts this design relies on (checked in the code)
+
+- Repo rules support only time schedules (`every`, `daily`, `weekly`, `once`), not event triggers. Minimum interval is 15 minutes.
+- Rules are read from the default branch only and run only once approved.
+- A daily rule without a time zone runs in the home computer's time zone.
+- The app can also listen for "A release is published" in another person's repository, but only as an in-app rule. Not used, by decision.
+
+### Draft rule
+
+See `repo-files/.infinitary/rules/upstream-sync.json` and `.md`. Commit them to `.infinitary/rules/` once the captain approves committing the sync rule.
+
+
+## §12 · Ways of working
+
+Status: **Decided** · Last updated: 2026-12-09
+
+**Decided:** Encephalon is developed exactly the way Kun develops Infinitary. Only the visuals and UI differ from his project. Wherever this section and Kun's docs could disagree, Kun's docs win, except for the items that point at his accounts (11).
+
+### The tool used to build Encephalon
+
+**Decided:** build Encephalon with the **official Infinitary app** installed on the Mac Mini, at least at first. Encephalon is a project inside it like any other.
+
+- Official Infinitary on the Mac Mini is the home. The work computers (06) join that home.
+- The daily sync rule (04) lives in Encephalon's repo and runs in the official app.
+- When testing Encephalon from source before the identity rename (11, A), always set `INFINITARY_USER_DATA_DIR` to an empty folder. By default a source run opens the same saved data as the installed app.
+- **Later:** once Encephalon is renamed and stable, it can become the home and build itself.
+
+### How changes merge: one pull request per change
+
+**Decided (2026-12-09): Option A**, one pull request per change with merge commits only (see the blocker below). Every change, each daily Kun sync included, merges as its own pull request with a merge commit.
+
+Settings to set:
+
+- [ ] GitHub, `TFBizzle/Encephalon` → Settings → General → Pull Requests: keep "Allow merge commits", turn off "Allow squash merging" and "Allow rebase merging". Add no branch rule that requires linear history.
+- [ ] Infinitary, Settings → Projects → Encephalon → Where changes go: pull requests (not batched).
+- [ ] Keep **Require pull request checks** on, so merges wait for the checks GitHub runs (05).
+
+**Chosen earlier, then replaced by Option A:** Kun's batched pull requests, as his own repository does (`AGENTS.md` rule 7, `docs/forge.md` "Batches of your own", `docs/testing.md` "The swept batch").
+
+How batches work:
+
+1. A change is a task's pushed branch with no pull request of its own. Each push runs that branch's checks.
+2. The merge card's click (or the standing permission) puts the change in line.
+3. The home combines the line into one batch pull request, one commit per change, and merges it once its checks pass.
+
+### Blocker found in verification: batches break upstream syncs
+
+**Decided earlier:** batched pull requests, Kun's way. **Found 2026-12-09:** this cannot carry the upstream sync safely.
+
+- A batch rewrites every change as **one new single-parent commit** on top of `main` (`docs/forge.md`: the combine "writes one commit per change on top" with `merge-tree` and `commit-tree`).
+- An upstream sync is a merge of Kun's release tag. Rewritten as a plain commit, `main` no longer contains Kun's commits, so Git cannot tell which release is already merged.
+- Every later sync would then re-merge against an old base and conflict on every line Kun changed again. The conflicts grow with each release.
+- Kun never meets this because his repository has no upstream.
+
+**Decided (2026-12-09): Option A.**
+
+| Option | How | Trade-off |
+| --- | --- | --- |
+| **A. One pull request per change, merge commits only** (chosen) | Where changes go: pull requests (not batched). In the private repo's GitHub settings, allow **merge commits only**; the app then merges every change with a merge commit (`docs/forge.md`: it uses squash, then rebase, then merge commit, whichever the repo allows) | Upstream syncs keep their link to Kun's releases. Every change, including the captain's own, merges as its own pull request instead of in batches. Each pull request runs `ci.yml` (it also runs on pull requests); the batch-only checks do not run |
+| **B. Batches for own work, sync outside the batch** | Keep batches; the daily sync merges each release into `main` with a real merge commit by another path (for example a scheduled GitHub workflow on the Oracle server, with conflicts sent back to Infinitary as a task) | Keeps Kun's batching for own work, but the sync leaves Infinitary's normal merge path and needs extra setup |
+
+Do not turn on Batched pull requests for Encephalon.
+
+### Merging on its own
+
+**Decided (2026-12-09):** "Ask before merging" stays on ("Asks first"); each daily Kun sync task merges on its own.
+
+"Ask before merging" is one switch for the whole project, but each Infinitary task has its own Merging setting that overrides the project's. So a clean, green Kun sync lands with no tap, while each of the captain's own changes still brings a merge card, as Kun works.
+
+Set up:
+
+1. Infinitary, Settings → Projects → Encephalon: leave "Ask before merging" on ("Asks first").
+2. Save one standing direction for the project, in the captain's words, for example: "In Encephalon, the daily Kun sync task merges on its own when its merge is clean and checks pass. If the worker resolved a conflict, it asks me first."
+3. The first mate then files each sync task with its own Merging set to merge on its own.
+4. The trial sync (10, first actions, step 6) must show that task's Info tab reading "Merges on its own" beside "This task".
+
+If the first mate does not apply the direction, the sync task asks first; nothing lands without the captain by mistake. One soft spot: a sync with conflicts asks first only because its worker declares it, citing the direction; the host does not enforce it.
+
+### Where tasks live
+
+**Decided:** Infinitary's own task record and task board, Kun's way. Every ask becomes a task holding the captain's words, the plan, reports, cards and choices. No Linear.
+
+### AI accounts
+
+**Decided:** everything runs on the captain's **Claude subscription**, the same account on every machine.
+
+- A Claude subscription works only through Claude Code, and each work computer uses its own sign-ins.
+- [ ] Install Claude Code and sign in to the captain's account on every machine that runs work: Mac Mini, Oracle server, gaming desktop, PS5.
+- The usage allowance is shared, so several machines working at once use it up faster.
+
+### Platforms
+
+**Decided:** Encephalon targets **Mac, Windows and Linux** only. The iPhone and Android apps are **parked**.
+
+- The `ios/` and `android/` folders stay in the repo untouched, so upstream merges stay clean. Some of Kun's checks regenerate files they use; let them.
+- Nothing is built or shipped for phones until this is reopened.
+
+### Rules adopted unchanged
+
+Kun's `AGENTS.md`, `CLAUDE.md`, `docs/`, `primitives/README.md`, checks, testing rules, translation rules and delivery workflow. The design skill is the one rule set that will be replaced, at the design stage (09).
