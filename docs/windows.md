@@ -80,7 +80,7 @@ Adding Windows to that set is a major change to the published contract that brea
 ## Secrets
 
 Secrets work on Windows as on a Mac or Linux computer (`docs/secrets.md`): the installed app on the person's own data folder offers Settings -> Secrets and the crew's `infinitary-secrets-axi`.
-The root and the rules' head live in Windows Credential Manager, for this person on this PC alone, under `Infinitary Secrets/root` and `Infinitary Secrets/authority-head`, which Credential Manager lists under Windows Credentials.
+The root and the rules' head live in Windows Credential Manager, for this person on this PC alone, under `Encephalon Secrets/root` and `Encephalon Secrets/authority-head`, which Credential Manager lists under Windows Credentials.
 Each allow is confirmed with Windows Hello, or with the person's Windows password where Hello is off.
 A crewmate's approved program runs as an `.exe` in place, or as a script whose `#!` line names Git Bash's own `sh` or `bash` or a program on the search path.
 

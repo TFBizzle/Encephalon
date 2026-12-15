@@ -74,23 +74,28 @@ describe("code names in two spellings", () => {
   it("names each app's background work by its bundle id, and its own label first", () => {
     expect(workLabelOf("fm", "release")).toBe("com.kunchenguid.firstmate3000.work");
     expect(workLabelOf("fm", "dev")).toBe("com.kunchenguid.firstmate3000.dev.work");
-    expect(workLabelOf("inf", "release")).toBe("com.getinfinitary.infinitary.work");
-    expect(workLabelOf("inf", "dev")).toBe("com.getinfinitary.infinitary.dev.work");
-    // This build is Infinitary (the rename's step 10): its own label first.
+    expect(workLabelOf("inf", "release")).toBe("com.tfbizzle.encephalon.work");
+    expect(workLabelOf("inf", "dev")).toBe("com.tfbizzle.encephalon.dev.work");
+    // This build is Encephalon (conversion step 1): its own label first.
     expect(workLabels("release")).toEqual([
-      "com.getinfinitary.infinitary.work",
+      "com.tfbizzle.encephalon.work",
       "com.kunchenguid.firstmate3000.work",
     ]);
-    expect(spellingOfMacApp("Infinitary.app", "release")).toBe("inf");
+    expect(spellingOfMacApp("Encephalon.app", "release")).toBe("inf");
     expect(spellingOfMacApp("Firstmate 3000 Dev.app", "dev")).toBe("fm");
-    expect(spellingOfMacApp("Infinitary.app", "dev")).toBeUndefined();
+    expect(spellingOfMacApp("Infinitary.app", "release")).toBeUndefined();
+    expect(spellingOfMacApp("Encephalon.app", "dev")).toBeUndefined();
     expect(spellingOfMacApp("Other.app", "release")).toBeUndefined();
   });
 
-  // The rename's step 10: this build is Infinitary, so it opens Infinitary's
+  // Conversion step 1: this build is Encephalon, so it opens Encephalon's
   // folders, which the folder module also writes out for plain-Node scripts.
   it("opens its own identity's folders", () => {
     expect(OWN_IDENTITY).toBe("inf");
+    expect(USER_DATA_FOLDERS[OWN_IDENTITY]).toEqual({
+      release: "encephalon",
+      dev: "encephalon-dev",
+    });
     expect(USER_DATA_FOLDERS[OWN_IDENTITY]).toEqual({
       release: RELEASE_USER_DATA_FOLDER,
       dev: DEV_USER_DATA_FOLDER,

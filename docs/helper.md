@@ -28,7 +28,7 @@ Its words in Terminal are the design skill's `components/devices/AddAMac`; a per
 
 ## Where it keeps its data
 
-`userData/work/` for the app's flavor - `<appData>/infinitary/work` for the release and for `pnpm dev`, `<appData>/infinitary-dev/work` for the local dev bundle and a run from source whose data or work a test isolated (`runFlavor`, `src/main/userDataDir.ts`) - in the home folder of the macOS user it runs as (`helperPlace`, `src/core/helper/place.ts`).
+`userData/work/` for the app's flavor - `<appData>/encephalon/work` for the release and for `pnpm dev`, `<appData>/encephalon-dev/work` for the local dev bundle and a run from source whose data or work a test isolated (`runFlavor`, `src/main/userDataDir.ts`) - in the home folder of the macOS user it runs as (`helperPlace`, `src/core/helper/place.ts`).
 Nothing else in that folder is opened: not the record, not the single-instance lock, not a sign-in.
 Only a development run reads `INFINITARY_HELPER_DATA_DIR`, which tests use to isolate it.
 `work/` moves with the rest of the data folder when Infinitary moves an older folder in (`docs/saved-data-compatibility.md`, "The one-time move"): the move rewrites `installed.json` and `left.json`, and git's links in `repos/` and `worktrees/`, to name the new folder.

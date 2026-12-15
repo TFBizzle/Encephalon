@@ -19,17 +19,17 @@ describe("where the app keeps its data when it runs work", () => {
       packaged: true,
       flavor: "release",
       spelling: "inf",
-      dataDir: `${APP_DATA}/infinitary/work`,
+      dataDir: `${APP_DATA}/encephalon/work`,
       folderSpelling: "inf",
       move: null,
       retired: false,
     });
     expect(helperPlace({ packaged: true, flavor: "dev", appData: APP_DATA, env: {} }).dataDir).toBe(
-      `${APP_DATA}/infinitary-dev/work`,
+      `${APP_DATA}/encephalon-dev/work`,
     );
     expect(
       helperPlace({ packaged: false, flavor: "dev", appData: APP_DATA, env: {} }).dataDir,
-    ).toBe(`${APP_DATA}/infinitary-dev/work`);
+    ).toBe(`${APP_DATA}/encephalon-dev/work`);
   });
 
   it("lets only a development run take its folder from the environment", () => {
@@ -38,7 +38,7 @@ describe("where the app keeps its data when it runs work", () => {
       "/tmp/run-1",
     );
     expect(helperPlace({ packaged: true, flavor: "release", appData: APP_DATA, env }).dataDir).toBe(
-      `${APP_DATA}/infinitary/work`,
+      `${APP_DATA}/encephalon/work`,
     );
   });
 });
@@ -51,7 +51,7 @@ describe("where the app keeps its data when it runs work", () => {
  */
 describe("where the work is across the Infinitary rename", () => {
   const OLDER = "firstmate-3000";
-  const OWN = "infinitary";
+  const OWN = "encephalon";
 
   function appData(): string {
     return scratchDir("infinitary-place-");

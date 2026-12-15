@@ -62,7 +62,7 @@ PACKAGES="$(cd "${2:-}" && pwd)"
 EVIDENCE="${3:-}"
 WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAME="infinitary-check-$SYSTEM"
-SECRET_POLICY=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
+SECRET_POLICY=/usr/share/polkit-1/actions/app.encephalon.secrets.approve.policy
 
 fail() {
   echo "check-linux-package: FAIL: $1" >&2
@@ -113,18 +113,18 @@ on_screen() {
 # shellcheck disable=SC2016 # the shell in the box expands it
 OLD_PATH='for old in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000; do
   to="$(readlink -f "$old" || true)"
-  [ "$to" = /opt/infinitary/infinitary ] || { echo "$old leads to ${to:-nothing}, not /opt/infinitary/infinitary" >&2; exit 1; }
+  [ "$to" = /opt/encephalon/encephalon ] || { echo "$old leads to ${to:-nothing}, not /opt/encephalon/encephalon" >&2; exit 1; }
 done'
 
-# The menu entry starts the package's launcher, as /usr/bin/infinitary
+# The menu entry starts the package's launcher, as /usr/bin/encephalon
 # does, so a start from the menu turns the sandbox off only where it cannot
 # start (docs/linux-packages.md, "The sandbox"). Only the program is judged:
 # electron-builder writes the empty argument list as a second space before
 # %U.
 # shellcheck disable=SC2016 # the shell in the box expands it
-MENU_ENTRY='exec="$(grep "^Exec=" /usr/share/applications/infinitary.desktop || true)"
+MENU_ENTRY='exec="$(grep "^Exec=" /usr/share/applications/encephalon.desktop || true)"
 case "$exec" in
-  "Exec=/opt/infinitary/resources/launcher/infinitary "*) ;;
+  "Exec=/opt/encephalon/resources/launcher/encephalon "*) ;;
   *) echo "the menu entry has ${exec:-no Exec line}, not the launcher" >&2; exit 1 ;;
 esac'
 
@@ -223,9 +223,9 @@ RUNNING_WORDS="Infinitary is running here with no window, started by a command."
 judge_container_without_sandbox() {
   local out="$1" before_stop
   grep -qx "unshare: none" "$out" || fail "the container with Docker's defaults made a user namespace, so it checks nothing"
-  ! grep -qx "version exit: 133" "$out" || fail "infinitary --version aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
-  grep -qx "version exit: 0" "$out" || fail "infinitary --version did not exit 0"
-  grep -qxF "Infinitary $VERSION" "$out" || fail "infinitary --version did not answer Infinitary $VERSION"
+  ! grep -qx "version exit: 133" "$out" || fail "encephalon --version aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
+  grep -qx "version exit: 0" "$out" || fail "encephalon --version did not exit 0"
+  grep -qxF "Encephalon $VERSION" "$out" || fail "encephalon --version did not answer Encephalon $VERSION"
   before_stop="$(sed '/^Infinitary stopped\.$/q' "$out")"
   ! grep -q "FATAL" <<< "$before_stop" || fail "Chromium aborted in a container with Docker's defaults: $(grep -m1 FATAL <<< "$before_stop")"
   grep -qxF "$SANDBOX_OFF_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not say its sandbox is off"
@@ -238,9 +238,9 @@ container_without_sandbox() {
   docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp/person "$snapshot" bash -c '
     cd /tmp/person
     if unshare -Ur true 2>/dev/null; then echo "unshare: a user namespace"; else echo "unshare: none"; fi
-    stat -c "helper: %a %U" /opt/infinitary/chrome-sandbox
-    timeout 60 infinitary --version > version.log 2>&1; echo "version exit: $?"; cat version.log
-    timeout --foreground --kill-after=30 30 infinitary run > run.log 2>&1; echo "run exit: $?"; cat run.log' | tee "$out" || true
+    stat -c "helper: %a %U" /opt/encephalon/chrome-sandbox
+    timeout 60 encephalon --version > version.log 2>&1; echo "version exit: $?"; cat version.log
+    timeout --foreground --kill-after=30 30 encephalon run > run.log 2>&1; echo "run exit: $?"; cat run.log' | tee "$out" || true
   docker rmi -f "$snapshot" >/dev/null
   judge_container_without_sandbox "$out"
 }
@@ -249,11 +249,11 @@ case "$SYSTEM" in
   ubuntu-host)
     deb_recommends_store
     "$WORKSPACE/scripts/apt-install.sh" "$DEB"
-    [[ -f /etc/apparmor.d/infinitary ]] || fail "the package loaded no AppArmor profile"
+    [[ -f /etc/apparmor.d/encephalon ]] || fail "the package loaded no AppArmor profile"
     bash -euo pipefail -c "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     bash -euo pipefail -c "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     cat /etc/os-release > "$EVIDENCE/os-release.txt"
-    INFINITARY_INSTALLED_APP=/usr/bin/infinitary INFINITARY_INSTALLED_VERSION="$VERSION" \
+    INFINITARY_INSTALLED_APP=/usr/bin/encephalon INFINITARY_INSTALLED_VERSION="$VERSION" \
       INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" INFINITARY_INSTALLED_SECRET_POLICY="$SECRET_POLICY" \
       CI=1 "${JOURNEY[@]}"
     ;;
@@ -280,7 +280,7 @@ case "$SYSTEM" in
     judge_store_case keepassxc-minimal keepassxc-minimal gnome-keyring "$minimal_may_be_missing"
     container_without_sandbox
     in_box "command -v git"
-    journey_in_box /usr/bin/infinitary
+    journey_in_box /usr/bin/encephalon
     ;;
   fedora)
     start_box
@@ -298,7 +298,7 @@ case "$SYSTEM" in
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
-    journey_in_box /usr/bin/infinitary
+    journey_in_box /usr/bin/encephalon
     ;;
   opensuse)
     start_box
@@ -309,11 +309,11 @@ case "$SYSTEM" in
     # from a local file unless told.
     in_box "zypper --non-interactive --gpg-auto-import-keys refresh"
     in_box "zypper --non-interactive install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
-    in_box "rpm -q infinitary" | tee "$EVIDENCE/rpm-installed.txt"
+    in_box "rpm -q encephalon" | tee "$EVIDENCE/rpm-installed.txt"
     in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
-    journey_in_box /usr/bin/infinitary
+    journey_in_box /usr/bin/encephalon
     ;;
   arch)
     start_box
@@ -323,7 +323,7 @@ case "$SYSTEM" in
     in_box "cd /tmp/build && su builder -c 'makepkg --cleanbuild --nodeps'"
     in_box "pacman -U --noconfirm /tmp/build/*.pkg.tar.*"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
-    in_box "pacman -Qi \$(pacman -Qq | grep '^infinitary')" | tee "$EVIDENCE/pacman.txt"
+    in_box "pacman -Qi \$(pacman -Qq | grep '^encephalon')" | tee "$EVIDENCE/pacman.txt"
     # Each optional dependency's name, in order, from the field and its
     # continuation lines.
     awk '/^Optional Deps/ {on = 1; sub(/^[^:]*: */, "")} on && /^[A-Z]/ && !/^Optional Deps/ {on = 0} on {sub(/^ +/, ""); sub(/:.*/, ""); print}' \
@@ -331,7 +331,7 @@ case "$SYSTEM" in
     [[ "$(grep -xE 'gnome-keyring|kwallet|keepassxc' "$EVIDENCE/arch-optional.txt" | xargs)" == "gnome-keyring kwallet keepassxc" ]] \
       || fail "the Arch package's optional dependencies are '$(xargs < "$EVIDENCE/arch-optional.txt")', not gnome-keyring, kwallet and keepassxc in that order"
     in_box "command -v git"
-    journey_in_box /usr/bin/infinitary
+    journey_in_box /usr/bin/encephalon
     ;;
   appimage)
     start_box
@@ -341,10 +341,10 @@ case "$SYSTEM" in
     # libraries do, so nothing here downloads from the runner's own mirrors.
     in_box "dnf install -y --setopt=install_weak_deps=False xdotool ImageMagick"
     in_box "! command -v git" || fail "the container already has git"
-    in_box "cp '$APPIMAGE' /tmp/person/infinitary.AppImage && chmod 0755 /tmp/person/infinitary.AppImage && chown $(id -u) /tmp/person/infinitary.AppImage"
+    in_box "cp '$APPIMAGE' /tmp/person/encephalon.AppImage && chmod 0755 /tmp/person/encephalon.AppImage && chown $(id -u) /tmp/person/encephalon.AppImage"
     # A container has no FUSE: the AppImage's own runtime unpacks and runs it.
     docker exec -d -u "$(id -u):$(id -g)" -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e APPIMAGE_EXTRACT_AND_RUN=1 \
-      "$NAME" bash -c '/tmp/person/infinitary.AppImage > /tmp/person/no-git.log 2>&1; echo $? > /tmp/person/no-git.exit'
+      "$NAME" bash -c '/tmp/person/encephalon.AppImage > /tmp/person/no-git.log 2>&1; echo $? > /tmp/person/no-git.exit'
     # Only a window on the screen: xdotool matches names without case, and
     # GTK's hidden leader window carries the app's name, "infinitary".
     for _ in $(seq 1 60); do
@@ -375,7 +375,7 @@ case "$SYSTEM" in
     in_box "dnf install -y git"
     docker exec -u "$(id -u):$(id -g)" -w "$WORKSPACE" \
       -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e CI=1 -e APPIMAGE_EXTRACT_AND_RUN=1 \
-      -e INFINITARY_INSTALLED_APP=/tmp/person/infinitary.AppImage -e INFINITARY_INSTALLED_VERSION="$VERSION" \
+      -e INFINITARY_INSTALLED_APP=/tmp/person/encephalon.AppImage -e INFINITARY_INSTALLED_VERSION="$VERSION" \
       -e INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" \
       "$NAME" "${JOURNEY[@]}"
     ;;
@@ -390,14 +390,14 @@ case "$SYSTEM" in
       -E "with import <nixpkgs> {}; callPackage ./package.nix { src = ./$(basename "$DEB"); }")
     NATIVE_NODE="$(nix-build --no-out-link -I "nixpkgs=$NIX_SOURCE" '<nixpkgs>' -A nodejs)/bin/node"
     printf '%s\n' "$NIX_SOURCE" "$NATIVE_NODE" > "$EVIDENCE/nix-native-runtime.txt"
-    APP="$(readlink -f "$RUNNER_TEMP/nix/result")/bin/infinitary"
+    APP="$(readlink -f "$RUNNER_TEMP/nix/result")/bin/encephalon"
     echo "$APP" > "$EVIDENCE/nix-store-path.txt"
     # The wrapper's git comes from the store, whatever this runner has.
     grep -q '/nix/store/[^/]*-git-[^/]*/bin' "$APP" || fail "the Nix package does not put its git on the search path"
     INFINITARY_INSTALLED_APP="$APP" INFINITARY_INSTALLED_VERSION="$VERSION" \
       INFINITARY_INSTALLED_EVIDENCE="$EVIDENCE" \
       INFINITARY_INSTALLED_SECRET_POLICY="$(dirname "$(dirname "$APP")")/share/polkit-1/actions/$(basename "$SECRET_POLICY")" \
-      INFINITARY_INSTALLED_SECRET_MODULE="$(dirname "$(dirname "$APP")")/lib/infinitary/resources/app.asar.unpacked/node_modules/koffi" \
+      INFINITARY_INSTALLED_SECRET_MODULE="$(dirname "$(dirname "$APP")")/lib/encephalon/resources/app.asar.unpacked/node_modules/koffi" \
       INFINITARY_INSTALLED_SECRET_NODE="$NATIVE_NODE" \
       CI=1 "${JOURNEY[@]}"
     ;;

@@ -22,7 +22,7 @@ The Fedora package also serves openSUSE, so each of its requirements names a pac
 The package carries no signature, so openSUSE's zypper installs it from a file only with `--allow-unsigned-rpm`, which the app's own update passes (`src/core/update/rootInstall.ts`) and the install page tells a person to type.
 Every alpha and stable release publishes the arm64 Ubuntu package, Fedora package, AppImage, Arch recipe and Nix package beside the x64 files and lists them under `linux` → `arm64` in the builds file, so installed arm64 copies update inside the app or from their update notice.
 
-The app installs to `/opt/infinitary` with the command `infinitary`.
+The app installs to `/opt/encephalon` with the command `encephalon`.
 Every package names Infinitary's website, `https://getinfinitary.com/`, as its homepage: the Ubuntu package's `Homepage` and the Fedora package's `URL` come from `extraMetadata.homepage` in `electron-builder.linux.yml`, since electron-builder otherwise names the source repository instead of the website, and the Arch recipe's `url` and the Nix package's `meta.homepage` are in their templates.
 Each package names itself in the app's resources folder, `resources/package-type` (`deb`, `rpm`, `arch` or `nix`), which the update notice reads to know how this installation updates; the deb and rpm get theirs from `packaging/linux/package-type/` through electron-builder's `fpm` option, and the AppImage is told by its runtime instead.
 The install folder takes the package's name rather than the app's because Chromium splits a sandbox-helper path that holds a space; people read "Infinitary" in the desktop entry.
@@ -40,17 +40,17 @@ Infinitary's packages take the place of `firstmate-3000`, the package of Firstma
 The Ubuntu and Fedora packages each replace, conflict with and provide `firstmate-3000`, through electron-builder's `fpm` option in `electron-builder.linux.yml`: the Ubuntu package's `Replaces`, `Conflicts` and `Provides`, and the Fedora package's `Obsoletes`, `Conflicts` and `Provides`.
 So apt or dnf, given the Infinitary package where `firstmate-3000` is installed, takes that package away and installs this one, as an older app does with an update it offers (`src/core/update/linuxInstall.ts`).
 Firstmate 3000's package put its program at `/opt/firstmate-3000/firstmate-3000` and its command at `/usr/bin/firstmate-3000`, and an older app starts again from the program it ran from once it installs an update.
-So the install script leaves both paths as links to `/opt/infinitary/infinitary`: an older app that installed this package starts Infinitary, and so does what an older app set up to start at login or in the background.
+So the install script leaves both paths as links to `/opt/encephalon/encephalon`: an older app that installed this package starts Encephalon, and so does what an older app set up to start at login or in the background.
 The install script is electron-builder's own with this step and the ones below added, and its command link and sandbox helper test changed (`packaging/linux/scripts/after-install.tpl`); this step leaves a path alone while it still leads to a program elsewhere.
 On Ubuntu dpkg runs it once the replaced package is gone, but on Fedora rpm runs it before it takes the replaced package away, which deletes both paths, so the Fedora package makes the links again in `%posttrans`, once its whole transaction is done (`packaging/linux/scripts/rpm-posttrans.sh`).
-The removal script (`packaging/linux/scripts/after-remove.tpl`) takes the links away on a removal alone, never on an upgrade, and only while they still lead into `/opt/infinitary`.
+The removal script (`packaging/linux/scripts/after-remove.tpl`) takes the links away on a removal alone, never on an upgrade, and only while they still lead into `/opt/encephalon`.
 `scripts/check-linux-package.sh` checks that both paths lead to the installed program after each Ubuntu and Fedora install.
 No check installs a package over Firstmate 3000's yet: each installs on a clean system ("The checks").
 
 ## Your own command
 
 Each package puts the person's own command on everyone's search path, so a script runs `infinitary-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `infinitary-inbox-axi` until the captain retires it.
-The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/infinitary/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/infinitary`.
+The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/encephalon`.
 The Arch package owns the same links, and the Nix package links them in its `bin` to the commands in its `lib/infinitary/resources/axi-bin`.
 Settings reads the `/usr/bin/infinitary-axi` link as linked; the Nix link is on the person's path but Settings does not look for it, so it offers the full path.
 
@@ -85,7 +85,7 @@ An AppImage cannot require it: its work draws on an X session's display while th
 
 ## Secrets confirmation
 
-The Ubuntu and Fedora packages own `app.infinitary.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
+The Ubuntu and Fedora packages own `app.encephalon.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
 The Linux packager's `beforePack` hook (`packaging/linux/prepare-policy.mjs`) stages the policy with mode `0644` before either package reads it, so the checkout's permissions cannot grant group or other write access.
 Both packages install it as root; the installed-package check verifies that ownership and rejects group or other write access.
 Its active-session default is `auth_self`, never a retained authorization; inactive and other sessions receive `no`.
@@ -137,8 +137,8 @@ An AppImage's launcher turns the sandbox off on a system where it cannot make a 
 
 Chromium aborts before any of the app's own code runs when it can make neither its namespaces nor its setuid helper's.
 A container with Docker's defaults shows both: its seccomp filter refuses user namespaces and its root lacks `CAP_SYS_ADMIN`, so the setuid helper cannot make namespaces either.
-So the Ubuntu, Fedora and Arch packages' command, `/usr/bin/infinitary`, leads to a launcher, `/opt/infinitary/resources/launcher/infinitary`, rather than to the program itself.
-Its template is `packaging/linux/launcher/infinitary`; the build fills in the package's version (`packaging/linux/prepare-policy.mjs`), and the launcher answers `--version` and `-v` with it before Chromium starts, as the app has no version command.
+So the Ubuntu, Fedora and Arch packages' command, `/usr/bin/encephalon`, leads to a launcher, `/opt/encephalon/resources/launcher/encephalon`, rather than to the program itself.
+Its template is `packaging/linux/launcher/encephalon`; the build fills in the package's version (`packaging/linux/prepare-policy.mjs`), and the launcher answers `--version` and `-v` with it before Chromium starts, as the app has no version command.
 It keeps the sandbox on where the person can make a user namespace (`unshare -Ur true`), where the system restricts them and the package's AppArmor profile is installed, or where the helper is setuid root, may gain `CAP_SYS_ADMIN` and is not held by `no_new_privs`; anywhere else it adds `--no-sandbox`, and the app says its sandbox is off ("What the app checks at start"), in words of its own for a package, since an AppImage's words point to the package.
 The person's own starts lead to the launcher too: the menu entry, the login entry, the run agent the window starts and `start-at-boot`'s service (`appLauncher` and `packageLauncher`, `src/core/helper/launcher.ts`).
 The install script points the menu entry at the launcher, as electron-builder writes the program itself there and refuses another `Exec`, and the Arch recipe does the same; `dpkg --verify` and `rpm -V` therefore name the entry as changed.

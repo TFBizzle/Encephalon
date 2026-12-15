@@ -5060,7 +5060,7 @@
   {"said":{"m":"shellGateCommandsHead"},"words":"Set me up on another computer with commands"},
   {"said":{"m":"shellGateCommandsInstall"},"words":"Install Infinitary there."},
   {"said":{"m":"shellGateCommandsLink"},"words":"Make a link there for this computer:"},
-  {"said":{"m":"shellGateCommandsMac","a":{"path":"‹path›"}},"words":"On a Mac, type ‹path› in place of infinitary."},
+  {"said":{"m":"shellGateCommandsMac","a":{"command":"‹command›","path":"‹path›"}},"words":"On a Mac, type ‹path› in place of ‹command›."},
   {"said":{"m":"shellGateCommandsPaste"},"words":"Paste the link it prints here."},
   {"said":{"m":"shellGateCommandsStart"},"words":"Start me there:"},
   {"said":{"m":"shellGateConnecting","a":{"name":"‹name›"}},"words":"Connecting ‹name›"},

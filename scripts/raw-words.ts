@@ -100,6 +100,7 @@ const KEY_NAMES = new Set([
   "PageUp",
   "PageDown",
   "Infinitary",
+  "Encephalon",
 ]);
 
 /** Calls whose string arguments name code, not words: selectors, attributes, events, errors and logs. */

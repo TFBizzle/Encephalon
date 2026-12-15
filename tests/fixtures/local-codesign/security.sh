@@ -75,7 +75,7 @@ if [ "$INFINITARY_FAKE_KEYCHAIN_PASSWORDS" = "1" ]; then
     exit 0
     ;;
   find-identity)
-    grep -qx identity "$keychain" && printf '  1) "Infinitary Local Dev"\n'
+    grep -qx identity "$keychain" && printf '  1) "Encephalon Local Dev"\n'
     exit 0
     ;;
   import)
@@ -85,7 +85,7 @@ if [ "$INFINITARY_FAKE_KEYCHAIN_PASSWORDS" = "1" ]; then
   esac
 fi
 if [ "$1" = "find-identity" ]; then
-  printf '  1) "Infinitary Local Dev"\n'
+  printf '  1) "Encephalon Local Dev"\n'
   exit 0
 fi
 [ "$INFINITARY_FAKE_SECURITY_MODE" = "routine" ] && exit 99

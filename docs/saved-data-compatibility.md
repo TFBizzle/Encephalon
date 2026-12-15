@@ -1,7 +1,7 @@
 # Saved-data compatibility
 
 Release and alpha installations share `<appData>/infinitary`, and so does `pnpm dev` ("A run from source" below).
-The local dev bundle and isolated runs from source remain on `infinitary-dev`; nothing migrates between those roots.
+The local dev bundle and isolated runs from source remain on `encephalon-dev`; nothing migrates between those roots.
 Each moves the Firstmate 3000 folder of its flavor, `firstmate-3000` or `firstmate-3000-dev`, into itself once ("The one-time move").
 An older app may open saved work only when it supports the persisted formats.
 Release names alone are not compatibility evidence.
@@ -91,7 +91,7 @@ A window start also counts itself in `<folder>.start-attempts` beside the folder
 ## The one-time move
 
 An app whose spelling has older spellings before it moves an older spelling's folder of its own flavor into its own once, before anything opens either (`src/core/folderMove/move.ts`; the Infinitary rename, FI3-1780 step 3).
-Infinitary's folders are `infinitary` and `infinitary-dev` (`USER_DATA_FOLDERS` in `src/shared/userDataFolders.ts`); release and development move apart, each into its own.
+Encephalon's folders are `encephalon` and `encephalon-dev` (`USER_DATA_FOLDERS` in `src/shared/userDataFolders.ts`); release and development move apart, each into its own.
 This build is Infinitary (`OWN_IDENTITY` in `src/shared/codeNames.ts`, the rename's step 10), so the move is on: it wakes when this build finds Firstmate 3000's folder of its flavor holding saved work.
 Firstmate 3000's own folders have no older spelling, so a Firstmate 3000 build's move never wakes.
 It moves any older folder this build can read, so nobody has to pass through a particular Firstmate 3000 version first.

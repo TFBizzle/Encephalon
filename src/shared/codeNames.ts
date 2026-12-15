@@ -153,10 +153,16 @@ export const APP_IDENTITIES: Readonly<
     app: { release: "Firstmate 3000", dev: "Firstmate 3000 Dev" },
   },
   inf: {
-    bundleId: "com.getinfinitary.infinitary",
-    app: { release: "Infinitary", dev: "Infinitary Dev" },
+    bundleId: "com.tfbizzle.encephalon",
+    app: { release: "Encephalon", dev: "Encephalon Dev" },
   },
 };
+
+/**
+ * What a person calls this app: the name its window, its tray, its dialogs and
+ * its sign-in page carry, read from the identity table so one value says it.
+ */
+export const OWN_APP_NAME = APP_IDENTITIES[OWN_IDENTITY].app.release;
 
 /**
  * The background work's label for a spelling's app (docs/helper.md, "In the

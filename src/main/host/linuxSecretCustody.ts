@@ -116,9 +116,9 @@ export type LinuxSecretCustody = SecretCustody & {
 };
 
 const LABEL: Record<CustodySlot, string> = {
-  root: "Infinitary Secrets root key",
-  "authority-head": "Infinitary Secrets rules check",
-  "post-quantum": "Infinitary Standby Secrets post-quantum lock",
+  root: "Encephalon Secrets root key",
+  "authority-head": "Encephalon Secrets rules check",
+  "post-quantum": "Encephalon Standby Secrets post-quantum lock",
 };
 const SLOTS: readonly CustodySlot[] = ["root", "authority-head"];
 
@@ -525,7 +525,7 @@ function bindLibsecret(): LibsecretService {
     outPointer,
   ]);
 
-  const schemaName = "app.infinitary.Secrets";
+  const schemaName = "app.encephalon.Secrets";
   const schema = schemaNew(
     schemaName,
     0,

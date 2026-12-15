@@ -4,7 +4,7 @@
 # installer on its run, and each alpha's and stable's upload job publishes
 # the unsigned installer that run checked (release.yml).
 extends: ./electron-builder.yml
-artifactName: Infinitary-${version}-windows-${arch}-setup.${ext}
+artifactName: Encephalon-${version}-windows-${arch}-setup.${ext}
 # No rebuild of native modules for Electron, as on Linux: better-sqlite3
 # carries a Node-API build for Windows x64 that Electron loads as it is
 # (electron-builder.linux.yml says why a rebuild only risks a download).
@@ -15,7 +15,7 @@ win:
     - target: nsis
       arch:
         - x64
-  executableName: Infinitary
+  executableName: Encephalon
   # The app asks Windows for no administrator rights, ever: it installs and
   # runs as the person who opened the installer.
   requestedExecutionLevel: asInvoker
@@ -58,7 +58,7 @@ nsis:
   # need it to match the one the app sets (src/main/windowsStartup.ts).
   createStartMenuShortcut: true
   createDesktopShortcut: false
-  shortcutName: Infinitary
+  shortcutName: Encephalon
   runAfterFinish: true
   # Removing Infinitary keeps the saved work: tasks, settings and sign-ins
   # stay in the profile folder for a later install.

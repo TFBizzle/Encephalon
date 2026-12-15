@@ -5677,7 +5677,7 @@
 "shellGateCommandsHead" = "Thiết lập tôi trên máy tính khác bằng lệnh";
 "shellGateCommandsInstall" = "Cài đặt Infinitary trên máy đó.";
 "shellGateCommandsLink" = "Tạo liên kết trên máy đó cho máy tính này:";
-"shellGateCommandsMac" = "Trên Mac, nhập %1$@ thay cho infinitary.";
+"shellGateCommandsMac" = "Trên Mac, nhập %2$@ thay cho %1$@.";
 "shellGateCommandsPaste" = "Dán liên kết được in ra vào đây.";
 "shellGateCommandsStart" = "Khởi chạy tôi trên máy đó:";
 "shellGateConnecting" = "Đang kết nối %1$@";

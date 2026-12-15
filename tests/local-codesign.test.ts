@@ -194,9 +194,8 @@ describe.skipIf(!onMacOS)("a routine `pnpm dev` never opens the signing keychain
     const codesignLog = join(dir, "codesign.log");
     const verifyCount = join(dir, "verify-count");
     writeFileSync(verifyCount, "0");
-    const keychain = join(dir, "infinitary-local.keychain-db");
-    const requirement =
-      'identifier "com.getinfinitary.infinitary.dev" and certificate leaf = H"abc"';
+    const keychain = join(dir, "encephalon-local.keychain-db");
+    const requirement = 'identifier "com.tfbizzle.encephalon.dev" and certificate leaf = H"abc"';
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       INFINITARY_LOCAL_CODESIGN_DIR: dir,
@@ -304,7 +303,7 @@ describe.skipIf(!onMacOS)("signing opens the keychain only to sign", () => {
         "-days",
         "1",
         "-subj",
-        "/CN=Infinitary Local Dev",
+        "/CN=Encephalon Local Dev",
         "-keyout",
         join(dir, "key.pem"),
         "-out",
@@ -314,7 +313,7 @@ describe.skipIf(!onMacOS)("signing opens the keychain only to sign", () => {
     );
     writeFileSync(join(dir, "secret"), "test-secret\n", { mode: 0o600 });
     writeFileSync(join(dir, "local-codesign.p12"), "bundle");
-    const keychain = join(dir, "infinitary-local.keychain-db");
+    const keychain = join(dir, "encephalon-local.keychain-db");
     const searchList = join(dir, "search-list");
     writeFileSync(searchList, `${LOGIN_KEYCHAIN}\n`);
     const env: NodeJS.ProcessEnv = {
@@ -383,8 +382,7 @@ describe.skipIf(!onMacOS)("signing opens the keychain only to sign", () => {
   it("verify does not call security when the requirement file exists", () => {
     const dir = temporaryDir();
     const securityLog = join(dir, "security.log");
-    const requirement =
-      'identifier "com.getinfinitary.infinitary.dev" and certificate leaf = H"abc"';
+    const requirement = 'identifier "com.tfbizzle.encephalon.dev" and certificate leaf = H"abc"';
     writeFileSync(join(dir, "designated-requirement.txt"), `${requirement}\n`);
     writeFileSync(join(dir, "verify-count"), "0");
     const env: NodeJS.ProcessEnv = {
@@ -395,7 +393,7 @@ describe.skipIf(!onMacOS)("signing opens the keychain only to sign", () => {
       INFINITARY_FAKE_SECURITY_LOG: securityLog,
       INFINITARY_FAKE_CODESIGN_LOG: join(dir, "codesign.log"),
       INFINITARY_FAKE_SECURITY_MODE: "routine",
-      INFINITARY_FAKE_KEYCHAIN: join(dir, "infinitary-local.keychain-db"),
+      INFINITARY_FAKE_KEYCHAIN: join(dir, "encephalon-local.keychain-db"),
       INFINITARY_FAKE_VERIFY_COUNT: join(dir, "verify-count"),
       INFINITARY_FAKE_REQUIREMENT: requirement,
     };
@@ -404,15 +402,14 @@ describe.skipIf(!onMacOS)("signing opens the keychain only to sign", () => {
       env,
     });
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain("Infinitary Local Dev");
+    expect(result.stdout).toContain("Encephalon Local Dev");
     expect(readCalls(securityLog)).toEqual([]);
   });
 
   it("verify --packaged checks the packaged app and leaves the dev Electron out", () => {
     const dir = temporaryDir();
     const codesignLog = join(dir, "codesign.log");
-    const requirement =
-      'identifier "com.getinfinitary.infinitary.dev" and certificate leaf = H"abc"';
+    const requirement = 'identifier "com.tfbizzle.encephalon.dev" and certificate leaf = H"abc"';
     writeFileSync(join(dir, "designated-requirement.txt"), `${requirement}\n`);
     const verifyCount = join(dir, "verify-count");
     writeFileSync(verifyCount, "0");
@@ -424,7 +421,7 @@ describe.skipIf(!onMacOS)("signing opens the keychain only to sign", () => {
       INFINITARY_FAKE_SECURITY_LOG: join(dir, "security.log"),
       INFINITARY_FAKE_CODESIGN_LOG: codesignLog,
       INFINITARY_FAKE_SECURITY_MODE: "routine",
-      INFINITARY_FAKE_KEYCHAIN: join(dir, "infinitary-local.keychain-db"),
+      INFINITARY_FAKE_KEYCHAIN: join(dir, "encephalon-local.keychain-db"),
       INFINITARY_FAKE_VERIFY_COUNT: verifyCount,
       INFINITARY_FAKE_REQUIREMENT: requirement,
     };
@@ -488,7 +485,7 @@ describe.skipIf(!onMacOS)("a keychain that refuses the stored secret", () => {
         "-days",
         "1",
         "-subj",
-        "/CN=Infinitary Local Dev",
+        "/CN=Encephalon Local Dev",
         "-keyout",
         key,
         "-out",
@@ -506,7 +503,7 @@ describe.skipIf(!onMacOS)("a keychain that refuses the stored secret", () => {
         "-in",
         certificate,
         "-name",
-        "Infinitary Local Dev",
+        "Encephalon Local Dev",
         "-out",
         join(dir, "local-codesign.p12"),
         "-passout",
@@ -516,9 +513,9 @@ describe.skipIf(!onMacOS)("a keychain that refuses the stored secret", () => {
     );
     rmSync(key);
     writeFileSync(join(dir, "secret"), `${STORED_SECRET}\n`, { mode: 0o600 });
-    const keychain = join(dir, "infinitary-local.keychain-db");
+    const keychain = join(dir, "encephalon-local.keychain-db");
     writeFileSync(keychain, "another-password\nidentity\n");
-    const requirement = `identifier "com.getinfinitary.infinitary.dev" and certificate leaf = H"${certificateSha1(certificate)}"`;
+    const requirement = `identifier "com.tfbizzle.encephalon.dev" and certificate leaf = H"${certificateSha1(certificate)}"`;
     writeFileSync(join(dir, "designated-requirement.txt"), `${requirement}\n`);
     writeFileSync(join(dir, "search-list-dropped"), "dropped\n");
     const searchList = join(dir, "search-list");
@@ -672,7 +669,7 @@ describe.skipIf(!onMacOS)("signing borrows the search list and always hands it b
 
   function signingFixture() {
     const dir = temporaryDir();
-    const keychain = join(dir, "infinitary-local.keychain-db");
+    const keychain = join(dir, "encephalon-local.keychain-db");
     const searchList = join(dir, "search-list");
     writeFileSync(searchList, `${LOGIN_KEYCHAIN}\n`);
     // A machine past its first install: the keychain is known off the list.
@@ -877,11 +874,12 @@ describe.skipIf(!onMacOS)("signing borrows the search list and always hands it b
 });
 
 /**
- * The signer before the Infinitary rename lived in ~/.firstmate-3000/local-codesign.
- * It stays as it was, for a rollback: the signer reads, moves and deletes
- * nothing there, and makes its own material in ~/.infinitary/local-codesign.
+ * The signers of the older apps lived in ~/.firstmate-3000/local-codesign and
+ * ~/.infinitary/local-codesign. They stay as they were: Encephalon's signer
+ * reads, moves and deletes nothing there, and makes its own material in
+ * ~/.encephalon/local-codesign.
  */
-describe("the signer from before the Infinitary rename", () => {
+describe("the signer of the older apps", () => {
   function snapshot(dir: string) {
     return Object.fromEntries(
       readdirSync(dir, { recursive: true, encoding: "utf8" })
@@ -914,7 +912,7 @@ describe("the signer from before the Infinitary rename", () => {
       'identifier "com.kunchenguid.firstmate3000.dev" and certificate leaf = H"old"\n',
     );
     writeFileSync(join(oldDir, "search-list-dropped"), "dropped\n");
-    return { home, oldDir, newDir: join(home, ".infinitary", "local-codesign") };
+    return { home, oldDir, newDir: join(home, ".encephalon", "local-codesign") };
   }
 
   it("names its folder, keychain and certificate after Infinitary", () => {
@@ -931,9 +929,9 @@ describe("the signer from before the Infinitary rename", () => {
     });
     expect(result.status, result.stderr).toBe(0);
     const out = JSON.parse(result.stdout) as { name: string; paths: Record<string, string> };
-    expect(out.name).toBe("Infinitary Local Dev");
+    expect(out.name).toBe("Encephalon Local Dev");
     expect(out.paths.dir).toBe(newDir);
-    expect(out.paths.keychain).toBe(join(newDir, "infinitary-local.keychain-db"));
+    expect(out.paths.keychain).toBe(join(newDir, "encephalon-local.keychain-db"));
   });
 
   it.skipIf(!onMacOS)(
@@ -959,7 +957,7 @@ describe("the signer from before the Infinitary rename", () => {
         INFINITARY_FAKE_CODESIGN_LOG: codesignLog,
         INFINITARY_FAKE_SEARCH_LIST: searchList,
         INFINITARY_FAKE_SECURITY_MODE: "signing",
-        INFINITARY_FAKE_KEYCHAIN: join(newDir, "infinitary-local.keychain-db"),
+        INFINITARY_FAKE_KEYCHAIN: join(newDir, "encephalon-local.keychain-db"),
         INFINITARY_FAKE_VERIFY_COUNT: verifyCount,
         INFINITARY_FAKE_VERIFY_FAIL_FIRST: "1",
         INFINITARY_FAKE_REQUIREMENT: 'identifier "dev"',
@@ -977,9 +975,9 @@ describe("the signer from before the Infinitary rename", () => {
       const certificate = new X509Certificate(
         readFileSync(join(newDir, "local-codesign.cert.pem")),
       );
-      expect(certificate.subject).toContain("CN=Infinitary Local Dev");
+      expect(certificate.subject).toContain("CN=Encephalon Local Dev");
       expect(readFileSync(join(newDir, "designated-requirement.txt"), "utf8")).toMatch(
-        /^identifier "com\.getinfinitary\.infinitary\.dev" and certificate leaf = H"[0-9a-f]{40}"\n$/,
+        /^identifier "com\.tfbizzle\.encephalon\.dev" and certificate leaf = H"[0-9a-f]{40}"\n$/,
       );
 
       const calls = [...readCalls(securityLog), ...readCalls(codesignLog)];

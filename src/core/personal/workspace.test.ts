@@ -26,7 +26,7 @@ describe("seedPersonalWorkspace", () => {
     }
     expect(await git(dir, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("main");
     expect(await git(dir, ["log", "--format=%s %an"])).toBe(
-      "chore: seed the personal workspace Infinitary",
+      "chore: seed the personal workspace Encephalon",
     );
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
   });
@@ -65,7 +65,7 @@ describe("seedPersonalWorkspace", () => {
       'declare module "@infinitary/contracts"',
     );
     expect(await git(dir, ["log", "-1", "--format=%s %an"])).toBe(
-      "chore: refresh managed files Infinitary",
+      "chore: refresh managed files Encephalon",
     );
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
   });
@@ -87,7 +87,7 @@ describe("seedPersonalWorkspace", () => {
     expect(await git(dir, ["log", "-1", "--format=%s"])).toBe("older");
     await handed[0]?.();
     expect(await git(dir, ["log", "-1", "--format=%s %an"])).toBe(
-      "chore: refresh managed files Infinitary",
+      "chore: refresh managed files Encephalon",
     );
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
   });

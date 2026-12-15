@@ -152890,34 +152890,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Make a link there for this computer:`;
   }
   function shellGateCommandsMac(input2) {
+    const command = input2.command;
     const path = input2.path;
     switch (currentLanguage()) {
       case "ar":
-        return `على حاسوب Mac، اكتب ${path} بدلًا من infinitary.`;
+        return `على حاسوب Mac، اكتب ${path} بدلًا من ${command}.`;
       case "de":
-        return `Auf einem Mac tippst du ${path} statt infinitary.`;
+        return `Auf einem Mac tippst du ${path} statt ${command}.`;
       case "es":
-        return `En una Mac, escribe ${path} en lugar de infinitary.`;
+        return `En una Mac, escribe ${path} en lugar de ${command}.`;
       case "fr":
-        return `Sur un Mac, tapez ${path} à la place de infinitary.`;
+        return `Sur un Mac, tapez ${path} à la place de ${command}.`;
       case "ja":
-        return `Mac では infinitary の代わりに ${path} と入力します。`;
+        return `Mac では ${command} の代わりに ${path} と入力します。`;
       case "ko":
-        return `Mac에서는 infinitary 대신 ${path}를 입력하세요.`;
+        return `Mac에서는 ${command} 대신 ${path}를 입력하세요.`;
       case "pt-BR":
-        return `Em um Mac, digite ${path} no lugar de infinitary.`;
+        return `Em um Mac, digite ${path} no lugar de ${command}.`;
       case "vi":
-        return `Trên Mac, nhập ${path} thay cho infinitary.`;
+        return `Trên Mac, nhập ${path} thay cho ${command}.`;
       case "zh-Hans":
-        return `在 Mac 上，输入 ${path} 代替 infinitary。`;
+        return `在 Mac 上，输入 ${path} 代替 ${command}。`;
       case "zh-Hant":
-        return `在 Mac 上，輸入 ${path} 代替 infinitary。`;
+        return `在 Mac 上，輸入 ${path} 代替 ${command}。`;
       case "en-XA":
-        return `[Öñ á Ṁáç, ţýþé ${path} îñ þļáçé öƒ îñƒîñîţáŕý. ~~~~~~~~~~~~~]`;
+        return `[Öñ á Ṁáç, ţýþé ${path} îñ þļáçé öƒ ${command}. ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮On a Mac, type ‬${path}‮ in place of infinitary.‬`;
+        return `‮On a Mac, type ‬${path}‮ in place of ‬${command}‮.‬`;
     }
-    return `On a Mac, type ${path} in place of infinitary.`;
+    return `On a Mac, type ${path} in place of ${command}.`;
   }
   function shellGateCommandsPaste() {
     switch (currentLanguage()) {
@@ -178021,7 +178022,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellGateCommandsHead": [],
     "shellGateCommandsInstall": [],
     "shellGateCommandsLink": [],
-    "shellGateCommandsMac": ["path"],
+    "shellGateCommandsMac": ["command", "path"],
     "shellGateCommandsPaste": [],
     "shellGateCommandsStart": [],
     "shellGateConnecting": ["name"],

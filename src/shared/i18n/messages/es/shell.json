@@ -63,7 +63,7 @@
   "shellGateCommandsHead": "Configúrame en otra computadora con comandos",
   "shellGateCommandsInstall": "Instala Infinitary allí.",
   "shellGateCommandsLink": "Crea allí un enlace para esta computadora:",
-  "shellGateCommandsMac": "En una Mac, escribe {path} en lugar de infinitary.",
+  "shellGateCommandsMac": "En una Mac, escribe {path} en lugar de {command}.",
   "shellGateCommandsPaste": "Pega aquí el enlace que muestra.",
   "shellGateCommandsStart": "Iníciame allí:",
   "shellGateConnecting": "Conectando {name}",

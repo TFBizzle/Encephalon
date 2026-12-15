@@ -63,7 +63,7 @@
   "shellGateCommandsHead": "用指令把我設定在另一台電腦上",
   "shellGateCommandsInstall": "在那裡安裝 Infinitary。",
   "shellGateCommandsLink": "在那裡為這台電腦產生連結：",
-  "shellGateCommandsMac": "在 Mac 上，輸入 {path} 代替 infinitary。",
+  "shellGateCommandsMac": "在 Mac 上，輸入 {path} 代替 {command}。",
   "shellGateCommandsPaste": "把它輸出的連結貼到這裡。",
   "shellGateCommandsStart": "在那裡啟動我：",
   "shellGateConnecting": "正在連結 {name}",

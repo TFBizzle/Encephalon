@@ -66,12 +66,12 @@ export type TakeOver =
 /**
  * The names our programs run under: each spelling's Mac app for each flavor,
  * whose bundle's program carries the app's name, and the Linux packages'
- * programs, `/opt/infinitary/infinitary` and Firstmate 3000's
+ * programs, `/opt/encephalon/encephalon` and Firstmate 3000's
  * `/opt/firstmate-3000/firstmate-3000` (docs/linux-packages.md).
  */
 export const OUR_PROGRAMS: readonly string[] = [
   ...SPELLINGS.flatMap((spelling) => Object.values(APP_IDENTITIES[spelling].app)),
-  "infinitary",
+  "encephalon",
   "firstmate-3000",
 ];
 

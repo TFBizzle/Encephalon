@@ -9,18 +9,18 @@ extends: ./electron-builder.yml
 beforePack: ./packaging/linux/prepare-policy.mjs
 # The install folder is /opt/<productName>. Chromium's sandbox helper lives
 # there, and Chromium splits a helper path that contains a space, so the
-# folder takes the package's name. People read "Infinitary": the
+# folder takes the package's name. People read "Encephalon": the
 # desktop entry's Name below.
-productName: infinitary
-artifactName: infinitary-${version}-linux-${arch}.${ext}
+productName: encephalon
+artifactName: encephalon-${version}-linux-${arch}.${ext}
 # Electron names its window after the desktop entry, so the desktop's top
 # bar and switcher put the running window under the app's own icon. The
 # Ubuntu package's Homepage and the Fedora package's URL are the homepage
 # here, Infinitary's website (HOMEPAGE in src/core/update/tapPublication.ts);
 # without one electron-builder uses the source repository instead of the download origin.
 extraMetadata:
-  desktopName: infinitary.desktop
-  homepage: https://getinfinitary.com/
+  desktopName: encephalon.desktop
+  homepage: https://github.com/TFBizzle/Encephalon
 # No rebuild of native modules for Electron. The one the app ships with a
 # binding.gyp, better-sqlite3, carries Node-API builds for Linux x64 and arm64
 # that Electron loads as they are, and its binding.gyp builds nothing beside
@@ -35,7 +35,7 @@ linux:
     - deb
     - rpm
     - AppImage
-  executableName: infinitary
+  executableName: encephalon
   syncDesktopName: true
   # koffi's Linux addon, beside the shared list's (electron-builder adds a
   # system's own list to it; a top-level list here would replace it).
@@ -43,10 +43,10 @@ linux:
     - node_modules/@koromix/koffi-linux-*/**
   icon: packaging/build/icon.png
   category: Development
-  maintainer: Infinitary Labs, Inc. <help@getinfinitary.com>
-  vendor: Infinitary Labs, Inc.
+  maintainer: TFBizzle <encephalon@localhost>
+  vendor: TFBizzle
   synopsis: "Your own AI studio: a first mate and crew that work for you"
-  description: Infinitary is a desktop app with a first mate that plans your work and a crew of AI agents that each do one task, on this computer, with your own AI subscriptions.
+  description: Encephalon is a desktop app with a first mate that plans your work and a crew of AI agents that each do one task, on this computer, with your own AI subscriptions.
   # Never --no-sandbox here: Chromium's sandbox stays on wherever it can
   # start, and each launcher, the AppImage's and the packages' command,
   # turns it off only where it cannot (docs/linux-packages.md, "The
@@ -55,9 +55,9 @@ linux:
   executableArgs: []
   desktop:
     entry:
-      Name: Infinitary
+      Name: Encephalon
       Comment: A calm first mate for your AI subscriptions
-      StartupWMClass: infinitary
+      StartupWMClass: encephalon
   files:
     # The shared list's app rules first, as electron-builder.yml says why.
     - out/**/*
@@ -85,7 +85,7 @@ linux:
 # (src/core/update/linuxInstall.ts; electron-builder writes no such file
 # without a publish target). The AppImage is told by its runtime instead.
 #
-# Each package is infinitary, and replaces, conflicts with and provides
+# Each package is encephalon, and replaces, conflicts with and provides
 # firstmate-3000, Firstmate 3000's package, so installing it takes that
 # package's place (fpm writes --replaces as the Ubuntu package's Replaces
 # and the Fedora package's Obsoletes). Its install script, electron-builder's
@@ -115,16 +115,16 @@ linux:
 # libappindicator3-1 is electron-builder's own recommendation, which naming
 # `recommends` replaces. docs/linux-packages.md, "A secret store".
 deb:
-  packageName: infinitary
+  packageName: encephalon
   afterInstall: packaging/linux/scripts/after-install.tpl
   afterRemove: packaging/linux/scripts/after-remove.tpl
   fpm:
     - --replaces=firstmate-3000
     - --conflicts=firstmate-3000
     - --provides=firstmate-3000
-    - packaging/linux/package-type/deb=/opt/infinitary/resources/package-type
-    - packaging/generated/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
-    - packaging/generated/linux/app.infinitary.secrets.approve.policy=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
+    - packaging/linux/package-type/deb=/opt/encephalon/resources/package-type
+    - packaging/generated/linux/launcher/encephalon=/opt/encephalon/resources/launcher/encephalon
+    - packaging/generated/linux/app.encephalon.secrets.approve.policy=/usr/share/polkit-1/actions/app.encephalon.secrets.approve.policy
   depends:
     - polkitd
     - git
@@ -145,7 +145,7 @@ deb:
     - libappindicator3-1
     - gnome-keyring | kwallet6 | libkf5wallet-bin | keepassxc-full | keepassxc (<< 2.7.7)
 rpm:
-  packageName: infinitary
+  packageName: encephalon
   afterInstall: packaging/linux/scripts/after-install.tpl
   afterRemove: packaging/linux/scripts/after-remove.tpl
   fpm:
@@ -155,9 +155,9 @@ rpm:
     - --rpm-posttrans=packaging/linux/scripts/rpm-posttrans.sh
     - "--rpm-tag=Recommends: (gnome-keyring or kf6-kwallet or keepassxc)"
     - "--rpm-tag=Suggests: gnome-keyring"
-    - packaging/linux/package-type/rpm=/opt/infinitary/resources/package-type
-    - packaging/generated/linux/launcher/infinitary=/opt/infinitary/resources/launcher/infinitary
-    - packaging/generated/linux/app.infinitary.secrets.approve.policy=/usr/share/polkit-1/actions/app.infinitary.secrets.approve.policy
+    - packaging/linux/package-type/rpm=/opt/encephalon/resources/package-type
+    - packaging/generated/linux/launcher/encephalon=/opt/encephalon/resources/launcher/encephalon
+    - packaging/generated/linux/app.encephalon.secrets.approve.policy=/usr/share/polkit-1/actions/app.encephalon.secrets.approve.policy
   depends:
     - polkit
     - libsecret

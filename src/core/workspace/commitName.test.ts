@@ -15,7 +15,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 /**
  * INF-6779's approved plan, part 1: a crew commit carries the name the
- * computer's saved git settings give, or Infinitary when they give none, and
+ * computer's saved git settings give, or Encephalon when they give none, and
  * a command that passes a stand-in name with `-c` cannot replace it.
  */
 describe("a crewmate session's commit name", () => {
@@ -141,9 +141,9 @@ describe("a crewmate session's commit name", () => {
     });
   });
 
-  it("commits as Infinitary on a computer with no saved name", async () => {
+  it("commits as Encephalon on a computer with no saved name", async () => {
     expect(await commitWithStandIn()).toBe(
-      "Infinitary <infinitary@localhost> | Infinitary <infinitary@localhost>",
+      "Encephalon <encephalon@localhost> | Encephalon <encephalon@localhost>",
     );
   });
 });

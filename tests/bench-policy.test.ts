@@ -43,8 +43,8 @@ describe("the state directory guard", () => {
   // Infinitary's folders, and Firstmate 3000's stay on disk as the recovery copy.
   it("refuses the app's folders under both names", () => {
     expect(protectedStateDirs(home).map((dir) => basename(dir))).toEqual([
-      "infinitary",
-      "infinitary-dev",
+      "encephalon",
+      "encephalon-dev",
       "firstmate-3000",
       "firstmate-3000-dev",
     ]);

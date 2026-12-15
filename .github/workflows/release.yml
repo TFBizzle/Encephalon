@@ -430,7 +430,7 @@ jobs:
 
       - name: Select the protected source for the signed installer gate
         id: signed-installer
-        if: ${{ github.repository == 'infinitary-labs/infinitary-apps' && steps.resolve.outputs.channel == 'alpha' }}
+        if: ${{ github.repository == 'TFBizzle/Encephalon' && steps.resolve.outputs.channel == 'alpha' }}
         env:
           RELEASE_SOURCE: ${{ steps.resolve.outputs.source_commit }}
           MAIN_SOURCE: ${{ github.sha }}

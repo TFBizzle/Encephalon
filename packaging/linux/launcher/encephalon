@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Ubuntu, Fedora and Arch packages' command, /usr/bin/infinitary
+# The Ubuntu, Fedora and Arch packages' command, /usr/bin/encephalon
 # (docs/linux-packages.md, "The sandbox"). It starts the app with Chromium's
 # sandbox on wherever Chromium can make it, and with --no-sandbox where it
 # cannot, as the AppImage's own launcher does; the app then says its sandbox
@@ -11,8 +11,8 @@
 # filter refuses user namespaces and its root lacks CAP_SYS_ADMIN, so the
 # setuid helper the install script leaves there cannot make namespaces
 # either. A privileged container keeps CAP_SYS_ADMIN, so its helper works.
-DIR=/opt/infinitary
-APP="$DIR/infinitary"
+DIR=/opt/encephalon
+APP="$DIR/encephalon"
 # The package's version, filled in as the package is built
 # (packaging/linux/prepare-policy.mjs).
 VERSION='@VERSION@'
@@ -20,7 +20,7 @@ VERSION='@VERSION@'
 # The app has no version command, and Chromium would decide on its sandbox
 # before any of the app's code could answer, so the launcher answers itself.
 if [ "$#" = 1 ] && { [ "$1" = --version ] || [ "$1" = -v ]; }; then
-  echo "Infinitary $VERSION"
+  echo "Encephalon $VERSION"
   exit 0
 fi
 
@@ -31,7 +31,7 @@ sandbox_starts() {
   # profile that lets the app's own program make them; unshare runs under no
   # such profile, so it fails on every Ubuntu 24.04 desktop.
   if [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] &&
-    [ -f /etc/apparmor.d/infinitary ]; then
+    [ -f /etc/apparmor.d/encephalon ]; then
     return 0
   fi
   # A helper owned by root with the setuid bit, which may gain CAP_SYS_ADMIN

@@ -18,7 +18,7 @@ concurrency:
 jobs:
   submitted-version:
     name: ${{ github.event_name == 'workflow_dispatch' && 'Manual request' || 'Every four hours' }} · Find the submitted App Store version
-    if: github.repository == 'infinitary-labs/infinitary-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'TFBizzle/Encephalon' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -80,7 +80,7 @@ jobs:
   watch:
     name: ${{ github.event_name == 'workflow_dispatch' && 'Manual request' || 'Every four hours' }} · Read Apple's review
     needs: submitted-version
-    if: github.repository == 'infinitary-labs/infinitary-apps' && github.ref == 'refs/heads/main' && needs.submitted-version.outputs.version != ''
+    if: github.repository == 'TFBizzle/Encephalon' && github.ref == 'refs/heads/main' && needs.submitted-version.outputs.version != ''
     environment: ios-release
     runs-on: ubuntu-24.04
     timeout-minutes: 10

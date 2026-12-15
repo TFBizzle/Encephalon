@@ -3,6 +3,7 @@
  * spec can load, so it reads them from here rather than typing them. Each
  * is worded from the catalog when it is shown.
  */
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 
 export const GATE_TITLE = (): string => m.shellGateTitle();
@@ -63,8 +64,11 @@ export function gateBack(): string {
   return m.shellGateBack();
 }
 
-/** Where a Mac keeps the command that a Linux package puts on the search path as `infinitary`. */
-export const MAC_COMMAND = "/Applications/Infinitary.app/Contents/MacOS/Infinitary";
+/** The command a Linux package puts on the search path: the app's name in lowercase. */
+export const APP_COMMAND = OWN_APP_NAME.toLowerCase();
+
+/** Where a Mac keeps the command that a Linux package puts on the search path as `encephalon`. */
+export const MAC_COMMAND = `/Applications/${OWN_APP_NAME}.app/Contents/MacOS/${OWN_APP_NAME}`;
 
 /**
  * Another computer by commands (docs/run.md): install, start at boot, make a
@@ -72,9 +76,9 @@ export const MAC_COMMAND = "/Applications/Infinitary.app/Contents/MacOS/Infinita
  */
 export const GATE_COMMANDS = {
   // i18n-exempt: a command typed in a terminal, never translated
-  start: "infinitary start-at-boot",
+  start: `${APP_COMMAND} start-at-boot`,
   // i18n-exempt: a command typed in a terminal, never translated
-  link: "infinitary link",
+  link: `${APP_COMMAND} link`,
 } as const;
 
 /** The remaining-need line when a connected subscription still cannot answer. */

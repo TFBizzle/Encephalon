@@ -9,7 +9,7 @@ import { changeable } from "../../core/secrets/recipient";
  * Fresh system authentication on Linux (docs/secrets.md, "Trusted
  * approvals"): polkit asks the person, through their desktop's own
  * authentication agent, to confirm with their password for the action
- * `app.infinitary.secrets.approve`, whose policy keeps no confirmation
+ * `app.encephalon.secrets.approve`, whose policy keeps no confirmation
  * (`auth_self`, never `auth_self_keep`). Only polkit's yes - pkcheck's exit 0 -
  * confirms; no agent, a dismissed dialog, a policy that is not installed, or
  * any failure approves nothing. The computer counts as able to confirm only
@@ -21,7 +21,7 @@ import { changeable } from "../../core/secrets/recipient";
  * person's search path nor a system bus address in their shell's startup
  * files can answer in polkit's place.
  */
-export const POLKIT_ACTION = "app.infinitary.secrets.approve";
+export const POLKIT_ACTION = "app.encephalon.secrets.approve";
 
 /** Where distributions install polkit's commands: most in /usr/bin, NixOS in its system profile. */
 const SYSTEM_FOLDERS = ["/usr/bin", "/run/current-system/sw/bin"];
@@ -33,7 +33,7 @@ const POLKIT_ENV: NodeJS.ProcessEnv = {
 
 /** Where a probe's registration points; nothing serves it, and polkit drops it when busctl exits. */
 // i18n-exempt: a D-Bus object path, never shown
-const PROBE_PATH = "/app/infinitary/AgentProbe";
+const PROBE_PATH = "/app/encephalon/AgentProbe";
 /** polkit's own fixed words when a session already has an agent; it gives this refusal no other code. */
 // i18n-exempt: polkit's error text, matched and never shown
 const AGENT_EXISTS = "An authentication agent already exists for the given subject";

@@ -2,11 +2,11 @@
 # directly. A distinct appId and productName keeps local bundles from
 # colliding with the installed cask app in macOS LaunchServices.
 extends: ./electron-builder.yml
-appId: com.getinfinitary.infinitary.dev
-productName: Infinitary Dev
+appId: com.tfbizzle.encephalon.dev
+productName: Encephalon Dev
 # Stamps the bundle's own package.json as the dev flavor, so the local app
-# keeps its state in <appData>/infinitary-dev like `pnpm dev` does and
-# never opens the installed release's <appData>/infinitary
+# keeps its state in <appData>/encephalon-dev like `pnpm dev` does and
+# never opens the installed release's <appData>/encephalon
 # (src/shared/userDataFolders.ts, src/main/userDataDir.ts).
 extraMetadata:
   infinitaryBuildFlavor: dev
@@ -28,4 +28,4 @@ mac:
   sign: ./scripts/sign-local-mac.mjs
   hardenedRuntime: false
   extendInfo:
-    CFBundleDisplayName: Infinitary Dev
+    CFBundleDisplayName: Encephalon Dev

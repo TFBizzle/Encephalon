@@ -46,7 +46,7 @@ jobs:
   announce:
     name: ${{ github.event_name == 'workflow_run' && 'Requested stable' || 'Manual request' }} · Announce the stable on Discord (Linux)
     if: >-
-      github.repository == 'infinitary-labs/infinitary-apps' &&
+      github.repository == 'TFBizzle/Encephalon' &&
       github.ref == 'refs/heads/main' &&
       inputs.channel != 'x' &&
       github.actor == 'kunchenguid' &&
@@ -91,7 +91,7 @@ jobs:
   announce-x:
     name: ${{ github.event_name == 'workflow_run' && 'Requested stable' || 'Manual request' }} · Announce the stable on X (Linux)
     if: >-
-      github.repository == 'infinitary-labs/infinitary-apps' &&
+      github.repository == 'TFBizzle/Encephalon' &&
       github.ref == 'refs/heads/main' &&
       github.actor == 'kunchenguid' &&
       (github.event_name != 'workflow_dispatch' ||

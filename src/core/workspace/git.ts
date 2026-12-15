@@ -17,8 +17,8 @@ import { runGitProcess } from "./gitProcess";
  * account on any forge behind it, so where a project lives links these
  * commits to nobody.
  */
-export const APP_GIT_NAME = "Infinitary";
-export const APP_GIT_EMAIL = "infinitary@localhost";
+export const APP_GIT_NAME = "Encephalon";
+export const APP_GIT_EMAIL = "encephalon@localhost";
 
 export const APP_GIT_IDENTITY = [
   "-c",

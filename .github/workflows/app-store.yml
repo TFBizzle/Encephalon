@@ -51,7 +51,7 @@ env:
 jobs:
   prepare:
     name: Requested App Store · Check the approved listing record
-    if: github.repository == 'infinitary-labs/infinitary-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'TFBizzle/Encephalon' && github.ref == 'refs/heads/main'
     # The tool's deploy key is the release environment's alone.
     environment: ios-release
     runs-on: ubuntu-24.04
@@ -109,7 +109,7 @@ jobs:
   apple:
     name: Requested App Store · ${{ inputs.mode == 'verify' && 'Check the listing and evidence' || inputs.mode == 'create-version' && 'Create the version' || inputs.mode == 'assemble' && 'Assemble the review submission' || 'Submit for review' }}
     needs: prepare
-    if: github.repository == 'infinitary-labs/infinitary-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'TFBizzle/Encephalon' && github.ref == 'refs/heads/main'
     environment: ios-release
     runs-on: ubuntu-24.04
     timeout-minutes: 45

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 /// <reference types="electron-vite/node" />
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { onLanguageChange } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { app, Menu, nativeImage, Tray } from "electron";
@@ -22,7 +23,7 @@ let shown: Tray | null = null;
 export function showTrayIcon(open: () => void): void {
   if (shown) return;
   const tray = new Tray(nativeImage.createFromPath(trayIconPath));
-  tray.setToolTip("Infinitary");
+  tray.setToolTip(OWN_APP_NAME);
   const worded = () =>
     tray.setContextMenu(
       Menu.buildFromTemplate([
