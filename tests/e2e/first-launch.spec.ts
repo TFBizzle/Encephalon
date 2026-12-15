@@ -274,7 +274,7 @@ test("fresh key setup shows the stage greeting without inference, restores it, a
   expect(await launched.page.evaluate(() => window.infinitary.app.firstRun())).toEqual(afterTurn);
 });
 
-test("the stage greeting's starters draft by keys, and folder and firstmate starters open the folder picker", async () => {
+test("the stage greeting's starters draft by keys, the folder starter opens the folder picker, and no kunchenguid/firstmate starter is offered", async () => {
   const { app, page, mockProvider } = launched;
   if (!mockProvider) throw new Error("no mock provider");
   mockProvider.failFirstmate(true);

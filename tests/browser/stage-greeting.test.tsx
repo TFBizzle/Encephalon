@@ -21,7 +21,7 @@ import { openSize, openWindow } from "./window";
  * been accepted, and no card is up; drafts through beginDraft without
  * sending; fits the smallest window; leaves immediately on markFirstTurn.
  */
-test("stage greeting renders, drafts outcome and migration starters, fits smallest window, and leaves on first turn", async () => {
+test("stage greeting renders, drafts outcome starters, offers no kunchenguid/firstmate move, fits smallest window, and leaves on first turn", async () => {
   const home = subscribed(await freshHome());
   home["inf:app:first-run"] = {
     welcomedAt: 1000,

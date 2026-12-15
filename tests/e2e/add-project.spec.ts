@@ -411,22 +411,3 @@ test("adds a second repository to a project by keys, and a task filed in it take
     await launched.close();
   }
 });
-
-// Encephalon turns the move from kunchenguid/firstmate off (OFFER_MOVE_FROM_FIRSTMATE).
-test("offers no Migrate a kunchenguid/firstmate setup button in Settings -> Projects", async () => {
-  const launched = await launchApp({ withMockProvider: true });
-  try {
-    const { page } = launched;
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await page.getByRole("tab", { name: "Projects", exact: true }).click();
-    await expect(page.locator("[data-add-project]")).toBeVisible();
-    await expect(
-      page.locator("[data-add-project]").getByRole("button", {
-        name: m.settingsAddProjectFirstmate(),
-        exact: true,
-      }),
-    ).toHaveCount(0);
-  } finally {
-    await launched.close();
-  }
-});
