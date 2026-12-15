@@ -191441,12 +191441,11 @@ ${words$2(402, 88, 112, 98, said2.tasks)}</g>
 })();
 <\/script>`;
   const startersHtml = () => {
-    const firstmate = firstmateStarter();
     return `<p>${welcomeStartersLead()}</p>
 <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">${starters().map(
       (starter) => `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`
     ).join("")}</div>
-<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>`;
+${""}`;
   };
   const WELCOME_BODY_MARK = 'data-inf-app-body="welcome"';
   function welcomeBody() {
