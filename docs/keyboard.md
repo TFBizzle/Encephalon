@@ -399,7 +399,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It is offered only where Secrets is, and refuses while the message box takes no words.
 - `projects.move-from-firstmate`, Migrate a kunchenguid/firstmate setup (no default key), opens the folder picker on the first mate's own computer and goes home with the migration ask and chosen folder path drafted in the message box without sending (or drafts the words alone in a view), as Settings → Projects' Migrate a kunchenguid/firstmate setup button does (`startFirstmateMove`, `docs/from-firstmate.md`).
   It refuses while the message box takes no words.
-  Encephalon does not offer it: `commandOffered` hides it from command search and Settings → Keyboard while `OFFER_MOVE_FROM_FIRSTMATE` is false, as it hides the Add project pill.
+  Encephalon does not offer it: `commandOffered` hides it from command search and Settings → Keyboard while `OFFER_MOVE_FROM_FIRSTMATE` is false, and Settings → Projects draws no button for it.
 - Open Keyboard settings, Open Usage, Open Automation and Open Integrations put focus there once the tab draws it, which a window that paints late does many frames after the command (`openSettingsAt`).
   Focus a person has moved into the tab by then stays where they put it (INF-963).
 - `automation.pause-all`, Pause all automations, opens the same tab and pauses every running automation, as its Pause all button does; drafts, paused and done ones stay as they are.
