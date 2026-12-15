@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PAIRING_LINK_PREFIX } from "./devices";
+import { DEV_USER_DATA_FOLDER, RELEASE_USER_DATA_FOLDER } from "./userDataFolders";
 
 /**
  * Joining a home from the phone by its address (docs/ios.md, "Joining by its
@@ -85,11 +86,11 @@ export const PHONE_DOOR_FOLDER = "phone-door";
  */
 const DATA_FOLDERS = [
   '"$INFINITARY_USER_DATA_DIR"',
-  '"$HOME/Library/Application Support/encephalon"',
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/encephalon"',
-  '"$HOME/.config/encephalon"',
-  '"$HOME/Library/Application Support/encephalon-dev"',
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/encephalon-dev"',
+  `"$HOME/Library/Application Support/${RELEASE_USER_DATA_FOLDER}"`,
+  `"\${XDG_CONFIG_HOME:-$HOME/.config}/${RELEASE_USER_DATA_FOLDER}"`,
+  `"$HOME/.config/${RELEASE_USER_DATA_FOLDER}"`,
+  `"$HOME/Library/Application Support/${DEV_USER_DATA_FOLDER}"`,
+  `"\${XDG_CONFIG_HOME:-$HOME/.config}/${DEV_USER_DATA_FOLDER}"`,
 ];
 const OLDER_FOLDERS = [
   '"$HOME/Library/Application Support/firstmate-3000"',

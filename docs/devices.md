@@ -52,6 +52,7 @@ encephalon://join?as=mac&at=192.168.1.20:47623&key=<pin>&code=<code>
 
 A pasted link reads in either scheme: `encephalon://join?` (what a home builds) or `firstmate3000://join?`, which a computer from before the rename built, with the same parts.
 The official Infinitary's `infinitary://join?` is refused, so each app turns away the other's link.
+The parked phone app reads only `infinitary://join?`, so it refuses this desktop's links until phones are reopened.
 Firstmate 3000's computers from before the bridge release read only the old scheme (`docs/infinitary-rename.md`).
 
 | Part | What it is |
@@ -72,7 +73,7 @@ This account's own `infinitary link` asks the running app's phone door for one i
 Its catalog action is the captain's own (`device-invite`, tier `hands`): the first mate can only offer the card whose button makes one there ("Asking the first mate", below), and `app_change` reads back only the list after a change.
 No log line, feed line, record entry, card or error carries a link or a code.
 
-Nothing on either Mac answers the `infinitary:` or `firstmate3000:` scheme.
+Nothing on either Mac answers the `encephalon:` or `firstmate3000:` scheme.
 A link is pasted by its person, and a device joins only after that person confirms the kind and the address it names: the app on another Mac at its first launch (`docs/view.md`, "Joining"), and a computer that runs work in Terminal, by the command that carries its link, with a typed yes (below, "Joining by a command"; `docs/helper.md`, "Joining").
 A device never joins because a page or a document opened a link.
 
