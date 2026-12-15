@@ -471,7 +471,7 @@ Dropping the old team from `acceptedTeamIds` is a later change, once no release 
 Releases now sign with MAXIMILIAN COOK (team `5LX3D99YFX`); sources from before the switch name Kun's teams, the company team `Y44V95NP6K` and the personal team `9T2J7MNUP9`.
 
 Each release signs with the team its own source names.
-`release.yml`'s resolve job reads it with the workflow's own `scripts/release-signing-team.ts`, which also names the prefix of the release secrets that hold that team's Developer ID certificate and App Store Connect key: `COMPANY_` for Infinitary Labs, none for the personal team.
+`release.yml`'s resolve job reads it with the workflow's own `scripts/release-signing-team.ts`, which also names the prefix of the release secrets that hold that team's Developer ID certificate and App Store Connect key: `COMPANY_` for the current release team, none for Kun's personal team.
 A stable promoting an alpha the old team signed therefore signs with the old team, as that alpha's own `electron-builder.yml` asks.
 The same step refuses a release whose team the channel's current release does not accept, before anything builds.
 An alpha checks the newest release of either channel, since alpha copies also take a promoted stable; a stable checks the newest stable.

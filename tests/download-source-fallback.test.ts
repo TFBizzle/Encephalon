@@ -9,7 +9,8 @@ import { buildDownloadUrl, buildUpdateTarget } from "../src/core/update/updateCh
 import { createUpdateChecker } from "../src/core/update/updateChecker";
 import { scratchDir } from "./helpers/scratchDirs";
 
-// INF-1613's approved Homebrew/Linux-only unblock must work even before the R2 domain exists.
+// A release source with no update feed offers nothing and never falls back to another app's tap,
+// which holds that app's builds, not this one's.
 const version = "0.6.0";
 const sha256 = createHash("sha256")
   .update(readFileSync(new URL("../packaging/build/icon.png", import.meta.url)))
@@ -49,7 +50,7 @@ function fixture() {
   return { requests, fetchImpl };
 }
 
-describe("pre-storage download fallback", () => {
+describe("a release source with no update feed never falls back to another app's tap", () => {
   it("offers nothing and reads no other app's tap when the release source has no feed", async () => {
     const f = fixture();
     const checker = createUpdateChecker({
@@ -60,7 +61,7 @@ describe("pre-storage download fallback", () => {
       openExternal: () => {},
     });
     expect(await checker.getStatus()).toMatchObject({ updateAvailable: false });
-    expect(f.requests).not.toContain(BUILDS_URL);
+    expect(f.requests).toEqual([]);
   });
 
   it("resolves no paired-computer package from another app's tap when the host is absent", async () => {
