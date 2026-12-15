@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "pairing-links-read-encephalon-join",
+      "reason": "Encephalon's pairing links start with encephalon://join? and its join-by-address search reaches only Encephalon's own data folders; this fork's build identity changes, and the official app's links are refused."
+    }
+  ]
+}
