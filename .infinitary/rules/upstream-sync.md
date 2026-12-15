@@ -6,7 +6,7 @@ Keep this repository current with the upstream project's stable releases, one re
 2. Fetch its tags: `git fetch upstream --tags --no-recurse-submodules`.
 3. List the stable release tags: only names that match exactly `vX.Y.Z` (digits only, for example `v0.8.17`). Skip every tag with a suffix, such as `-alpha.N`. Never merge the upstream `main` branch or any other branch.
 4. Take the oldest stable tag that is not yet an ancestor of `main` (`git merge-base --is-ancestor <tag> origin/main` fails). Compare by version number, not by date.
-5. If a sync task or pull request for that tag is still open, for example waiting for the captain's yes or on a failing check, stop without a card or a new pull request.
+5. If another sync task (not this one) or a pull request for that tag is still open, for example waiting for the captain's yes or on a failing check, stop without a card or a new pull request.
 6. If there is no such tag, stop at once. Raise no card and no note. Send the first mate one line saying no stable release is waiting, and nothing more.
 
 ## Merge it
