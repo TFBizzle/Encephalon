@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "upstream-sync-rule",
+      "reason": "Adds this repository's own daily upstream-sync rule files under .infinitary/rules; the rule arrives turned off and no app behavior changes."
+    }
+  ]
+}
