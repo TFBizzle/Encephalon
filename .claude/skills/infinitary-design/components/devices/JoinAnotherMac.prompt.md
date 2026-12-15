@@ -46,7 +46,7 @@ There Paste its link and Join by its address are drawn disabled, out of the Tab 
 
 **Paste.**
 The chip opens the stage's sign-in aside (framed `--line-1`, `--radius-m`, `--bg-1`, 560px): "Paste the link from Infinitary on your other computer" at `--text-base --fg-1` weight 500, then the `--text-sm --fg-2` line "You make it there, in Settings → Devices, or by asking your first mate."
-A mono `Input` with the placeholder "infinitary://join?…", a small primary "Continue" that stays disabled while the field is empty, and a ghost "Cancel".
+A mono `Input` with the placeholder "encephalon://join?…", a small primary "Continue" that stays disabled while the field is empty, and a ghost "Cancel".
 Text that is not a link from Infinitary reads, with a `warn` dot: "That is not a link from Infinitary.
 Copy it again on your other computer."
 A link joins only by being pasted here: nothing on either computer opens one from a web page or a document.

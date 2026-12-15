@@ -297,7 +297,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         kind: "work",
         command: {
           for: "another-user",
-          text: expect.stringContaining("'work' 'join' 'infinitary://join?as=work"),
+          text: expect.stringContaining("'work' 'join' 'encephalon://join?as=work"),
         },
       });
       // A development copy, outside an app bundle, cannot send itself to

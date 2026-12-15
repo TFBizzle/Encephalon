@@ -1300,7 +1300,7 @@ describe("the command that runs work as another user on this Mac", () => {
 // Infinitary for each account in its own folder, which no other account may
 // read, so the line for PowerShell starts that account's own copy.
 describe("the command that runs work as another Windows account on this PC", () => {
-  const link = "infinitary://pair?v=1&k=work&at=127.0.0.1%3A41744&key=abc&code=x'y";
+  const link = "encephalon://pair?v=1&k=work&at=127.0.0.1%3A41744&key=abc&code=x'y";
   const localAppData = "C:\\Users\\Kun Chen\\AppData\\Local";
 
   it("starts the program at the same place in the other account's own folder, in that PowerShell window, and hands it the line typed there", () => {
@@ -1317,7 +1317,7 @@ describe("the command that runs work as another Windows account on this PC", () 
     expect(command).toBe(
       "$p = [Diagnostics.Process]::new(); " +
         "$p.StartInfo.FileName = (Join-Path $env:LOCALAPPDATA 'Programs\\Infinitary\\Infinitary.exe'); " +
-        "$p.StartInfo.Arguments = 'work join infinitary://pair?v=1&k=work&at=127.0.0.1%3A41744&key=abc&code=x''y'; " +
+        "$p.StartInfo.Arguments = 'work join encephalon://pair?v=1&k=work&at=127.0.0.1%3A41744&key=abc&code=x''y'; " +
         "$p.StartInfo.UseShellExecute = $false; $p.StartInfo.RedirectStandardInput = $true; [void]$p.Start(); " +
         "try { while (-not $p.HasExited) { if ([Console]::KeyAvailable) { " +
         "$p.StandardInput.WriteLine([Console]::ReadLine()); break }; Start-Sleep -Milliseconds 100 } } " +

@@ -47,10 +47,10 @@ No session is resumed: the home issues no ticket it can resume and keeps no sess
 ## The link
 
 ```
-infinitary://join?as=mac&at=192.168.1.20:47623&key=<pin>&code=<code>
+encephalon://join?as=mac&at=192.168.1.20:47623&key=<pin>&code=<code>
 ```
 
-A pasted link reads in either scheme: `infinitary://join?` (what a home builds) or `firstmate3000://join?`, which a computer from before the rename built, with the same parts.
+A pasted link reads in either scheme: `encephalon://join?` (what a home builds) or `firstmate3000://join?`, which a computer from before the rename built, with the same parts. The official Infinitary's `infinitary://join?` is refused, so each app turns away the other's link.
 Firstmate 3000's computers from before the bridge release read only the old scheme (`docs/infinitary-rename.md`).
 
 | Part | What it is |

@@ -136,12 +136,13 @@ export const PAIRING_LINK_TTL_MS = 10 * 60 * 1000;
 export const DOWNLOAD_COMMAND_LINK_TTL_MS = 30 * 60 * 1000;
 
 /** The link's scheme and path, as this build writes it; nothing in a browser answers it. */
-export const PAIRING_LINK_PREFIX = "infinitary://join?";
+export const PAIRING_LINK_PREFIX = "encephalon://join?";
 
 /**
- * Every scheme a pasted link may carry: Infinitary's, which this build
+ * Every scheme a pasted link may carry: Encephalon's, which this build
  * writes, and Firstmate 3000's, which a computer from before the Infinitary
- * rename wrote and still shows. Both read the same link.
+ * rename wrote and still shows. A link in the official Infinitary's scheme is
+ * refused, so each app turns away the other's.
  */
 export const PAIRING_LINK_PREFIXES = [PAIRING_LINK_PREFIX, "firstmate3000://join?"] as const;
 

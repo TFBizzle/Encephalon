@@ -24,7 +24,7 @@ This fork changes that identity's values in place: the bundle id `com.tfbizzle.e
 | A task command | `infinitary-browser-axi` | `fm-browser-axi`, a link to the same launcher (`docs/axi-commands.md`) |
 | The Claude seat's tools | `mcp__infinitary__<name>` | `mcp__firstmate__<name>` in a recorded or resumed conversation |
 | Kept work, a seeded workspace, a source ref | `refs/infinitary/kept/`, `refs/infinitary/home-main`, `refs/infinitary/sources/` | `refs/fm3000/...`; a computer before protocol 8.4 is named the older ones (`docs/helper.md`) |
-| A pairing link | `infinitary://join?`, which Devices shows | `firstmate3000://join?`, which a computer from before the rename built (`docs/devices.md`) |
+| A pairing link | `infinitary://join?`, which Devices shows (Encephalon shows `encephalon://join?` and refuses this one) | `firstmate3000://join?`, which a computer from before the rename built (`docs/devices.md`) |
 | A downloaded artifact | `.infinitary-artifacts/` | a computer before protocol 8.4 writes `.firstmate-artifacts/` |
 | A task's temporary folder marker | `.infinitary-temp` | `.fm3000-temp` (`docs/task-retention.md`) |
 | A task export | `infinitary-tasks/1` | `fm3000-tasks/1` |

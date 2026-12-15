@@ -53,7 +53,7 @@ const AIR: DeviceView = {
   seenAt: new Date(2026, 9, 3, 14, 6).getTime(),
   controlling: true,
 };
-const LINK = `infinitary://join?as=view&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${"C".repeat(43)}`;
+const LINK = `encephalon://join?as=view&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${"C".repeat(43)}`;
 const BUILDER: DeviceView = {
   id: "builder",
   kind: "work",
@@ -327,7 +327,7 @@ describe("Settings -> Devices", () => {
       "iMac joined. It can control your first mate. Your first mate&#x27;s tasks and conversation stay on this computer.",
     );
     expect(joined).toContain("Done");
-    expect(joined).not.toContain("infinitary://");
+    expect(joined).not.toContain("encephalon://");
     expect(joined).not.toContain("Give it a project");
 
     const expired = render({ panel: { state: "expired", make: "link" } });

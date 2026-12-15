@@ -163,7 +163,7 @@ export function standInFirstmate(
       "IFS= read -r M",
       String.raw`L="$(printf '%s' "$M" | sed -n 's/.*"link":"\([^"]*\)".*/\1/p')"`,
       String.raw`SOCK="$(printf '%s' "$M" | sed -n 's/.*"socket":"\([^"]*\)".*/\1/p')"`,
-      `case "$L" in infinitary://* | firstmate3000://*) echo "${STAND_IN_RECORD.link}" >> "$R";; esac`,
+      `case "$L" in encephalon://* | firstmate3000://*) echo "${STAND_IN_RECORD.link}" >> "$R";; esac`,
       `[ -n "$SOCK" ] && echo "${STAND_IN_RECORD.socket}" >> "$R"`,
       "Q=\"$(printf '%s' \"$L\" | sed 's/^[^?]*?//')\"",
       "get() { printf '%s' \"$Q\" | tr '&' '\\n' | sed -n \"s/^$1=//p\"; }",

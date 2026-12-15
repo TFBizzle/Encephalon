@@ -192,13 +192,29 @@ describe("the phone's link command", () => {
 
   it("finds the door in a Mac's and a Linux computer's own data folder", async () => {
     for (const folder of [
-      join("Library", "Application Support", "infinitary"),
-      join(".config", "infinitary"),
+      join("Library", "Application Support", "encephalon"),
+      join(".config", "encephalon"),
+      join("Library", "Application Support", "encephalon-dev"),
+      join(".config", "encephalon-dev"),
     ]) {
       const home = scratchDir("infinitary-phone-door-home-");
       await openHome(join(home, folder));
       const said = answer(await run("/bin/sh", PHONE_LINK_COMMAND, { HOME: home }));
       expect(said.slice(0, 2), folder).toEqual(["1", "link"]);
+    }
+  });
+
+  it("never finds a door in the official Infinitary's data folders (docs/encephalon A10)", async () => {
+    for (const folder of [
+      join("Library", "Application Support", "infinitary"),
+      join(".config", "infinitary"),
+      join("Library", "Application Support", "infinitary-dev"),
+      join(".config", "infinitary-dev"),
+    ]) {
+      const home = scratchDir("infinitary-phone-door-home-");
+      await openHome(join(home, folder));
+      const said = answer(await run("/bin/sh", PHONE_LINK_COMMAND, { HOME: home }));
+      expect(said, folder).toEqual(["1", "none", "not-open"]);
     }
   });
 

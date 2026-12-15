@@ -85,11 +85,11 @@ export const PHONE_DOOR_FOLDER = "phone-door";
  */
 const DATA_FOLDERS = [
   '"$INFINITARY_USER_DATA_DIR"',
-  '"$HOME/Library/Application Support/infinitary"',
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/infinitary"',
-  '"$HOME/.config/infinitary"',
-  '"$HOME/Library/Application Support/infinitary-dev"',
-  '"${XDG_CONFIG_HOME:-$HOME/.config}/infinitary-dev"',
+  '"$HOME/Library/Application Support/encephalon"',
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/encephalon"',
+  '"$HOME/.config/encephalon"',
+  '"$HOME/Library/Application Support/encephalon-dev"',
+  '"${XDG_CONFIG_HOME:-$HOME/.config}/encephalon-dev"',
 ];
 const OLDER_FOLDERS = [
   '"$HOME/Library/Application Support/firstmate-3000"',

@@ -42,9 +42,14 @@ describe("the pairing link", () => {
 
   it("reads a link in the Firstmate 3000 scheme the same as one in Infinitary's", () => {
     const renamed = buildPairingLink(link);
-    const old = renamed.replace("infinitary://", "firstmate3000://");
+    const old = renamed.replace("encephalon://", "firstmate3000://");
     expect(parsePairingLink(old)).toEqual(link);
     expect(parsePairingLink(` ${old}\n`)).toEqual(parsePairingLink(renamed));
+  });
+
+  it("refuses a link in the official Infinitary's scheme (docs/encephalon A10)", () => {
+    const official = buildPairingLink(link).replace("encephalon://", "infinitary://");
+    expect(() => parsePairingLink(official)).toThrow();
   });
 
   it("refuses a link it cannot read, and never repeats it in the reason", () => {

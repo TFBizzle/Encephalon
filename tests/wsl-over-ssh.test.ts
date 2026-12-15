@@ -10,7 +10,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 // input to the program it starts nor keeps that program's exit code. The
 // stand-in `ssh` and `scp` here record each command line and copy files into
 // a folder standing in for the PC user's own.
-const LINK = "infinitary://pair?token=link-that-must-stay-off-command-lines";
+const LINK = "encephalon://pair?token=link-that-must-stay-off-command-lines";
 
 function standIns(root: string) {
   const bin = join(root, "bin");
