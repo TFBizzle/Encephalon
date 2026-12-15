@@ -6,7 +6,7 @@ Changes to Encephalon are made by its maintainer and the crew that works for the
 
 ## Infinitary's Careful review
 
-A change to Encephalon is reviewed at the Careful rigor level before it merges: an independent review, and live validation that the review accepted, of the newest version of the change. Each later push is reviewed and validated again.
+Each change's rigor level is chosen in its plan and recorded with its task; this file sets no standing rule.
 
 ## How the code is worked on
 

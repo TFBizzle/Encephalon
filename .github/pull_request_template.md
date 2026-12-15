@@ -1,1 +1,1 @@
-<!-- Say why this change is needed, what it changes, and how you checked it. Encephalon changes are reviewed at the Careful rigor level before they merge (CONTRIBUTING.md, "Infinitary's Careful review"). -->
+<!-- Say why this change is needed, what it changes, and how you checked it. -->
