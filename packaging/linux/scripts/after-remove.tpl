@@ -16,22 +16,6 @@ else
     rm -f '/usr/bin/${executable}'
 fi
 
-# Added: the links after-install.tpl left at Firstmate 3000's program path go
-# with this package on a removal alone - the Ubuntu package's remove or
-# purge, the Fedora package's 0 - never on an upgrade, and only while they
-# still lead into this package's folder (docs/linux-packages.md, "The old
-# program path").
-case "$1" in
-    0|remove|purge)
-        for OLD in /usr/bin/firstmate-3000 /opt/firstmate-3000/firstmate-3000; do
-            case "$(readlink "$OLD" 2>/dev/null)" in
-                '/opt/${sanitizedProductName}/'*) rm -f "$OLD" ;;
-            esac
-        done
-        rmdir /opt/firstmate-3000 2>/dev/null || true
-        ;;
-esac
-
 # Added: the command links after-install.tpl made go on a removal alone,
 # and only while they still lead into this package's folder
 # (docs/linux-packages.md, "Your own command").

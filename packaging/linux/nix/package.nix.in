@@ -140,9 +140,6 @@ stdenv.mkDerivation {
           vulkan-loader
         ]
       }
-    # Firstmate 3000's command, which this package takes the place of
-    # (docs/linux-packages.md, "Arch, Omarchy and NixOS").
-    ln -s "$out/bin/encephalon" "$out/bin/firstmate-3000"
     # Your own command by its short name, and its old name for one release
     # (docs/linux-packages.md, "Your own command").
     ln -s "$out/lib/encephalon/resources/axi-bin/infinitary-axi" "$out/bin/infinitary-axi"

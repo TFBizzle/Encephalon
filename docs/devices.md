@@ -406,7 +406,7 @@ Root removes both directories on exit, including a failed send, check or install
 The same step turns on linger for that account, so its work keeps running after that user logs out.
 Where systemd does not run, as in a container or WSL without it, linger fails and the install still stands: the step says so on a line of its own (`LINGER_OFF_LINE`), and the add or update goes on.
 Once the work there joined, or updated, and runs in the background or starts at the next login, the last two lines are warnings that name the one line an administrator runs there: "To keep Mac mini running work after sam logs out, an administrator runs this there once:" and `sudo loginctl enable-linger sam`.
-The work then joins from `/opt/infinitary/infinitary` as `work join --from-home --agreed`, which asks nothing there since the captain agreed here, and no AppImage is kept there.
+The work then joins from `/opt/encephalon/encephalon` as `work join --from-home --agreed`, which asks nothing there since the captain agreed here, and no AppImage is kept there.
 Match asks for the password again and installs the new package the same way.
 Removing the computer leaves the package installed.
 Any other Linux system keeps the AppImage way above.

@@ -134,8 +134,8 @@ concurrency:
   cancel-in-progress: ${{ inputs.dry_run == true }}
 
 env:
-  BUNDLE_ID: com.getinfinitary.infinitary
-  APP_NAME: "Infinitary.app"
+  BUNDLE_ID: com.tfbizzle.encephalon
+  APP_NAME: "Encephalon.app"
   # The private alpha (roadmap 1.2, docs/alpha.md): the product repository
   # stays private through the beta gate, so the artifact the casks point at
   # is published as a release on the PUBLIC tap itself, where Homebrew
@@ -979,10 +979,10 @@ jobs:
       BUNDLE_VERSION: ${{ needs.resolve.outputs.bundle_version }}
       TAG_NAME: ${{ needs.resolve.outputs.tag_name }}
       RELEASE_REPOSITORY: ${{ needs.resolve.outputs.release_repository }}
-      DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
+      DMG_NAME: Encephalon-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
       # The release's Windows installer, on both channels (docs/windows.md).
-      WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_NAME: Encephalon-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
       DOWNLOAD_URL: ${{ needs.resolve.outputs.download_base }}releases/${{ needs.resolve.outputs.tag_name }}/${{ needs.resolve.outputs.zip_name }}
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
@@ -1258,12 +1258,12 @@ jobs:
           set -euo pipefail
           scripts/check-app-launch.sh "dist/mac-universal/$APP_NAME" "$VERSION" | tee "$RUNNER_TEMP/launch-gate.txt"
 
-      # The release opens its own data folder, infinitary; only a dev run
-      # opens infinitary-dev (src/shared/userDataFolders.ts). Booted under a
+      # The release opens its own data folder, encephalon; only a dev run
+      # opens encephalon-dev (src/shared/userDataFolders.ts). Booted under a
       # throwaway macOS home, never this runner's real one.
       - name: Check the signed app's data folder
         id: data-folder
-        run: scripts/check-user-data-dir.sh "dist/mac-universal/$APP_NAME" infinitary
+        run: scripts/check-user-data-dir.sh "dist/mac-universal/$APP_NAME" encephalon
 
       # The signed app runs work for another Mac with no window
       # (docs/helper.md): started as `<app> work`, on Apple silicon and on
@@ -1877,10 +1877,10 @@ jobs:
       SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
       VERSION: ${{ needs.resolve.outputs.version }}
       TAG_NAME: ${{ needs.resolve.outputs.tag_name }}
-      DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
+      DMG_NAME: Encephalon-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
       # The release's Windows installer, on both channels (docs/windows.md).
-      WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_NAME: Encephalon-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}
       PROMOTED_FROM: ${{ needs.resolve.outputs.promoted_from }}
@@ -2498,10 +2498,10 @@ jobs:
       BUNDLE_VERSION: ${{ needs.resolve.outputs.bundle_version }}
       TAG_NAME: ${{ needs.resolve.outputs.tag_name }}
       RELEASE_REPOSITORY: ${{ needs.resolve.outputs.release_repository }}
-      DMG_NAME: Infinitary-${{ needs.resolve.outputs.version }}-mac-universal.dmg
+      DMG_NAME: Encephalon-${{ needs.resolve.outputs.version }}-mac-universal.dmg
       ZIP_NAME: ${{ needs.resolve.outputs.zip_name }}
       # The release's Windows installer, on both channels (docs/windows.md).
-      WINDOWS_NAME: Infinitary-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
+      WINDOWS_NAME: Encephalon-${{ needs.resolve.outputs.version }}-windows-x64-setup.exe
       DOWNLOAD_URL: ${{ needs.resolve.outputs.download_base }}releases/${{ needs.resolve.outputs.tag_name }}/${{ needs.resolve.outputs.zip_name }}
       CASK_TOKEN: ${{ needs.resolve.outputs.cask_token }}
       PRERELEASE: ${{ needs.resolve.outputs.prerelease }}

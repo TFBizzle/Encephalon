@@ -4,12 +4,15 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 // Disposable object-service interface for the actual publication command's integration test.
 // This preload is supplied only to the child under test; it never reaches a real host.
 const file = process.env.RELEASE_STORAGE_FIXTURE;
+// The download host is the release source's own, wherever packaging/release-source.json points.
+const downloadHost = new URL(
+  JSON.parse(readFileSync("packaging/release-source.json", "utf8")).downloadBase,
+).hostname;
 if (!file) throw new Error("Missing disposable storage file");
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(String(input));
   const signed = url.hostname === "r2.example.test";
-  if (!signed && url.hostname !== "downloads.getinfinitary.com")
-    throw new Error("Fixture refuses real network");
+  if (!signed && url.hostname !== downloadHost) throw new Error("Fixture refuses real network");
   const key = decodeURIComponent(
     signed ? url.pathname.replace(/^\/installers\//, "") : url.pathname.slice(1),
   );

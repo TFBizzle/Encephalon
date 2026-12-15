@@ -279,6 +279,7 @@ export function ownUpdates() {
   const fetched: string[] = [];
   const updates: UpdateChecker = createUpdateChecker({
     currentVersion: "0.1.28-alpha.3",
+    hasFeed: true,
     channel: () => "alpha",
     fetchImpl: (async (url: string) => {
       fetched.push(url);

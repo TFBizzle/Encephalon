@@ -191,7 +191,7 @@ mac:
   # builds use electron-builder.dev.yml, which signs with a machine-local
   # self-signed certificate (docs/local-code-signing.md) and never with
   # this one.
-  identity: "Infinitary Labs, Inc. (Y44V95NP6K)"
+  identity: "MAXIMILIAN COOK (5LX3D99YFX)"
   # Signs as electron-builder would, and gives the app bundle a designated
   # requirement naming every team in packaging/release-identity.json, so an
   # installed copy accepts the next team's update (docs/alpha.md, "Moving

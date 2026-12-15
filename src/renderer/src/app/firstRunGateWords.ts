@@ -3,7 +3,7 @@
  * spec can load, so it reads them from here rather than typing them. Each
  * is worded from the catalog when it is shown.
  */
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 
 export const GATE_TITLE = (): string => m.shellGateTitle();
@@ -65,7 +65,7 @@ export function gateBack(): string {
 }
 
 /** The command a Linux package puts on the search path: the app's name in lowercase. */
-export const APP_COMMAND = OWN_APP_NAME.toLowerCase();
+export const APP_COMMAND = OWN_COMMAND;
 
 /** Where a Mac keeps the command that a Linux package puts on the search path as `encephalon`. */
 export const MAC_COMMAND = `/Applications/${OWN_APP_NAME}.app/Contents/MacOS/${OWN_APP_NAME}`;

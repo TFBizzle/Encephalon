@@ -19,18 +19,18 @@ FIRST_STABLE="$(node -p 'require("./tests/fixtures/installed-updates/versions.js
 # two versions installed from a disk image, that image signed and notarized.
 finish() {
   local VERSION="$1" OUTPUT="$2"
-  local APP="$OUTPUT/mac-universal/Infinitary.app"
+  local APP="$OUTPUT/mac-universal/Encephalon.app"
   local SUBMIT="$OUTPUT/notarize.zip"
   node scripts/installer-notarize.ts "$SUBMIT" "$APP" "$INSTALLER_EVIDENCE/notarization/$VERSION-app.json"
   rm "$SUBMIT"
   scripts/verify-app.sh "$APP" --signed --gatekeeper
-  local ZIP="$INSTALLER_FIXTURES/Infinitary-$VERSION-universal.zip"
+  local ZIP="$INSTALLER_FIXTURES/Encephalon-$VERSION-universal.zip"
   ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
   if [[ "$VERSION" == "$FIRST_ALPHA" || "$VERSION" == "$FIRST_STABLE" ]]; then
     # Its own folder, so two disk images built at once never share one.
     scripts/build-mac-dmg.sh "$APP" "$VERSION" "$OUTPUT/dmg"
-    local DMG="$INSTALLER_FIXTURES/Infinitary-$VERSION-mac-universal.dmg"
-    mv "$OUTPUT/dmg/Infinitary-$VERSION-mac-universal.dmg" "$DMG"
+    local DMG="$INSTALLER_FIXTURES/Encephalon-$VERSION-mac-universal.dmg"
+    mv "$OUTPUT/dmg/Encephalon-$VERSION-mac-universal.dmg" "$DMG"
     codesign --force --sign "$SIGN_IDENTITY" --keychain "$CSC_KEYCHAIN" --timestamp "$DMG"
     node scripts/installer-notarize.ts "$DMG" "$DMG" "$INSTALLER_EVIDENCE/notarization/$VERSION-dmg.json"
     scripts/verify-mac-dmg.sh "$DMG" "$ZIP" "$VERSION"
@@ -50,7 +50,7 @@ for VERSION in $VERSIONS; do
     -c.mac.bundleVersion="${VERSION%%-*}" -c.directories.output="$OUTPUT"
   # Only the universal app is kept: each chip's own build is gone once merged.
   find "$OUTPUT" -mindepth 1 -maxdepth 1 ! -name mac-universal -exec rm -rf {} +
-  APP="$OUTPUT/mac-universal/Infinitary.app"
+  APP="$OUTPUT/mac-universal/Encephalon.app"
   scripts/verify-app.sh "$APP" --signed
   ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUTPUT/notarize.zip"
   # Each finishing's lines carry its version, since they interleave with the next build's.

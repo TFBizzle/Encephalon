@@ -164,6 +164,8 @@ export type CreateUpdateCheckerOptions = {
   linux?: LinuxInstallation;
   /** The published builds file; the public tap's by default. */
   buildsUrl?: string;
+  /** Whether the release source keeps an update feed; the build's own fact by default. */
+  hasFeed?: boolean;
   /** Installs an offered Linux build (`createLinuxInstaller`); absent, nothing installs. */
   installLinux?: (plan: LinuxInstallPlan, beforeReplace?: () => Promise<void>) => Promise<void>;
   /**
@@ -309,31 +311,16 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     where: { system: string; chip: string; kind: string },
   ): Promise<Offer | null> {
     let response: Response;
-    let fromTap = false;
-    // The mark goes to the download server's builds file alone, never to the tap's fallback.
+    // The mark goes to this build's own builds file alone.
     const mark = options.activeMarks?.next();
-    try {
-      response = await fetchImpl(buildsUrl, {
-        headers: {
-          Accept: "application/json",
-          ...REQUEST_HEADERS,
-          ...(mark ? { [ACTIVE_MARK_HEADER]: mark.value } : {}),
-        },
-      });
-      if (response.ok) mark?.answered();
-    } catch (error) {
-      // INF-1613: before the bucket/domain exists, newly released Linux copies still read the tap.
-      if (options.buildsUrl) throw error;
-      fromTap = true;
-      response = await fetchImpl(BUILDS_URL, {
-        headers: { Accept: "application/json", ...REQUEST_HEADERS },
-      });
-    }
-    // Keep historical downloads reachable before the new host's first publication.
-    if (response.status === 404 && !options.buildsUrl && !fromTap)
-      response = await fetchImpl(BUILDS_URL, {
-        headers: { Accept: "application/json", ...REQUEST_HEADERS },
-      });
+    response = await fetchImpl(buildsUrl, {
+      headers: {
+        Accept: "application/json",
+        ...REQUEST_HEADERS,
+        ...(mark ? { [ACTIVE_MARK_HEADER]: mark.value } : {}),
+      },
+    });
+    if (response.ok) mark?.answered();
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Update builds request failed: ${response.status}`);
     const data: unknown = await response.json();
@@ -346,6 +333,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   async function readOffer(channel: UpdateChannel, tap: TapNames): Promise<Offer | null> {
+    // No feed of this build's own: offer nothing, and never read another app's tap.
+    if (!(options.hasFeed ?? releaseSource.hasFeed) && !options.buildsUrl && !options.targetsUrl)
+      return null;
     if (linux)
       return readBuildsOffer(channel, {
         system: "linux",
@@ -621,6 +611,8 @@ export type InstalledUpdateCheckerOptions = {
    * no Update and restart.
    */
   endForInstaller?: () => void;
+  /** As `CreateUpdateCheckerOptions.hasFeed`. */
+  hasFeed?: boolean;
   /** Read for the development stand-ins below; the process's own by default. */
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
@@ -780,6 +772,7 @@ export function createInstalledUpdateChecker(
     ...(windows ? { windows } : {}),
     ...(windowsHandOver ? { windowsHandOverProblem: windowsHandOverProblem(windowsHandOver) } : {}),
     ...(overrides.buildsUrl ? { buildsUrl: overrides.buildsUrl } : {}),
+    ...(options.hasFeed === undefined ? {} : { hasFeed: options.hasFeed }),
     ...(linux && app.packaged ? { activeMarks: createActiveMarks(app.userDataDir) } : {}),
     // A copy that takes its channel's newest from its own window offers
     // Stable or Alpha in Settings, as a direct Mac copy does; Homebrew, Arch

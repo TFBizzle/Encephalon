@@ -1317,9 +1317,8 @@ describe("the alpha (roadmap 1.2)", () => {
     ).toThrow(/sha256/);
   });
 
-  // The captain's site address (FI3-1780's question 4, INF-12): every cask,
-  // on Infinitary's tap and Firstmate 3000's, links to Infinitary's website,
-  // never a repository.
+  // Every cask, on the tap and Firstmate 3000's, links to HOMEPAGE, this
+  // build's own repository.
   it("points the cask's homepage at Encephalon's home page", () => {
     const oldCask = renderCask(
       "stable",
@@ -1483,20 +1482,17 @@ describe("the Linux packages", () => {
     expect(linux.desktop.entry.Exec).toBeUndefined();
   });
 
-  // FI3-1780 step 10: Infinitary's packages take Firstmate 3000's place, and
-  // the rpm makes its links again once the obsoleted package is gone.
-  it("replaces, conflicts with and provides Firstmate 3000's package", () => {
+  // The captain's choice on the review of ENCE-13: Encephalon installs beside
+  // Infinitary, so it takes no other app's package name or program path.
+  it("neither replaces, conflicts with nor provides another app's package", () => {
     for (const format of ["deb", "rpm"]) {
       const fpm = (linuxConfig[format] as { fpm: string[] }).fpm;
-      expect(fpm, format).toEqual(
-        expect.arrayContaining([
-          "--replaces=firstmate-3000",
-          "--conflicts=firstmate-3000",
-          "--provides=firstmate-3000",
-        ]),
-      );
+      expect(
+        fpm.filter((arg) => /^--(replaces|conflicts|provides)=/.test(arg)),
+        format,
+      ).toEqual([]);
     }
-    expect((linuxConfig.rpm as { fpm: string[] }).fpm.join(" ")).toContain("--rpm-posttrans");
+    expect((linuxConfig.rpm as { fpm: string[] }).fpm.join(" ")).not.toContain("--rpm-posttrans");
   });
 
   it("keeps Chromium's sandbox on in every package and desktop entry", () => {
@@ -1571,12 +1567,10 @@ describe("the Linux packages", () => {
       return renderRecipes({ version, debName, sha256, url: tapUrl(version, debName) });
     };
     const alpha = render("0.4.0-alpha.3");
-    expect(alpha.pkgbuild).toMatch(/^pkgname=infinitary-alpha-bin$/m);
+    expect(alpha.pkgbuild).toMatch(/^pkgname=encephalon-alpha-bin$/m);
     expect(alpha.pkgbuild).toMatch(/^pkgver=0\.4\.0_alpha\.3$/m);
-    expect(alpha.pkgbuild).toMatch(
-      /^conflicts=\('infinitary' 'firstmate-3000' 'infinitary-bin'\)$/m,
-    );
-    expect(alpha.pkgbuild).toMatch(/^replaces=\('firstmate-3000' 'firstmate-3000-alpha-bin'\)$/m);
+    expect(alpha.pkgbuild).toMatch(/^conflicts=\('encephalon-bin'\)$/m);
+    expect(alpha.pkgbuild).not.toMatch(/^replaces=/m);
     expect(alpha.pkgbuild).toContain(
       buildDownloadUrl(
         "0.4.0-alpha.3",
@@ -1585,17 +1579,15 @@ describe("the Linux packages", () => {
       ),
     );
     expect(alpha.pkgbuild).toContain(`sha256sums=('${sha256}')`);
-    expect(alpha.nix).toContain('pname = "infinitary-alpha";');
+    expect(alpha.nix).toContain('pname = "encephalon-alpha";');
     expect(alpha.nix).toContain(
       `hash = "sha256-${Buffer.from(sha256, "hex").toString("base64")}";`,
     );
     const stable = render("0.4.0");
-    expect(stable.pkgbuild).toMatch(/^pkgname=infinitary-bin$/m);
-    expect(stable.pkgbuild).toMatch(
-      /^conflicts=\('infinitary' 'firstmate-3000' 'infinitary-alpha-bin'\)$/m,
-    );
-    expect(stable.pkgbuild).toMatch(/^replaces=\('firstmate-3000' 'firstmate-3000-bin'\)$/m);
-    expect(stable.nix).toContain('pname = "infinitary";');
+    expect(stable.pkgbuild).toMatch(/^pkgname=encephalon-bin$/m);
+    expect(stable.pkgbuild).toMatch(/^conflicts=\('encephalon-alpha-bin'\)$/m);
+    expect(stable.pkgbuild).not.toMatch(/^replaces=/m);
+    expect(stable.nix).toContain('pname = "encephalon";');
     const arm64 = renderRecipes({
       version: "0.4.0",
       debName: "infinitary-0.4.0-linux-arm64.deb",
@@ -1624,9 +1616,8 @@ describe("the Linux packages", () => {
     ).toThrow(/https/);
   });
 
-  // The captain's site address (FI3-1780's question 4, INF-12): every Linux
-  // package links to Infinitary's website, as the casks do. electron-builder
-  // names the repository, which is private, when the metadata has none.
+  // Every Linux package links to HOMEPAGE, as the casks do, rather than
+  // whatever address electron-builder would derive.
   it("names Encephalon's home page as every package's homepage", async () => {
     const { renderRecipes, tapUrl } = await import("../scripts/linux-recipes.ts");
     const debName = "infinitary-0.4.0-linux-amd64.deb";
@@ -1669,14 +1660,14 @@ describe("the Linux packages", () => {
         arm64Deb,
         arm64Rpm,
         arm64AppImage,
-        `infinitary-bin-${version}.PKGBUILD`,
-        `infinitary-${version}.nix`,
-        `infinitary-bin-${version}-arm64.PKGBUILD`,
-        `infinitary-${version}-arm64.nix`,
-        `infinitary-alpha-bin-${version}.PKGBUILD`,
-        `infinitary-alpha-${version}.nix`,
-        `infinitary-alpha-bin-${version}-arm64.PKGBUILD`,
-        `infinitary-alpha-${version}-arm64.nix`,
+        `encephalon-bin-${version}.PKGBUILD`,
+        `encephalon-${version}.nix`,
+        `encephalon-bin-${version}-arm64.PKGBUILD`,
+        `encephalon-${version}-arm64.nix`,
+        `encephalon-alpha-bin-${version}.PKGBUILD`,
+        `encephalon-alpha-${version}.nix`,
+        `encephalon-alpha-bin-${version}-arm64.PKGBUILD`,
+        `encephalon-alpha-${version}-arm64.nix`,
         "SHA256SUMS",
       ]),
     );
@@ -1686,8 +1677,8 @@ describe("the Linux packages", () => {
     >;
     const sums = readFileSync(join(out, "SHA256SUMS"), "utf8");
     for (const channel of ["stable", "alpha"] as const) {
-      const archPkg = channel === "alpha" ? "infinitary-alpha-bin" : "infinitary-bin";
-      const nixPkg = channel === "alpha" ? "infinitary-alpha" : "infinitary";
+      const archPkg = channel === "alpha" ? "encephalon-alpha-bin" : "encephalon-bin";
+      const nixPkg = channel === "alpha" ? "encephalon-alpha" : "encephalon";
       expect(Object.keys(manifest[channel]?.x64 ?? {}).sort()).toEqual([
         "appimage",
         "arch",

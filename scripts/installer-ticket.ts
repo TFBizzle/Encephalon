@@ -23,7 +23,7 @@ const readArchiveTicket = `
 import hashlib, json, sys, zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
     entries = [entry for entry in archive.infolist()
-               if entry.filename == "Infinitary.app/Contents/CodeResources"]
+               if entry.filename == "Encephalon.app/Contents/CodeResources"]
     if not entries:
         print(json.dumps({"exists": False}))
     else:

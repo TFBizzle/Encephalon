@@ -105,17 +105,6 @@ on_screen() {
   docker exec -u "$(id -u):$(id -g)" -e HOME=/tmp/person -e DISPLAY="$DISPLAY" "$NAME" "$@"
 }
 
-# The Ubuntu and Fedora packages replace Firstmate 3000's and leave its
-# program path, /opt/firstmate-3000/firstmate-3000, and its command,
-# /usr/bin/firstmate-3000, leading to their own program, so an older app
-# that installed one as its update starts again (docs/linux-packages.md,
-# "The old program path").
-# shellcheck disable=SC2016 # the shell in the box expands it
-OLD_PATH='for old in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000; do
-  to="$(readlink -f "$old" || true)"
-  [ "$to" = /opt/encephalon/encephalon ] || { echo "$old leads to ${to:-nothing}, not /opt/encephalon/encephalon" >&2; exit 1; }
-done'
-
 # The menu entry starts the package's launcher, as /usr/bin/encephalon
 # does, so a start from the menu turns the sandbox off only where it cannot
 # start (docs/linux-packages.md, "The sandbox"). Only the program is judged:
@@ -250,7 +239,6 @@ case "$SYSTEM" in
     deb_recommends_store
     "$WORKSPACE/scripts/apt-install.sh" "$DEB"
     [[ -f /etc/apparmor.d/encephalon ]] || fail "the package loaded no AppArmor profile"
-    bash -euo pipefail -c "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     bash -euo pipefail -c "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     cat /etc/os-release > "$EVIDENCE/os-release.txt"
     INFINITARY_INSTALLED_APP=/usr/bin/encephalon INFINITARY_INSTALLED_VERSION="$VERSION" \
@@ -262,7 +250,6 @@ case "$SYSTEM" in
     deb_recommends_store
     in_box "'$WORKSPACE/scripts/linux-store-case.sh' '$DEB' none" | tee "$EVIDENCE/store-none.txt"
     judge_store_case none "" gnome-keyring no
-    in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     # Only Ubuntu 24.04 keeps KeePassXC whole and KWallet at version 5; every
     # later release splits KeePassXC and ships kwallet6, so there the minimal
@@ -295,7 +282,6 @@ case "$SYSTEM" in
     judge_store_case kwallet kf6-kwallet "" no
     store_case "$RPM" keepassxc-full
     judge_store_case keepassxc-full keepassxc "" no
-    in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
     journey_in_box /usr/bin/encephalon
@@ -310,7 +296,6 @@ case "$SYSTEM" in
     in_box "zypper --non-interactive --gpg-auto-import-keys refresh"
     in_box "zypper --non-interactive install --allow-unsigned-rpm '$RPM'" | tee "$EVIDENCE/zypper-install.txt"
     in_box "rpm -q encephalon" | tee "$EVIDENCE/rpm-installed.txt"
-    in_box "$OLD_PATH" || fail "the package left no link at Firstmate 3000's program path"
     in_box "$MENU_ENTRY" || fail "the menu entry does not start the package's launcher"
     in_box "command -v git"
     journey_in_box /usr/bin/encephalon
@@ -346,13 +331,13 @@ case "$SYSTEM" in
     docker exec -d -u "$(id -u):$(id -g)" -e HOME=/tmp/person -e DISPLAY="$DISPLAY" -e APPIMAGE_EXTRACT_AND_RUN=1 \
       "$NAME" bash -c '/tmp/person/encephalon.AppImage > /tmp/person/no-git.log 2>&1; echo $? > /tmp/person/no-git.exit'
     # Only a window on the screen: xdotool matches names without case, and
-    # GTK's hidden leader window carries the app's name, "infinitary".
+    # GTK's hidden leader window carries the app's name, "encephalon".
     for _ in $(seq 1 60); do
-      on_screen xdotool search --onlyvisible --name '^Infinitary$' >/dev/null 2>&1 && break
+      on_screen xdotool search --onlyvisible --name '^Encephalon$' >/dev/null 2>&1 && break
       in_box "test -f /tmp/person/no-git.exit" && break
       sleep 1
     done
-    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Infinitary$' | head -n 1 || true)"
+    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Encephalon$' | head -n 1 || true)"
     if [[ -z "$WINDOW" ]]; then
       in_box "cat /tmp/person/no-git.log" > "$EVIDENCE/no-git.log" 2>/dev/null || true
       cat "$EVIDENCE/no-git.log" >&2 || true

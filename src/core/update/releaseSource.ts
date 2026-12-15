@@ -28,6 +28,8 @@ export function releaseSourceFor(repository: string, downloadBase: string, relea
     feedUrl: new URL("feeds/", base).href,
     releasesUrl: page.href,
     releaseUrl: (_version: string) => page.href,
+    // The reserved .invalid top-level name says the source keeps no update feed yet.
+    hasFeed: !base.hostname.endsWith(".invalid"),
   };
 }
 

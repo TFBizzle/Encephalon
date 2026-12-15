@@ -188,7 +188,7 @@ To check a requirement directly the way macOS does:
 
 ```
 codesign --verify --strict -R "=$(cat ~/.encephalon/local-codesign/designated-requirement.txt)" \
-  "dist/mac-universal/Infinitary Dev.app"
+  "dist/mac-universal/Encephalon Dev.app"
 ```
 
 ## Verifying the prompt itself (manual, and required)
@@ -210,7 +210,7 @@ Confirm the actual behaviour by hand:
    **Expected: no prompt.**
 4. `rm -rf node_modules && pnpm install && pnpm dev`, connect again.
    **Expected: no prompt** (`pnpm codesign:verify` should show a new cdhash and the same designated requirement).
-5. `pnpm package:mac`, launch `dist/mac-universal/Infinitary Dev.app`, connect.
+5. `pnpm package:mac`, launch `dist/mac-universal/Encephalon Dev.app`, connect.
    **Expected: no prompt** - the packaged app shares the dev run's identifier and certificate, so it is covered by the same grant.
 6. Rebuild with `pnpm package:mac` and launch again.
    **Expected: no prompt.**

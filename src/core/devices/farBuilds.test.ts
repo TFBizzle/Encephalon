@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { BUILDS_URL } from "../update/releaseBuilds";
+import { PUBLIC_RELEASE_NAMES } from "../update/releaseSource";
 import { buildDownloadUrl, buildUpdateTarget } from "../update/updateChannels";
 import { FarBuilds } from "./farBuilds";
 import { PublishedBuilds } from "./publishedBuilds";
@@ -11,16 +12,19 @@ import { PublishedBuilds } from "./publishedBuilds";
 // line for its own package, from where this version publishes it.
 const version = "0.6.0";
 const rpm = {
-  url: buildDownloadUrl(version, `infinitary-${version}-linux-x86_64.rpm`),
+  url: buildDownloadUrl(version, `infinitary-${version}-linux-x86_64.rpm`, PUBLIC_RELEASE_NAMES),
   sha256: "a".repeat(64),
 };
 
-const release = buildUpdateTarget({
-  version,
-  assetName: `infinitary-${version}-linux-x86_64.rpm`,
-  sha256: rpm.sha256,
-  sourceCommit: "affbc83e0b6ed93d40ca01e6d287823df02e7d39",
-});
+const release = buildUpdateTarget(
+  {
+    version,
+    assetName: `infinitary-${version}-linux-x86_64.rpm`,
+    sha256: rpm.sha256,
+    sourceCommit: "affbc83e0b6ed93d40ca01e6d287823df02e7d39",
+  },
+  PUBLIC_RELEASE_NAMES,
+);
 
 function farBuilds() {
   const requests: string[] = [];

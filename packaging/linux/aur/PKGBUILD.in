@@ -19,11 +19,8 @@ depends=('polkit' 'git' 'xorg-server-xvfb' 'gtk3' 'nss' 'alsa-lib' 'libxss' 'lib
 optdepends=('gnome-keyring: a secret store for Secrets'
             'kwallet: a secret store for Secrets'
             'keepassxc: a secret store for Secrets, with its Secret Service integration turned on')
-# It takes the place of Firstmate 3000's packages, which provided
-# firstmate-3000 (docs/linux-packages.md, "Arch, Omarchy and NixOS").
-provides=('encephalon' 'firstmate-3000')
+provides=('encephalon')
 conflicts=(@CONFLICTS@)
-replaces=(@REPLACES@)
 options=('!strip' '!debug')
 source=("@DEBNAME@::@URL@")
 noextract=("@DEBNAME@")
@@ -49,12 +46,6 @@ package() {
   # (docs/linux-packages.md, "Your own command").
   ln -s /opt/encephalon/resources/axi-bin/infinitary-axi "$pkgdir/usr/bin/infinitary-axi"
   ln -s /opt/encephalon/resources/axi-bin/infinitary-inbox-axi "$pkgdir/usr/bin/infinitary-inbox-axi"
-  # Firstmate 3000's program path, as the Ubuntu package leaves it
-  # (docs/linux-packages.md, "The old program path"): what an older app set
-  # up to start at login or in the background still starts this one.
-  install -d "$pkgdir/opt/firstmate-3000"
-  ln -s /opt/encephalon/encephalon "$pkgdir/opt/firstmate-3000/firstmate-3000"
-  ln -s /opt/encephalon/encephalon "$pkgdir/usr/bin/firstmate-3000"
   install -Dm644 "$pkgdir/opt/encephalon/LICENSE.electron.txt" \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE.electron.txt"
   install -Dm644 "$pkgdir/opt/encephalon/resources/licenses/Infinitary-LICENSE.txt" \

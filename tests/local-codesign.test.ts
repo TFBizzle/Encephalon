@@ -912,10 +912,14 @@ describe("the signer of the older apps", () => {
       'identifier "com.kunchenguid.firstmate3000.dev" and certificate leaf = H"old"\n',
     );
     writeFileSync(join(oldDir, "search-list-dropped"), "dropped\n");
-    return { home, oldDir, newDir: join(home, ".encephalon", "local-codesign") };
+    const infinitaryDir = join(home, ".infinitary", "local-codesign");
+    mkdirSync(infinitaryDir, { recursive: true, mode: 0o700 });
+    writeFileSync(join(infinitaryDir, "infinitary-local.keychain-db"), "infinitary keychain");
+    writeFileSync(join(infinitaryDir, "secret"), "infinitary-secret\n", { mode: 0o600 });
+    return { home, oldDir, infinitaryDir, newDir: join(home, ".encephalon", "local-codesign") };
   }
 
-  it("names its folder, keychain and certificate after Infinitary", () => {
+  it("names its folder, keychain and certificate after Encephalon", () => {
     const { home, newDir } = scratchHome();
     const source = `
       import { LOCAL_IDENTITY_NAME, localCodesignPaths } from ${JSON.stringify(libPath)};
@@ -935,12 +939,13 @@ describe("the signer of the older apps", () => {
   });
 
   it.skipIf(!onMacOS)(
-    "signs under a scratch home and leaves ~/.firstmate-3000/local-codesign byte for byte as it was",
+    "signs under a scratch home and leaves ~/.firstmate-3000/local-codesign and ~/.infinitary/local-codesign byte for byte as they were",
     () => {
       chmodSync(fakeSecurity, 0o755);
       chmodSync(fakeCodesign, 0o755);
-      const { home, oldDir, newDir } = scratchHome();
+      const { home, oldDir, infinitaryDir, newDir } = scratchHome();
       const before = snapshot(oldDir);
+      const infinitaryBefore = snapshot(infinitaryDir);
       const securityLog = join(home, "security.log");
       const codesignLog = join(home, "codesign.log");
       const searchList = join(home, "search-list");
@@ -982,7 +987,9 @@ describe("the signer of the older apps", () => {
 
       const calls = [...readCalls(securityLog), ...readCalls(codesignLog)];
       expect(calls.some((args) => args.some((arg) => arg.includes(".firstmate-3000")))).toBe(false);
+      expect(calls.some((args) => args.some((arg) => arg.includes(".infinitary")))).toBe(false);
       expect(snapshot(oldDir)).toEqual(before);
+      expect(snapshot(infinitaryDir)).toEqual(infinitaryBefore);
     },
   );
 });

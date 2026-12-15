@@ -141,9 +141,11 @@ export function ownHostModule(specifier: string): string {
 
 /**
  * Each spelling's app as a system knows it: its Mac bundle id, and its Mac
- * app's name for each flavor. Infinitary's are the
- * captain's (FI3-1720's answers: `com.getinfinitary.infinitary`, with `.dev`
- * for development), which this build takes (`OWN_IDENTITY`).
+ * app's name for each flavor. The `inf` spelling holds this app's own values
+ * (`com.tfbizzle.encephalon`, with `.dev` for development), which this build
+ * takes (`OWN_IDENTITY`); the official Infinitary's values are not in the
+ * table, and no spelling is added for them, so nothing here can name its
+ * folders, services or Keychain item.
  */
 export const APP_IDENTITIES: Readonly<
   Record<Spelling, { bundleId: string; app: Readonly<Record<BuildFlavor, string>> }>
@@ -163,6 +165,9 @@ export const APP_IDENTITIES: Readonly<
  * its sign-in page carry, read from the identity table so one value says it.
  */
 export const OWN_APP_NAME = APP_IDENTITIES[OWN_IDENTITY].app.release;
+
+/** The command, package and /opt folder a Linux install of this app uses: its name in lowercase. */
+export const OWN_COMMAND = OWN_APP_NAME.toLowerCase();
 
 /**
  * The background work's label for a spelling's app (docs/helper.md, "In the

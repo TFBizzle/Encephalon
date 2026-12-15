@@ -16,8 +16,8 @@ artifactName: encephalon-${version}-linux-${arch}.${ext}
 # Electron names its window after the desktop entry, so the desktop's top
 # bar and switcher put the running window under the app's own icon. The
 # Ubuntu package's Homepage and the Fedora package's URL are the homepage
-# here, Infinitary's website (HOMEPAGE in src/core/update/tapPublication.ts);
-# without one electron-builder uses the source repository instead of the download origin.
+# here, this repository (HOMEPAGE in src/core/update/tapPublication.ts);
+# without one electron-builder derives it from the package's repository field.
 extraMetadata:
   desktopName: encephalon.desktop
   homepage: https://github.com/TFBizzle/Encephalon
@@ -85,20 +85,10 @@ linux:
 # (src/core/update/linuxInstall.ts; electron-builder writes no such file
 # without a publish target). The AppImage is told by its runtime instead.
 #
-# Each package is encephalon, and replaces, conflicts with and provides
-# firstmate-3000, Firstmate 3000's package, so installing it takes that
-# package's place (fpm writes --replaces as the Ubuntu package's Replaces
-# and the Fedora package's Obsoletes). Its install script, electron-builder's
-# own with steps added and its command link and sandbox helper test changed
-# (packaging/linux/scripts/), leaves Firstmate
-# 3000's program path, /opt/firstmate-3000/firstmate-3000 and
-# /usr/bin/firstmate-3000, as links to its own program, so an older app
-# that installed it as an update starts again from where it started; its
-# removal script takes them away on a removal, never on an upgrade. rpm
-# runs that script before it takes the replaced package away, which deletes
-# that path, so the Fedora package makes the links again once its whole
-# transaction is done (--rpm-posttrans). docs/linux-packages.md, "The old
-# program path".
+# Each package is encephalon, and neither replaces, conflicts with nor
+# provides another app's package, so it installs beside the others'.
+# Its install script is electron-builder's own with steps added and its
+# command link and sandbox helper test changed (packaging/linux/scripts/).
 #
 # Secrets keeps its keys in the session's secret store, so the Ubuntu package
 # recommends one, GNOME Keyring first: apt installs recommended packages by
@@ -119,9 +109,6 @@ deb:
   afterInstall: packaging/linux/scripts/after-install.tpl
   afterRemove: packaging/linux/scripts/after-remove.tpl
   fpm:
-    - --replaces=firstmate-3000
-    - --conflicts=firstmate-3000
-    - --provides=firstmate-3000
     - packaging/linux/package-type/deb=/opt/encephalon/resources/package-type
     - packaging/generated/linux/launcher/encephalon=/opt/encephalon/resources/launcher/encephalon
     - packaging/generated/linux/app.encephalon.secrets.approve.policy=/usr/share/polkit-1/actions/app.encephalon.secrets.approve.policy
@@ -149,10 +136,6 @@ rpm:
   afterInstall: packaging/linux/scripts/after-install.tpl
   afterRemove: packaging/linux/scripts/after-remove.tpl
   fpm:
-    - --replaces=firstmate-3000
-    - --conflicts=firstmate-3000
-    - --provides=firstmate-3000
-    - --rpm-posttrans=packaging/linux/scripts/rpm-posttrans.sh
     - "--rpm-tag=Recommends: (gnome-keyring or kf6-kwallet or keepassxc)"
     - "--rpm-tag=Suggests: gnome-keyring"
     - packaging/linux/package-type/rpm=/opt/encephalon/resources/package-type

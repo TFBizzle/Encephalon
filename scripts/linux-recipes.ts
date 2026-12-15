@@ -87,14 +87,8 @@ function fill(template: string, fields: Record<string, string>): string {
 }
 
 export const PACKAGE_NAMES: Record<Channel, { arch: string; nix: string }> = {
-  stable: { arch: "infinitary-bin", nix: "infinitary" },
-  alpha: { arch: "infinitary-alpha-bin", nix: "infinitary-alpha" },
-};
-
-/** Each channel's Arch package as Firstmate 3000 named it, which that channel's recipe replaces. */
-const FIRSTMATE_ARCH_NAMES: Record<Channel, string> = {
-  stable: "firstmate-3000-bin",
-  alpha: "firstmate-3000-alpha-bin",
+  stable: { arch: "encephalon-bin", nix: "encephalon" },
+  alpha: { arch: "encephalon-alpha-bin", nix: "encephalon-alpha" },
 };
 
 function channelOf(version: string): Channel {
@@ -103,9 +97,7 @@ function channelOf(version: string): Channel {
 
 /**
  * Each channel is its own Arch package, and the two cannot be installed
- * together. Each takes the place of Firstmate 3000's packages, which
- * provided firstmate-3000, and replaces its own channel's
- * (docs/linux-packages.md, "Arch, Omarchy and NixOS"). Each recipe names
+ * together (docs/linux-packages.md, "Arch, Omarchy and NixOS"). Each recipe names
  * its package and its channel in the app's resources folder, which the
  * update notice reads (docs/alpha.md "Updates on Linux").
  */
@@ -128,8 +120,7 @@ export function renderRecipes(input: RecipeInput): { pkgbuild: string; nix: stri
     // Arch versions take no hyphen.
     PKGVER: input.version.replace("-", "_"),
     ARCH: chipFields.arch,
-    CONFLICTS: `'infinitary' 'firstmate-3000' '${PACKAGE_NAMES[other].arch}'`,
-    REPLACES: `'firstmate-3000' '${FIRSTMATE_ARCH_NAMES[channel]}'`,
+    CONFLICTS: `'${PACKAGE_NAMES[other].arch}'`,
     DEBNAME: input.debName,
     URL: input.url,
     SHA256: input.sha256,

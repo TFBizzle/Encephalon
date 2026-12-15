@@ -40,8 +40,8 @@ function publication(
       sha256,
       sourceCommit: "affbc83e0b6ed93d40ca01e6d287823df02e7d39",
       linux: {
-        stable: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
-        alpha: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+        stable: { x64: { deb: { asset: `encephalon-${version}-linux-amd64.deb`, sha256 } } },
+        alpha: { x64: { deb: { asset: `encephalon-${version}-linux-amd64.deb`, sha256 } } },
       },
     },
   };
@@ -194,15 +194,15 @@ describe("public release feeds without cask publication", () => {
     const version = "0.8.15-alpha.1";
     const pub = publication(version, { windows: true });
     const arm64 = {
-      deb: { asset: `infinitary-${version}-linux-arm64.deb`, sha256 },
-      rpm: { asset: `infinitary-${version}-linux-aarch64.rpm`, sha256 },
-      appimage: { asset: `infinitary-${version}-linux-arm64.AppImage`, sha256 },
-      arch: { asset: `infinitary-alpha-bin-${version}-arm64.PKGBUILD`, sha256 },
-      nix: { asset: `infinitary-alpha-${version}-arm64.nix`, sha256 },
+      deb: { asset: `encephalon-${version}-linux-arm64.deb`, sha256 },
+      rpm: { asset: `encephalon-${version}-linux-aarch64.rpm`, sha256 },
+      appimage: { asset: `encephalon-${version}-linux-arm64.AppImage`, sha256 },
+      arch: { asset: `encephalon-alpha-bin-${version}-arm64.PKGBUILD`, sha256 },
+      nix: { asset: `encephalon-alpha-${version}-arm64.nix`, sha256 },
     };
     pub.publication.linux = {
       alpha: {
-        x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } },
+        x64: { deb: { asset: `encephalon-${version}-linux-amd64.deb`, sha256 } },
         arm64,
       },
     };

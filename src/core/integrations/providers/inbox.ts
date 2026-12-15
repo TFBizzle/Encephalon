@@ -18,6 +18,7 @@ import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { formatDateTime } from "@shared/i18n/format";
 import { INBOX_WORDS, type IntegrationDoorView } from "@shared/integrations";
+import { RELEASE_USER_DATA_FOLDER } from "@shared/userDataFolders";
 import { AXI_KEY_HEADER } from "../../axi/protocol";
 import type { IntegrationBinding, IntegrationEventItem, IntegrationEventSpec } from "../binding";
 import { INFINITARY_COMMAND } from "../commandWords";
@@ -167,8 +168,8 @@ export type InboxOptions = {
 
 /**
  * The data folder the launcher reads when `INFINITARY_DATA` names none: the
- * release's own, `~/Library/Application Support/infinitary` on a Mac and
- * `$XDG_CONFIG_HOME/infinitary` (or `~/.config`) on Linux, as
+ * release's own, `~/Library/Application Support/encephalon` on a Mac and
+ * `$XDG_CONFIG_HOME/encephalon` (or `~/.config`) on Linux, as
  * `resources/axi-bin/infinitary-axi` writes it.
  */
 export function launcherDataDir(platform: string, home: string, xdgConfigHome?: string): string {
@@ -176,7 +177,7 @@ export function launcherDataDir(platform: string, home: string, xdgConfigHome?: 
     platform === "darwin"
       ? join(home, "Library", "Application Support")
       : xdgConfigHome?.trim() || join(home, ".config");
-  return join(appData, "infinitary");
+  return join(appData, RELEASE_USER_DATA_FOLDER);
 }
 
 /** A path as a POSIX shell reads it inside single quotes. */

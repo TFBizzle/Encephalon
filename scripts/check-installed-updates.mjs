@@ -26,7 +26,7 @@ const work = join(process.env.RUNNER_TEMP, "installed-updates");
 const home = join(work, "home");
 const data = join(home, "Library/Application Support", userDataFolderOf("inf", "release"));
 const legacy = join(home, "Library/Application Support", userDataFolderOf("fm", "release"));
-const installed = "/Applications/Infinitary.app";
+const installed = "/Applications/Encephalon.app";
 assert(!existsSync(installed), "The disposable Mac must have no Infinitary installation");
 mkdirSync(join(home, "Library", "Preferences"), { recursive: true, mode: 0o700 });
 mkdirSync(evidence, { recursive: true });
@@ -76,7 +76,7 @@ let verificationFailed = false;
 let bundleId;
 const disabledBrew = [];
 const launchEnvironment = new Map();
-const executable = `${installed}/Contents/MacOS/Infinitary`;
+const executable = `${installed}/Contents/MacOS/Encephalon`;
 const processPattern = `^${executable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`;
 const certificate = join(work, "loopback.pem");
 const brewPath = ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"].find(path => existsSync(path));
@@ -103,7 +103,7 @@ async function stopApp() {
 async function launch(app = installed) {
   rmSync(join(data, "DevToolsActivePort"), { force: true });
   const log = openSync(join(evidence, "application.log"), "a");
-  appChild = spawn(`${app}/Contents/MacOS/Infinitary`, ["--remote-debugging-port=0", ...virtualMacSwitches()], { env: appEnv, stdio: ["ignore", log, log] });
+  appChild = spawn(`${app}/Contents/MacOS/Encephalon`, ["--remote-debugging-port=0", ...virtualMacSwitches()], { env: appEnv, stdio: ["ignore", log, log] });
   closeSync(log);
   await expect.poll(() => existsSync(join(data, "DevToolsActivePort")), { timeout: 60_000 }).toBe(true);
   const port = readFileSync(join(data, "DevToolsActivePort"), "utf8").split("\n")[0];
@@ -129,7 +129,7 @@ async function fresh(version, channel, legacyData = false) {
   saved.seedSavedWork(legacyData ? legacy : data);
   // Fresh copies must establish their own subscription; only migration seeds an explicit choice.
   if (legacyData) writeFileSync(join(legacy, UPDATE_CHANNEL_MARKER), JSON.stringify({ schemaVersion: 1, channel }));
-  const dmg = join(fixtures, `Infinitary-${version}-mac-universal.dmg`);
+  const dmg = join(fixtures, `Encephalon-${version}-mac-universal.dmg`);
   mounted = join(work, "image"); mkdirSync(mounted, { recursive: true });
   run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mounted, dmg]);
   if (!existsSync(join(evidence, `installer-${channel}.png`))) {
@@ -141,7 +141,7 @@ async function fresh(version, channel, legacyData = false) {
       run("/usr/sbin/screencapture", ["-x", "-R", `${left},${top},${right-left},${bottom-top}`, join(evidence, `installer-${channel}.png`)]);
     } catch (error) { record("Installer picture", `The isolated Finder capture was unavailable: ${error.message}`); }
   }
-  run("/usr/bin/ditto", [join(mounted, "Infinitary.app"), installed]);
+  run("/usr/bin/ditto", [join(mounted, "Encephalon.app"), installed]);
   bundleId ??= run("/usr/bin/plutil", ["-extract", "CFBundleIdentifier", "raw", "-o", "-", join(installed, "Contents/Info.plist")]);
   assert.equal(run("/usr/bin/xattr", ["-p", ownership.attribute, join(installed, ownership.path)]), ownership.direct);
   detachDiskImage(mounted, appEnv); mounted = undefined;
@@ -331,8 +331,8 @@ try {
   saved.seedSavedWork(data);
   writeFileSync(join(data, UPDATE_CHANNEL_MARKER), JSON.stringify({ schemaVersion: 1, channel: "alpha" }));
   mounted = join(work, "image");
-  run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mounted, join(fixtures, `Infinitary-${versions.alphaBefore}-mac-universal.dmg`)]);
-  page = await launch(join(mounted, "Infinitary.app"));
+  run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mounted, join(fixtures, `Encephalon-${versions.alphaBefore}-mac-universal.dmg`)]);
+  page = await launch(join(mounted, "Encephalon.app"));
   const readOnly = await install(page);
   assert.equal(readOnly.ok, false); assert.match(readOnly.problem, /Applications/);
   await stopApp();

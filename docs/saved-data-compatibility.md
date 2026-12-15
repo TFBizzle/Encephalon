@@ -1,6 +1,6 @@
 # Saved-data compatibility
 
-Release and alpha installations share `<appData>/infinitary`, and so does `pnpm dev` ("A run from source" below).
+Release and alpha installations share `<appData>/encephalon`, and so does `pnpm dev` ("A run from source" below).
 The local dev bundle and isolated runs from source remain on `encephalon-dev`; nothing migrates between those roots.
 Each moves the Firstmate 3000 folder of its flavor, `firstmate-3000` or `firstmate-3000-dev`, into itself once ("The one-time move").
 An older app may open saved work only when it supports the persisted formats.
