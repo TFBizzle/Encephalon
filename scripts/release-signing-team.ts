@@ -17,9 +17,13 @@ import { compareSemver } from "../src/shared/semver.ts";
  * certificate and App Store Connect key.
  */
 export const SIGNING_TEAMS: Readonly<Record<string, { identity: string; secrets: string }>> = {
+  // Kun's personal team, which his earlier v* tags name as their source. It
+  // stays so the team-move code, and the tests of it, have an earlier team to
+  // bridge from (docs/alpha.md, "Moving releases to another Apple team");
+  // no installed copy of this fork accepts it.
   "9T2J7MNUP9": { identity: "Developer ID Application: Kun Chen (9T2J7MNUP9)", secrets: "" },
-  Y44V95NP6K: {
-    identity: "Developer ID Application: Infinitary Labs, Inc. (Y44V95NP6K)",
+  "5LX3D99YFX": {
+    identity: "Developer ID Application: MAXIMILIAN COOK (5LX3D99YFX)",
     secrets: "COMPANY_",
   },
 };

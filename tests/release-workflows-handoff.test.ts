@@ -344,7 +344,7 @@ describe("the signed channel workflow", () => {
    * the publication job's step accepts them or refuses before any effect.
    * Readings from release run 40651382197, alpha 0.6.1-alpha.30, whose
    * Linux files the release's own renderer lays out on the publication side;
-   * the personal team 9T2J7MNUP9 signed it.
+   * the earlier team signed it.
    * Where a case reads or writes the record, the release's own steps run
    * against a stand-in `gh` keeping it in a scratch folder.
    */
@@ -360,7 +360,7 @@ describe("the signed channel workflow", () => {
       source_commit: source,
       version,
       tag_name: `v${version}`,
-      zip_name: `Infinitary-${version}-universal.zip`,
+      zip_name: `Encephalon-${version}-universal.zip`,
       old_cask: "true",
       prerelease: "true",
       public_tag: `infinitary-alpha-v${version}`,
@@ -680,19 +680,19 @@ describe("the signed channel workflow", () => {
       [
         "an altered zip",
         (dir: string) =>
-          writeFileSync(join(dir, "zip", `Infinitary-${version}-universal.zip`), "altered"),
-        /zip\/Infinitary-.* is not the file the signing job checked/,
+          writeFileSync(join(dir, "zip", `Encephalon-${version}-universal.zip`), "altered"),
+        /zip\/Encephalon-.* is not the file the signing job checked/,
       ],
       [
         "an altered image",
         (dir: string) =>
-          writeFileSync(join(dir, "dmg", `Infinitary-${version}-mac-universal.dmg`), "altered"),
+          writeFileSync(join(dir, "dmg", `Encephalon-${version}-mac-universal.dmg`), "altered"),
         /dmg\/.* is not the file/,
       ],
       [
         "a missing image",
-        (dir: string) => rmSync(join(dir, "dmg", `Infinitary-${version}-mac-universal.dmg`)),
-        /missing \["dmg\/Infinitary-.*-mac-universal\.dmg"\]/,
+        (dir: string) => rmSync(join(dir, "dmg", `Encephalon-${version}-mac-universal.dmg`)),
+        /missing \["dmg\/Encephalon-.*-mac-universal\.dmg"\]/,
       ],
       [
         "an extra file",
@@ -721,7 +721,7 @@ describe("the signed channel workflow", () => {
         consume(produced, {
           resolve: resolveOutputs({
             version: "0.6.1-alpha.31",
-            zip_name: "Infinitary-0.6.1-alpha.31-universal.zip",
+            zip_name: "Encephalon-0.6.1-alpha.31-universal.zip",
           }),
         }),
         /its version is "0\.6\.1-alpha\.30"/,
@@ -878,15 +878,15 @@ describe("the signed channel workflow", () => {
         ),
       );
     const tag = `v${version}`;
-    const zipName = `Infinitary-${version}-universal.zip`;
-    const dmgName = `Infinitary-${version}-mac-universal.dmg`;
+    const zipName = `Encephalon-${version}-universal.zip`;
+    const dmgName = `Encephalon-${version}-mac-universal.dmg`;
     const tapTag = `infinitary-alpha-v${version}`;
     const oldTapTag = `firstmate-3000-alpha-v${version}`;
     const tapRepository = release.env.TAP_REPO ?? "";
     const oldTapRepository = release.env.OLD_TAP_REPO ?? "";
     const deb = `infinitary-${version}-linux-amd64.deb`;
     // INF-5230's piece 1: the Windows installer the alpha's Windows check built and tested.
-    const windowsName = `Infinitary-${version}-windows-x64-setup.exe`;
+    const windowsName = `Encephalon-${version}-windows-x64-setup.exe`;
     const windowsBytes = Buffer.concat([bytes, Buffer.from("windows")]);
     const linuxPackagesX64 = [
       deb,
@@ -1181,7 +1181,7 @@ describe("the signed channel workflow", () => {
       expect(uploaded.results["windows-file"]?.status).toBe(0);
       expect(uploaded.results.adopt?.status).not.toBe(0);
       expect(uploaded.results.adopt?.stderr).toMatch(
-        /cloudflare holds Infinitary-.*-windows-x64-setup\.exe with sha256 [0-9a-f]{64}, not the [0-9a-f]{64} this run's Windows check built and checked/,
+        /cloudflare holds Encephalon-.*-windows-x64-setup\.exe with sha256 [0-9a-f]{64}, not the [0-9a-f]{64} this run's Windows check built and checked/,
       );
       expect(uploaded.results.private).toBeUndefined();
       expect(uploaded.results.upload).toBeUndefined();
@@ -1232,7 +1232,7 @@ describe("the signed channel workflow", () => {
       const uploaded = uploadAfterChecks(produced, consumed, places, { windows: "altered" });
       expect(uploaded.results["windows-file"]?.status).not.toBe(0);
       expect(uploaded.results["windows-file"]?.stderr).toMatch(
-        /Infinitary-.*-windows-x64-setup\.exe has sha256 [0-9a-f]{64}, not the [0-9a-f]{64} the windows job built and checked/,
+        /Encephalon-.*-windows-x64-setup\.exe has sha256 [0-9a-f]{64}, not the [0-9a-f]{64} the windows job built and checked/,
       );
       expect(uploaded.results.private).toBeUndefined();
       expect(places.published(recordRepository, tag)).toBeNull();
@@ -1339,8 +1339,8 @@ describe("the publication job's fetch-back", () => {
   // Alpha run 42565170037's names and the places it fetched back from.
   const version = "0.6.5-alpha.378";
   const tag = `v${version}`;
-  const zipName = `Infinitary-${version}-universal.zip`;
-  const dmgName = `Infinitary-${version}-mac-universal.dmg`;
+  const zipName = `Encephalon-${version}-universal.zip`;
+  const dmgName = `Encephalon-${version}-mac-universal.dmg`;
   const debName = `infinitary-${version}-linux-amd64.deb`;
   const token = "a-token-that-only-reads";
   const places = {
@@ -1443,7 +1443,7 @@ describe("the publication job's fetch-back", () => {
       [zipName]: Buffer.from("the signed zip"),
       [dmgName]: Buffer.from("the disk image"),
       // INF-5230's piece 1: an alpha's Windows installer, on the record and Cloudflare only.
-      [`Infinitary-${version}-windows-x64-setup.exe`]: Buffer.from("the Windows installer"),
+      [`Encephalon-${version}-windows-x64-setup.exe`]: Buffer.from("the Windows installer"),
       ...Object.fromEntries(linuxNames.map((name) => [name, readFileSync(join(linux, name))])),
     };
     // The upload job's list and the Linux names, as the job's earlier step writes them.

@@ -34,8 +34,8 @@ export type HostSecrets = NonNullable<HostCapabilities["secrets"]>;
  * secret that flavor kept: its sealed files then sit beside no root.
  */
 export const SECRETS_CUSTODY_NAMES: Readonly<Record<BuildFlavor, string>> = {
-  release: "Infinitary Secrets",
-  dev: "Infinitary Secrets (development)",
+  release: "Encephalon Secrets",
+  dev: "Encephalon Secrets (development)",
 };
 
 /**
@@ -44,8 +44,8 @@ export const SECRETS_CUSTODY_NAMES: Readonly<Record<BuildFlavor, string>> = {
  * flavor, apart from that flavor's own Secrets, so approving never reads them.
  */
 export const SECRET_APPROVER_NAMES: Readonly<Record<BuildFlavor, string>> = {
-  release: "Infinitary Secret Approvals",
-  dev: "Infinitary Secret Approvals (development)",
+  release: "Encephalon Secret Approvals",
+  dev: "Encephalon Secret Approvals (development)",
 };
 
 /**
@@ -55,8 +55,8 @@ export const SECRET_APPROVER_NAMES: Readonly<Record<BuildFlavor, string>> = {
  * approvals, so neither ever reads the other.
  */
 export const SECRET_STANDBY_NAMES: Readonly<Record<BuildFlavor, string>> = {
-  release: "Infinitary Standby Secrets",
-  dev: "Infinitary Standby Secrets (development)",
+  release: "Encephalon Standby Secrets",
+  dev: "Encephalon Standby Secrets (development)",
 };
 
 /**

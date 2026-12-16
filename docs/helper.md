@@ -28,7 +28,7 @@ Its words in Terminal are the design skill's `components/devices/AddAMac`; a per
 
 ## Where it keeps its data
 
-`userData/work/` for the app's flavor - `<appData>/infinitary/work` for the release and for `pnpm dev`, `<appData>/infinitary-dev/work` for the local dev bundle and a run from source whose data or work a test isolated (`runFlavor`, `src/main/userDataDir.ts`) - in the home folder of the macOS user it runs as (`helperPlace`, `src/core/helper/place.ts`).
+`userData/work/` for the app's flavor - `<appData>/encephalon/work` for the release and for `pnpm dev`, `<appData>/encephalon-dev/work` for the local dev bundle and a run from source whose data or work a test isolated (`runFlavor`, `src/main/userDataDir.ts`) - in the home folder of the macOS user it runs as (`helperPlace`, `src/core/helper/place.ts`).
 Nothing else in that folder is opened: not the record, not the single-instance lock, not a sign-in.
 Only a development run reads `INFINITARY_HELPER_DATA_DIR`, which tests use to isolate it.
 `work/` moves with the rest of the data folder when Infinitary moves an older folder in (`docs/saved-data-compatibility.md`, "The one-time move"): the move rewrites `installed.json` and `left.json`, and git's links in `repos/` and `worktrees/`, to name the new folder.
@@ -75,7 +75,7 @@ One process at a time works from it (`src/core/helper/lock.ts`): `join` and `run
 
 ## Its commands
 
-`<app> work <command>` (`src/core/helper/cli.ts`), where `<app>` is `Infinitary.app/Contents/MacOS/Infinitary` on a Mac, `/opt/infinitary/infinitary` (the `infinitary` command) from a Linux package, the AppImage file itself, or `electron . work` in a checkout.
+`<app> work <command>` (`src/core/helper/cli.ts`), where `<app>` is `Encephalon.app/Contents/MacOS/Encephalon` on a Mac, `/opt/encephalon/encephalon` (the `encephalon` command) from a Linux package, the AppImage file itself, or `electron . work` in a checkout.
 Chromium's own switches may stand before `work` (`workCommand`): an AppImage's runtime adds `--no-sandbox` where it cannot make the sandbox.
 
 | Command | What it does |
@@ -237,7 +237,7 @@ What it says goes to `service.log`.
 `installed.json` records the agent - its label and its file - and the kept copy, so a removal takes away exactly those.
 Nothing needs an administrator, and nothing runs as anyone but that user.
 
-**On a Mac** it is a LaunchAgent in that user's own `~/Library/LaunchAgents`, `com.getinfinitary.infinitary.work.plist` (`.dev.work` for the development flavor; Firstmate 3000's was `com.kunchenguid.firstmate3000.work.plist`, which the move hands over), started at load, and kept alive only while the grant (`home.json`) is in the data folder, so a removal is its last stop; a removal that could not finish runs once at the next login.
+**On a Mac** it is a LaunchAgent in that user's own `~/Library/LaunchAgents`, `com.tfbizzle.encephalon.work.plist` (`.dev.work` for the development flavor; Firstmate 3000's was `com.kunchenguid.firstmate3000.work.plist`, which the move hands over), started at load, and kept alive only while the grant (`home.json`) is in the data folder, so a removal is its last stop; a removal that could not finish runs once at the next login.
 On a separate Mac it names `ProcessType` `Interactive`, so launchd starts its run as an app the person started, as a GitHub Actions runner's agent is started.
 With no `ProcessType`, launchd starts the run as a daemon (`launchctl print` reads `spawn type = daemon (3)`), and the run and every process under it, a crewmate's builds and tests among them, run at priority 20, below the computer's other work at 31; while the computer is busy they starve, and a crewmate's tests there fail with no code change (INF-247).
 Nothing in the run can lift that, so an agent an earlier version set up keeps it until the agent is set up again: by a join, an update over Remote Login, or a move to the other name (below, "Under the other name"); an update over the connection keeps the agent as it was.
@@ -255,7 +255,7 @@ When launchd refuses it, the join asks for that user's login session (`launchctl
 A Terminal that has no session to give it to (one reached over SSH while that user is not logged in at the screen) leaves it to start at the next login, and says so, as the home does for a Mac it added over Remote Login.
 A session that is there and refused it is `failed`, as is an agent that could not be written, since no login mends either: the join says it could not set itself to start in the background, and so does the home.
 
-**On Linux** it is a user service in that user's own `~/.config/systemd/user` (`$XDG_CONFIG_HOME` when the person moved it), `com.getinfinitary.infinitary.work.service` (`.dev.work.service` for the development flavor; Firstmate 3000's was `com.kunchenguid.firstmate3000.work.service`), wanted by the user's login (`default.target`), so it starts whenever that user's systemd does: at each login, again after the computer restarts and they log in, and never while nobody is logged in as them, as on a Mac.
+**On Linux** it is a user service in that user's own `~/.config/systemd/user` (`$XDG_CONFIG_HOME` when the person moved it), `com.tfbizzle.encephalon.work.service` (`.dev.work.service` for the development flavor; Firstmate 3000's was `com.kunchenguid.firstmate3000.work.service`), wanted by the user's login (`default.target`), so it starts whenever that user's systemd does: at each login, again after the computer restarts and they log in, and never while nobody is logged in as them, as on a Mac.
 When startup is available or waits for a verified inactive user manager, the join writes the unit and its link in `default.target.wants` itself, so the service starts at the next login even when that user's systemd cannot be asked now, then has systemd read it (`daemon-reload`) and start it (`restart`, so a run an earlier join started stops first). systemd starts the run again ten seconds after it ends, and never gives up, as launchd keeps an agent alive (`Restart=always`, `StartLimitIntervalSec=0`); before each start it checks the folder still holds the grant, or a removal it has yet to finish (`left.json`), so a finished removal is its last stop (`ExecCondition`, which systemd checks again before every restart, where a unit's `ConditionPathExists` is not).
 A stop reaches the run first and its display after it (`KillMode=mixed`), within launchd's own twenty seconds (`TimeoutStopSec`).
 A reachable user manager is usable even when system startup is unusual.
@@ -267,7 +267,7 @@ An unavailable or unknown setup keeps the join without writing a new startup ser
 The joining command reports its startup outcome to the home with a name-only hello, which does not make its work reachable.
 The home keeps that explicit outcome separate from the controller's ordinary `unknown` work progress, which proves nothing about automatic startup.
 Devices says “automatic startup not set up” and “This setup does not start work at login” for unavailable startup, independently of reachability.
-The Ubuntu package can run explicitly as the joined user with `/opt/infinitary/infinitary work run`; a retained AppImage uses its own launcher with `work run`.
+The Ubuntu package can run explicitly as the joined user with `/opt/encephalon/encephalon work run`; a retained AppImage uses its own launcher with `work run`.
 Keep that process running, either explicitly or through an externally configured supervisor; stopping it or restarting the environment requires another start, while the join remains.
 For a computer added by address the home's SSH connection still supplies the route, never starts the worker, and normal connection, version and sign-in prerequisites still apply.
 This adds no startup adapter or container configuration, and neither linger, removing and re-adding, nor updating supplies a missing supported startup system.
@@ -277,7 +277,7 @@ The run draws on a display of its own (below, "No screen needed"), so the unit's
 Chromium chooses its platform once, at its start, before the app's code runs, and left to choose, Electron picks Wayland whenever `XDG_SESSION_TYPE` says `wayland`, which a compositor such as niri puts into the user's systemd; only the command line overrides that, whatever the session's variables say.
 A computer whose search path holds no systemctl sets nothing up in the background: its work runs only while someone runs `work run`.
 
-**On Windows** it is a task in that user's own Task Scheduler under the same label, `com.getinfinitary.infinitary.work` (`.dev.work` for the development flavor), whose file the join writes in the data folder as UTF-16 and registers with `schtasks /Create /XML` (`workTaskXml`, `src/core/helper/windowsTask.ts`), as the command's own task is (`docs/run.md`, "On Windows").
+**On Windows** it is a task in that user's own Task Scheduler under the same label, `com.tfbizzle.encephalon.work` (`.dev.work` for the development flavor), whose file the join writes in the data folder as UTF-16 and registers with `schtasks /Create /XML` (`workTaskXml`, `src/core/helper/windowsTask.ts`), as the command's own task is (`docs/run.md`, "On Windows").
 It runs `<app> work run` as that user in their signed-in session (`InteractiveToken`), with no administrator (`LeastPrivilege`), at the priority of an app the person started, with no time limit (INF-4260's plan, piece 10, the captain's pick: "While you are signed in to Windows, as on a Mac.
 It needs no administrator.").
 It starts at their sign-in, and the join runs it at once (`schtasks /Run`).
@@ -295,7 +295,7 @@ A development run may stand in its own service manager with `INFINITARY_LAUNCHCT
 
 ### Under the other name
 
-Infinitary's app keeps its work under its own label, `com.getinfinitary.infinitary.work` (`.dev.work` for the development flavor), its bundle id and then `.work` as this app's is (`workLabelOf`, `src/shared/codeNames.ts`).
+This app keeps its work under its own label, `com.tfbizzle.encephalon.work` (`.dev.work` for the development flavor), its bundle id and then `.work` as this app's is (`workLabelOf`, `src/shared/codeNames.ts`).
 The label follows the folder: `pnpm dev` on the person's own folder takes the installed app's `.work`, so one background runs on a work folder, and an isolated run from source keeps `.dev.work`, so it never takes the installed app's.
 When `pnpm dev` sets the work up, as a view of another home does when its work is not running, it writes that one agent with its own launcher, Electron and the checkout, so the work runs from the checkout, on whatever the checkout holds, until the installed app writes the agent again.
 An agent `installed.json` records under the other app's label moves to this app's own in one step (`moveInBackground`, the Infinitary rename's FI3-1780 step 2): the new one is set up and started first, it is recorded only once the service manager took it, and the old one's files go and the service manager lets it go last.
@@ -416,7 +416,7 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
 
 1. Where a copy of Infinitary is kept here (`installed.json`'s `app`, what a command got), it gets the home's at `/firstmate` with this computer's own key and no code - naming this computer's system and chip to a home whose welcome said protocol 5.1 or later, which answers Infinitary for them (`docs/devices.md`, "Infinitary for another system") - unpacks it in a temporary folder inside the data folder (a gzipped tar with the Mac's own tar, a published zip with the Mac's own ditto, a Linux AppImage as it came), and keeps it in place of its own at the same path, which is the one the background starts (`keepApp`).
    A copy that did not arrive whole, or another app than the one kept, changes nothing here, and the order is refused.
-   The same app under the other name of the Infinitary rename - `Infinitary.app` for a computer that keeps `Firstmate 3000.app`, or back, of the same flavor - is kept beside the one here instead, and the background moves to it under that app's own label before the answer goes (above, "Under the other name"); the old copy and agent go once the run let the folder go, kept aside on trial while the new agent runs (below, "A copy that does not start").
+   The same app under the other name of the Infinitary rename - `Encephalon.app` for a computer that keeps `Firstmate 3000.app`, or back, of the same flavor - is kept beside the one here instead, and the background moves to it under that app's own label before the answer goes (above, "Under the other name"); the old copy and agent go once the run let the folder go, kept aside on trial while the new agent runs (below, "A copy that does not start").
    A background that will not move takes the new copy away again, changes nothing, and the order is refused.
    Another user on the home's Mac runs that Mac's own app, which is the home's already, so nothing is got.
    A separate Mac whose agent starts its own installed app - one that joined at its first launch (above, "A Mac that also controls") - is not on the home's version, so its first update keeps the home's copy in `app/` as a command-added Mac keeps one, and rewrites its agent to start that copy before the answer goes; once the run let the folder go, a shell in a session of its own takes the agent away and sets it up again, since taking it away ends every process of the run but one in its own session (`reloadInBackground`).

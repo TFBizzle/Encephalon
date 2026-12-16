@@ -8,7 +8,10 @@ User instructions and migration precautions are in `docs/mac-installation.md`.
 ## How it holds together
 
 `packaging/release-source.json` selects the public download origin and hidden download page at build time.
-The selected download destination is `downloads.getinfinitary.com`; its Cloudflare storage configuration is separate from the source repository's visibility.
+The selected download destination is the host in `packaging/release-source.json`.
+In this fork it is `updates.encephalon.invalid`: the reserved `.invalid` top-level name says the release source has no update feed.
+With no feed, the update checker offers nothing and asks no one, and published builds read no tap, so no installed copy offers or downloads another app's release (`releaseSource.hasFeed`).
+A source on any other host has a feed, and its storage configuration is separate from the source repository's visibility.
 The workflow keeps each immutable signed `v<version>` record on the active source repository using its own token.
 The source moves to the public development repository `infinitary-apps` at the cutover below; the preparation changes do not switch publication.
 Bucket-scoped R2 credentials publish the public copy only after storage is configured.
@@ -19,7 +22,8 @@ The ZIP remains the native updater's payload and the download paired computers u
 The disk image places Infinitary on the left, an instruction to drag it across, and the Applications shortcut on the right; its artwork and dimensions are owned by the design skill and `electron-builder.yml`.
 The release publishes the verified ZIP to the Homebrew tap as well as the configured direct-download destination, then advances each path after its own credential-free fetch-back.
 Cask publication keeps its style, compatibility, immutability and channel-isolation gates; direct installation and native updates do not require Homebrew.
-Historical download URLs stay available; the readers retain their exact-version fallback for older paired computers.
+Historical download URLs of an app that has a feed stay available.
+The readers keep no fallback to another app's tap.
 
 - Contribution stays hidden until approved terms are published; [Infinitary’s privacy policy](https://getinfinitary.com/privacy) covers Diagnostics and phone notifications.
   The alpha notice ships with the build, and outside code merges only once its author accepted the Contributor License Agreement (`CLA.md`; `docs/public-ci.md`, "Outside contributors").
@@ -94,7 +98,7 @@ The builds file carries `macos` → `arm64` and `x64` → `zip` and `dmg`, `linu
 The feed writer runs the app's own builds reader on the next file and refuses one it would not accept, before the feed switches.
 Every build names a file on that version's release and its SHA-256.
 Both channels naming one version must agree on channel-neutral bytes; the Arch and Nix recipes may differ because their package names encode the channel.
-Linux and paired-device readers use the configured source; exact historical paired-device versions may still resolve through the old tap and its checksum sidecars.
+Linux and paired-device readers use the configured source only; they never resolve a version through another app's tap.
 Unknown build kinds remain compatible with older readers.
 
 `node scripts/linux-recipes.ts release --version <v> --packages <dir> --out <dir>` prepares the Linux artifacts, recipes, `SHA256SUMS`, `manifest.json` and `assets.txt`.
@@ -468,10 +472,10 @@ A move takes two releases on each channel.
 The bridge release, still signed by the old team, lists both teams, and copies reach it through ordinary updates.
 The switch changes `teamId`, `signer` and `electron-builder.yml`'s `mac.identity` to the new team, and keeps both teams in `acceptedTeamIds`, so a release the old team signs stays installable while any channel still needs one.
 Dropping the old team from `acceptedTeamIds` is a later change, once no release the old team signs is left to publish.
-Releases now sign with Infinitary Labs, Inc. (team `Y44V95NP6K`); sources from before the switch name the personal team `9T2J7MNUP9`.
+Releases now sign with MAXIMILIAN COOK (team `5LX3D99YFX`); sources from before the switch name Kun's teams, the company team `Y44V95NP6K` and the personal team `9T2J7MNUP9`.
 
 Each release signs with the team its own source names.
-`release.yml`'s resolve job reads it with the workflow's own `scripts/release-signing-team.ts`, which also names the prefix of the release secrets that hold that team's Developer ID certificate and App Store Connect key: `COMPANY_` for Infinitary Labs, none for the personal team.
+`release.yml`'s resolve job reads it with the workflow's own `scripts/release-signing-team.ts`, which also names the prefix of the release secrets that hold that team's Developer ID certificate and App Store Connect key: `COMPANY_` for the current release team, none for Kun's personal team.
 A stable promoting an alpha the old team signed therefore signs with the old team, as that alpha's own `electron-builder.yml` asks.
 The same step refuses a release whose team the channel's current release does not accept, before anything builds.
 An alpha checks the newest release of either channel, since alpha copies also take a promoted stable; a stable checks the newest stable.

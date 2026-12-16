@@ -20,24 +20,6 @@ else
     ln -sf '/opt/${sanitizedProductName}/resources/launcher/${executable}' '/usr/bin/${executable}'
 fi
 
-# Added: the old program path (docs/linux-packages.md, "The old program
-# path"). This package replaces Firstmate 3000's, whose program was
-# /opt/firstmate-3000/firstmate-3000 and whose command was
-# /usr/bin/firstmate-3000. An older app that installed this package as its
-# update starts again from the path it was started from, so each leads to
-# this package's program. A path that still leads to a program elsewhere is
-# left as it is: Firstmate 3000's own, while an rpm transaction has not yet
-# taken its package away (packaging/linux/scripts/rpm-posttrans.sh makes the
-# link once it has). The same step as rpm-posttrans.sh.
-for OLD in /opt/firstmate-3000/firstmate-3000 /usr/bin/firstmate-3000; do
-    case "$(readlink -f "$OLD" 2>/dev/null)" in
-        '/opt/${sanitizedProductName}/'*) ;;
-        *) if [ -e "$OLD" ]; then continue; fi ;;
-    esac
-    mkdir -p "$(dirname "$OLD")"
-    ln -sfn '/opt/${sanitizedProductName}/${executable}' "$OLD"
-done
-
 # Added: your own command on everyone's path, and its old name for one
 # release (docs/linux-packages.md, "Your own command"; docs/axi-commands.md,
 # "Infinitary from your terminal"), so a script runs infinitary-axi by its

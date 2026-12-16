@@ -231,7 +231,7 @@ describe("the tap step of a release", () => {
       "firstmate-3000-updates.json",
     ]);
     const cask = tap.show("Casks/firstmate-3000.rb");
-    expect(cask).toContain('app "Infinitary.app"');
+    expect(cask).toContain('app "Encephalon.app"');
     expect(cask).toContain("cameThroughOldCask");
     const old = parseUpdateTargets(
       JSON.parse(tap.show("firstmate-3000-updates.json")),

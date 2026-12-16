@@ -70,7 +70,7 @@ if has --sign "$@"; then
 fi
 
 if has --verbose=4 "$@"; then
-  printf 'Identifier=com.getinfinitary.infinitary.dev\nAuthority=Infinitary Local Dev\nCDHash=abc\n' >&2
+  printf 'Identifier=com.tfbizzle.encephalon.dev\nAuthority=Encephalon Local Dev\nCDHash=abc\n' >&2
   exit 0
 fi
 

@@ -816,7 +816,7 @@ jobs:
         run: |
           $older = node (Join-Path $env:GITHUB_WORKSPACE 'scripts/windows-update-source.ts') older $env:CHANNEL
           if ($LASTEXITCODE -ne 0 -or -not $older) { throw "no older $env:CHANNEL test version" }
-          $setup = Join-Path (Get-Location) "Infinitary-$older-windows-x64-setup.exe"
+          $setup = Join-Path (Get-Location) "Encephalon-$older-windows-x64-setup.exe"
           $p = Start-Process $setup -ArgumentList '/S', '--force-run' -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "the installer ended with $($p.ExitCode)" }
       - name: Update the installed app

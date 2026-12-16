@@ -8,7 +8,8 @@ Steps 9 and 10 made the app Infinitary: its words, its identity, its folders, it
 ## What this build writes, and what it still reads
 
 The code names follow one spelling, `OWN_SPELLING` in `src/shared/codeNames.ts`: `inf` since step 8, where Firstmate 3000 wrote `fm`.
-The app's identity as a system knows it - its bundle id, data folders, background label and work folder - follows `OWN_IDENTITY`, which is `inf` since step 10, with the bundle id `com.getinfinitary.infinitary` (`.dev` for development) and `Infinitary.app` (`APP_IDENTITIES`).
+The app's identity as a system knows it - its bundle id, data folders, background label and work folder - follows `OWN_IDENTITY`, which is `inf` since step 10.
+This fork changes that identity's values in place: the bundle id `com.tfbizzle.encephalon` (`.dev` for development) and `Encephalon.app` (`APP_IDENTITIES`).
 
 | Name | Written now | Still read |
 | --- | --- | --- |
@@ -30,10 +31,10 @@ The app's identity as a system knows it - its bundle id, data folders, backgroun
 | The development package's stamp | `infinitaryBuildFlavor` | `fm3000BuildFlavor` |
 | The vendored git's stamp | `.infinitary-source` | `.fm3000-source` |
 | The app's SSH key comment | `infinitary` | `firstmate-3000` |
-| The data folders | `infinitary`, `infinitary-dev` | `firstmate-3000`, `firstmate-3000-dev`, which the one-time move brings in once and keeps as the recovery copy (`docs/saved-data-compatibility.md`) |
-| The background work's label | `com.getinfinitary.infinitary.work` (`.dev.work`) | `com.kunchenguid.firstmate3000.work`, which the move hands over (`docs/helper.md`) |
-| The Linux package and command | `infinitary`, `/opt/infinitary/infinitary` | `firstmate-3000`, which the package replaces, conflicts with and provides, and its program paths, left as links (`docs/linux-packages.md`) |
-| The development signer | `~/.infinitary/local-codesign`, "Infinitary Local Dev" | `~/.firstmate-3000/local-codesign`, left as it was for a rollback (`docs/local-code-signing.md`) |
+| The data folders | `encephalon`, `encephalon-dev` | `firstmate-3000`, `firstmate-3000-dev`, which the one-time move brings in once and keeps as the recovery copy (`docs/saved-data-compatibility.md`) |
+| The background work's label | `com.tfbizzle.encephalon.work` (`.dev.work`) | `com.kunchenguid.firstmate3000.work`, which the move hands over (`docs/helper.md`) |
+| The Linux package and command | `encephalon`, `/opt/encephalon/encephalon` | `firstmate-3000`, which this package leaves beside it, so Encephalon installs next to Infinitary (`docs/linux-packages.md`) |
+| The development signer | `~/.encephalon/local-codesign`, "Encephalon Local Dev" | `~/.firstmate-3000/local-codesign` and Infinitary's `~/.infinitary/local-codesign`, left as they were (`docs/local-code-signing.md`) |
 | The release | the configured public destination (`packaging/release-source.json`), `v<version>` tags, universal ZIPs and disk images, and independent Stable/Alpha metadata | Both Homebrew taps, casks, app-prefixed tags and update files remain supported alongside direct installers; activated old-cask channels keep their usual upgrade path (`docs/alpha.md`, "The old-cask switch") |
 | The design skill | `.claude/skills/infinitary-design/` | `firstmate-3000-design`, which a personal workspace seed takes away |
 

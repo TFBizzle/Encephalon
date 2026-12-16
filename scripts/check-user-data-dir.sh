@@ -1,8 +1,8 @@
 #!/bin/bash
 # check-user-data-dir.sh - prove which userData folder a packaged app really
 # opens (src/shared/userDataFolders.ts): the release opens
-# <appData>/infinitary, the local dev bundle opens
-# <appData>/infinitary-dev. A fused build cannot be inspected from
+# <appData>/encephalon, the local dev bundle opens
+# <appData>/encephalon-dev. A fused build cannot be inspected from
 # outside, so the app is booted with its macOS home pinned to a throwaway
 # directory and the gate reads what it created there.
 #

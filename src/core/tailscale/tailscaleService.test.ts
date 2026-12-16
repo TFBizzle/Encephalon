@@ -38,8 +38,8 @@ describe("built-in Tailscale helpers and service", () => {
   });
 
   it("normalizes computer hostnames and caller labels", () => {
-    expect(tailscaleHostname("Alex's Mac Studio")).toBe("infinitary-alex-s-mac-studio");
-    expect(tailscaleHostname("   ")).toBe("infinitary-computer");
+    expect(tailscaleHostname("Alex's Mac Studio")).toBe("encephalon-alex-s-mac-studio");
+    expect(tailscaleHostname("   ")).toBe("encephalon-computer");
     expect(tailscaleCallerLabel({ nodeName: "alex-iphone" })).toBe("alex-iphone");
     expect(tailscaleCallerLabel({ dnsName: "alex-ipad.tail1234.ts.net." })).toBe("alex-ipad");
     expect(tailscaleCallerLabel({ tailscaleIP: "100.64.0.99" })).toBe("100.64.0.99");

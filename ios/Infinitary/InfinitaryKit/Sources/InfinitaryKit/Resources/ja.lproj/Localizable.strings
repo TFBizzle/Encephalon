@@ -5677,7 +5677,7 @@
 "shellGateCommandsHead" = "コマンドで別のコンピューターに私を準備する";
 "shellGateCommandsInstall" = "そちらに Infinitary をインストールします。";
 "shellGateCommandsLink" = "そちらでこのコンピューター用のリンクを作ります:";
-"shellGateCommandsMac" = "Mac では infinitary の代わりに %1$@ と入力します。";
+"shellGateCommandsMac" = "Mac では %1$@ の代わりに %2$@ と入力します。";
 "shellGateCommandsPaste" = "表示されたリンクをここに貼り付けます。";
 "shellGateCommandsStart" = "そちらで私を起動します:";
 "shellGateConnecting" = "%1$@ に接続中";

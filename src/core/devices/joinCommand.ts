@@ -4,6 +4,7 @@ import { shellWord } from "./shellWord";
 export { shellWord } from "./shellWord";
 
 import { dirname } from "node:path";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { FETCH_APP_PATH, FETCH_APP_SHA256_HEADER } from "@shared/connection";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
@@ -367,8 +368,8 @@ const MAC_SCRIPT = [
   // the search path - joins by itself, asking its own yes, with nothing got
   // from this computer; one of another version stops with the line that
   // updates it (captain's picks on INF-1181).
-  'I=""; if [ "$W" = linux ]; then if [ -x "$O" ]; then I="$O"; else I="$(command -v infinitary 2>/dev/null)"; fi; fi',
-  `if [ -n "$I" ]; then v="$("$I" work version 2>/dev/null | head -n 1)"; v="\${v#Infinitary }"; v="\${v%% *}"; if [ "$v" != "$V" ]; then ${say(OTHER_VERSION.slice(0, 1))}; if [ -n "$Q" ] && command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W infinitary >/dev/null 2>&1; then Z="$Q"; ${say(OTHER_VERSION.slice(1, -1))}; else ${say(otherVersion(NAME, VERSION, null).slice(1, -1))}; fi; ${say(OTHER_VERSION.slice(-1))}; exit 1; fi; j "$I" work join; exit "$r"; fi`,
+  `I=""; if [ "$W" = linux ]; then if [ -x "$O" ]; then I="$O"; else I="$(command -v ${OWN_COMMAND} 2>/dev/null)"; fi; fi`,
+  `if [ -n "$I" ]; then v="$("$I" work version 2>/dev/null | head -n 1)"; v="\${v#Infinitary }"; v="\${v%% *}"; if [ "$v" != "$V" ]; then ${say(OTHER_VERSION.slice(0, 1))}; if [ -n "$Q" ] && command -v dpkg-query >/dev/null 2>&1 && dpkg-query -W ${OWN_COMMAND} >/dev/null 2>&1; then Z="$Q"; ${say(OTHER_VERSION.slice(1, -1))}; else ${say(otherVersion(NAME, VERSION, null).slice(1, -1))}; fi; ${say(OTHER_VERSION.slice(-1))}; exit 1; fi; j "$I" work join; exit "$r"; fi`,
   // Ubuntu 24.04 and 26.04 with none get the Ubuntu package, which keeps the
   // sandbox on and brings git and Xvfb, and install it with sudo, as adding
   // the computer by its address does; an account that may not stops here.

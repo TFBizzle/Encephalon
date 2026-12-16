@@ -18,7 +18,7 @@ import type { DeviceChip } from "@shared/devices";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../update/releaseSource";
-import { buildDownloadUrl, INFINITARY_TAP, publicTagFor, TAP_REPO } from "../update/updateChannels";
+import { buildDownloadUrl, publicTagFor, TAP_REPO } from "../update/updateChannels";
 import { LINUX_APP_FILE } from "./farSystems";
 
 /**
@@ -98,7 +98,7 @@ const LINUX_ASSET_NAMES: Record<
 
 /** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`). */
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
-  if (want.kind === "zip" && want.system === "macos") return `Infinitary-${version}-universal.zip`;
+  if (want.kind === "zip" && want.system === "macos") return `Encephalon-${version}-universal.zip`;
   if (
     want.system === "linux" &&
     (want.chip === "x64" || want.chip === "arm64") &&
@@ -189,33 +189,27 @@ export class PublishedBuilds {
     signal?: AbortSignal,
   ): Promise<{ url: string; sha256: string } | null> {
     const { version } = this.options;
-    // Old release links remain valid; an exact historical version may still live on the tap.
-    const sources = [
-      { url: this.options.buildsUrl ?? publicBuildsUrl, names: PUBLIC_RELEASE_NAMES },
-      { url: this.options.buildsUrl ?? BUILDS_URL, names: INFINITARY_TAP },
-    ];
-    for (const source of sources) {
-      const allowUnreachable = !this.options.buildsUrl && source.url === publicBuildsUrl;
-      const builds = await this.readJson(source.url, signal, allowUnreachable);
-      const parsed = builds === null ? null : parseBuilds(builds, source.names);
-      for (const entry of [parsed?.channels.stable, parsed?.channels.alpha]) {
-        if (entry?.version !== version) continue;
-        const download = entry.systems[want.system]?.[want.chip]?.[want.kind];
-        if (download) return download;
-      }
-      if (!asset) continue;
-      const url = buildDownloadUrl(version, asset, source.names);
-      const sidecar = await this.readText(`${url}.sha256`, signal, allowUnreachable);
-      if (sidecar === null) continue;
-      const sha256 = /^([0-9a-f]{64})\b/.exec(sidecar.trim())?.[1];
-      if (!sha256 || !SHA256.test(sha256))
-        throw new PublishedBuildError(
-          "unreachable",
-          `The checksum published for ${asset} is unreadable.`,
-        );
-      return { url, sha256 };
+    // Only this build's own release source: another app's tap holds that app's builds.
+    const sourceUrl = this.options.buildsUrl ?? publicBuildsUrl;
+    const allowUnreachable = !this.options.buildsUrl && sourceUrl === publicBuildsUrl;
+    const builds = await this.readJson(sourceUrl, signal, allowUnreachable);
+    const parsed = builds === null ? null : parseBuilds(builds, PUBLIC_RELEASE_NAMES);
+    for (const entry of [parsed?.channels.stable, parsed?.channels.alpha]) {
+      if (entry?.version !== version) continue;
+      const download = entry.systems[want.system]?.[want.chip]?.[want.kind];
+      if (download) return download;
     }
-    return null;
+    if (!asset) return null;
+    const url = buildDownloadUrl(version, asset, PUBLIC_RELEASE_NAMES);
+    const sidecar = await this.readText(`${url}.sha256`, signal, allowUnreachable);
+    if (sidecar === null) return null;
+    const sha256 = /^([0-9a-f]{64})\b/.exec(sidecar.trim())?.[1];
+    if (!sha256 || !SHA256.test(sha256))
+      throw new PublishedBuildError(
+        "unreachable",
+        `The checksum published for ${asset} is unreadable.`,
+      );
+    return { url, sha256 };
   }
 
   private async readJson(
@@ -341,6 +335,7 @@ export async function sha256Of(path: string): Promise<string | null> {
 }
 
 /** Where the tap's releases download from, which a stand-in tap's folder mirrors. */
+const PUBLIC_RELEASES_PREFIX = `${PUBLIC_RELEASE_NAMES.downloadBase}releases/`;
 const RELEASES_PREFIX = `https://github.com/${TAP_REPO}/releases/download/`;
 
 /**
@@ -354,11 +349,13 @@ export function standInTapFetch(dir: string): typeof fetch {
   return async (input) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const relative =
-      url === BUILDS_URL
+      url === BUILDS_URL || url === publicBuildsUrl
         ? BUILDS_FILE
         : url.startsWith(RELEASES_PREFIX)
           ? url.slice(RELEASES_PREFIX.length)
-          : null;
+          : url.startsWith(PUBLIC_RELEASES_PREFIX)
+            ? url.slice(PUBLIC_RELEASES_PREFIX.length)
+            : null;
     const file = relative && !relative.split("/").includes("..") ? join(dir, relative) : null;
     if (!file || !existsSync(file)) return new Response("Not Found", { status: 404 });
     return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, { status: 200 });

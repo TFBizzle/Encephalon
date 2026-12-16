@@ -13,7 +13,7 @@ On screen the mode is called "started by a command", beside Settings' "Start at 
 
 ## The command
 
-`<app> run`, where `<app>` is `Infinitary.app/Contents/MacOS/Infinitary` on a Mac, `infinitary` from a Linux package, the AppImage file itself, or `electron . run` in a checkout.
+`<app> run`, where `<app>` is `Encephalon.app/Contents/MacOS/Encephalon` on a Mac, `encephalon` from a Linux package, the AppImage file itself, or `electron . run` in a checkout.
 Chromium's own switches may stand before `run`, as they may before `work` (`commandWords`, `src/main/workCommand.ts`); `<app> work run` is the work mode's own command, never this one (`docs/helper.md`).
 `<app> run --settings <file>` names a settings file ("A settings file" below); `--agent <label>` after it is the mark this app's own Windows task gives its run ("On Windows" below); any other word after `run` prints how to use it and exits 2.
 

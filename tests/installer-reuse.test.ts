@@ -204,14 +204,14 @@ files = {}
 for version in versions.values():
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as app:
-        app.writestr("Infinitary.app/Contents/Resources/self-map.json", json.dumps({"commit": "0" * 40 if mode == "wrong-source" else source}))
-        app.writestr("Infinitary.app/Contents/Resources/fixture", pathlib.Path(content).read_bytes())
-    files["Infinitary-" + version + "-universal.zip"] = buffer.getvalue()
+        app.writestr("Encephalon.app/Contents/Resources/self-map.json", json.dumps({"commit": "0" * 40 if mode == "wrong-source" else source}))
+        app.writestr("Encephalon.app/Contents/Resources/fixture", pathlib.Path(content).read_bytes())
+    files["Encephalon-" + version + "-universal.zip"] = buffer.getvalue()
 for version in [versions["alphaBefore"], versions["promotedStable"]]:
-    files["Infinitary-" + version + "-mac-universal.dmg"] = pathlib.Path(content).read_bytes()
+    files["Encephalon-" + version + "-mac-universal.dmg"] = pathlib.Path(content).read_bytes()
 digests = {name: {"size": len(data), "sha256": hashlib.sha256(data).hexdigest(), "sha512": __import__("base64").b64encode(hashlib.sha512(data).digest()).decode()} for name, data in files.items()}
 if mode == "changed-file":
-    files["Infinitary-" + versions["alphaBefore"] + "-universal.zip"] += b"changed bytes"
+    files["Encephalon-" + versions["alphaBefore"] + "-universal.zip"] += b"changed bytes"
 files["digests.json"] = json.dumps(digests).encode()
 files["versions.json"] = json.dumps(versions).encode()
 with zipfile.ZipFile(output, "w", allowZip64=True) as outer:

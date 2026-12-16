@@ -69,7 +69,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 /** Subject common name of the generated certificate, and the codesign identity name. */
-export const LOCAL_IDENTITY_NAME = "Infinitary Local Dev";
+export const LOCAL_IDENTITY_NAME = "Encephalon Local Dev";
 
 /**
  * The code signature identifier both local forms sign with. It is the dev
@@ -78,7 +78,7 @@ export const LOCAL_IDENTITY_NAME = "Infinitary Local Dev";
  * with `--identifier` so the two produce the SAME designated requirement and
  * therefore share one Keychain grant.
  */
-export const LOCAL_SIGNING_IDENTIFIER = "com.getinfinitary.infinitary.dev";
+export const LOCAL_SIGNING_IDENTIFIER = "com.tfbizzle.encephalon.dev";
 
 const OPENSSL = "/usr/bin/openssl";
 const SECURITY = "/usr/bin/security";
@@ -178,13 +178,14 @@ function run(file, args, input) {
 
 /**
  * Material directory. Overridable so tests never touch the real one.
- * The folder from before the Infinitary rename, ~/.firstmate-3000/local-codesign,
- * is never read, moved or deleted: it stays as it was, for a rollback.
+ * The folders of the older apps, ~/.firstmate-3000/local-codesign and
+ * Infinitary's ~/.infinitary/local-codesign, are never read, moved or deleted:
+ * Encephalon's signer shares neither a folder, a name nor a keychain file with them.
  */
 export function localCodesignDir() {
   return (
     setting("LOCAL_CODESIGN_DIR") ||
-    join(homedir(), ".infinitary", "local-codesign")
+    join(homedir(), ".encephalon", "local-codesign")
   );
 }
 
@@ -193,7 +194,7 @@ export function localCodesignPaths(dir = localCodesignDir()) {
     dir,
     certificate: join(dir, "local-codesign.cert.pem"),
     bundle: join(dir, "local-codesign.p12"),
-    keychain: join(dir, "infinitary-local.keychain-db"),
+    keychain: join(dir, "encephalon-local.keychain-db"),
     secret: join(dir, "secret"),
     requirement: join(dir, "designated-requirement.txt"),
   };

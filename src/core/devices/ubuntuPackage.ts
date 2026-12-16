@@ -1,4 +1,5 @@
 import type { Writable } from "node:stream";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { LINGER_OFF_LINE, rootInstallScript, STAGE_KEPT_LINE } from "../update/rootInstall";
 
 /**
@@ -8,21 +9,14 @@ import { LINGER_OFF_LINE, rootInstallScript, STAGE_KEPT_LINE } from "../update/r
  * different package is installed from the tap's deb, with that account's
  * password on `sudo -S`'s input, never as an argument, and linger is turned
  * on in the same step where systemd runs. The work then runs from the
- * package at `/opt/infinitary`, which already loads its AppArmor profile, so
+ * package at `/opt/encephalon`, which already loads its AppArmor profile, so
  * Ubuntu's limit stays on. Other Linux systems keep the AppImage.
  */
 
 /** Releases whose address setup installs the Ubuntu package. */
 export const UBUNTU_PACKAGE_RELEASES = ["24.04", "26.04"] as const;
 
-export const UBUNTU_PACKAGE_BIN = "/opt/infinitary/infinitary";
-
-/**
- * Where Firstmate 3000's Ubuntu package put its program. Infinitary's
- * package replaces that package and leaves this path as a link to its own
- * program (docs/linux-packages.md, "The old program path").
- */
-export const FIRSTMATE_PACKAGE_BIN = "/opt/firstmate-3000/firstmate-3000";
+export const UBUNTU_PACKAGE_BIN = `/opt/${OWN_COMMAND}/${OWN_COMMAND}`;
 
 /** What `sudo -n true` found: install with no password, a password, or not at all. */
 export type SudoRight = "free" | "password" | "no";
@@ -81,7 +75,7 @@ export const UBUNTU_PROBE_LINES: readonly string[] = [
   "  printf 'infinitary:release=%s\\n' \"$VER\"",
   "fi",
   "if command -v dpkg-query >/dev/null 2>&1; then",
-  "  PKG=\"$(dpkg-query -W -f '${Version}' infinitary 2>/dev/null || true)\"",
+  `  PKG="$(dpkg-query -W -f '\${Version}' ${OWN_COMMAND} 2>/dev/null || true)"`,
   "  printf 'infinitary:pkg=%s\\n' \"$PKG\"",
   "fi",
   "if sudo -n true >/dev/null 2>&1; then",
@@ -98,13 +92,12 @@ export const UBUNTU_PROBE_LINES: readonly string[] = [
 /**
  * Finds the copy the work runs from. On Ubuntu 24.04 and 26.04 the package's
  * own program wins, so removing the computer does not need an AppImage kept
- * there; a computer still on Firstmate 3000's package runs from its program
- * until it takes Infinitary's. Anywhere else, the AppImage kept in the work
+ * there. Anywhere else, the AppImage kept in the work
  * folder, as before.
  */
 export const UBUNTU_KEPT_LINES: readonly string[] = [
   'U=""',
-  `for u in ${UBUNTU_PACKAGE_BIN} ${FIRSTMATE_PACKAGE_BIN}; do if [ -x "$u" ]; then U="$u"; break; fi; done`,
+  `if [ -x ${UBUNTU_PACKAGE_BIN} ]; then U=${UBUNTU_PACKAGE_BIN}; fi`,
   'if [ -n "$U" ] && [ -r /etc/os-release ]; then',
   "  ID=\"$(sed -n 's/^ID=//p' /etc/os-release | head -n 1 | tr -d '\"')\"",
   "  VER=\"$(sed -n 's/^VERSION_ID=//p' /etc/os-release | head -n 1 | tr -d '\"')\"",

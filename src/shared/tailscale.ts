@@ -88,7 +88,7 @@ export function isTailscaleOrderChannel(channel: string): channel is TailscaleOr
 }
 
 /**
- * Builds the Tailscale device hostname (`infinitary-` plus the computer's name),
+ * Builds the Tailscale device hostname (`encephalon-` plus the computer's name),
  * normalized to a valid lowercase DNS label of at most 63 characters.
  */
 export function tailscaleHostname(computerName: string): string {
@@ -97,9 +97,9 @@ export function tailscaleHostname(computerName: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
   const suffix = cleaned.length > 0 ? cleaned : "computer";
-  const prefix = "infinitary-";
+  const prefix = "encephalon-";
   const combined = `${prefix}${suffix}`;
-  return combined.slice(0, 63).replace(/-+$/g, "") || "infinitary-computer";
+  return combined.slice(0, 63).replace(/-+$/g, "") || "encephalon-computer";
 }
 
 /**

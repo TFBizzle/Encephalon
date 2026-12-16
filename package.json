@@ -1,9 +1,9 @@
 {
-  "name": "infinitary",
+  "name": "encephalon",
   "version": "0.1.30",
   "description": "Your own AI studio: a first mate and crew that work for you, on your computer, with your own AI subscriptions.",
   "license": "MIT",
-  "author": "Infinitary Labs, Inc.",
+  "author": "TFBizzle",
   "type": "module",
   "private": true,
   "packageManager": "pnpm@11.1.2",

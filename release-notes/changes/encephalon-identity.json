@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-identity",
+      "reason": "The fork's own identity (bundle id, app and data folder names, service labels, Secrets items, Linux package, release target, tray, dialog and sign-in page names), so Encephalon runs beside Infinitary; Encephalon starts its own release notes separately."
+    }
+  ]
+}

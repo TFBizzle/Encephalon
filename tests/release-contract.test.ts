@@ -163,8 +163,8 @@ describe("electron-builder configuration", () => {
   const parsed = loadYamlFile("electron-builder.yml");
 
   it("carries the D-15 naming", () => {
-    expect(parsed.appId).toBe("com.getinfinitary.infinitary");
-    expect(parsed.productName).toBe("Infinitary");
+    expect(parsed.appId).toBe("com.tfbizzle.encephalon");
+    expect(parsed.productName).toBe("Encephalon");
   });
 
   it("targets macOS universal only (D-1)", () => {
@@ -555,9 +555,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
 
   it("keeps the distinct local app identity so it cannot collide with the cask app", () => {
     expect(dev.extends).toBe("./electron-builder.yml");
-    expect(dev.appId).toBe("com.getinfinitary.infinitary.dev");
-    expect(dev.productName).toBe("Infinitary Dev");
-    expect((mac.extendInfo as Record<string, unknown>).CFBundleDisplayName).toBe("Infinitary Dev");
+    expect(dev.appId).toBe("com.tfbizzle.encephalon.dev");
+    expect(dev.productName).toBe("Encephalon Dev");
+    expect((mac.extendInfo as Record<string, unknown>).CFBundleDisplayName).toBe("Encephalon Dev");
   });
 
   /**
@@ -588,7 +588,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
   it("asks for the microphone in our own words, in the release and the local app", () => {
     const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
     expect((release.extendInfo as Record<string, unknown>).NSMicrophoneUsageDescription).toBe(
-      "Infinitary hears you only while you talk to it. What you say becomes text on this computer and is never stored.",
+      "Encephalon hears you only while you talk to it. What you say becomes text on this computer and is never stored.",
     );
     expect(dev.extends).toBe("./electron-builder.yml");
     expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
@@ -605,7 +605,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
     const info = release.extendInfo as Record<string, unknown>;
     expect(info.NSLocalNetworkUsageDescription).toBe(
-      "Infinitary lists the computers on your network that have Remote Login on, so you can add one, reaches the computers you added, and lets your phone find this Mac.",
+      "Encephalon lists the computers on your network that have Remote Login on, so you can add one, reaches the computers you added, and lets your phone find this Mac.",
     );
     expect(info).not.toHaveProperty("NSBonjourServices");
     expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
@@ -623,7 +623,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const release = loadYamlFile("electron-builder.yml").mac as Record<string, unknown>;
     const info = release.extendInfo as Record<string, unknown>;
     expect(info.NSAppDataUsageDescription).toBe(
-      "A crewmate's search reached files that another app keeps. Infinitary's work rarely needs them, so Don't Allow is usually fine.",
+      "A crewmate's search reached files that another app keeps. Encephalon's work rarely needs them, so Don't Allow is usually fine.",
     );
     expect(mac.extendInfo as Record<string, unknown>).not.toHaveProperty(
       "NSAppDataUsageDescription",
@@ -752,10 +752,10 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       "Contents/Resources/tailscale/darwin-arm64/infinitary-tailscale",
     ];
     const mustBeUniversal = [
-      "Contents/MacOS/Infinitary",
-      "Contents/MacOS/Infinitary Background",
+      "Contents/MacOS/Encephalon",
+      "Contents/MacOS/Encephalon Background",
       "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
-      "Contents/Frameworks/Infinitary Helper.app/Contents/MacOS/Infinitary Helper",
+      "Contents/Frameworks/Encephalon Helper.app/Contents/MacOS/Encephalon Helper",
       `${unpacked}/better-sqlite3/build/Release/better_sqlite3.node`,
       // F14: no Claude client ships, so none may pass as single-arch.
       `${unpacked}/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude`,
@@ -777,7 +777,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
    * koffi's two single-arch addons exactly where electron-builder unpacks them.
    */
   function fixtureApp(): string {
-    const app = join(scratchDir("infinitary-verify-app-"), "Infinitary.app");
+    const app = join(scratchDir("infinitary-verify-app-"), "Encephalon.app");
     const contents = join(app, "Contents");
     mkdirSync(join(contents, "MacOS"), { recursive: true });
     mkdirSync(join(contents, "Resources"), { recursive: true });
@@ -786,8 +786,8 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.getinfinitary.infinitary</string>
-<key>CFBundleExecutable</key><string>Infinitary</string>
+<key>CFBundleIdentifier</key><string>com.tfbizzle.encephalon</string>
+<key>CFBundleExecutable</key><string>Encephalon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.2.3</string>
 </dict></plist>
@@ -818,10 +818,10 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       writeFileSync(addon, readFileSync(join(source, "koffi.node")));
       addons.push(addon);
     }
-    const main = join(contents, "MacOS", "Infinitary");
+    const main = join(contents, "MacOS", "Encephalon");
     execFileSync("lipo", ["-create", ...addons, "-output", main]);
     chmodSync(main, 0o755);
-    const background = join(contents, "MacOS", "Infinitary Background");
+    const background = join(contents, "MacOS", "Encephalon Background");
     writeFileSync(background, readFileSync(main));
     chmodSync(background, 0o755);
     return app;
@@ -858,11 +858,11 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
     // docs/run.md, "Opened while it runs": without it a busy run catches
     // the clicks that should open the window.
     const app = fixtureApp();
-    rmSync(join(app, "Contents/MacOS/Infinitary Background"));
+    rmSync(join(app, "Contents/MacOS/Encephalon Background"));
     const result = verifyApp(app);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(
-      "the background file (Contents/MacOS/Infinitary Background) is missing or not executable",
+      "the background file (Contents/MacOS/Encephalon Background) is missing or not executable",
     );
   });
 
@@ -883,7 +883,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
 
   it.skipIf(!darwin)("fails a background file built for one chip only", () => {
     const app = fixtureApp();
-    const background = join(app, "Contents/MacOS/Infinitary Background");
+    const background = join(app, "Contents/MacOS/Encephalon Background");
     writeFileSync(
       background,
       readFileSync(
@@ -896,7 +896,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
     const result = verifyApp(app);
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(
-      /^verify-app: single-arch Mach-O outside mac\.x64ArchFiles: .*\/Contents\/MacOS\/Infinitary Background \(/m,
+      /^verify-app: single-arch Mach-O outside mac\.x64ArchFiles: .*\/Contents\/MacOS\/Encephalon Background \(/m,
     );
   });
 
@@ -976,7 +976,7 @@ describe("verify-app and the git helper", () => {
   it.skipIf(process.platform !== "darwin")(
     "fails a bundle whose git helper is missing or not executable",
     () => {
-      const app = join(scratchDir("infinitary-verify-askpass-"), "Infinitary.app");
+      const app = join(scratchDir("infinitary-verify-askpass-"), "Encephalon.app");
       const contents = join(app, "Contents");
       mkdirSync(join(contents, "MacOS"), { recursive: true });
       mkdirSync(join(contents, "Resources"), { recursive: true });
@@ -985,15 +985,15 @@ describe("verify-app and the git helper", () => {
         `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.getinfinitary.infinitary</string>
-<key>CFBundleExecutable</key><string>Infinitary</string>
+<key>CFBundleIdentifier</key><string>com.tfbizzle.encephalon</string>
+<key>CFBundleExecutable</key><string>Encephalon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.2.3</string>
 </dict></plist>
 `,
       );
       writeFileSync(join(contents, "Resources", "app.asar"), "");
-      for (const file of ["Infinitary", "Infinitary Background"]) {
+      for (const file of ["Encephalon", "Encephalon Background"]) {
         const executable = join(contents, "MacOS", file);
         writeFileSync(executable, "#!/bin/sh\n");
         chmodSync(executable, 0o755);
@@ -1030,7 +1030,7 @@ describe("the signed channel workflow", () => {
     "refuses a bundle whose version fields are not the release's numeric core, before launching it",
     () => {
       const standIn = (short: string, build: string) => {
-        const app = join(scratchDir("infinitary-launch-gate-"), "Infinitary.app");
+        const app = join(scratchDir("infinitary-launch-gate-"), "Encephalon.app");
         mkdirSync(join(app, "Contents", "MacOS"), { recursive: true });
         const entries = { CFBundleShortVersionString: short, CFBundleVersion: build };
         writeFileSync(
@@ -1121,7 +1121,7 @@ describe("the signed channel workflow", () => {
       const running = stopLeftovers(witness);
       expect(readdirSync(witness).sort()).toEqual(["app.pid", "child.pid", "detached.pid"]);
       expect(check.status, check.stderr).toBe(0);
-      expect(check.stdout).toContain("Infinitary.app opens <appData>/launch-gate-app");
+      expect(check.stdout).toContain("Encephalon.app opens <appData>/launch-gate-app");
       expect(running).toEqual([]);
       expect(readdirSync(homes)).toEqual([]);
     },
@@ -1136,7 +1136,7 @@ describe("the signed channel workflow", () => {
 function launchGateApp(): { app: string; version: string } {
   const fixture = join(root, "tests", "fixtures", "launch-gate-app");
   const version: string = JSON.parse(readFileSync(join(fixture, "package.json"), "utf8")).version;
-  const app = join(scratchDir("infinitary-launch-gate-"), "Infinitary.app");
+  const app = join(scratchDir("infinitary-launch-gate-"), "Encephalon.app");
   cpSync(join(dirname(electronBinary()), "..", ".."), app, {
     recursive: true,
     verbatimSymlinks: true,
@@ -1222,8 +1222,8 @@ describe("homebrew cask", () => {
   it("carries the D-15 naming and the release artifact", () => {
     expect(cask).toContain('cask "infinitary" do');
     expect(cask).toContain('version "1.2.3"');
-    expect(cask).toContain('app "Infinitary.app"');
-    expect(cask).toContain('uninstall quit: "com.getinfinitary.infinitary"');
+    expect(cask).toContain('app "Encephalon.app"');
+    expect(cask).toContain('uninstall quit: "com.tfbizzle.encephalon"');
     expect(cask).toContain("depends_on macos:");
     expect(cask).toContain('conflicts_with cask: "infinitary@alpha"');
   });
@@ -1236,9 +1236,9 @@ describe("homebrew cask", () => {
     // Electron's userData is the package.json name, not the productName
     // (src/shared/userDataFolders.ts); the dev flavor's folder is not the
     // cask's to remove.
-    expect(cask).toContain('"~/Library/Application Support/infinitary"');
-    expect(cask).not.toContain("infinitary-dev");
-    expect(cask).toContain('"~/Library/Preferences/com.getinfinitary.infinitary.plist"');
+    expect(cask).toContain('"~/Library/Application Support/encephalon"');
+    expect(cask).not.toContain("encephalon-dev");
+    expect(cask).toContain('"~/Library/Preferences/com.tfbizzle.encephalon.plist"');
   });
 });
 
@@ -1317,10 +1317,9 @@ describe("the alpha (roadmap 1.2)", () => {
     ).toThrow(/sha256/);
   });
 
-  // The captain's site address (FI3-1780's question 4, INF-12): every cask,
-  // on Infinitary's tap and Firstmate 3000's, links to Infinitary's website,
-  // never a repository.
-  it("points the cask's homepage at Infinitary's website, never a repository", () => {
+  // Every cask, on the tap and Firstmate 3000's, links to HOMEPAGE, this
+  // build's own repository.
+  it("points the cask's homepage at Encephalon's home page", () => {
     const oldCask = renderCask(
       "stable",
       {
@@ -1334,7 +1333,7 @@ describe("the alpha (roadmap 1.2)", () => {
     for (const cask of [stableCask, alphaCask, oldCask]) {
       expect(/^ {2}homepage "([^"]*)"$/m.exec(cask)?.[1]).toBe(HOMEPAGE);
     }
-    expect(HOMEPAGE).toMatch(/^https:\/\/getinfinitary\.com\/$/);
+    expect(HOMEPAGE).toBe("https://github.com/TFBizzle/Encephalon");
   });
 
   it("carries the one-paragraph alpha notice as the cask's caveats, before the channel paragraph", () => {
@@ -1477,26 +1476,23 @@ describe("the Linux packages", () => {
   });
 
   it("installs to a folder whose path holds no space, so Chromium's sandbox helper runs", () => {
-    expect(linuxConfig.productName).toBe("infinitary");
-    expect(linux.executableName).toBe("infinitary");
-    expect(linux.desktop.entry.Name).toBe("Infinitary");
+    expect(linuxConfig.productName).toBe("encephalon");
+    expect(linux.executableName).toBe("encephalon");
+    expect(linux.desktop.entry.Name).toBe("Encephalon");
     expect(linux.desktop.entry.Exec).toBeUndefined();
   });
 
-  // FI3-1780 step 10: Infinitary's packages take Firstmate 3000's place, and
-  // the rpm makes its links again once the obsoleted package is gone.
-  it("replaces, conflicts with and provides Firstmate 3000's package", () => {
+  // Encephalon installs beside Infinitary, so it takes no other app's package
+  // name or program path.
+  it("neither replaces, conflicts with nor provides another app's package", () => {
     for (const format of ["deb", "rpm"]) {
       const fpm = (linuxConfig[format] as { fpm: string[] }).fpm;
-      expect(fpm, format).toEqual(
-        expect.arrayContaining([
-          "--replaces=firstmate-3000",
-          "--conflicts=firstmate-3000",
-          "--provides=firstmate-3000",
-        ]),
-      );
+      expect(
+        fpm.filter((arg) => /^--(replaces|conflicts|provides)=/.test(arg)),
+        format,
+      ).toEqual([]);
     }
-    expect((linuxConfig.rpm as { fpm: string[] }).fpm.join(" ")).toContain("--rpm-posttrans");
+    expect((linuxConfig.rpm as { fpm: string[] }).fpm.join(" ")).not.toContain("--rpm-posttrans");
   });
 
   it("keeps Chromium's sandbox on in every package and desktop entry", () => {
@@ -1571,12 +1567,10 @@ describe("the Linux packages", () => {
       return renderRecipes({ version, debName, sha256, url: tapUrl(version, debName) });
     };
     const alpha = render("0.4.0-alpha.3");
-    expect(alpha.pkgbuild).toMatch(/^pkgname=infinitary-alpha-bin$/m);
+    expect(alpha.pkgbuild).toMatch(/^pkgname=encephalon-alpha-bin$/m);
     expect(alpha.pkgbuild).toMatch(/^pkgver=0\.4\.0_alpha\.3$/m);
-    expect(alpha.pkgbuild).toMatch(
-      /^conflicts=\('infinitary' 'firstmate-3000' 'infinitary-bin'\)$/m,
-    );
-    expect(alpha.pkgbuild).toMatch(/^replaces=\('firstmate-3000' 'firstmate-3000-alpha-bin'\)$/m);
+    expect(alpha.pkgbuild).toMatch(/^conflicts=\('encephalon-bin'\)$/m);
+    expect(alpha.pkgbuild).not.toMatch(/^replaces=/m);
     expect(alpha.pkgbuild).toContain(
       buildDownloadUrl(
         "0.4.0-alpha.3",
@@ -1585,17 +1579,15 @@ describe("the Linux packages", () => {
       ),
     );
     expect(alpha.pkgbuild).toContain(`sha256sums=('${sha256}')`);
-    expect(alpha.nix).toContain('pname = "infinitary-alpha";');
+    expect(alpha.nix).toContain('pname = "encephalon-alpha";');
     expect(alpha.nix).toContain(
       `hash = "sha256-${Buffer.from(sha256, "hex").toString("base64")}";`,
     );
     const stable = render("0.4.0");
-    expect(stable.pkgbuild).toMatch(/^pkgname=infinitary-bin$/m);
-    expect(stable.pkgbuild).toMatch(
-      /^conflicts=\('infinitary' 'firstmate-3000' 'infinitary-alpha-bin'\)$/m,
-    );
-    expect(stable.pkgbuild).toMatch(/^replaces=\('firstmate-3000' 'firstmate-3000-bin'\)$/m);
-    expect(stable.nix).toContain('pname = "infinitary";');
+    expect(stable.pkgbuild).toMatch(/^pkgname=encephalon-bin$/m);
+    expect(stable.pkgbuild).toMatch(/^conflicts=\('encephalon-alpha-bin'\)$/m);
+    expect(stable.pkgbuild).not.toMatch(/^replaces=/m);
+    expect(stable.nix).toContain('pname = "encephalon";');
     const arm64 = renderRecipes({
       version: "0.4.0",
       debName: "infinitary-0.4.0-linux-arm64.deb",
@@ -1624,10 +1616,9 @@ describe("the Linux packages", () => {
     ).toThrow(/https/);
   });
 
-  // The captain's site address (FI3-1780's question 4, INF-12): every Linux
-  // package links to Infinitary's website, as the casks do. electron-builder
-  // names the repository, which is private, when the metadata has none.
-  it("names Infinitary's website as every package's homepage", async () => {
+  // Every Linux package links to HOMEPAGE, as the casks do, rather than
+  // whatever address electron-builder would derive.
+  it("names Encephalon's home page as every package's homepage", async () => {
     const { renderRecipes, tapUrl } = await import("../scripts/linux-recipes.ts");
     const debName = "infinitary-0.4.0-linux-amd64.deb";
     const recipes = renderRecipes({
@@ -1669,14 +1660,14 @@ describe("the Linux packages", () => {
         arm64Deb,
         arm64Rpm,
         arm64AppImage,
-        `infinitary-bin-${version}.PKGBUILD`,
-        `infinitary-${version}.nix`,
-        `infinitary-bin-${version}-arm64.PKGBUILD`,
-        `infinitary-${version}-arm64.nix`,
-        `infinitary-alpha-bin-${version}.PKGBUILD`,
-        `infinitary-alpha-${version}.nix`,
-        `infinitary-alpha-bin-${version}-arm64.PKGBUILD`,
-        `infinitary-alpha-${version}-arm64.nix`,
+        `encephalon-bin-${version}.PKGBUILD`,
+        `encephalon-${version}.nix`,
+        `encephalon-bin-${version}-arm64.PKGBUILD`,
+        `encephalon-${version}-arm64.nix`,
+        `encephalon-alpha-bin-${version}.PKGBUILD`,
+        `encephalon-alpha-${version}.nix`,
+        `encephalon-alpha-bin-${version}-arm64.PKGBUILD`,
+        `encephalon-alpha-${version}-arm64.nix`,
         "SHA256SUMS",
       ]),
     );
@@ -1686,8 +1677,8 @@ describe("the Linux packages", () => {
     >;
     const sums = readFileSync(join(out, "SHA256SUMS"), "utf8");
     for (const channel of ["stable", "alpha"] as const) {
-      const archPkg = channel === "alpha" ? "infinitary-alpha-bin" : "infinitary-bin";
-      const nixPkg = channel === "alpha" ? "infinitary-alpha" : "infinitary";
+      const archPkg = channel === "alpha" ? "encephalon-alpha-bin" : "encephalon-bin";
+      const nixPkg = channel === "alpha" ? "encephalon-alpha" : "encephalon";
       expect(Object.keys(manifest[channel]?.x64 ?? {}).sort()).toEqual([
         "appimage",
         "arch",

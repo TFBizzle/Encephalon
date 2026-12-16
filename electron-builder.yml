@@ -1,6 +1,6 @@
-appId: com.getinfinitary.infinitary
-productName: Infinitary
-copyright: Copyright (c) 2026 Infinitary Labs, Inc.
+appId: com.tfbizzle.encephalon
+productName: Encephalon
+copyright: Copyright (c) 2026 TFBizzle
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 
 directories:
@@ -191,7 +191,7 @@ mac:
   # builds use electron-builder.dev.yml, which signs with a machine-local
   # self-signed certificate (docs/local-code-signing.md) and never with
   # this one.
-  identity: "Infinitary Labs, Inc. (Y44V95NP6K)"
+  identity: "MAXIMILIAN COOK (5LX3D99YFX)"
   # Signs as electron-builder would, and gives the app bundle a designated
   # requirement naming every team in packaging/release-identity.json, so an
   # installed copy accepts the next team's update (docs/alpha.md, "Moving
@@ -204,15 +204,15 @@ mac:
   # merges over this one, so the local app carries it too, as it does the
   # local network's below.
   extendInfo:
-    NSMicrophoneUsageDescription: Infinitary hears you only while you talk to it. What you say becomes text on this computer and is never stored.
+    NSMicrophoneUsageDescription: Encephalon hears you only while you talk to it. What you say becomes text on this computer and is never stored.
     # The sentence macOS shows if it asks about the local network
     # (docs/devices.md, "Macs nearby"). It adds no permission: listing Macs
     # nearby needs no entitlement and no Bonjour service list on macOS.
-    NSLocalNetworkUsageDescription: Infinitary lists the computers on your network that have Remote Login on, so you can add one, reaches the computers you added, and lets your phone find this Mac.
+    NSLocalNetworkUsageDescription: Encephalon lists the computers on your network that have Remote Login on, so you can add one, reaches the computers you added, and lets your phone find this Mac.
     # The sentence macOS shows when a crewmate's search reaches another
     # app's data (docs/macos-privacy.md). macOS shows one sentence for every
     # such question, so it cannot name the task; the task's own record does.
-    NSAppDataUsageDescription: A crewmate's search reached files that another app keeps. Infinitary's work rarely needs them, so Don't Allow is usually fine.
+    NSAppDataUsageDescription: A crewmate's search reached files that another app keeps. Encephalon's work rarely needs them, so Don't Allow is usually fine.
   # Per-arch native trees the universal merge must take as-is instead of
   # lipo-ing. @electron/universal lipo-s Mach-O files that differ across
   # slices; identical copies of a single-arch binary (same path, same SHA
@@ -233,7 +233,7 @@ dmg:
   writeUpdateInfo: false
   # The installer window's title and volume name; without it the universal
   # build appends "-universal" to the version.
-  title: Infinitary
+  title: Encephalon
   # dmg-builder joins dmg-background@2x.png beside it into one Retina picture
   # (scripts/render-dmg-background.mjs renders both from the svg).
   background: packaging/build/dmg-background.png

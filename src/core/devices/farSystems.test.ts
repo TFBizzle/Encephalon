@@ -87,8 +87,8 @@ describe("the look a home sends to a computer", () => {
     expect(look(env)).toMatchObject({ joined: "yes", home: "older-home", device: "device-1" });
 
     // Moved: Infinitary's folder holds the work, and the older one only its recovery copy.
-    joinedIn(appData, "infinitary", "older-home", "device-2");
-    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "infinitary"), "x");
+    joinedIn(appData, "encephalon", "older-home", "device-2");
+    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "encephalon"), "x");
     expect(look(env)).toMatchObject({ joined: "yes", home: "older-home", device: "device-2" });
 
     // A recovery copy's grant is never read as this computer's.
@@ -96,7 +96,7 @@ describe("the look a home sends to a computer", () => {
     joinedIn(moved.appData, "firstmate-3000", "older-home", "device-1");
     writeRetiredMarker(
       join(moved.appData, "firstmate-3000"),
-      join(moved.appData, "infinitary"),
+      join(moved.appData, "encephalon"),
       "x",
     );
     expect(look(moved.env)).toMatchObject({ joined: "no" });
@@ -137,15 +137,15 @@ describe("the look at a Mac whose window joined", () => {
 
   it("names a Mac window's home and id while its work keeps no grant, and never one that only controls", () => {
     const { appData, env } = home();
-    windowIn(appData, "infinitary", { homeKey: "the-home", deviceId: "air", kind: "mac" });
+    windowIn(appData, "encephalon", { homeKey: "the-home", deviceId: "air", kind: "mac" });
     expect(look(env)).toMatchObject({ joined: "no", windowhome: "the-home", windowdevice: "air" });
 
     const view = home();
-    windowIn(view.appData, "infinitary", { homeKey: "the-home", deviceId: "air", kind: "view" });
+    windowIn(view.appData, "encephalon", { homeKey: "the-home", deviceId: "air", kind: "view" });
     expect(look(view.env)).not.toHaveProperty("windowhome");
 
     // Its work's own grant is what the look reads once it keeps one.
-    joinedIn(appData, "infinitary", "the-home", "mini");
+    joinedIn(appData, "encephalon", "the-home", "mini");
     const read = look(env);
     expect(read).toMatchObject({ joined: "yes", device: "mini" });
     expect(read).not.toHaveProperty("windowdevice");
@@ -167,8 +167,8 @@ describe("the removal and the controller a home starts on a computer", () => {
     );
 
     // Infinitary's folder keeps the copy after the move; the older one keeps its own, retired.
-    const own = keptIn(appData, "infinitary");
-    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "infinitary"), "x");
+    const own = keptIn(appData, "encephalon");
+    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "encephalon"), "x");
     expect(run(REMOVE, words, env).stdout).toBe(
       `ran: ${own} work remove --from-home --home home-pin --device device-1\n`,
     );
@@ -177,7 +177,7 @@ describe("the removal and the controller a home starts on a computer", () => {
   it("say nothing of this home is there when no folder keeps a copy", () => {
     const { appData, env } = home();
     keptIn(appData, "firstmate-3000");
-    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "infinitary"), "x");
+    writeRetiredMarker(join(appData, "firstmate-3000"), join(appData, "encephalon"), "x");
     expect(run(REMOVE, words, env)).toEqual({
       code: 1,
       stdout: '{"firstmate":"refused","reason":"not-joined"}\n',

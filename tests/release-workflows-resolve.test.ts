@@ -355,11 +355,11 @@ describe("resolving a release", () => {
       acceptedTeamIds: string[];
       bundleId: string;
     };
-    const earlier = company.acceptedTeamIds.find((team) => team !== company.teamId) ?? "";
+    const earlier = Object.keys(SIGNING_TEAMS).find((team) => team !== company.teamId) ?? "";
     const personalOnly = JSON.stringify({ teamId: earlier, bundleId: company.bundleId });
     const bridge = JSON.stringify({
       teamId: earlier,
-      acceptedTeamIds: company.acceptedTeamIds,
+      acceptedTeamIds: [earlier, company.teamId],
       bundleId: company.bundleId,
     });
 

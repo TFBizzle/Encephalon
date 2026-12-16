@@ -168,7 +168,7 @@ describe("taking over from the older copy that holds the saved work", () => {
     const at = olderFolder();
     const holder = await started(at.from, ["work", "run"]);
     expect(
-      await takeOverOlderCopy(at.from, { ...at.deps, programs: ["Infinitary", "infinitary"] }),
+      await takeOverOlderCopy(at.from, { ...at.deps, programs: ["Infinitary", "encephalon"] }),
     ).toEqual({ kind: "left", why: "not-ours" });
     expect(stillRunning(holder)).toBe(true);
     expect(holder.said()).toEqual(["holding"]);
@@ -327,7 +327,7 @@ describe("taking over from the older copy that holds the saved work", () => {
     expect(await holder.ended).toEqual({ code: 0, signal: null });
     expect(at.asked[0]).toEqual(["bootout", `gui/502/${OLDER_LABEL}`]);
     expect(isProfileRetired(at.from)).toBe(true);
-    expect(existsSync(join(at.appData, "infinitary", "work", "home.json"))).toBe(true);
+    expect(existsSync(join(at.appData, "encephalon", "work", "home.json"))).toBe(true);
     expect(notes[0]).toContain(`after letting its agent ${OLDER_LABEL} go`);
   });
   // The captain's choice on the review: background work, which nobody watches, stops only an older work run.

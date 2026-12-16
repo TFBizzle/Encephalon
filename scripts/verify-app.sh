@@ -1,7 +1,7 @@
 #!/bin/bash
 # verify-app.sh - release gate: verify structure, signatures, identity,
 # hardening, entitlements, and (optionally) Gatekeeper acceptance of
-# "Infinitary.app" (a failed gate is the gate working).
+# "Encephalon.app" (a failed gate is the gate working).
 #
 # Modes:
 #   verify-app.sh <app>                 structural + ad-hoc-safe checks
@@ -33,7 +33,7 @@ RELEASE_IDENTITY="$(dirname "$0")/../packaging/release-identity.json"
 EXPECTED_BUNDLE_ID="$(plutil -extract bundleId raw -o - "$RELEASE_IDENTITY")"
 EXPECTED_TEAM_ID="$(plutil -extract teamId raw -o - "$RELEASE_IDENTITY")"
 EXPECTED_SIGNER="$(plutil -extract signer raw -o - "$RELEASE_IDENTITY")"
-EXPECTED_EXECUTABLE="Infinitary"
+EXPECTED_EXECUTABLE="Encephalon"
 # The file every start with no window runs from (scripts/mac-app-launcher.m;
 # docs/run.md, "Opened while it runs"), signed under the app's own identity.
 BACKGROUND_EXECUTABLE="$EXPECTED_EXECUTABLE Background"

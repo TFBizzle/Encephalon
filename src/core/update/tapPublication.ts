@@ -42,12 +42,12 @@ export const BUNDLE_ID = APP_IDENTITIES[OWN_IDENTITY].bundleId;
 export const APP_BUNDLE = `${APP_IDENTITIES[OWN_IDENTITY].app.release}.app`;
 
 /**
- * Infinitary's website, every cask's homepage on both taps - and every Linux
- * package's (`docs/linux-packages.md`), whose templates the release contract
- * holds to this - never a repository: the captain's site address
- * (FI3-1780's question 4, INF-12). Homebrew's style wants the slash.
+ * Encephalon's home page, every cask's homepage on both taps - and every
+ * Linux package's (`docs/linux-packages.md`), whose templates the release
+ * contract holds to this. Encephalon has no website of its own: its
+ * repository is its home (docs/encephalon/4-conversion-and-interface.md, A3).
  */
-export const HOMEPAGE = "https://getinfinitary.com/";
+export const HOMEPAGE = "https://github.com/TFBizzle/Encephalon";
 
 const CASK_NAMES: Record<UpdateChannel, string> = {
   stable: APP_IDENTITIES[OWN_IDENTITY].app.release,

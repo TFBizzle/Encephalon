@@ -9,7 +9,8 @@ import { buildDownloadUrl, buildUpdateTarget } from "../src/core/update/updateCh
 import { createUpdateChecker } from "../src/core/update/updateChecker";
 import { scratchDir } from "./helpers/scratchDirs";
 
-// INF-1613's approved Homebrew/Linux-only unblock must work even before the R2 domain exists.
+// A release source with no update feed offers nothing and never falls back to another app's tap,
+// which holds that app's builds, not this one's.
 const version = "0.6.0";
 const sha256 = createHash("sha256")
   .update(readFileSync(new URL("../packaging/build/icon.png", import.meta.url)))
@@ -49,8 +50,8 @@ function fixture() {
   return { requests, fetchImpl };
 }
 
-describe("pre-storage download fallback", () => {
-  it("offers the existing tap's Linux package when the new domain cannot resolve", async () => {
+describe("a release source with no update feed never falls back to another app's tap", () => {
+  it("offers nothing and reads no other app's tap when the release source has no feed", async () => {
     const f = fixture();
     const checker = createUpdateChecker({
       currentVersion: "0.5.0",
@@ -59,25 +60,19 @@ describe("pre-storage download fallback", () => {
       fetchImpl: f.fetchImpl,
       openExternal: () => {},
     });
-    expect(await checker.getStatus()).toMatchObject({
-      latestVersion: version,
-      updateAvailable: true,
-      releaseUrl: target.releaseUrl,
-    });
-    expect(f.requests).toEqual([publicBuildsUrl, BUILDS_URL]);
+    expect(await checker.getStatus()).toMatchObject({ updateAvailable: false });
+    expect(f.requests).toEqual([]);
   });
 
-  it("resolves the exact paired-computer package through the tap without trusting an absent host", async () => {
+  it("resolves no paired-computer package from another app's tap when the host is absent", async () => {
     const f = fixture();
     const published = new PublishedBuilds({
       version,
       dir: join(scratchDir("infinitary-source-fallback-"), "builds"),
       fetchImpl: f.fetchImpl,
     });
-    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toEqual(
-      download,
-    );
-    expect(f.requests.at(-1)).toBe(BUILDS_URL);
+    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toBeNull();
+    expect(f.requests).not.toContain(BUILDS_URL);
   });
 
   it("does not reinterpret a deliberately supplied source as permission to fall back", async () => {

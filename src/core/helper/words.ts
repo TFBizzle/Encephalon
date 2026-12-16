@@ -1,4 +1,5 @@
 import type { MachineLoginOutcome } from "@shared/accounts";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { anotherUserHere, COMPUTER, HERE } from "@shared/deviceNames";
 import { type LeftReason, PAIRING_LINK_TTL_MS, userDisplayName } from "@shared/devices";
 
@@ -484,7 +485,7 @@ export function commandInstallFailed(left?: "part" | "needs"): string[] {
     ? [
         `Could not finish installing Infinitary on ${HERE.this}.`,
         "Part of it stays installed, and this line removes it:",
-        "sudo apt-get remove -y infinitary",
+        `sudo apt-get remove -y ${OWN_COMMAND}`,
       ]
     : [
         `Could not finish installing Infinitary on ${HERE.this}.`,

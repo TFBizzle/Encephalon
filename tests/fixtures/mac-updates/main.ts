@@ -48,6 +48,7 @@ export function install(
   const installation = parseMacInstallation(receipt);
   const checker = createInstalledUpdateChecker({
     app: { packaged: true, platform: "darwin", userDataDir: dataRoot, version: currentVersion },
+    hasFeed: true,
     // Only the target metadata is stood in; no real cask artifact is downloaded by this UI fixture.
     fetchImpl: async () =>
       new Response(
@@ -62,7 +63,7 @@ export function install(
                       buildUpdateTarget(
                         {
                           version,
-                          assetName: `Infinitary-${version}-universal.zip`,
+                          assetName: `Encephalon-${version}-universal.zip`,
                           sha256: "a".repeat(64),
                           sourceCommit: "b".repeat(40),
                         },

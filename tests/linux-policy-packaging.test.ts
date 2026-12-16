@@ -38,7 +38,7 @@ it("stages both package inputs without inheriting group-write permission", async
   chmodSync(source, 0o664);
   const before = readFileSync(source);
   // The same hook stages the command launcher from its template; the package check owns what it answers.
-  const launcherTemplate = "packaging/linux/launcher/infinitary";
+  const launcherTemplate = "packaging/linux/launcher/encephalon";
   mkdirSync(dirname(join(projectDir, launcherTemplate)), { recursive: true });
   copyFileSync(join(root, launcherTemplate), join(projectDir, launcherTemplate));
   const { default: prepare } = await import(pathToFileURL(join(root, config.beforePack)).href);

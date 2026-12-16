@@ -63,7 +63,7 @@ A **self-signed certificate generated on the developer's machine** replaces the 
 A signature made with a real leaf certificate has a designated requirement that names the certificate, not the build:
 
 ```
-designated => identifier "com.getinfinitary.infinitary.dev" and certificate leaf = H"<cert sha1>"
+designated => identifier "com.tfbizzle.encephalon.dev" and certificate leaf = H"<cert sha1>"
 ```
 
 Nothing in that sentence is a cdhash, a path, or an Electron version, so it survives a rebuild, a `node_modules` wipe, a pnpm store move, and an Electron upgrade.
@@ -73,9 +73,9 @@ Both local forms sign with the **same certificate and the same identifier**, so 
 
 | what | where |
 | --- | --- |
-| certificate + PKCS#12 key bundle | `~/.infinitary/local-codesign/` (mode 0600) |
-| dedicated keychain (`infinitary-local.keychain-db`) + its generated password | same directory |
-| the requirement text, for copy/paste | `~/.infinitary/local-codesign/designated-requirement.txt` |
+| certificate + PKCS#12 key bundle | `~/.encephalon/local-codesign/` (mode 0600) |
+| dedicated keychain (`encephalon-local.keychain-db`) + its generated password | same directory |
+| the requirement text, for copy/paste | `~/.encephalon/local-codesign/designated-requirement.txt` |
 
 Nothing is committed, nothing is shared, and nothing is machine-independent.
 The directory lives outside the repository *and* outside `node_modules`, so a reinstall cannot take it with it.
@@ -125,7 +125,7 @@ The local main-executable identity check therefore does not prove that a native-
 The local package is signed inside-out by `@electron/osx-sign` - electron-builder's own signer, reached through electron-builder - with the local identity substituted for the placeholder.
 
 Release builds do not touch any of this.
-`electron-builder.yml` still signs with the release team's Developer ID certificate (`Developer ID Application: Infinitary Labs, Inc. (Y44V95NP6K)`), hardened runtime, secure timestamps, notarization, and the two-entitlement allowlist; `tests/release-contract.test.ts` pins the bundle configuration and `tests/release-workflows-resolve.test.ts` pins the signing workflow.
+`electron-builder.yml` still signs with the release team's Developer ID certificate (`Developer ID Application: MAXIMILIAN COOK (5LX3D99YFX)`), hardened runtime, secure timestamps, notarization, and the two-entitlement allowlist; `tests/release-contract.test.ts` pins the bundle configuration and `tests/release-workflows-resolve.test.ts` pins the signing workflow.
 
 ## Setup, and recovery
 
@@ -148,13 +148,13 @@ To repair or reset by hand:
 ```
 pnpm codesign:local                   # re-create anything missing, re-sign the dev Electron
 pnpm codesign:verify                  # report identity + designated requirement
-rm -rf ~/.infinitary/local-codesign   # full reset (costs one fresh grant)
+rm -rf ~/.encephalon/local-codesign   # full reset (costs one fresh grant)
 ```
 
 ## After the Infinitary rename
 
-The certificate is "Infinitary Local Dev", in `~/.infinitary/local-codesign`, and the signing identifier is `com.getinfinitary.infinitary.dev`.
-The captain runs `pnpm codesign:local` once before the captain's next `pnpm dev`, which makes Infinitary Local Dev in `~/.infinitary/local-codesign` and signs the dev Electron with it.
+The certificate is "Encephalon Local Dev", in `~/.encephalon/local-codesign`, and the signing identifier is `com.tfbizzle.encephalon.dev`.
+The captain runs `pnpm codesign:local` once before the captain's next `pnpm dev`, which makes Encephalon Local Dev in `~/.encephalon/local-codesign` and signs the dev Electron with it.
 A new certificate is a new designated requirement, so macOS asks for the Claude credential once more.
 `~/.firstmate-3000/local-codesign` stays as it was, for a rollback: the signer never reads, moves or deletes it.
 
@@ -187,8 +187,8 @@ For the Electron-upgrade case, bump `electron` in `package.json`, run `pnpm inst
 To check a requirement directly the way macOS does:
 
 ```
-codesign --verify --strict -R "=$(cat ~/.infinitary/local-codesign/designated-requirement.txt)" \
-  "dist/mac-universal/Infinitary Dev.app"
+codesign --verify --strict -R "=$(cat ~/.encephalon/local-codesign/designated-requirement.txt)" \
+  "dist/mac-universal/Encephalon Dev.app"
 ```
 
 ## Verifying the prompt itself (manual, and required)
@@ -210,7 +210,7 @@ Confirm the actual behaviour by hand:
    **Expected: no prompt.**
 4. `rm -rf node_modules && pnpm install && pnpm dev`, connect again.
    **Expected: no prompt** (`pnpm codesign:verify` should show a new cdhash and the same designated requirement).
-5. `pnpm package:mac`, launch `dist/mac-universal/Infinitary Dev.app`, connect.
+5. `pnpm package:mac`, launch `dist/mac-universal/Encephalon Dev.app`, connect.
    **Expected: no prompt** - the packaged app shares the dev run's identifier and certificate, so it is covered by the same grant.
 6. Rebuild with `pnpm package:mac` and launch again.
    **Expected: no prompt.**
@@ -223,7 +223,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Local packaging: `pnpm package:mac` (dev overlay; the fuse-flipped binary MUST be re-signed or Apple Silicon SIGKILLs it at exec).
   That re-signature is no longer ad-hoc: ad-hoc code's designated requirement is just its cdhash, and macOS pins Keychain "Always Allow" grants to the designated requirement, so every rebuild and every `pnpm install` re-asked the captain for the Claude credential.
-  `pnpm dev` and `pnpm package:mac` now both sign with one machine-local self-signed certificate under the dev appId as the signing identifier (`scripts/local-codesign.mjs`, wired through `predev`, `pnpm codesign:local` and electron-builder's `mac.sign` hook; material lives in `~/.infinitary/local-codesign/` and is never committed).
+  `pnpm dev` and `pnpm package:mac` now both sign with one machine-local self-signed certificate under the dev appId as the signing identifier (`scripts/local-codesign.mjs`, wired through `predev`, `pnpm codesign:local` and electron-builder's `mac.sign` hook; material lives in `~/.encephalon/local-codesign/` and is never committed).
   An install only checks and never calls `security`; routine dev does not call `security` against that keychain when `designated-requirement.txt` already matches the dev Electron (`codesign --verify` does not use the private key); signing unlocks with `unlock-keychain -p` (never `-u`), calls `set-keychain-settings` only on a keychain just created, and signs with `codesign --keychain` that file inside `withLocalKeychainOnSearchList` - codesign finds no identity in a keychain off the user search list, so the unlocked file joins the list for the signing step only (kernel flocks across worktrees: an exclusive lock around each list edit, a shared lease per signer, the last one out takes it off - `docs/local-code-signing.md`) and leaves it again so git's osxkeychain helper never meets it locked.
   `verify.yml`'s mac lane runs `pnpm test` because those suites are darwin-only.
   Signing must stay at the `sign` hook - electron-builder flips the fuses immediately before it.

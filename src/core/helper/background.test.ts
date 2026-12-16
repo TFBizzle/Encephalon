@@ -259,8 +259,8 @@ describe("running in the background", () => {
   });
 
   it("names one agent per flavor", () => {
-    expect(serviceLabel("release")).toBe("com.getinfinitary.infinitary.work");
-    expect(serviceLabel("dev")).toBe("com.getinfinitary.infinitary.dev.work");
+    expect(serviceLabel("release")).toBe("com.tfbizzle.encephalon.work");
+    expect(serviceLabel("dev")).toBe("com.tfbizzle.encephalon.dev.work");
     expect(
       servicePlist({ label: "x", launcher: LAUNCHER, dataDir: "/d", env: {} }).startsWith(
         '<?xml version="1.0" encoding="UTF-8"?>',

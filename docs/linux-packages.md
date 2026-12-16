@@ -11,21 +11,21 @@ For x64, the packages are:
 
 | System | Package | Made by |
 | --- | --- | --- |
-| Ubuntu 24.04 and 26.04 | `infinitary-<version>-linux-amd64.deb` | electron-builder |
-| Fedora and openSUSE | `infinitary-<version>-linux-x86_64.rpm` | electron-builder |
-| Arch and Omarchy | `infinitary-bin`, or `infinitary-alpha-bin` for an alpha | `packaging/linux/aur/PKGBUILD.in` |
-| NixOS | `infinitary`, or `infinitary-alpha` for an alpha | `packaging/linux/nix/package.nix.in` |
-| Any other Linux | `infinitary-<version>-linux-x86_64.AppImage` | electron-builder |
+| Ubuntu 24.04 and 26.04 | `encephalon-<version>-linux-amd64.deb` | electron-builder |
+| Fedora and openSUSE | `encephalon-<version>-linux-x86_64.rpm` | electron-builder |
+| Arch and Omarchy | `encephalon-bin`, or `encephalon-alpha-bin` for an alpha | `packaging/linux/aur/PKGBUILD.in` |
+| NixOS | `encephalon`, or `encephalon-alpha` for an alpha | `packaging/linux/nix/package.nix.in` |
+| Any other Linux | `encephalon-<version>-linux-x86_64.AppImage` | electron-builder |
 
-For arm64, electron-builder builds `infinitary-<version>-linux-arm64.deb`, `infinitary-<version>-linux-aarch64.rpm` and `infinitary-<version>-linux-arm64.AppImage` (using electron-builder's static AppImage runtime `toolsets.appimage=1.0.3`, since its legacy FUSE 2 arm64 runtime links against unversioned `libz.so`), and `scripts/linux-recipes.ts` renders the Arch (`aarch64`) and Nix (`aarch64-linux`) recipes from the arm64 Ubuntu package.
+For arm64, electron-builder builds `encephalon-<version>-linux-arm64.deb`, `encephalon-<version>-linux-aarch64.rpm` and `encephalon-<version>-linux-arm64.AppImage` (using electron-builder's static AppImage runtime `toolsets.appimage=1.0.3`, since its legacy FUSE 2 arm64 runtime links against unversioned `libz.so`), and `scripts/linux-recipes.ts` renders the Arch (`aarch64`) and Nix (`aarch64-linux`) recipes from the arm64 Ubuntu package.
 The Fedora package also serves openSUSE, so each of its requirements names a package or capability both systems provide: where their names differ it lists both, such as `(mesa-libgbm or libgbm1)` for GBM, which openSUSE ships as `libgbm1`.
 The package carries no signature, so openSUSE's zypper installs it from a file only with `--allow-unsigned-rpm`, which the app's own update passes (`src/core/update/rootInstall.ts`) and the install page tells a person to type.
 Every alpha and stable release publishes the arm64 Ubuntu package, Fedora package, AppImage, Arch recipe and Nix package beside the x64 files and lists them under `linux` → `arm64` in the builds file, so installed arm64 copies update inside the app or from their update notice.
 
-The app installs to `/opt/infinitary` with the command `infinitary`.
-Every package names Infinitary's website, `https://getinfinitary.com/`, as its homepage: the Ubuntu package's `Homepage` and the Fedora package's `URL` come from `extraMetadata.homepage` in `electron-builder.linux.yml`, since electron-builder otherwise names the source repository instead of the website, and the Arch recipe's `url` and the Nix package's `meta.homepage` are in their templates.
+The app installs to `/opt/encephalon` with the command `encephalon`.
+Every package names this repository, `https://github.com/TFBizzle/Encephalon`, as its homepage: the Ubuntu package's `Homepage` and the Fedora package's `URL` come from `extraMetadata.homepage` in `electron-builder.linux.yml`, so every package names one address, and the Arch recipe's `url` and the Nix package's `meta.homepage` are in their templates.
 Each package names itself in the app's resources folder, `resources/package-type` (`deb`, `rpm`, `arch` or `nix`), which the update notice reads to know how this installation updates; the deb and rpm get theirs from `packaging/linux/package-type/` through electron-builder's `fpm` option, and the AppImage is told by its runtime instead.
-The install folder takes the package's name rather than the app's because Chromium splits a sandbox-helper path that holds a space; people read "Infinitary" in the desktop entry.
+The install folder takes the package's name rather than the app's because Chromium splits a sandbox-helper path that holds a space; people read "Encephalon" in the desktop entry.
 Each package carries only Linux's own speech library and koffi's Linux addon, unpacked from the archive.
 The electron fuses are the Mac's (`docs/architecture.md` section 4).
 The build rebuilds no native module for Electron (`npmRebuild: false` in `electron-builder.linux.yml`).
@@ -34,40 +34,34 @@ So a rebuild would only download Electron's headers to build nothing, and that d
 Its client, node-gyp, gives each of the server's IPv4 addresses a quarter of a second (Node's address-family autoselection), the IPv6 addresses fail at once on a machine with no IPv6 route, such as the PC's virtual machines, and it does not try again after a connection times out.
 `tests/linux-native-modules.test.ts` holds every production dependency with a `binding.gyp` to a Node-API build of its own for Linux x64 and arm64, since one built for a single Node's ABI would load in Node and fail in the packaged app, and checks that `electron-builder.linux.yml` keeps only the target chip's Linux glibc native files.
 
-## The old program path
+## Beside other apps
 
-Infinitary's packages take the place of `firstmate-3000`, the package of Firstmate 3000, the app's earlier name.
-The Ubuntu and Fedora packages each replace, conflict with and provide `firstmate-3000`, through electron-builder's `fpm` option in `electron-builder.linux.yml`: the Ubuntu package's `Replaces`, `Conflicts` and `Provides`, and the Fedora package's `Obsoletes`, `Conflicts` and `Provides`.
-So apt or dnf, given the Infinitary package where `firstmate-3000` is installed, takes that package away and installs this one, as an older app does with an update it offers (`src/core/update/linuxInstall.ts`).
-Firstmate 3000's package put its program at `/opt/firstmate-3000/firstmate-3000` and its command at `/usr/bin/firstmate-3000`, and an older app starts again from the program it ran from once it installs an update.
-So the install script leaves both paths as links to `/opt/infinitary/infinitary`: an older app that installed this package starts Infinitary, and so does what an older app set up to start at login or in the background.
-The install script is electron-builder's own with this step and the ones below added, and its command link and sandbox helper test changed (`packaging/linux/scripts/after-install.tpl`); this step leaves a path alone while it still leads to a program elsewhere.
-On Ubuntu dpkg runs it once the replaced package is gone, but on Fedora rpm runs it before it takes the replaced package away, which deletes both paths, so the Fedora package makes the links again in `%posttrans`, once its whole transaction is done (`packaging/linux/scripts/rpm-posttrans.sh`).
-The removal script (`packaging/linux/scripts/after-remove.tpl`) takes the links away on a removal alone, never on an upgrade, and only while they still lead into `/opt/infinitary`.
-`scripts/check-linux-package.sh` checks that both paths lead to the installed program after each Ubuntu and Fedora install.
-No check installs a package over Firstmate 3000's yet: each installs on a clean system ("The checks").
+Encephalon's packages install beside Infinitary's and Firstmate 3000's.
+They take their own package name, command, `/opt/encephalon` folder and polkit action, and none of them replaces, conflicts with or provides another app's package, through electron-builder's `fpm` option in `electron-builder.linux.yml`.
+They leave Firstmate 3000's program path and command, `/opt/firstmate-3000/firstmate-3000` and `/usr/bin/firstmate-3000`, alone.
+`tests/release-contract.test.ts` pins that the package options carry no such relation.
 
 ## Your own command
 
-Each package puts the person's own command on everyone's search path, so a script runs `infinitary-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `infinitary-inbox-axi` until the captain retires it.
-The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/infinitary/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/infinitary`.
-The Arch package owns the same links, and the Nix package links them in its `bin` to the commands in its `lib/infinitary/resources/axi-bin`.
-Settings reads the `/usr/bin/infinitary-axi` link as linked; the Nix link is on the person's path but Settings does not look for it, so it offers the full path.
+The Ubuntu and Fedora packages put the person's own command on everyone's search path, so a script runs `infinitary-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `infinitary-inbox-axi` until the captain retires it.
+Where Infinitary's package already holds those links, the short names reach Infinitary's commands and stay there.
+The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/encephalon`.
+The Arch and Nix packages make no such links.
+Infinitary's packages own those paths, and a second package that claims them fails with a file conflict in pacman and a collision in a Nix profile.
+The commands stay in `resources/axi-bin` under each package's own folder.
+Settings reads the `/usr/bin/infinitary-axi` link as linked; with no link, as on Arch and Nix, it offers the full path.
 
 ## Arch, Omarchy and NixOS
 
 The Arch recipe and the Nix package install each chip's Ubuntu package (x64 or arm64), so the two systems run the same bytes as Ubuntu.
 `node scripts/linux-recipes.ts render --version <version> --deb <file> --out <dir>` fills their templates with the version, the Ubuntu package's name, its download address and its checksum.
-The address comes from `packaging/release-source.json` and the version's `releases/v<version>/` directory on `downloads.getinfinitary.com`, independently of Homebrew (`docs/alpha.md`).
+The address comes from `packaging/release-source.json` and the version's `releases/v<version>/` directory on the release source's download host, which holds no feed yet, independently of Homebrew (`docs/alpha.md`).
 Before storage is configured, release publication selects `RECIPE_HOST=tap` so the recipes and newly installed copies still use the public tap's downloads.
 An alpha's Arch version swaps its hyphen for an underscore, as Arch versions take none, and the stable and alpha packages conflict, so only one is installed.
 Each recipe takes its channel's package names, the version's own by default, and a release renders alpha's for a stable version too, for when stable is handed to alpha.
 Each writes `resources/update-channel.json` with its channel and version beside the app, so its update notice follows its own channel.
-Each Arch package provides `infinitary` and `firstmate-3000`, conflicts with `infinitary`, `firstmate-3000` and the other channel's package, and replaces `firstmate-3000` and its own channel's Firstmate 3000 package, `firstmate-3000-bin` or `firstmate-3000-alpha-bin`.
-Firstmate 3000's Arch packages provided `firstmate-3000`, so pacman asks to remove the installed one when the Infinitary package is installed; `replaces` acts only on a repository's upgrade, and these recipes install from a file.
-The Arch package also owns links at the old program path, `/opt/firstmate-3000/firstmate-3000` and `/usr/bin/firstmate-3000`, to its program ("The old program path").
-The Nix package's main program is `infinitary`, and its `bin` links `firstmate-3000` to it.
-Nix has no way to say that one package replaces another: `nix-env` refuses to install the Infinitary package beside Firstmate 3000's, whose `firstmate-3000` command it shares, until `nix-env -e` takes the older one away.
+Each Arch package provides `encephalon` and conflicts with the other channel's package alone.
+The Nix package's main program is `encephalon`.
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.
 The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path.
 Never edit a rendered copy by hand.
@@ -85,7 +79,7 @@ An AppImage cannot require it: its work draws on an X session's display while th
 
 ## Secrets confirmation
 
-The Ubuntu and Fedora packages own `app.infinitary.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
+The Ubuntu and Fedora packages own `app.encephalon.secrets.approve.policy` under `/usr/share/polkit-1/actions/`; the Arch recipe carries that file from the Ubuntu package, and the Nix package carries it under its own `share/polkit-1/actions/`.
 The Linux packager's `beforePack` hook (`packaging/linux/prepare-policy.mjs`) stages the policy with mode `0644` before either package reads it, so the checkout's permissions cannot grant group or other write access.
 Both packages install it as root; the installed-package check verifies that ownership and rejects group or other write access.
 Its active-session default is `auth_self`, never a retained authorization; inactive and other sessions receive `no`.
@@ -137,8 +131,8 @@ An AppImage's launcher turns the sandbox off on a system where it cannot make a 
 
 Chromium aborts before any of the app's own code runs when it can make neither its namespaces nor its setuid helper's.
 A container with Docker's defaults shows both: its seccomp filter refuses user namespaces and its root lacks `CAP_SYS_ADMIN`, so the setuid helper cannot make namespaces either.
-So the Ubuntu, Fedora and Arch packages' command, `/usr/bin/infinitary`, leads to a launcher, `/opt/infinitary/resources/launcher/infinitary`, rather than to the program itself.
-Its template is `packaging/linux/launcher/infinitary`; the build fills in the package's version (`packaging/linux/prepare-policy.mjs`), and the launcher answers `--version` and `-v` with it before Chromium starts, as the app has no version command.
+So the Ubuntu, Fedora and Arch packages' command, `/usr/bin/encephalon`, leads to a launcher, `/opt/encephalon/resources/launcher/encephalon`, rather than to the program itself.
+Its template is `packaging/linux/launcher/encephalon`; the build fills in the package's version (`packaging/linux/prepare-policy.mjs`), and the launcher answers `--version` and `-v` with it before Chromium starts, as the app has no version command.
 It keeps the sandbox on where the person can make a user namespace (`unshare -Ur true`), where the system restricts them and the package's AppArmor profile is installed, or where the helper is setuid root, may gain `CAP_SYS_ADMIN` and is not held by `no_new_privs`; anywhere else it adds `--no-sandbox`, and the app says its sandbox is off ("What the app checks at start"), in words of its own for a package, since an AppImage's words point to the package.
 The person's own starts lead to the launcher too: the menu entry, the login entry, the run agent the window starts and `start-at-boot`'s service (`appLauncher` and `packageLauncher`, `src/core/helper/launcher.ts`).
 The install script points the menu entry at the launcher, as electron-builder writes the program itself there and refuses another `Exec`, and the Arch recipe does the same; `dpkg --verify` and `rpm -V` therefore name the entry as changed.

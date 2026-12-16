@@ -182,7 +182,7 @@ describe("the App Store settings", () => {
 });
 
 describe("the App Store evidence", () => {
-  const repository = "infinitary-labs/infinitary-apps";
+  const repository = "TFBizzle/Encephalon";
   // Run 46183227321, the TestFlight run of 0.24.0, and its first attempt's jobs as GitHub lists them.
   const release = {
     id: 46183227321,
@@ -617,7 +617,7 @@ describe("the App Store workflows", () => {
     "COMPANY_APP_STORE_CONNECT_ISSUER_ID",
     "COMPANY_APP_STORE_CONNECT_API_KEY",
   ];
-  const main = { repository: "infinitary-labs/infinitary-apps", ref: "refs/heads/main" };
+  const main = { repository: "TFBizzle/Encephalon", ref: "refs/heads/main" };
   const watchInputs = (version?: string) => ({
     github: main,
     needs: { "submitted-version": { outputs: version === undefined ? {} : { version } } },

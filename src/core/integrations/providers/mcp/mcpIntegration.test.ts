@@ -1441,7 +1441,7 @@ describe("an MCP server that asks for a sign-in", () => {
       expect(new URL(world.pages[0] ?? "").origin).toBe(world.standIn.issuer);
       expect(new URL(world.pages[0] ?? "").origin).not.toBe(new URL(world.standIn.url).origin);
       expect(await world.browsed()).toBe(
-        '<!doctype html><meta charset="utf-8"><title>Infinitary</title><body style="font:15px system-ui;margin:3em">Signed in to Notes. You can close this tab and go back to Infinitary.</body>',
+        '<!doctype html><meta charset="utf-8"><title>Encephalon</title><body style="font:15px system-ui;margin:3em">Signed in to Notes. You can close this tab and go back to Infinitary.</body>',
       );
       expect(world.standIn.clients.size).toBe(1);
       expect(view.integrations.find((one) => one.id === id)).toMatchObject({

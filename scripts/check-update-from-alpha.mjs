@@ -29,7 +29,7 @@ const work = join(process.env.RUNNER_TEMP, "update-from-alpha");
 const fixtures = join(work, "feed");
 const home = join(work, "home");
 const data = join(home, "Library/Application Support", userDataFolderOf("inf", "release"));
-const installed = "/Applications/Infinitary.app";
+const installed = "/Applications/Encephalon.app";
 const draft = { path: join(data, "personal-workspace", "installation-guide.md"), text: "Keep the introduction and the annotated installation notes.\n" };
 assert(!existsSync(installed), "The disposable Mac must have no Infinitary installation");
 mkdirSync(join(home, "Library", "Preferences"), { recursive: true, mode: 0o700 });
@@ -77,7 +77,7 @@ let fixtureSha1;
 let verificationFailed = false;
 let bundleId;
 const launchEnvironment = new Map();
-const executable = `${installed}/Contents/MacOS/Infinitary`;
+const executable = `${installed}/Contents/MacOS/Encephalon`;
 const processPattern = `^${executable.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}( |$)`;
 const certificate = join(work, "loopback.pem");
 const key = join(work, "loopback.key");
@@ -145,9 +145,9 @@ try {
   // while that stable was promoted is never offered to subscribers who have it.
   const { isNewerVersion } = await runner.import(join(REPO_ROOT, "src/shared/semver.ts"));
   assert(isNewerVersion(target, from), `The release ${target} must be newer than ${from}, the version alpha subscribers have, or they are never offered it`);
-  const zipName = `Infinitary-${from}-universal.zip`;
+  const zipName = `Encephalon-${from}-universal.zip`;
   assert.equal(new URL(published.path).pathname, `/releases/v${from}/${zipName}`);
-  const dmgName = `Infinitary-${from}-mac-universal.dmg`;
+  const dmgName = `Encephalon-${from}-mac-universal.dmg`;
   const dmgUrl = new URL(dmgName, published.path).href;
   const dmg = join(work, dmgName);
   for (const [url, path] of [[dmgUrl, dmg], [`${dmgUrl}.sha256`, `${dmg}.sha256`]]) {
@@ -157,7 +157,7 @@ try {
   record("Published alpha", `${from}, from ${feedUrl}; its disk image matched its published checksum.`);
 
   // The local feed offers the release's own signed zip.
-  const targetName = `Infinitary-${target}-universal.zip`;
+  const targetName = `Encephalon-${target}-universal.zip`;
   const digests = {};
   copyFileSync(targetZip, join(fixtures, targetName));
   digests[targetName] = await digest(join(fixtures, targetName));
@@ -193,7 +193,7 @@ try {
   // Installed the way a person installs it: copied out of the published disk image.
   mounted = join(work, "image"); mkdirSync(mounted, { recursive: true });
   run("/usr/bin/hdiutil", ["attach", "-readonly", "-nobrowse", "-mountpoint", mounted, dmg], { timeout: 300_000 });
-  run("/usr/bin/ditto", [join(mounted, "Infinitary.app"), installed], { timeout: 300_000 });
+  run("/usr/bin/ditto", [join(mounted, "Encephalon.app"), installed], { timeout: 300_000 });
   detachDiskImage(mounted, appEnv); mounted = undefined;
   bundleId = run("/usr/bin/plutil", ["-extract", "CFBundleIdentifier", "raw", "-o", "-", join(installed, "Contents/Info.plist")]);
   assert.equal(run("/usr/bin/xattr", ["-p", ownership.attribute, join(installed, ownership.path)]), ownership.direct);

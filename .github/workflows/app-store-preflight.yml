@@ -23,7 +23,7 @@ env:
 jobs:
   tool:
     name: Manual request · Check out the review tool with its deploy key
-    if: github.repository == 'infinitary-labs/infinitary-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'TFBizzle/Encephalon' && github.ref == 'refs/heads/main'
     # The deploy key is the release environment's alone, which only main reaches.
     environment: ios-release
     runs-on: ubuntu-24.04
@@ -69,7 +69,7 @@ jobs:
 
   contact:
     name: Manual request · Read the review contact from TestFlight
-    if: github.repository == 'infinitary-labs/infinitary-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'TFBizzle/Encephalon' && github.ref == 'refs/heads/main'
     # The team key is the release environment's alone, which only main reaches.
     environment: ios-release
     runs-on: ubuntu-24.04

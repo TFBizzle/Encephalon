@@ -16,7 +16,7 @@ export const TAMPERED_COPY = "invalid-signature.zip";
  * digest joins digests.json, which the local feed reads.
  */
 export async function makeTamperedCopy(fixtures: string, version: string, work: string) {
-  const source = `Infinitary-${version}-universal.zip`;
+  const source = `Encephalon-${version}-universal.zip`;
   const digestsPath = join(fixtures, "digests.json");
   const digests = JSON.parse(readFileSync(digestsPath, "utf8")) as Record<string, unknown>;
   assert.ok(digests[source], `The fixture digests name no ${source}`);
@@ -29,13 +29,13 @@ export async function makeTamperedCopy(fixtures: string, version: string, work: 
   const unpacked = mkdtempSync(join(work, "installer-invalid-signature-"));
   try {
     execFileSync("/usr/bin/ditto", ["-x", "-k", join(fixtures, source), unpacked]);
-    appendFileSync(join(unpacked, "Infinitary.app/Contents/Resources/app.asar"), "\n");
+    appendFileSync(join(unpacked, "Encephalon.app/Contents/Resources/app.asar"), "\n");
     execFileSync("/usr/bin/ditto", [
       "-c",
       "-k",
       "--sequesterRsrc",
       "--keepParent",
-      join(unpacked, "Infinitary.app"),
+      join(unpacked, "Encephalon.app"),
       join(fixtures, TAMPERED_COPY),
     ]);
   } finally {

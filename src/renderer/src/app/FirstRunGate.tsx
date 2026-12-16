@@ -29,6 +29,7 @@ import { isView, leftLine, updateThereWords, waitsForUpdate } from "../devices/v
 import { useCopied } from "../settings/DevicesLinks";
 import { SettingError } from "../settings/settingRows";
 import {
+  APP_COMMAND,
   FRESH_CHECK_ACTION,
   FRESH_CHECK_PENDING,
   freshCheckFailure,
@@ -563,7 +564,9 @@ function CommandsRoute({ onPaste }: { onPaste: () => void }) {
           </Button>
         </li>
       </ol>
-      <p className="fm-join-sub fm-gate-mac">{m.shellGateCommandsMac({ path: MAC_COMMAND })}</p>
+      <p className="fm-join-sub fm-gate-mac">
+        {m.shellGateCommandsMac({ path: MAC_COMMAND, command: APP_COMMAND })}
+      </p>
     </div>
   );
 }

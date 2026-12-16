@@ -793,27 +793,27 @@ jobs:
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
         run: pnpm codesign:verify
       # The local dev bundle is the dev flavor: it must open
-      # <appData>/infinitary-dev, never the installed release's folder
+      # <appData>/encephalon-dev, never the installed release's folder
       # (src/shared/userDataFolders.ts). The release's own folder is checked
       # on the signed app in release.yml.
       - id: data-folder
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
-        run: scripts/check-user-data-dir.sh "dist/mac-universal/Infinitary Dev.app" infinitary-dev
+        run: scripts/check-user-data-dir.sh "dist/mac-universal/Encephalon Dev.app" encephalon-dev
       # The app's own git (docs/forge.md): both architectures ship, and the
       # runner's answers through the directory a crewmate's shell runs it
       # from, with no search path at all.
       - id: bundled-git
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
-        run: scripts/check-bundled-git.sh "dist/mac-universal/Infinitary Dev.app"
+        run: scripts/check-bundled-git.sh "dist/mac-universal/Encephalon Dev.app"
       - id: bundled-tailscale
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
-        run: scripts/check-bundled-tailscale.sh "dist/mac-universal/Infinitary Dev.app"
+        run: scripts/check-bundled-tailscale.sh "dist/mac-universal/Encephalon Dev.app"
       # The app runs work for another Mac with no window (docs/helper.md):
       # started as `<app> work`, on the runner's own architecture and on
       # Intel through Rosetta when the runner has it.
       - id: helper
         if: ${{ !cancelled() && matrix.lane == 'mac' && steps.package.outcome == 'success' }}
-        run: scripts/check-helper.sh "dist/mac-universal/Infinitary Dev.app"
+        run: scripts/check-helper.sh "dist/mac-universal/Encephalon Dev.app"
       # The run's page says what a red verify needs first (docs/testing.md):
       # the exact commit it checked, the first stage that failed, and, in a
       # journey lane, the e2e counts, skipped included, with every failure in

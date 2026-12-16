@@ -386,15 +386,15 @@ describe("one computer's files", () => {
 
   it("names the app data folders of every name and flavor, the folder work runs from, and the system's saved passwords", () => {
     const places = protectedPlaces({
-      userData: "/Users/me/Library/Application Support/infinitary-dev",
+      userData: "/Users/me/Library/Application Support/encephalon-dev",
       home: "/Users/me",
       workDir: "/Volumes/Work/infinitary-work",
     });
     expect(places).toEqual(
       expect.arrayContaining([
-        "/Users/me/Library/Application Support/infinitary-dev/accounts",
-        "/Users/me/Library/Application Support/infinitary/devices",
-        "/Users/me/Library/Application Support/infinitary/work/home.json",
+        "/Users/me/Library/Application Support/encephalon-dev/accounts",
+        "/Users/me/Library/Application Support/encephalon/devices",
+        "/Users/me/Library/Application Support/encephalon/work/home.json",
         "/Users/me/Library/Application Support/firstmate-3000/forges",
         "/Users/me/Library/Application Support/firstmate-3000-dev/work/home.json",
         "/Volumes/Work/infinitary-work/claude-login.json",
@@ -403,7 +403,7 @@ describe("one computer's files", () => {
       ]),
     );
     // The record and the crewmates' folders stay readable.
-    expect(places).not.toContain("/Users/me/Library/Application Support/infinitary");
+    expect(places).not.toContain("/Users/me/Library/Application Support/encephalon");
     expect(places.some((place) => place.endsWith("crewmates"))).toBe(false);
   });
 });

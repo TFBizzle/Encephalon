@@ -5893,7 +5893,7 @@ public enum PhoneMessages {
     public static func `shellGateCommandsHead`() -> String { PhoneWords.format("shellGateCommandsHead", []) }
     public static func `shellGateCommandsInstall`() -> String { PhoneWords.format("shellGateCommandsInstall", []) }
     public static func `shellGateCommandsLink`() -> String { PhoneWords.format("shellGateCommandsLink", []) }
-    public static func `shellGateCommandsMac`(`path`: String) -> String { PhoneWords.format("shellGateCommandsMac", [`path`]) }
+    public static func `shellGateCommandsMac`(`command`: String, `path`: String) -> String { PhoneWords.format("shellGateCommandsMac", [`command`, `path`]) }
     public static func `shellGateCommandsPaste`() -> String { PhoneWords.format("shellGateCommandsPaste", []) }
     public static func `shellGateCommandsStart`() -> String { PhoneWords.format("shellGateCommandsStart", []) }
     public static func `shellGateConnecting`(`name`: String) -> String { PhoneWords.format("shellGateConnecting", [`name`]) }
@@ -12274,7 +12274,7 @@ extension PhoneWords {
         "shellGateCommandsHead": [],
         "shellGateCommandsInstall": [],
         "shellGateCommandsLink": [],
-        "shellGateCommandsMac": ["path"],
+        "shellGateCommandsMac": ["command", "path"],
         "shellGateCommandsPaste": [],
         "shellGateCommandsStart": [],
         "shellGateConnecting": ["name"],

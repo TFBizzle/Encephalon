@@ -13,7 +13,6 @@ import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER } from "./activeMark";
 import { type LinuxInstallPlan, PACKAGE_TYPE_FILE } from "./linuxInstall";
 import type { MacUpdateDriver } from "./macUpdates";
-import { BUILDS_URL } from "./releaseBuilds";
 import { publicBuildsUrl } from "./releaseSource";
 import {
   buildDownloadUrl,
@@ -78,6 +77,7 @@ function checker(
     currentVersion,
     channel: typeof channel === "function" ? channel : () => channel,
     fetchImpl,
+    hasFeed: true,
     intervalMs: 1000,
     ...(extra.now ? { now: extra.now } : {}),
     openExternal: (url) => {
@@ -427,6 +427,7 @@ describe("the installed app's checker", () => {
       return new Response(JSON.stringify(targets({ alpha: target("0.1.25-alpha.10") }).body));
     }) as typeof fetch;
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: { version: "0.1.24", packaged, userDataDir: alphaRoot() },
       openExternal: () => {},
       env,
@@ -466,6 +467,7 @@ describe("the installed app's checker", () => {
     const chip = thisDeviceSystem("win32").chip ?? process.arch;
     const release = target(version);
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: { version: "0.1.24", packaged: true, userDataDir: alphaRoot(), platform: "win32" },
       openExternal: () => {},
       env: {},
@@ -535,6 +537,7 @@ describe("the installed app's checker", () => {
       return new Response(JSON.stringify(targets({ alpha: switched }).body));
     }) as typeof fetch;
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: { version: "0.4.2-alpha.1", packaged: true, userDataDir: root },
       openExternal: () => {},
       env: {},
@@ -608,6 +611,7 @@ describe("saving the crew's work before an in-app Linux update", () => {
       resuming: vi.fn<CrewWorkForUpdate["resuming"]>(() => []),
     };
     const updates = createUpdateChecker({
+      hasFeed: true,
       currentVersion: "0.6.2",
       channel: () => "stable",
       linux: { chip: "x64", package: "deb" },
@@ -698,6 +702,7 @@ describe("Install on Linux reads first", () => {
     const feed: { version: string; offline: boolean } = { version: "0.6.3", offline: false };
     const installed: string[] = [];
     const updates = createUpdateChecker({
+      hasFeed: true,
       currentVersion: "0.6.2",
       channel: () => "stable",
       linux: { chip: "x64", package: "deb" },
@@ -743,6 +748,7 @@ describe("the update check's active mark", () => {
     writeFileSync(join(resourcesDir, PACKAGE_TYPE_FILE), "deb");
     const sent: Sent[] = [];
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: {
         version: "0.6.2",
         packaged,
@@ -778,7 +784,7 @@ describe("the update check's active mark", () => {
     ]);
   });
 
-  it("never sends the mark to the tap, and spends it only once the download server answers", async () => {
+  it("reads no tap, and spends the mark only once the release source answers", async () => {
     let builds: () => Response | Error = () => new Error("offline");
     const f = linuxCopy(true, () => builds());
     await f.updates.checkNow();
@@ -789,9 +795,7 @@ describe("the update check's active mark", () => {
     await f.updates.checkNow();
     expect(f.sent).toEqual([
       { url: publicBuildsUrl, mark: "day, month" },
-      { url: BUILDS_URL, mark: null },
       { url: publicBuildsUrl, mark: "day, month" },
-      { url: BUILDS_URL, mark: null },
       { url: publicBuildsUrl, mark: "day, month" },
       { url: publicBuildsUrl, mark: null },
     ]);
@@ -819,6 +823,7 @@ describe("the update check's active mark", () => {
     };
     const sent: string[] = [];
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: { version: "0.6.2", packaged, userDataDir: scratchDir("inf-mac-data-") },
       openExternal: () => {},
       env: {},
@@ -902,6 +907,7 @@ describe("updates on Windows", () => {
     };
     const order: string[] = [];
     const updates = createUpdateChecker({
+      hasFeed: true,
       currentVersion: "0.8.3-alpha.1",
       channel: () => channel,
       windows: { chip: "x64" },
@@ -994,6 +1000,7 @@ describe("updates on Windows", () => {
   it("lets the saved work carry on when the download is refused", async () => {
     const f = windows("alpha", { alpha: entry("0.8.3-alpha.4") });
     const refusing = createUpdateChecker({
+      hasFeed: true,
       currentVersion: "0.8.3-alpha.1",
       channel: () => "alpha",
       windows: { chip: "x64" },
@@ -1084,6 +1091,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
       platform: "win32" as const,
     };
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app,
       openExternal: () => {},
       env: {},
@@ -1104,6 +1112,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     });
     expect(savedMarker(userDataDir)).toEqual({ schemaVersion: 1, channel: "stable" });
     const restarted = createInstalledUpdateChecker({
+      hasFeed: true,
       app,
       openExternal: () => {},
       env: {},
@@ -1118,6 +1127,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
   it("lets a deb copy on Stable choose Alpha", async () => {
     const userDataDir = scratchDir("infinitary-update-root-");
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: {
         version: "0.8.13",
         packaged: true,
@@ -1144,6 +1154,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
 
   it("leaves an Arch copy's channel to its package, with no choice", async () => {
     const updates = createInstalledUpdateChecker({
+      hasFeed: true,
       app: {
         version: "0.8.9-alpha.42",
         packaged: true,
@@ -1162,6 +1173,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
   it("refuses a channel change while an update installs", async () => {
     let finish!: () => void;
     const updates = createUpdateChecker({
+      hasFeed: true,
       currentVersion: "0.8.9-alpha.42",
       channel: () => "alpha",
       windows: { chip: "x64" },
@@ -1219,6 +1231,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     let finishSecond!: () => void;
     let installs = 0;
     const updates = createUpdateChecker({
+      hasFeed: true,
       currentVersion: "0.8.9-alpha.42",
       channel: () => "alpha",
       windows: { chip: "x64" },
@@ -1255,5 +1268,30 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     );
     finishSecond();
     expect(await second).toEqual({ ok: true });
+  });
+});
+
+describe("a release source with no update feed", () => {
+  // An installed Encephalon must never offer another app's release, so with
+  // no feed it offers nothing and asks no one.
+  it("offers nothing and sends no request on a Mac, a Linux copy or a Windows copy", async () => {
+    for (const kind of ["mac", "linux", "windows"] as const) {
+      const fetchImpl = vi.fn(
+        async () => new Response("{}", { status: 200 }),
+      ) as unknown as typeof fetch;
+      const updates = createUpdateChecker({
+        currentVersion: "0.1.24",
+        channel: () => "stable",
+        fetchImpl,
+        hasFeed: false,
+        intervalMs: 1000,
+        ...(kind === "linux" ? { linux: { package: "deb", chip: "x64" } as never } : {}),
+        ...(kind === "windows" ? { windows: { chip: "x64" } as never } : {}),
+      });
+      const status = await updates.checkNow();
+      expect(status.updateAvailable, kind).toBe(false);
+      expect(status.latestVersion, kind).toBeNull();
+      expect(fetchImpl, kind).not.toHaveBeenCalled();
+    }
   });
 });

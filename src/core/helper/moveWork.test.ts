@@ -43,7 +43,7 @@ function computer(
   const appData = scratchDir("infinitary-move-work-");
   const homeDir = scratchDir("infinitary-move-work-home-");
   const older = join(appData, "firstmate-3000");
-  const own = join(appData, "infinitary");
+  const own = join(appData, "encephalon");
   const work = join(older, "work");
   mkdirSync(join(work, "tasks", "t1"), { recursive: true });
   mkdirSync(join(work, "app"), { recursive: true });

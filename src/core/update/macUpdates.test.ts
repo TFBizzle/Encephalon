@@ -589,6 +589,7 @@ describe("per-copy Mac installation routing", () => {
             new Response(JSON.stringify({ schemaVersion: 1, targets: { [channel]: target } })),
         );
         const checker = createInstalledUpdateChecker({
+          hasFeed: true,
           app: { packaged: true, platform: "darwin", version: "0.5.0", userDataDir: f.dataRoot },
           macDriver: {
             ...f.driver,

@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { escapeHtml } from "@shared/cardBodyMarkup";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import { cutText } from "@shared/textCut";
 
@@ -32,7 +33,7 @@ export type Loopback = {
 
 /** The browser's page after the sign-in; its words name the place, which may hold markup, so they are escaped. */
 function page(words: string): string {
-  return `<!doctype html><meta charset="utf-8"><title>Infinitary</title><body style="font:15px system-ui;margin:3em">${escapeHtml(words)}</body>`;
+  return `<!doctype html><meta charset="utf-8"><title>${escapeHtml(OWN_APP_NAME)}</title><body style="font:15px system-ui;margin:3em">${escapeHtml(words)}</body>`;
 }
 
 /**
