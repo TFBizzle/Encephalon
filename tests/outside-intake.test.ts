@@ -542,13 +542,13 @@ describe("the issue forms", () => {
     ]);
   });
 
-  it("turns blank issues off and sends security reports to the private address", () => {
+  it("turns blank issues off and sends security reports to the repository's private reporting page", () => {
     const config = loadYamlFile(`${folder}/config.yml`) as {
       blank_issues_enabled: boolean;
       contact_links: { about: string }[];
     };
     expect(config.blank_issues_enabled).toBe(false);
-    const address = /help@getinfinitary\.com/;
+    const address = /TFBizzle\/Encephalon\/security\/advisories\/new/;
     expect(readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8")).toMatch(address);
     expect(config.contact_links.map((link) => link.about).join("\n")).toMatch(address);
   });

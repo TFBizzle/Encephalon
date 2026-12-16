@@ -42,6 +42,7 @@ const note = (
     from,
     to,
     selection: selectEntries(input),
+    followOnX: true,
     ...(pictures ? { pictures } : {}),
   });
 };

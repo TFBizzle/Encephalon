@@ -10,6 +10,7 @@ import {
   forgeSignInCardId,
 } from "@shared/forges";
 import type { NamingRule } from "@shared/runbooks";
+import { PROMOTE_UPSTREAM } from "../../shared/releaseTracking";
 import type { HostCapabilities } from "../host";
 import { configureGitSignIn } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
@@ -342,6 +343,7 @@ export function startHomeForges(options: {
       // read whenever the github.com sign-in reads ok, so the next note,
       // built offline at startup, knows the answer.
       const starRead = new StarRead({
+        promoteUpstream: PROMOTE_UPSTREAM,
         store: settings,
         signedIn: () => forgeSignIns.stateOf(GITHUB_COM) === "ok",
         get: (path) => {

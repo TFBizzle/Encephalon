@@ -17,6 +17,7 @@ import {
   type WindowCommandId,
 } from "@shared/keyboard";
 import type { KeySystem } from "@shared/platform";
+import { OFFER_MOVE_FROM_FIRSTMATE } from "@shared/welcome";
 
 /**
  * Command search's list (docs/keyboard.md): the window's commands by name,
@@ -77,6 +78,7 @@ function catalogSearchWords(command: KeyboardCommand): readonly string[] {
  * (docs/keyboard.md, "A command").
  */
 export function commandOffered(id: CommandId, sections: CommandSections): boolean {
+  if (id === "projects.move-from-firstmate" && !OFFER_MOVE_FROM_FIRSTMATE) return false;
   const { section } = KEYBOARD_COMMANDS[id] as KeyboardCommand;
   return section === undefined || sections[section] === true;
 }

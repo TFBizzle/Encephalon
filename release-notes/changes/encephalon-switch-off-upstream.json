@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-switch-off-upstream",
+      "reason": "Encephalon fork conversion step 2: turns off the star and X prompts, release announcements and the move from kunchenguid/firstmate, repoints the source sentence and the security contact; Infinitary's own users see no change."
+    }
+  ]
+}

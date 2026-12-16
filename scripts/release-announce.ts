@@ -604,7 +604,15 @@ function parseArgs(argv: readonly string[]): { mode: Mode; version?: string; rel
   return { mode, channel, version: value("--version") || undefined, releaseRun: value("--release-run") || undefined };
 }
 
+/** Encephalon posts to none of Kun's channels: every mode refuses before a claim or a post. */
+const ANNOUNCE_RELEASES = false;
+
 async function main(): Promise<void> {
+  if (!ANNOUNCE_RELEASES) {
+    printErrors(["Release announcements are off in Encephalon."], { title: "Release announcement: off" });
+    process.exitCode = 1;
+    return;
+  }
   const args = parseArgs(process.argv.slice(2));
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? "";
   const source = JSON.parse(readFileSync(join(ROOT, "packaging/release-source.json"), "utf8")) as { repository: string };

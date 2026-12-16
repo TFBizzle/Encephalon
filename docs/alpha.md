@@ -704,6 +704,7 @@ It may leave `highlights` empty to keep the alpha reviews' ranks.
 ## Announcing a stable
 
 Each stable posts once to the project's Discord channel and once to X as @getinfinitary; an alpha or a rehearsal posts nothing (`.github/workflows/release-announce.yml`, `scripts/release-announce.ts`).
+In Encephalon none of this runs: `ANNOUNCE_RELEASES` in `scripts/release-announce.ts` is false, so the script refuses in every mode, and the workflow is disabled by name.
 The Discord message shows the stable's three picked highlights, lead first, each with its title and the first sentence of its note, the lead's dark hero picture, and links to the version's own What's new page (`/whats-new/0-8-7/` for 0.8.7) and to the download page.
 It mentions nobody: `allowed_mentions` is empty.
 

@@ -20,6 +20,7 @@ function setup(answer: () => Promise<{ status: number }>) {
   let signedIn = true;
   const read = new StarRead({
     store: settings,
+    promoteUpstream: true,
     signedIn: () => signedIn,
     get: (path) => {
       asked.push(path);

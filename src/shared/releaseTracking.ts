@@ -54,6 +54,12 @@ export const starAskRecordSchema = z.object({
 });
 export type StarAskRecord = z.infer<typeof starAskRecordSchema>;
 
+/**
+ * Whether a note promotes the upstream project: the star ask and the closing
+ * "follow on X" line. Off in Encephalon, which asks nothing for Kun's project.
+ */
+export const PROMOTE_UPSTREAM = false;
+
 /** The project the star ask names, as GitHub names it. */
 export const STAR_PROJECT = "infinitary-labs/infinitary-apps";
 /** The project's page, where the person stars it themselves. */

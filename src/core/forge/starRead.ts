@@ -13,6 +13,8 @@ export type StarReadDeps = {
   /** A GET through the person's github.com sign-in; every status answers. */
   get: (path: string) => Promise<{ status: number }>;
   now: () => number;
+  /** Whether the project is promoted at all: PROMOTE_UPSTREAM in the app. */
+  promoteUpstream: boolean;
 };
 
 export type StarReadOutcome = "starred" | "not-starred" | "kept" | "skipped";
@@ -39,7 +41,7 @@ export class StarRead {
 
   private async once(): Promise<StarReadOutcome> {
     const { store, now } = this.deps;
-    if (!this.deps.signedIn()) return "skipped";
+    if (!this.deps.promoteUpstream || !this.deps.signedIn()) return "skipped";
     const ask = starAskOf(store.getReleaseTracking());
     if (!starAskOpen(ask)) return "skipped";
     if (ask.star && now() - ask.star.readAt < STAR_READ_EVERY_MS) return "skipped";

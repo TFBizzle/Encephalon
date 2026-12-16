@@ -3,6 +3,7 @@ import type { ForgeProject, ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
+import { OFFER_MOVE_FROM_FIRSTMATE } from "@shared/welcome";
 import { useEffect, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
@@ -322,7 +323,7 @@ export function AddProject({
           </svg>
           {into ? m.settingsAddRepositoryNew() : m.settingsAddProjectNew()}
         </Button>
-        {!into && (
+        {!into && OFFER_MOVE_FROM_FIRSTMATE && (
           <Button
             variant="secondary"
             size="sm"

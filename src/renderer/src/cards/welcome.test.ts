@@ -75,23 +75,16 @@ describe("approved welcome document", () => {
         ["Clone a project", "Clone the project at "],
         ["Start a new project", "Start a new project called "],
         ["Work in a folder on my computer", "Work in the folder "],
-        [
-          "Move my projects over",
-          "Move my projects over from the kunchenguid/firstmate folder at ",
-        ],
       ]);
-      expect([
-        ...WELCOME_STARTERS.map((starter) => starter.label),
-        WELCOME_FIRSTMATE_STARTER.label,
-      ]).toEqual(starters.map((button) => words(button)));
+      expect(WELCOME_STARTERS.map((starter) => starter.label)).toEqual(
+        starters.map((button) => words(button)),
+      );
       const firstmateRow = DomUtils.findOne(
         (node) => node.attribs["data-welcome-firstmate"] !== undefined,
         document.children,
       );
-      expect(firstmateRow).toBeTruthy();
-      expect(firstmateRow ? words(firstmateRow) : "").toContain(
-        "Used kunchenguid/firstmate in a terminal before?",
-      );
+      // Encephalon turns the move from kunchenguid/firstmate off (OFFER_MOVE_FROM_FIRSTMATE).
+      expect(firstmateRow).toBeNull();
       expect(DomUtils.getElementsByTagName("text", document).map(words)).toEqual([
         WELCOME_LABELS.box,
         WELCOME_LABELS.activity,
@@ -149,7 +142,7 @@ describe("approved welcome document", () => {
       (node) => node.attribs["data-inf-draft"] !== undefined,
       document.children,
     );
-    expect(starters.filter(drawn)).toHaveLength(4);
+    expect(starters.filter(drawn)).toHaveLength(3);
   });
 
   it("keeps the legacy welcome note shape for saved welcome card tests, without a dead answer field", () => {
@@ -175,8 +168,7 @@ describe("the welcome in another language", () => {
     const drawn = appBodyOf(WELCOME_NOTE.body);
     expect(drawn).toContain(m.welcomeBox());
     expect(drawn).toContain(m.welcomeStarterClone());
-    expect(drawn).toContain(m.welcomeStarterFirstmateLead());
-    expect(drawn).toContain(m.welcomeStarterFirstmate());
+    expect(drawn).not.toContain(m.welcomeStarterFirstmate());
     expect(drawn).not.toContain(WELCOME_WORDS.box);
     expect(isWelcomeFirstmateStarter(WELCOME_NOTE.body, m.welcomeStarterFirstmateWords())).toBe(
       true,
@@ -213,8 +205,7 @@ describe("the stage greeting", () => {
     for (const starter of STAGE_GREETING_STARTERS) {
       expect(STAGE_GREETING_ANSWER).toContain(starter.label);
     }
-    expect(STAGE_GREETING_ANSWER).toContain(WELCOME_FIRSTMATE_STARTER.lead);
-    expect(STAGE_GREETING_ANSWER).toContain(WELCOME_FIRSTMATE_STARTER.label);
+    expect(STAGE_GREETING_ANSWER).not.toContain(WELCOME_FIRSTMATE_STARTER.label);
     expect(STAGE_GREETING_ANSWER).not.toMatch(/<(svg|script|button)/);
   });
 

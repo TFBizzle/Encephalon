@@ -1,6 +1,7 @@
 import { showsStageGreeting } from "@shared/firstRun";
 import * as m from "@shared/i18n/messages.generated";
 import { type StageGreetingStarterId, stageGreetingStarters } from "@shared/stageGreeting";
+import { OFFER_MOVE_FROM_FIRSTMATE } from "@shared/welcome";
 import { useState } from "react";
 import { isView } from "../devices/viewWords";
 import { startFirstmateMove } from "../settings/firstmateMove";
@@ -92,18 +93,20 @@ export function StageGreeting() {
             </button>
           ))}
         </div>
-        <div className="fm-stage-greeting-firstmate" data-stage-greeting-firstmate="">
-          <span>{m.welcomeStarterFirstmateLead()}</span>
-          <button
-            type="button"
-            className="fm-stage-greeting-firstmate-btn"
-            data-stage-starter="firstmate"
-            disabled={busy}
-            onClick={pressFirstmate}
-          >
-            {m.welcomeStarterFirstmate()}
-          </button>
-        </div>
+        {OFFER_MOVE_FROM_FIRSTMATE && (
+          <div className="fm-stage-greeting-firstmate" data-stage-greeting-firstmate="">
+            <span>{m.welcomeStarterFirstmateLead()}</span>
+            <button
+              type="button"
+              className="fm-stage-greeting-firstmate-btn"
+              data-stage-starter="firstmate"
+              disabled={busy}
+              onClick={pressFirstmate}
+            >
+              {m.welcomeStarterFirstmate()}
+            </button>
+          </div>
+        )}
         {error && (
           <p role="alert" className="fm-gate-error" data-stage-greeting-error="">
             {error}
