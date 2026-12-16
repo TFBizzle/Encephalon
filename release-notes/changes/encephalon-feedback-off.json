@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-feedback-off",
+      "reason": "The Feedback runbook now starts off in Encephalon, so the first mate starts no feedback task there; the fork reports nothing to Infinitary's maker, and this changes only how Encephalon is configured."
+    }
+  ]
+}
