@@ -1,6 +1,6 @@
 import receipt from "../../../packaging/mac-installation.json" with { type: "json" };
 import type { UpdateChannel } from "../../shared/updateChannel";
-import { FIRSTMATE_TAP, INFINITARY_TAP, type TapNames } from "./updateChannels";
+import { FIRSTMATE_TAP, TAP, type TapNames } from "./updateChannels";
 
 /** INF-643: ownership belongs to this installed copy, never its shared data folder. */
 export type MacInstallation =
@@ -18,7 +18,7 @@ export function homebrewInstallationReceipt(channel: UpdateChannel, tap: TapName
 
 export function parseMacInstallation(value: string): MacInstallation {
   if (value === receipt.direct) return { kind: "direct" };
-  for (const tap of [INFINITARY_TAP, FIRSTMATE_TAP]) {
+  for (const tap of [TAP, FIRSTMATE_TAP]) {
     for (const channel of ["stable", "alpha"] as const) {
       if (value === homebrewInstallationReceipt(channel, tap))
         return { kind: "homebrew", channel, tap };

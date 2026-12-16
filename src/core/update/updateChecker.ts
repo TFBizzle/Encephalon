@@ -1,4 +1,5 @@
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
 import type {
@@ -74,7 +75,7 @@ import {
 const releasesUrlOf = (tap: TapNames) =>
   `https://api.github.com/repos/${tap.repo}/releases?per_page=100`;
 const DEFAULT_INTERVAL_MS = 4 * 60 * 60 * 1000;
-const REQUEST_HEADERS = { "User-Agent": "infinitary" };
+const REQUEST_HEADERS = { "User-Agent": OWN_COMMAND };
 
 export type UpdateChecker = {
   /** Returns the cached status for the installed channel, refreshing once it goes stale. */

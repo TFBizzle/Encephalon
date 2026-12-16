@@ -16,7 +16,7 @@ export async function checkInstalledHomebrew(world) {
   assert(env.INFINITARY_LOCAL_CODESIGN_DIR.startsWith(`${home}/`));
   assert(existsSync(brewPath), "The disposable Mac must provide Homebrew for its installation check");
   const { renderCask } = await runner.import(join(root, "src/core/update/tapPublication.ts"));
-  const { INFINITARY_TAP, FIRSTMATE_TAP, buildUpdateTarget, targetsUrlOf, upgradeCommandFor } =
+  const { TAP, FIRSTMATE_TAP, buildUpdateTarget, targetsUrlOf, upgradeCommandFor } =
     await runner.import(join(root, "src/core/update/updateChannels.ts"));
   const { MAC_INSTALLATION_ATTRIBUTE, MAC_INSTALLATION_RESOURCE, DIRECT_MAC_INSTALLATION,
     homebrewInstallationReceipt } = await runner.import(join(root, "src/core/update/macInstallation.ts"));
@@ -45,7 +45,7 @@ export async function checkInstalledHomebrew(world) {
   await stopApp();
   rmSync(installed, { recursive: true, force: true });
   assert(saved.savedWorkPresent(data), "Switching methods must retain the direct installation's saved work");
-  for (const tap of [INFINITARY_TAP, FIRSTMATE_TAP]) {
+  for (const tap of [TAP, FIRSTMATE_TAP]) {
     assert(!initialTaps.includes(tap.tap), "The disposable image must not already contain the verification tap");
     const source = join(work, tap.tap.replaceAll("/", "-"));
     mkdirSync(join(source, "Casks"), { recursive: true });

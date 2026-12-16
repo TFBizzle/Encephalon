@@ -1215,17 +1215,17 @@ describe("homebrew cask", () => {
       VERSION: "1.2.3",
       SHA256: CASK_SHA256,
       DOWNLOAD_URL:
-        "https://github.com/infinitary-labs/homebrew-tap/releases/download/infinitary-v1.2.3/Infinitary-1.2.3-universal.zip",
+        "https://github.com/TFBizzle/homebrew-tap/releases/download/encephalon-v1.2.3/Infinitary-1.2.3-universal.zip",
     }),
   }).toString();
 
   it("carries the D-15 naming and the release artifact", () => {
-    expect(cask).toContain('cask "infinitary" do');
+    expect(cask).toContain('cask "encephalon" do');
     expect(cask).toContain('version "1.2.3"');
     expect(cask).toContain('app "Encephalon.app"');
     expect(cask).toContain('uninstall quit: "com.tfbizzle.encephalon"');
     expect(cask).toContain("depends_on macos:");
-    expect(cask).toContain('conflicts_with cask: "infinitary@alpha"');
+    expect(cask).toContain('conflicts_with cask: "encephalon@alpha"');
   });
 
   it("quits and zaps the bundle electron-builder builds", () => {
@@ -1247,7 +1247,7 @@ describe("the alpha (roadmap 1.2)", () => {
   // artifact is a release on the public tap itself, under the app-prefixed
   // tag, where Homebrew fetches it without a credential (docs/alpha.md).
   const PUBLIC_URL =
-    "https://github.com/infinitary-labs/homebrew-tap/releases/download/infinitary-v1.2.3/Infinitary-1.2.3-universal.zip";
+    "https://github.com/TFBizzle/homebrew-tap/releases/download/encephalon-v1.2.3/Infinitary-1.2.3-universal.zip";
   const notice = read("packaging/alpha-notice.txt").trim();
 
   function generate(downloadUrl: string, channel?: string, version = "1.2.3"): string {
@@ -1262,7 +1262,7 @@ describe("the alpha (roadmap 1.2)", () => {
     }).toString();
   }
   const ALPHA_URL =
-    "https://github.com/infinitary-labs/homebrew-tap/releases/download/infinitary-alpha-v1.2.4-alpha.7/Infinitary-1.2.4-alpha.7-universal.zip";
+    "https://github.com/TFBizzle/homebrew-tap/releases/download/encephalon-alpha-v1.2.4-alpha.7/Infinitary-1.2.4-alpha.7-universal.zip";
   // The workflow's interface writes each channel's cask once; the
   // generator's rules run in-process through the producer the wrapper calls
   // (each wrapper run starts Node and Vite, about a second on hosted Linux).
@@ -1276,11 +1276,11 @@ describe("the alpha (roadmap 1.2)", () => {
       "https://github.com/infinitary-labs/infinitary-apps/releases/download/v1.2.3/Infinitary-1.2.3-universal.zip",
       "https://github.com/infinitary-labs/infinitary/releases/download/v1.2.3/Infinitary-1.2.3-universal.zip",
       "https://example.com/Infinitary-1.2.3-universal.zip",
-      "https://example.com/infinitary-labs/homebrew-tap/releases/download/infinitary-v1.2.3/Infinitary-1.2.3-universal.zip",
-      "https://github.com/infinitary-labs/homebrew-tap/archive/infinitary-v1.2.3.zip",
-      "https://github.com/infinitary-labs/homebrew-tap/releases/download/v1.2.3/Infinitary-1.2.3-universal.zip",
-      "https://github.com/infinitary-labs/homebrew-tap/releases/download/other-tool-v1.2.3/Infinitary-1.2.3-universal.zip",
-      "https://github.com/infinitary-labs/homebrew-tap/releases/download/infinitary-v1.2.2/Infinitary-1.2.3-universal.zip",
+      "https://example.com/TFBizzle/homebrew-tap/releases/download/encephalon-v1.2.3/Infinitary-1.2.3-universal.zip",
+      "https://github.com/TFBizzle/homebrew-tap/archive/encephalon-v1.2.3.zip",
+      "https://github.com/TFBizzle/homebrew-tap/releases/download/v1.2.3/Infinitary-1.2.3-universal.zip",
+      "https://github.com/TFBizzle/homebrew-tap/releases/download/other-tool-v1.2.3/Infinitary-1.2.3-universal.zip",
+      "https://github.com/TFBizzle/homebrew-tap/releases/download/encephalon-v1.2.2/Infinitary-1.2.3-universal.zip",
       // The retired separate releases repository.
       "https://github.com/infinitary-labs/infinitary-releases/releases/download/v1.2.3/Infinitary-1.2.3-universal.zip",
     ]) {
@@ -1292,20 +1292,20 @@ describe("the alpha (roadmap 1.2)", () => {
       ),
     ).toThrow(/public release asset/);
     expect(stableCask).toContain(
-      'url "https://github.com/infinitary-labs/homebrew-tap/releases/download/infinitary-v#{version}/Infinitary-#{version}-universal.zip"',
+      'url "https://github.com/TFBizzle/homebrew-tap/releases/download/encephalon-v#{version}/Infinitary-#{version}-universal.zip"',
     );
   });
 
   it("writes the alpha cask on request, and refuses what neither channel carries", () => {
-    expect(alphaCask).toContain('cask "infinitary@alpha" do');
-    expect(alphaCask).toContain('conflicts_with cask: "infinitary"');
+    expect(alphaCask).toContain('cask "encephalon@alpha" do');
+    expect(alphaCask).toContain('conflicts_with cask: "encephalon"');
     expect(alphaCask).toContain(String.raw`"{\"schemaVersion\":1,\"channel\":\"alpha\"}\n",`);
     // The alpha cask may carry the stable artifact handed to it.
-    expect(render(PUBLIC_URL, "alpha")).toContain('cask "infinitary@alpha" do');
+    expect(render(PUBLIC_URL, "alpha")).toContain('cask "encephalon@alpha" do');
     // Stable never carries an alpha version; an alpha version lives only under its own tag.
     expect(() => render(ALPHA_URL, "stable", "1.2.4-alpha.7")).toThrow(/not a stable version/);
     expect(() =>
-      render(ALPHA_URL.replaceAll("infinitary-alpha-v", "infinitary-v"), "alpha", "1.2.4-alpha.7"),
+      render(ALPHA_URL.replaceAll("encephalon-alpha-v", "encephalon-v"), "alpha", "1.2.4-alpha.7"),
     ).toThrow(/public release asset/);
     // What only the wrapper reads: the channel and checksum from the environment.
     expect(() => generate(PUBLIC_URL, "beta")).toThrow(/not stable or alpha/);
@@ -1393,7 +1393,7 @@ describe("the alpha (roadmap 1.2)", () => {
       const dir = join(scratchDir("infinitary-cask-"), "Casks");
       mkdirSync(dir);
       const stable = join(dir, "infinitary.rb");
-      const alpha = join(dir, "infinitary@alpha.rb");
+      const alpha = join(dir, "encephalon@alpha.rb");
       writeFileSync(stable, stableCask);
       writeFileSync(alpha, alphaCask);
       expect(() =>
@@ -1642,12 +1642,21 @@ describe("the Linux packages", () => {
     const out = join(dir, "out");
     mkdirSync(packages);
     const version = "0.8.15";
-    const x64Deb = `infinitary-${version}-linux-amd64.deb`;
-    const x64Rpm = `infinitary-${version}-linux-x86_64.rpm`;
-    const x64AppImage = `infinitary-${version}-linux-x86_64.AppImage`;
-    const arm64Deb = `infinitary-${version}-linux-arm64.deb`;
-    const arm64Rpm = `infinitary-${version}-linux-aarch64.rpm`;
-    const arm64AppImage = `infinitary-${version}-linux-arm64.AppImage`;
+    // The names the Linux build writes (electron-builder.linux.yml), which a join by address
+    // asks a release for: a name of any other app finds no build there.
+    const { artifactName } = loadYamlFile("electron-builder.linux.yml") as { artifactName: string };
+    const built = (arch: string, ext: string) =>
+      artifactName
+        .replace(/\$\{version\}/, version)
+        .replace(/\$\{arch\}/, arch)
+        .replace(/\$\{ext\}/, ext);
+    const x64Deb = built("amd64", "deb");
+    const x64Rpm = built("x86_64", "rpm");
+    const x64AppImage = built("x86_64", "AppImage");
+    const arm64Deb = built("arm64", "deb");
+    const arm64Rpm = built("aarch64", "rpm");
+    const arm64AppImage = built("arm64", "AppImage");
+    expect(x64Deb).toBe("encephalon-0.8.15-linux-amd64.deb");
     for (const name of [x64Deb, x64Rpm, x64AppImage, arm64Deb, arm64Rpm, arm64AppImage]) {
       writeFileSync(join(packages, name), `bytes:${name}`);
     }

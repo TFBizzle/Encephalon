@@ -5,10 +5,10 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   buildUpdateTarget,
   FIRSTMATE_TAP,
-  INFINITARY_TAP,
   parseUpdateTargets,
   readUpdateChannelMarker,
   resolveUpdateChannel,
+  TAP,
   UPDATE_CHANNEL_MARKER,
   type UpdateTarget,
   upgradeCommandFor,
@@ -62,15 +62,21 @@ describe("the installed subscription", () => {
   // INF-1913: an explicit tap/cask lets Homebrew trust an older installation's
   // selected cask, without trusting the rest of either public tap.
   it("names each channel's own tap and cask in its upgrade command", () => {
-    for (const tap of [INFINITARY_TAP, FIRSTMATE_TAP]) {
+    for (const tap of [TAP, FIRSTMATE_TAP]) {
       for (const channel of ["stable", "alpha"] as const) {
         expect(upgradeCommandFor(channel, tap)).toBe(
           `brew update && brew upgrade --cask ${tap.tap}/${tap.caskTokens[channel]}`,
         );
       }
     }
-    expect(upgradeCommandFor("stable")).toBe(upgradeCommandFor("stable", INFINITARY_TAP));
-    expect(upgradeCommandFor("alpha")).toBe(upgradeCommandFor("alpha", INFINITARY_TAP));
+    // docs/encephalon/4-conversion-and-interface.md, B8: with no tap named, the command
+    // names this app's own tap and cask, never the official Infinitary's.
+    expect(upgradeCommandFor("stable")).toBe(
+      "brew update && brew upgrade --cask TFBizzle/tap/encephalon",
+    );
+    expect(upgradeCommandFor("alpha")).toBe(
+      "brew update && brew upgrade --cask TFBizzle/tap/encephalon@alpha",
+    );
   });
 });
 
@@ -80,9 +86,9 @@ describe("the published update targets", () => {
     expect(parseUpdateTargets(alphaArtifact)).toEqual(alphaArtifact);
     expect(target("0.1.26-alpha.43")).toMatchObject({
       releaseUrl:
-        "https://github.com/infinitary-labs/homebrew-tap/releases/tag/infinitary-alpha-v0.1.26-alpha.43",
+        "https://github.com/TFBizzle/homebrew-tap/releases/tag/encephalon-alpha-v0.1.26-alpha.43",
       downloadUrl:
-        "https://github.com/infinitary-labs/homebrew-tap/releases/download/infinitary-alpha-v0.1.26-alpha.43/Infinitary-0.1.26-alpha.43-universal.zip",
+        "https://github.com/TFBizzle/homebrew-tap/releases/download/encephalon-alpha-v0.1.26-alpha.43/Infinitary-0.1.26-alpha.43-universal.zip",
     });
     const handedOn = {
       schemaVersion: 1,
@@ -122,7 +128,7 @@ describe("the published update targets", () => {
       {
         schemaVersion: 1,
         targets: {
-          stable: { ...stable, releaseUrl: "https://example.com/infinitary-v0.1.25" },
+          stable: { ...stable, releaseUrl: "https://example.com/encephalon-v0.1.25" },
         },
       },
       {
@@ -144,7 +150,7 @@ describe("the published update targets", () => {
           alpha: {
             ...stable,
             releaseUrl:
-              "https://github.com/infinitary-labs/homebrew-tap/releases/tag/infinitary-alpha-v0.1.25",
+              "https://github.com/TFBizzle/homebrew-tap/releases/tag/encephalon-alpha-v0.1.25",
           },
         },
       },

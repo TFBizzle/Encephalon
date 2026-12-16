@@ -46,7 +46,7 @@ export type FarSystem = {
   uname: string;
   /** The chips Firstmate runs on there, by what `uname -m` answers. */
   chips: Readonly<Record<string, DeviceChip>>;
-  /** The kind of published build it takes (`infinitary-builds.json`). */
+  /** The kind of published build it takes (the builds feed, `PUBLIC_RELEASE_NAMES.buildsFile`). */
   published: "zip" | "appimage";
   /** Sets `A`, the folder that holds this user's data folders. */
   appData: string;

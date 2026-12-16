@@ -36,8 +36,8 @@
  *     anything but its target, or a tap with no valid targets file, is
  *     refused: nothing is written and it exits 1 with the reason.
  *
- * `--names` says whose tap <dir> is: Infinitary's own (`infinitary`, the
- * default), or Firstmate 3000's (`firstmate`), where the old-cask switch
+ * `--names` says whose tap <dir> is: this app's own (`infinitary`, the
+ * default, which is `TAP`), or Firstmate 3000's (`firstmate`), where the old-cask switch
  * publishes Infinitary under Firstmate 3000's casks, tags and update files
  * (docs/alpha.md "The old-cask switch").
  *
@@ -97,7 +97,7 @@ function parseFlags(argv: string[]): Record<string, string> {
 type TapNames = TapPublicationModule["TAP"];
 
 function namesOf(module: TapPublicationModule, value: string | undefined): TapNames {
-  if (value === undefined || value === "infinitary") return module.INFINITARY_TAP;
+  if (value === undefined || value === "infinitary") return module.TAP;
   if (value === "firstmate") return module.FIRSTMATE_TAP;
   throw new Error(`--names ${value} is not infinitary or firstmate`);
 }

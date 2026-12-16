@@ -14,7 +14,6 @@ import {
   channelVersionProblem,
   downloadUrlProblem,
   FIRSTMATE_TAP,
-  INFINITARY_TAP,
   parseUpdateTargets,
   TAP,
   type TapNames,
@@ -35,7 +34,7 @@ import {
  * in one tap commit after the download was fetched back and verified.
  */
 
-export { BUILDS_FILE, FIRSTMATE_TAP, INFINITARY_TAP, TAP, UPDATE_TARGETS_FILE };
+export { BUILDS_FILE, FIRSTMATE_TAP, TAP, UPDATE_TARGETS_FILE };
 
 export const BUNDLE_ID = APP_IDENTITIES[OWN_IDENTITY].bundleId;
 

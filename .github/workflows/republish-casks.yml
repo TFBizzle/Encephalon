@@ -5,7 +5,7 @@ name: republish-casks
 # Homebrew, a new alpha notice - both casks on the public tap are written
 # again by main's generator at exactly the targets the tap already names.
 # Nothing moves: no build, no release, no new artifact, and
-# infinitary-updates.json is never written. A cask that installs anything
+# encephalon-updates.json is never written. A cask that installs anything
 # but its channel's target is refused, every target's public download is
 # fetched back without a credential and checked against its checksum before
 # the one tap commit, and casks that are already current write nothing
@@ -59,7 +59,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TAP_REPO: infinitary-labs/homebrew-tap
+  TAP_REPO: TFBizzle/homebrew-tap
 
 jobs:
   republish:

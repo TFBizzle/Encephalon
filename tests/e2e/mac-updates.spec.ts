@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { COMPUTER_LOCALE_ATTRIBUTE } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { homebrewInstallationReceipt } from "../../src/core/update/macInstallation";
-import { INFINITARY_TAP, upgradeCommandFor } from "../../src/core/update/updateChannels";
+import { TAP, upgradeCommandFor } from "../../src/core/update/updateChannels";
 import {
   UPDATE_LATER,
   UPDATE_NOTICES,
@@ -403,13 +403,13 @@ test("a Homebrew installation keeps its upgrade command and never offers native 
       launched,
       "0.1.30",
       { stable: "0.1.31" },
-      homebrewInstallationReceipt("stable", INFINITARY_TAP),
+      homebrewInstallationReceipt("stable", TAP),
     );
     for (const theme of ["dark", "light"] as const) {
       await setThemeViaSettings(page, theme);
       await runFromSearch(app, page, "updates.show");
       const panel = page.locator("[data-update-channel]");
-      const command = upgradeCommandFor("stable", INFINITARY_TAP);
+      const command = upgradeCommandFor("stable", TAP);
       await expect(panel.getByText(command, { exact: true })).toBeVisible();
       await expect(panel.getByRole("button", { name: UPDATE_WORDS.restart })).toHaveCount(0);
       await page.evaluate(() => {

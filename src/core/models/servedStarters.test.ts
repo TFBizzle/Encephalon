@@ -1,13 +1,20 @@
 // Intent: the captain's direction C on INF-1904, "a starter list served by
-// us so defaults move for every install without a release".
+// us so defaults move for every install without a release"; and for
+// Encephalon, the list comes from its own feed alone, so picks move only
+// with its own builds, and a build with no feed asks nobody.
 import { putServedStarters, type ServedStarters, STARTER_SLOTS } from "@shared/modelSlots";
 import { afterEach, describe, expect, it } from "vitest";
 import { type AccountModels, ModelSlots } from "../routing/modelSlots";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
+import { STARTERS_FILE, startersUrlOf } from "../update/releaseSource";
 import { createServedStarters, STARTERS_REFRESH_MS } from "./servedStarters";
 
 afterEach(() => putServedStarters(null));
+
+/** A release source with a feed that answers, and the list beside it. */
+const FEED = "https://updates.example.com/";
+const url = `${FEED}${STARTERS_FILE}`;
 
 /** The Codex starter ids, each one Pi bundles. */
 const codexIds = ["gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna"];
@@ -72,7 +79,7 @@ describe("the served starter list", () => {
   it("seeds a first-seen model from its served level while unnamed providers keep the shipped rows", async () => {
     const { settings, slots, clock } = setup([account("openai-codex", codexIds), claude]);
     const { fetchImpl } = feed(json(served));
-    await createServedStarters({ settings, fetchImpl, now: clock }).refresh();
+    await createServedStarters({ settings, url, fetchImpl, now: clock }).refresh();
 
     slots.reconcile();
 
@@ -93,7 +100,7 @@ describe("the served starter list", () => {
       STARTER_SLOTS["openai-codex"]?.["gpt-6.1-terra"],
     );
     const { fetchImpl } = feed(json(served));
-    await createServedStarters({ settings, fetchImpl, now: clock }).refresh();
+    await createServedStarters({ settings, url, fetchImpl, now: clock }).refresh();
 
     slots.reconcile();
 
@@ -116,13 +123,19 @@ describe("the served starter list", () => {
     const { settings, slots, clock } = setup([account("openai-codex", codexIds)]);
     await createServedStarters({
       settings,
+      url,
       fetchImpl: feed(json(served)).fetchImpl,
       now: clock,
     }).refresh();
     putServedStarters(null);
 
     const offline = feed(new TypeError("fetch failed"));
-    await createServedStarters({ settings, fetchImpl: offline.fetchImpl, now: clock }).refresh();
+    await createServedStarters({
+      settings,
+      url,
+      fetchImpl: offline.fetchImpl,
+      now: clock,
+    }).refresh();
     slots.reconcile();
 
     expect(offline.calls).toEqual([]);
@@ -142,7 +155,7 @@ describe("the served starter list", () => {
       json({ schema: 1, starters: { "openai-codex": { "gpt-6.1-terra": ["middle"] } } }),
       new Response("404: Not Found", { status: 404 }),
     );
-    const reader = createServedStarters({ settings, fetchImpl, now: clock });
+    const reader = createServedStarters({ settings, url, fetchImpl, now: clock });
     const terraStarts = () => {
       slots.reset("openai-codex");
       return slots.slotsOf({ provider: "openai-codex", id: "gpt-6.1-terra" });
@@ -164,6 +177,42 @@ describe("the served starter list", () => {
     expect(terraStarts()).toEqual(STARTER_SLOTS["openai-codex"]?.["gpt-6.1-terra"]);
     expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.1-sol" })).toEqual(
       STARTER_SLOTS["openai-codex"]?.["gpt-6.1-sol"],
+    );
+  });
+
+  it("is the file beside the release source's own feed, and no file at all while that source keeps no feed", () => {
+    expect(startersUrlOf({ feedUrl: FEED, hasFeed: true })).toBe(
+      "https://updates.example.com/encephalon-starters.json",
+    );
+    expect(
+      startersUrlOf({ feedUrl: "https://updates.encephalon.invalid/", hasFeed: false }),
+    ).toBeNull();
+  });
+
+  it("asks nobody with no feed, and withdraws a list another feed left so the shipped rows apply", async () => {
+    const { settings, slots, clock, advance } = setup([account("openai-codex", codexIds)]);
+    await createServedStarters({
+      settings,
+      url,
+      fetchImpl: feed(json(served)).fetchImpl,
+      now: clock,
+    }).refresh();
+    putServedStarters(null);
+    advance(STARTERS_REFRESH_MS);
+
+    const none = feed(json(served));
+    await createServedStarters({
+      settings,
+      url: null,
+      fetchImpl: none.fetchImpl,
+      now: clock,
+    }).refresh();
+    slots.reconcile();
+
+    expect(none.calls).toEqual([]);
+    expect(settings.getServedStarters()?.starters).toBeNull();
+    expect(slots.slotsOf({ provider: "openai-codex", id: "gpt-6.1-terra" })).toEqual(
+      STARTER_SLOTS["openai-codex"]?.["gpt-6.1-terra"],
     );
   });
 });

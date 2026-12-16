@@ -4,6 +4,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { OWN_COMMAND } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import type { BuildDownload } from "./releaseBuilds";
@@ -35,7 +36,7 @@ export async function downloadChecked(
   let response: Response;
   try {
     response = await fetchImpl(download.url, {
-      headers: { "User-Agent": "infinitary" },
+      headers: { "User-Agent": OWN_COMMAND },
       redirect: "follow",
     });
   } catch {

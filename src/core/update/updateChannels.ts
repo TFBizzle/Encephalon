@@ -45,14 +45,22 @@ export type TapNames = {
   throughOldCask?: true;
 };
 
-export const INFINITARY_TAP: TapNames = {
-  repo: "infinitary-labs/homebrew-tap",
-  tap: "infinitary-labs/tap",
-  stableTagPrefix: "infinitary-v",
-  alphaTagPrefix: "infinitary-alpha-v",
-  caskTokens: { stable: "infinitary", alpha: "infinitary@alpha" },
-  targetsFile: "infinitary-updates.json",
-  buildsFile: "infinitary-builds.json",
+/**
+ * Encephalon's own names, should it ever publish a cask
+ * (docs/encephalon/4-conversion-and-interface.md, section 11, B8 and G): its
+ * tags are `encephalon-v` and `encephalon-alpha-v`, since the bare `v` tags in
+ * its repository are the official Infinitary's. No such tap is published, so
+ * nothing answers at these names and the official Infinitary's tap is never
+ * read in its place.
+ */
+export const ENCEPHALON_TAP: TapNames = {
+  repo: "TFBizzle/homebrew-tap",
+  tap: "TFBizzle/tap",
+  stableTagPrefix: "encephalon-v",
+  alphaTagPrefix: "encephalon-alpha-v",
+  caskTokens: { stable: "encephalon", alpha: "encephalon@alpha" },
+  targetsFile: "encephalon-updates.json",
+  buildsFile: "encephalon-builds.json",
 };
 
 /**
@@ -73,7 +81,7 @@ export const FIRSTMATE_TAP: TapNames = {
 };
 
 /** The tap this build publishes to and reads from. */
-export const TAP: TapNames = INFINITARY_TAP;
+export const TAP: TapNames = ENCEPHALON_TAP;
 
 export const TAP_REPO = TAP.repo;
 /** Public tap tag prefixes. Stable's never changes: older apps still read it. */
@@ -108,12 +116,6 @@ export function releasesPageFor(channel: UpdateChannel, tap: TapNames = TAP): st
 function rawUrlOf(tap: TapNames, file: string): string {
   return `https://raw.githubusercontent.com/${tap.repo}/HEAD/${file}`;
 }
-
-/**
- * The starter list served beside the update feed (docs/model-lists.md,
- * "The served starter list"), read from this build's own tap.
- */
-export const STARTERS_URL = rawUrlOf(TAP, "infinitary-starters.json");
 
 export function targetsUrlOf(tap: TapNames): string {
   return rawUrlOf(tap, tap.targetsFile);
