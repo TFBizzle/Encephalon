@@ -23,17 +23,22 @@ DATA="$DEST/infinitary"
 # Excluded names (matched at any depth) and why.
 # Cache, Code Cache, GPUCache, compile-cache: caches, rebuilt on launch.
 # worktrees: spare working copies of crew tasks, recreated from git.
+# worktree-pool: closed tasks' working copies parked with their node_modules for the next task, recreated from git.
+#   Each holds a full checkout with its dependencies, several hundred MB, far more than the record itself.
+# worktree-trash: retired working copies the app is still deleting.
 # fleet: project clones, recreated from git.
 # temp: crew scratch and venvs (bulk working material, not record).
 # Singleton*: Electron runtime locks and symlinks to /var/folders, meaningless once the app is quit.
 # firstmate.db*, knowledge.db*: copied by the SQLite backup API below, never by file copy.
-EXCL_NAMES=("Cache" "Code Cache" "GPUCache" "compile-cache" "worktrees" "fleet" "temp" "Singleton*" "firstmate.db*" "knowledge.db*")
+EXCL_NAMES=("Cache" "Code Cache" "GPUCache" "compile-cache" "worktrees" "worktree-pool" "worktree-trash" "fleet" "temp" "Singleton*" "firstmate.db*" "knowledge.db*")
 EXCL_REASONS=(
   "Electron HTTP cache, rebuilt on launch"
   "Electron JS code cache, rebuilt on launch"
   "Electron GPU cache, rebuilt on launch"
   "compiled-module cache, rebuilt on launch"
   "spare crew working copies, recreated from git"
+  "parked crew working copies, recreated from git"
+  "retired crew working copies awaiting deletion"
   "project clones under fleet, recreated from git"
   "crew scratch folders and virtualenvs, not record"
   "Electron runtime lock symlinks"
@@ -41,11 +46,20 @@ EXCL_REASONS=(
   "copied with SQLite backup API instead"
 )
 
+# Excluded paths (relative to the source, matched only there) and why.
+# devices/builds: the app's published builds for computers of another system, downloaded again
+#   from the release when a computer needs one. Its name is too common to exclude at any depth.
+EXCL_PATHS=("devices/builds")
+EXCL_PATH_REASONS=("builds for other computers, downloaded again when needed")
+
 # Build find expression for pruned excluded paths.
 FIND_EXPR=()
 for n in "${EXCL_NAMES[@]}"; do
   [ ${#FIND_EXPR[@]} -gt 0 ] && FIND_EXPR+=(-o)
   FIND_EXPR+=(-name "$n")
+done
+for p in "${EXCL_PATHS[@]}"; do
+  FIND_EXPR+=(-o -path "$SRC/$p")
 done
 
 LOG="$DEST/SNAPSHOT-MANIFEST.txt"
@@ -67,12 +81,17 @@ find "$SRC" \( "${FIND_EXPR[@]}" \) -prune -print0 | sort -z | while IFS= read -
   rel="${p#$SRC/}"
   files=$(find "$p" -type f 2>/dev/null | wc -l | tr -d ' ')
   kb=$(du -sk "$p" 2>/dev/null | cut -f1)
-  reason="${EXCL_REASONS[0]}"
-  for i in "${!EXCL_NAMES[@]}"; do
-    base="$(basename "$p")"
-    # shellcheck disable=SC2053
-    if [[ "$base" == ${EXCL_NAMES[$i]} ]]; then reason="${EXCL_REASONS[$i]}"; break; fi
+  reason=""
+  for i in "${!EXCL_PATHS[@]}"; do
+    if [ "$rel" = "${EXCL_PATHS[$i]}" ]; then reason="${EXCL_PATH_REASONS[$i]}"; break; fi
   done
+  if [ -z "$reason" ]; then
+    for i in "${!EXCL_NAMES[@]}"; do
+      base="$(basename "$p")"
+      # shellcheck disable=SC2053
+      if [[ "$base" == ${EXCL_NAMES[$i]} ]]; then reason="${EXCL_REASONS[$i]}"; break; fi
+    done
+  fi
   echo "$kb KB  $files files  $rel  -- $reason" >> "$LOG"
 done
 # Totals of excluded files, summed from the same prune list (not double counted).
@@ -91,9 +110,10 @@ for db in "$DATA/firstmate.db" "$DATA/knowledge/knowledge.db"; do
   rm -f "$db-shm" "$db-wal"
 done
 
-# Everything else, minus the excluded names.
+# Everything else, minus the excluded names and paths.
 RSYNC_EXCL=()
 for n in "${EXCL_NAMES[@]}"; do RSYNC_EXCL+=(--exclude="$n"); done
+for p in "${EXCL_PATHS[@]}"; do RSYNC_EXCL+=(--exclude="/$p"); done
 # Anchored, so the live WAL and shared-memory files next to each database are never copied beside its backup.
 RSYNC_EXCL+=(--exclude=/firstmate.db --exclude=/firstmate.db-wal --exclude=/firstmate.db-shm --exclude=/knowledge/knowledge.db --exclude=/knowledge/knowledge.db-wal --exclude=/knowledge/knowledge.db-shm)
 rsync -a "${RSYNC_EXCL[@]}" "$SRC/" "$DATA/"
@@ -163,6 +183,8 @@ Taken from: $SRC
 
 Not in this snapshot, so they are gone after a restore unless you copy them back from the aside folder:
 - worktrees/ (crew working copies) and fleet/ (project clones): recreated from git or re-cloned.
+- worktree-pool/ (parked working copies) and worktree-trash/ (retired ones): recreated from git when needed.
+- devices/builds/ (builds for other computers): downloaded again when a computer needs one.
 - Caches (Cache, Code Cache, GPUCache, compile-cache): rebuilt on launch.
 - Keychain items and any service state held outside this folder. This snapshot copies files only.
 - Crew scratch folders (crewmates/*/temp).
