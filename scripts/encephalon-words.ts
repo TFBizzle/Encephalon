@@ -10,9 +10,9 @@ export const ENCEPHALON_WORDS = "ENCEPHALON_WORDS";
  * A Vite plugin that serves the desktop's compiled messages with the product name swapped in (`product-name.json`).
  * The compiled modules on disk always carry Kun's words, so the unit tests, the journeys' build, the typecheck and
  * the phone's generated bundles read Kun's English; only a build run with ENCEPHALON_WORDS=1 says Encephalon.
- * The installer scripts that make the app people install set it (`package:mac`, `dist:mac`); every other build of
- * an installer, release or package sets it too (docs/encephalon/3-infrastructure.md, "Builds and checks"), and the
- * journeys' `pnpm build` leaves it off. The text is served in place, so no file is written and no import changes.
+ * Only `package:mac` and `dist:mac` set it today; every Windows, Linux and release build must set it too
+ * (docs/encephalon/3-infrastructure.md, "Builds"), and the journeys' `pnpm build` leaves it off. The text is served
+ * in place, so no file is written and no import changes.
  * Without the rule file or the setting it does nothing; with both, a build marked `required` (the app's main, preload and renderer builds, which all load it) that never loads the module fails, so a
  * path that did not match cannot ship Kun's words unnoticed. Vite hands ids with forward slashes on every system, so
  * the key is normalized the same way.
