@@ -67,6 +67,12 @@ const CODE = {
 
 const instant = async () => {};
 
+describe("the app's registration", () => {
+  it("sends Encephalon's own GitHub app id, registered under TFBizzle with device flow", () => {
+    expect(GITHUB_OAUTH_CLIENT_ID).toBe("Ov23liqyS984CnkUZRxg");
+  });
+});
+
 describe("the device flow", () => {
   it("asks for a code with the app's client id and the three scopes", async () => {
     const { seen, base } = await stub(() => ({ json: CODE }));

@@ -176,6 +176,7 @@ export async function startGitHubStub(
   let refreshSerial = 0;
   let renewals = 0;
   let exchanges = 0;
+  const clientIds: string[] = [];
   const ended = new Set<string>();
   const refreshes: string[] = [];
   /** A sign-in as GitHub hands it over, short-lived or not. */
@@ -292,6 +293,7 @@ export async function startGitHubStub(
 
         // GitHub's device flow (the OAuth host).
         if (method === "POST" && path === "/login/device/code") {
+          clientIds.push(new URLSearchParams(raw).get("client_id") ?? "");
           // A new code starts pending: the test answers for the person.
           device = { ...device, mode: "pending" };
           send(200, {
@@ -1471,6 +1473,7 @@ export async function startGitHubStub(
     },
     refreshes: () => [...refreshes],
     exchanges: () => exchanges,
+    clientIds: () => [...clientIds],
     device: {
       setCode: (code) => {
         userCode = code;

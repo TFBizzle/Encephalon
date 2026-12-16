@@ -391,6 +391,7 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
   await chip.click();
   await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   await page.screenshot({ path: test.info().outputPath("forge-signin-code.png") });
+  expect(github.clientIds()).toEqual(["Ov23liqyS984CnkUZRxg"]);
   await forges.getByRole("button", { name: "Copy code and open GitHub" }).click();
   await expect
     .poll(() =>

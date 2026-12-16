@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-github-sign-in-app",
+      "reason": "Encephalon fork only (conversion step B6): the GitHub sign-in uses Encephalon's own OAuth app, so GitHub's page names Encephalon; Encephalon starts its own release notes separately."
+    }
+  ]
+}
