@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { withoutAwsEnvironment } from "@shared/awsEnvironment";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { returnsToLoopback } from "@shared/signIns";
 import { hostEnv, loginPathCapture } from "../hostEnv";
@@ -398,7 +399,7 @@ function spawnableExecutable(candidate: string): string | undefined {
  * The label every Claude client the app starts carries (`CLAUDE_CODE_ENTRYPOINT`),
  * which the client passes on to every command it runs.
  */
-export const INFINITARY_ENTRYPOINT = "infinitary";
+export const INFINITARY_ENTRYPOINT = OWN_COMMAND;
 
 /**
  * The environment a Claude client run sees: the login kept in `configDir`

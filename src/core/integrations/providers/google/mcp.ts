@@ -7,6 +7,7 @@ import {
   SdkHttpError,
   StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { IntegrationOutcomeUnknown } from "../../binding";
 import type { GoogleKeptCalls, KeptCall } from "./keptCalls";
 
@@ -455,7 +456,7 @@ export function googleMcp(options: GoogleMcpOptions): {
   const connected = (): Promise<Client> => {
     connecting ??= (async () => {
       const client = new Client(
-        { name: "infinitary", version: options.version },
+        { name: OWN_COMMAND, version: options.version },
         {
           versionNegotiation: { mode: "auto" },
           // A form can reach a person, but no handler answers one: the captain does, on a card.

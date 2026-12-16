@@ -256,7 +256,7 @@ describe("reading the catalog from the client", () => {
     // CD-1=B: with no folder given, the machine's default login, and nothing
     // ambient. A set config dir would read another folder's Keychain item.
     expect(env.CLAUDE_CONFIG_DIR).toBeUndefined();
-    expect(env.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
+    expect(env.CLAUDE_CODE_ENTRYPOINT).toBe("encephalon");
     expect(env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
     expect(env.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();

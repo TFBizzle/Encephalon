@@ -162,8 +162,8 @@ describe("an Antigravity crewmate", () => {
     // It named itself as itself, and moved off the program's non-Gemini default.
     const init = run.log().find((entry) => entry.method === "initialize");
     expect((init?.params as { clientInfo: unknown } | undefined)?.clientInfo).toEqual({
-      name: "infinitary",
-      title: "Infinitary",
+      name: "encephalon",
+      title: "Encephalon",
       version: "9.9.9-test",
     });
     expect(run.log()).toContainEqual({

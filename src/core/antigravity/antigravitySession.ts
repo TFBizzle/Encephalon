@@ -4,6 +4,7 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { antigravityMissingText } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
 import type { FmUsage } from "@shared/events";
 import * as m from "@shared/i18n/messages.generated";
@@ -758,7 +759,7 @@ export class AntigravitySession implements ModelSession {
             fs: { readTextFile: false, writeTextFile: false },
             terminal: false,
           },
-          clientInfo: { name: "infinitary", title: "Infinitary", version: this.deps.clientVersion },
+          clientInfo: { name: OWN_COMMAND, title: OWN_APP_NAME, version: this.deps.clientVersion },
         },
         this.openWaitMs,
       );

@@ -9,6 +9,7 @@ import {
   antigravityMissingText,
 } from "@shared/antigravity";
 import { CLIENT_MISSING } from "@shared/claudeClient";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProviderUnavailable } from "@shared/providers";
 import {
@@ -526,7 +527,7 @@ async function programServed(
       {
         protocolVersion: 1,
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-        clientInfo: { name: "infinitary", title: "Infinitary", version: clientVersion },
+        clientInfo: { name: OWN_COMMAND, title: OWN_APP_NAME, version: clientVersion },
       },
       waitMs,
     );
@@ -563,7 +564,7 @@ async function acpLogoutFolder(
       {
         protocolVersion: 1,
         clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-        clientInfo: { name: "infinitary", title: "Infinitary", version: clientVersion },
+        clientInfo: { name: OWN_COMMAND, title: OWN_APP_NAME, version: clientVersion },
       },
       5_000,
     );

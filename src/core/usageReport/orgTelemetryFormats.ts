@@ -1,3 +1,4 @@
+import { OWN_COMMAND } from "@shared/codeNames";
 import type { UsageWorkKind } from "@shared/usage";
 import {
   type OtlpBodies,
@@ -7,7 +8,7 @@ import {
   type UsageRole,
 } from "./usageReportFormats";
 
-const SCOPE = { name: "infinitary.org-telemetry", version: "1" };
+const SCOPE = { name: `${OWN_COMMAND}.org-telemetry`, version: "1" };
 
 /** OTLP's severity number for ERROR. */
 const SEVERITY_ERROR = 17;

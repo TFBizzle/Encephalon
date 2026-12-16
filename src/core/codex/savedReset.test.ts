@@ -91,6 +91,22 @@ describe("using a saved Codex reset", () => {
     expect(stand.homes).toEqual([`/accounts/${ACCOUNT}/codex`]);
   });
 
+  // Encephalon's ask that what a provider sees names this app, never the official Infinitary
+  // (docs/encephalon/4-conversion-and-interface.md, section 11, D).
+  it("greets Codex under this app's own names", async () => {
+    const stand = standInCodex({
+      available: 1,
+      credits: [{ id: "one", status: "available", expiresAt: null }],
+    });
+    const { reach } = reachWith(stand);
+    await expect(redeemSavedReset(reach, USE)).resolves.toEqual({ outcome: "used", left: 0 });
+    expect(stand.sent.find((s) => s.method === "initialize")?.params?.clientInfo).toEqual({
+      name: "encephalon",
+      title: "Encephalon",
+      version: "0.8.5",
+    });
+  });
+
   it("refuses with where to install Codex when it is missing or older than the floor, starting nothing", async () => {
     const stand = standInCodex({});
     const missing = reachWith(stand, { cli: { state: "missing" } }).reach;

@@ -11,6 +11,7 @@ import {
   resourceUrlFromServerUrl,
   startAuthorization,
 } from "@modelcontextprotocol/client";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { CustomNetworkMode } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import { mcpOwnAppReturn } from "@shared/integrations";
@@ -192,7 +193,7 @@ export async function signInToServer(options: {
         client = await registerClient(info.authorizationServerUrl, {
           metadata,
           clientMetadata: {
-            client_name: "Infinitary",
+            client_name: OWN_APP_NAME,
             redirect_uris: [redirectUri],
             grant_types: ["authorization_code", "refresh_token"],
             response_types: ["code"],

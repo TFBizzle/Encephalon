@@ -1,4 +1,5 @@
 import { mkdirSync, rmSync } from "node:fs";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, isRecord } from "./acpConnection";
 import { modelChoiceOf, type OfferedModel } from "./acpReading";
 import { buildAgyFolderLaunch, hasAntigravityTokenFile } from "./antigravityFolder";
@@ -97,7 +98,7 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     await acp.request("initialize", {
       protocolVersion: ACP_PROTOCOL_VERSION,
       clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-      clientInfo: { name: "infinitary", title: "Infinitary", version: options.clientVersion },
+      clientInfo: { name: OWN_COMMAND, title: OWN_APP_NAME, version: options.clientVersion },
     });
     const opened = await acp.request("session/new", { cwd: folder, mcpServers: [] });
     if (!isRecord(opened) || typeof opened.sessionId !== "string" || !opened.sessionId) {
