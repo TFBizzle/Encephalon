@@ -1,17 +1,9 @@
 {
-  "entries": [
+  "entries": [],
+  "exclusions": [
     {
       "id": "encephalon-github-sign-in-app",
-      "kind": "improvement",
-      "area": "settings",
-      "title": "GitHub's sign-in page now names Encephalon",
-      "body": "When you sign in to GitHub from Settings, GitHub asks you to authorize Encephalon instead of another app's name.",
-      "noPicture": "GitHub's own page shows the name, which this app does not draw.",
-      "noDocsSite": "No docs site page names the app on GitHub's sign-in page.",
-      "provenance": {
-        "origin": "change"
-      }
+      "reason": "Encephalon fork only (conversion step B6): the GitHub sign-in uses Encephalon's own OAuth app, so GitHub's page names Encephalon; Encephalon starts its own release notes separately."
     }
-  ],
-  "exclusions": []
+  ]
 }

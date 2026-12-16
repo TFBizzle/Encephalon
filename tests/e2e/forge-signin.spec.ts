@@ -9,7 +9,6 @@ import {
   presentationMarkdown,
 } from "../../src/core/forge";
 import { MERGE_WRITE_REFUSAL } from "../../src/core/forge/apiWriteGuard";
-import { GITHUB_OAUTH_CLIENT_ID } from "../../src/core/forge/providers/github/oauth";
 import { SYNC_CAP_MS } from "../../src/core/jobs/jobManager";
 import { FOLLOWUP_PROVENANCE_OPENING } from "../../src/core/orchestrator/intentBrief";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
@@ -392,7 +391,7 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
   await chip.click();
   await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   await page.screenshot({ path: test.info().outputPath("forge-signin-code.png") });
-  expect(await github.deviceScreen()).toEqual([GITHUB_OAUTH_CLIENT_ID, "Authorize Encephalon"]);
+  expect(github.clientIds()).toEqual(["Ov23liqyS984CnkUZRxg"]);
   await forges.getByRole("button", { name: "Copy code and open GitHub" }).click();
   await expect
     .poll(() =>
