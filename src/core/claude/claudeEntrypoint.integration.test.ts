@@ -143,22 +143,24 @@ function expectTranscript(box: ReturnType<typeof boxed>, entrypoint: string, tur
   );
 }
 
-describe("Infinitary's Claude launch identity on the real client", () => {
+// Encephalon's ask: the label Anthropic's billing header and the transcript carry is this app's
+// own, never the official Infinitary's (docs/encephalon/4-conversion-and-interface.md, section 11, D).
+describe("the app's Claude launch identity on the real client", () => {
   for (const shape of ["crewmate", "seat", "question"] as const) {
-    it(`identifies the ${shape}'s requests and persisted messages as infinitary`, async () => {
+    it(`identifies the ${shape}'s requests and persisted messages as encephalon`, async () => {
       const box = boxed(shape);
-      expectIdentity(await turn(box.options(), "Say left."), "infinitary");
-      if (shape !== "question") expectTranscript(box, "infinitary", 1);
+      expectIdentity(await turn(box.options(), "Say left."), "encephalon");
+      if (shape !== "question") expectTranscript(box, "encephalon", 1);
       else expect(box.transcriptFiles()).toEqual([]);
     });
   }
   it("keeps the identity when a rolling conversation resumes with its earlier messages", async () => {
     const box = boxed("seat");
-    expectIdentity(await turn(box.options(), "Remember the word lighthouse."), "infinitary");
+    expectIdentity(await turn(box.options(), "Remember the word lighthouse."), "encephalon");
     const resumed = await turn(box.options(true), "What word did I ask you to remember?");
-    expectIdentity(resumed, "infinitary");
+    expectIdentity(resumed, "encephalon");
     expect(resumed[0]?.raw).toContain("Remember the word lighthouse.");
-    expectTranscript(box, "infinitary", 2);
+    expectTranscript(box, "encephalon", 2);
   });
   it("observes the SDK default in a control with the app identity removed", async () => {
     const box = boxed("seat");

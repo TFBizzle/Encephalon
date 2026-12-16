@@ -182,7 +182,7 @@ describe("SharingService - diagnostics", () => {
       payload: {
         website: "site-1",
         hostname: "app",
-        title: "Firstmate 3000",
+        title: "Encephalon",
         url: "app://firstmate-3000/app_launch",
         name: "app_launch",
         data: { version: "1.2.3" },
