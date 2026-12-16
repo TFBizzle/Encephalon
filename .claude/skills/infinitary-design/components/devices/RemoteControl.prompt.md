@@ -57,16 +57,16 @@ Leaving returns this app to its own first launch (`JoinAnotherMac.prompt.md`), a
 **Reach at another address.**
 While MacBook Pro is out of reach, a small secondary "Reach MacBook Pro at another address" sits 12 px under the `CONTROLLING` row; a window that reaches it only through its SSH has no such button.
 A window whose **Can control your first mate** is off has no such button either, because MacBook Pro refuses its hello at every address.
-It opens a box in the row's shape below the row: the label "Address of MacBook Pro" at `--text-sm`, the line "A host alone is dialed at port 47623.
+It opens a box in the row's shape below the row: the label "Address of MacBook Pro" at `--text-sm`, the line "A host alone is dialed at port 47723.
 This computer keeps the address only if MacBook Pro answers there with its own key." at `--text-sm --fg-2`, then one row of a mono `Input` (placeholder "host or host:port", focused), a primary small "Try it" (pending "Trying...") and a ghost small "Cancel".
 Enter tries it; Escape and Cancel close the box and give the button its focus back.
-A refusal shows as one `--text-sm` line in `--warn` (`role="alert"`) above the field, and the field stays open: "Another computer answered at 10.0.0.5:47623, not MacBook Pro.
-Nothing was kept.", "Nothing answered at 10.0.0.5:47623.
+A refusal shows as one `--text-sm` line in `--warn` (`role="alert"`) above the field, and the field stays open: "Another computer answered at 10.0.0.5:47723, not MacBook Pro.
+Nothing was kept.", "Nothing answered at 10.0.0.5:47723.
 Nothing was kept." or "That is not an address.
 Type a host, such as 192.168.1.20, or host:port."
 A Try it that fails before anything could answer shows the settings error line (`SettingError`, `--danger`) under that line, and the field stays open: "Could not try that address.
 Please try again."
-An answer closes the box and leaves one `--text-sm --fg-2` line (`role="status"`) under the row in place of the button: "MacBook Pro answered at 10.0.0.5:47623 with its own key.
+An answer closes the box and leaves one `--text-sm --fg-2` line (`role="status"`) under the row in place of the button: "MacBook Pro answered at 10.0.0.5:47723 with its own key.
 This computer reaches it there now."
 
 **Several first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).

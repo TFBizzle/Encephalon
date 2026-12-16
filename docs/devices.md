@@ -124,7 +124,7 @@ No session is resumed: the home issues no ticket it can resume and keeps no sess
 ## The link
 
 ```
-encephalon://join?as=mac&at=192.168.1.20:47623&key=<pin>&code=<code>
+encephalon://join?as=mac&at=192.168.1.20:47723&key=<pin>&code=<code>
 ```
 
 A pasted link reads in either scheme: `encephalon://join?` (what a home builds) or `firstmate3000://join?`, which a computer from before the rename built, with the same parts.
@@ -947,7 +947,7 @@ Nothing moves the other way: a computer on this Mac's SSH refuses a link that di
 It then runs this Mac's version of Infinitary, as after an update.
 In reach, Add it changes nothing there and says so (`in-reach`): only a computer out of reach has anything to find.
 
-Pairing keeps where each device last reached this Mac, the address and port its connection's socket was dialed at, in `devices/reached.json` (`{ "version": 1, "reached": { "<id>": "192.168.1.20:47623" } }`, 0600), noted when it joins, finds this Mac again, or connects.
+Pairing keeps where each device last reached this Mac, the address and port its connection's socket was dialed at, in `devices/reached.json` (`{ "version": 1, "reached": { "<id>": "192.168.1.20:47723" } }`, 0600), noted when it joins, finds this Mac again, or connects.
 When that is not among the addresses the connection listens at now (`HomeConnection.listening`, read through `WorkDevices`), this Mac's address changed since (`DevicePairing.addressChanged`), and a computer that runs work out of reach carries `addressChanged` on the list.
 The list is read again each time where the connection listens changes (`HomeConnection.onListening`), so once this Mac's network moves and the connection listens at the new address, the list says so with no link made (below, "Where devices find this Mac").
 Loopback is listened on whatever this Mac's address, so there only the port can move.
@@ -1869,7 +1869,7 @@ A Linux home looks at its own firewall (`firewallKeepsOut`, `src/core/devices/fi
 
 Anything else is no warning: a firewall it cannot tell of is never said to keep devices out.
 Pairing looks again at most once every ten seconds - each time Settings -> Devices reads where devices find this computer, and with each new link - and pushes what it found when it changed (`PairingAddresses.checkFirewall`).
-Settings -> Devices then says, in `--warn`, "The firewall on this computer may keep your other computers out." and "To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`, or `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`; for NixOS, "To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];` (`firewallWords`, `src/shared/homeAddresses.ts`; design skill `components/devices/DevicesTab`, "A home's firewall").
+Settings -> Devices then says, in `--warn`, "The firewall on this computer may keep your other computers out." and "To let them in, run this once in a terminal:" over `sudo ufw allow 47723/tcp`, or `sudo firewall-cmd --permanent --add-port=47723/tcp && sudo firewall-cmd --reload`; for NixOS, "To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47723 ];` (`firewallWords`, `src/shared/homeAddresses.ts`; design skill `components/devices/DevicesTab`, "A home's firewall").
 A Windows home reads Windows Defender Firewall's policy through `HNetCfg.FwPolicy2`, which any user may read, with Windows' own PowerShell (`windowsFirewallKeepsOut`): each network profile in use now, and each enabled incoming TCP rule that names this app's program or none (`windowsFirewallSchema`, with the port, the program, the profiles that keep devices out, and whether a rule blocks this app or the profile blocks every incoming connection).
 A profile keeps devices out while it is on and blocks every incoming connection, while a rule blocks this app or the port, or while no rule allows them and it blocks what no rule allows, as it does unless someone changed it.
 Windows asks its person when this app first listens and writes a rule from their answer, so the warning names the profiles the answer left closed.

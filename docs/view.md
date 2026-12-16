@@ -641,14 +641,14 @@ A window reached through the home's SSH has only that route and is not offered i
 A window whose **Can control your first mate** is off is not offered it either, because the home refuses its hello at every address.
 Try it (`inf:devices:reach-at`, this window's own) dials the address once, pinned to the home's key (`reachShown`, `reachAnother`, `src/core/devices/reachAnother.ts`):
 
-- **Reached**: "MacBook Pro answered at 10.0.0.5:47623 with its own key.
+- **Reached**: "MacBook Pro answered at 10.0.0.5:47723 with its own key.
   This computer reaches it there now."
   The address becomes the grant's `at`, ahead of every address kept before, in this computer's window grant and in the grant its work keeps for the same home, and the window dials there at once: a dial still trying the old addresses, the local network or Tailscale is cut short (`HomeLink.reachAt`, the dial's `signal`).
   A work already running reads it on its next try (`withWindowKept`, `src/core/helper/run.ts`).
   A grant file that cannot be written is said in the app's log, and the others and the live link still take the address (`eachKept`).
-- **Another key**: "Another computer answered at 10.0.0.5:47623, not MacBook Pro.
+- **Another key**: "Another computer answered at 10.0.0.5:47723, not MacBook Pro.
   Nothing was kept."
-- **No answer**: "Nothing answered at 10.0.0.5:47623.
+- **No answer**: "Nothing answered at 10.0.0.5:47723.
   Nothing was kept."
 - **Not an address**: "That is not an address.
   Type a host, such as 192.168.1.20, or host:port."

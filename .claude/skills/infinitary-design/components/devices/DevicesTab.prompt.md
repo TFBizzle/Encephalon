@@ -350,7 +350,7 @@ Your first mate stays here until one answers.", then, under it, one row per addr
 On a Mac where macOS keeps Infinitary off the local network and an address there went unanswered, the line adds, before the firewall's sentences, "macOS has not let Infinitary use your local network on this Mac, so it could not reach Mac mini there.
 Allow it in System Settings › Privacy & Security › Local Network, then try again."
 Where that computer reported a firewall that may keep devices out, the line adds the firewall's two sentences, as "A home's firewall" says them, and its command in the same mono box below the rows.
-With built-in Tailscale on there, it listens on Tailscale too, and this computer tries a Tailscale address through its own built-in Tailscale; once an address answers, the first note, after every line that blocks, names it in `--fg-2`: "Mac mini answered at 192.168.1.30:47623, where your devices try it first after the move.", or for a Tailscale address "Mac mini answered over Tailscale at 100.64.0.42:47623, where your devices try it first after the move.".
+With built-in Tailscale on there, it listens on Tailscale too, and this computer tries a Tailscale address through its own built-in Tailscale; once an address answers, the first note, after every line that blocks, names it in `--fg-2`: "Mac mini answered at 192.168.1.30:47723, where your devices try it first after the move.", or for a Tailscale address "Mac mini answered over Tailscale at 100.64.0.42:47723, where your devices try it first after the move.".
 The actions are a primary "Move now", disabled while any gap blocks, and a ghost "Not now", focused so Enter never moves.
 Where the Secrets go along, their note says so before the click ("Your Secrets go along, sealed with Mac mini's own lock, once you confirm on this computer at Move now."), adding where Mac mini takes the approving devices too "Your approving devices go along, and this computer becomes one.
 Saved choices start empty there.", and Move now asks this computer's own Touch ID, password or polkit prompt once, naming Mac mini, before anything crosses; nothing is asked on Mac mini.
@@ -529,18 +529,18 @@ When this computer moves to another network, the rows follow within seconds, wit
 The app lists only this computer's own interfaces and never reads another program's settings.
 
 **Addresses your devices gave.**
-Under home's ways, after a hairline, a home that a window gave an address shows the `--text-sm` weight 600 label "Addresses your devices gave" and the `--text-sm --fg-2` line "Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.", then one row per address in the Devices list's shape: an `ok` dot, the address in mono, "added by MacBook Air today 14:06" under it, and a small secondary "Remove" named "Remove 10.0.0.5:47623".
+Under home's ways, after a hairline, a home that a window gave an address shows the `--text-sm` weight 600 label "Addresses your devices gave" and the `--text-sm --fg-2` line "Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.", then one row per address in the Devices list's shape: an `ok` dot, the address in mono, "added by MacBook Air today 14:06" under it, and a small secondary "Remove" named "Remove 10.0.0.5:47723".
 It holds at most two; with none, nothing shows.
 
 **A home's firewall.**
 A Linux desktop or a Windows PC may turn on a firewall that drops a computer dialing this one, and nothing would say why it never joins.
 A Linux or Windows home looks at its own firewall, reading only what any user may read and never asking for a password, and when it may keep devices out the tab says so in one place, as one `--text-sm` line in `--warn` with the way to let them in under it in a mono `--text-xs` box on `--bg-0`, the panel's own box:
 - ufw on, whose rules only an administrator may read: "The firewall on this computer may keep your other computers out.
-  To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`.
+  To let them in, run this once in a terminal:" over `sudo ufw allow 47723/tcp`.
 - firewalld running, unless it answers that the port is open or its zone is Fedora Workstation's own, which lets every port from 1025 in: "The firewall on this computer may keep your other computers out.
-  To let them in, run this once in a terminal:" over `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`.
+  To let them in, run this once in a terminal:" over `sudo firewall-cmd --permanent --add-port=47723/tcp && sudo firewall-cmd --reload`.
 - NixOS's own firewall on: "The firewall on this computer may keep your other computers out.
-  To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];`.
+  To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47723 ];`.
 - Windows Defender Firewall keeping the port closed on a network profile in use, as it does where its person did not let Infinitary in when Windows asked: "The firewall on this computer may keep your other computers out.
   To let them in, run this once in PowerShell as an administrator:" over one line that adds a rule letting Infinitary's program in at the port on those profiles, first removing a rule that blocks it, or letting rules apply where the profile blocks every incoming connection.
 

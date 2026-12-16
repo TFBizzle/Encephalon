@@ -48,6 +48,7 @@ Must be done **before Encephalon first runs on a Mac that also has Infinitary**.
 | A11 | `package.json` `name` | `infinitary` → `encephalon` | Sets Electron's app name: the Safe Storage item (A5), the Windows per-user install folder `%LOCALAPPDATA%\Programs\<name>`, the updater cache `<name>-updater` and the Linux window class |
 | A12 | Secrets item names | `nativeSecrets.ts`, `linuxSecretCustody.ts` | Encephalon names for both flavors. Without this, both apps use one Secrets key, and a reset in either app tries to delete it |
 | A13 | Managed-policy names (applied with the v0.8.17 sync) | `src/core/policy/readPolicy.ts`: `POLICY_DOMAIN` `com.tfbizzle.encephalon`, `POLICY_REGISTRY_KEY` `SOFTWARE\Policies\Encephalon`, `C:\ProgramData\Encephalon`, `/Library/Application Support/Encephalon` and `/etc/encephalon` | Encephalon's, applied. Matters only where an administrator sets a policy |
+| A14 | Connection port | `src/shared/connection.ts`, `CONNECTION_PORT` (Infinitary's is 47623) | `47723`, applied. Encephalon listens for other computers there and names it in every link. On Infinitary's port the second app to start cannot listen, and a computer that dials Encephalon reaches Infinitary, which its key check refuses. 47723 is unassigned at IANA. `COPY_LINK_PORT` (47624) and `MCP_OWN_APP_PORT` (47613) stay as they are: a copy's link takes another port when its own is taken, and the sign-in return port is held only while a sign-in runs |
 
 ### B. Kun's services and accounts
 
