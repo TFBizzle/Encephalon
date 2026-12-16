@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "mac-release-stand-in-node-path",
+      "reason": "The Mac release stand-in that download tests use now starts its publisher check through the shell, so those tests pass when Node lives under a folder whose name has a space; no app behavior changes."
+    }
+  ]
+}
