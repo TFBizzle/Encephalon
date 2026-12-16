@@ -1,0 +1,22 @@
+{
+  "from": "Infinitary",
+  "to": "Encephalon",
+  "keep": [
+    "settingsIntegrationsCommandTitle"
+  ],
+  "reword": {
+    "settingsSharingUpdateCheck": {
+      "en": "Whatever Diagnostics says, the update check also marks whether Infinitary on this computer already checked today and this month, so the computers using the app can be counted. It carries no ID.",
+      "ar": "أيًّا كان إعداد التشخيص، يُسجّل التحقق من وجود تحديثات أيضًا ما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يمكن إحصاء عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.",
+      "de": "Unabhängig von Diagnose vermerkt die Suche nach Updates außerdem, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit gezählt werden kann, wie viele Computer die App nutzen. Sie enthält keine ID.",
+      "es": "Diga lo que diga Diagnósticos, la búsqueda de actualizaciones también anota si Infinitary en esta computadora ya buscó hoy y este mes, para poder contar cuántas computadoras usan la app. No lleva ningún ID.",
+      "fr": "Quel que soit le réglage de Diagnostics, la recherche de mises à jour note aussi si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, afin de pouvoir compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.",
+      "ja": "診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも記録されます。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。",
+      "ko": "진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 표시해요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.",
+      "pt-BR": "Seja qual for o Diagnóstico, a verificação de atualizações também registra se o Infinitary neste computador já verificou hoje e neste mês, para que seja possível contar quantos computadores usam o app. Ela não leva nenhum ID.",
+      "vi": "Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn ghi lại Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để có thể đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.",
+      "zh-Hans": "无论诊断是否开启，检查更新时也会记录这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。",
+      "zh-Hant": "無論診斷是否開啟，檢查更新時也會記錄這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。"
+    }
+  }
+}
