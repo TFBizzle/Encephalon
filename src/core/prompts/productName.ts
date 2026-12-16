@@ -7,4 +7,4 @@
  */
 // i18n-exempt: served to a model
 export const PRODUCT_NAMING_LINE =
-  "On screen this app is called Encephalon; the infinitary-*-axi commands, the mcp__infinitary__ tools and the .infinitary/ project folder keep their infinitary names.";
+  "On screen this app is called Encephalon; the infinitary-*-axi commands, the infinitary MCP tools and the .infinitary/ project folder keep their infinitary names.";
