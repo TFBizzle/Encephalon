@@ -62,6 +62,8 @@ Each recipe takes its channel's package names, the version's own by default, and
 Each writes `resources/update-channel.json` with its channel and version beside the app, so its update notice follows its own channel.
 Each Arch package provides `encephalon` and conflicts with the other channel's package alone.
 The Nix package's main program is `encephalon`.
+NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/jobs/jobManager.ts`) and `infinitary-load-axi run` (`resources/axi-bin/infinitary-axi` and `scripts/load-supervisor.c`) run in `/bin/bash` where there is one and otherwise in the bash on the search path, which the person's login shell gives with the system profile; with none, a command answers that bash is needed without running.
+A Claude crewmate's crew shell also looks in NixOS's system profile and on the search path, in its own order (`docs/claude-client.md`, "A crewmate's shell").
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.
 The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path.
 Never edit a rendered copy by hand.
@@ -202,6 +204,8 @@ A container stands in for a clean copy of its system.
 A clean Ubuntu image fetches from Ubuntu's main archive, which a hosted runner reaches across the internet and which can slow to a few hundred kB/s or stop answering while a mirror in the runner's own cloud serves the same packages at more than 10 MB/s.
 Each Ubuntu case downloads nearly 200 MB, so the Ubuntu containers try mirrors in order through apt's mirror list: the runner's own, which GitHub's hosted images list in `/etc/apt/apt-mirrors.txt` (Azure's on most runners, a regional EC2 mirror on some); then Azure's, so a runner whose own mirror fails with the archive, as an EC2 mirror can, still has one in another cloud; and the image's own archive last.
 HTTPS mirrors are left out, since a clean image has no certificates to check them, and apt checks every list's signature either way.
+The archive's own names also lead to several hosts that can disagree for hours after a publication, so apt may read a list from one host and get 404 for a package it names from another.
+The main archive holds x64 for every release and arm64 from Ubuntu 26.04 on, so the arm64 `ubuntu:26.04` container takes the same mirrors as x64; the arm64 `ubuntu:24.04` container fetches from Ubuntu Ports, which none of them carries, so it keeps its image's own sources.
 But apt's mirror method moves to the next mirror only when one fails, and a mirror can keep answering at a hundred kB/s, as a runner's own EC2 mirror did for two hours.
 So every download in a case goes through `scripts/apt-next-mirror.sh`, which ends apt when a minute brings less than 1 MiB a second, drops the mirror in use and runs apt again from the next; it never drops the last mirror.
 Each install first downloads with `--download-only` through it, then installs with nothing left to download, so unpacking is never read as a slow mirror.

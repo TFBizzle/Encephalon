@@ -1,6 +1,6 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { ENCEPHALON_WORDS, encephalonWords } from "../scripts/encephalon-words";
 import {
@@ -8,6 +8,7 @@ import {
   compileCatalogs,
   PHONE_INFO_PLIST,
   readCatalogs,
+  translationFile,
 } from "../scripts/generate-messages";
 import {
   KOREAN_AFTER_CONSONANT,
@@ -33,8 +34,8 @@ function functionsOf(output: string): Map<string, string> {
   const cut = output.split(/^export function /m).slice(1);
   return new Map(cut.map((text) => [text.slice(0, text.indexOf("(")), text]));
 }
-const plainFunctions = functionsOf(plain.output);
-const namedFunctions = functionsOf(named.output);
+const plainFunctions = functionsOf(plain.inline);
+const namedFunctions = functionsOf(named.inline);
 
 const links = (text: string) =>
   text.match(/https?:\/\/[^\s`"'<>)]+|\.infinitary\/[^\s`"'<>)]*/g) ?? [];
@@ -80,6 +81,7 @@ describe("the product name rule on the compiled messages", () => {
       "ja",
       "ko",
       "pt-BR",
+      "ru",
       "vi",
       "zh-Hans",
       "zh-Hant",
@@ -87,7 +89,7 @@ describe("the product name rule on the compiled messages", () => {
   });
 
   it("changes every message's whole word Infinitary, and nothing else, but for the messages it keeps or rewords", () => {
-    expect(plain.output).not.toContain("Encephalon");
+    expect(plain.inline).not.toContain("Encephalon");
     const changed: string[] = [];
     for (const [id, before] of plainFunctions) {
       const after = namedFunctions.get(id) ?? "";
@@ -106,15 +108,15 @@ describe("the product name rule on the compiled messages", () => {
 
   it("keeps lowercase infinitary, as a command or an account, exactly where it was", () => {
     const lowercase = (text: string) => text.match(/infinitary/g)?.length ?? 0;
-    expect(lowercase(plain.output)).toBeGreaterThan(20);
-    expect(lowercase(named.output)).toBe(lowercase(plain.output));
+    expect(lowercase(plain.inline)).toBeGreaterThan(20);
+    expect(lowercase(named.inline)).toBe(lowercase(plain.inline));
   });
 
   it("changes no link, no .infinitary folder and no message's own name", () => {
-    expect(links(named.output)).toEqual(links(plain.output));
-    expect(links(plain.output).length).toBeGreaterThan(50);
+    expect(links(named.inline)).toEqual(links(plain.inline));
+    expect(links(plain.inline).length).toBeGreaterThan(50);
     expect([...namedFunctions.keys()]).toEqual([...plainFunctions.keys()]);
-    expect(named.output).toContain("refuseInfinitaryCouldNotConfirmHowThisCopy");
+    expect(named.inline).toContain("refuseInfinitaryCouldNotConfirmHowThisCopy");
   });
 
   it("keeps the Infinitary command's title, which names the command the system reads, in every language", () => {
@@ -123,11 +125,11 @@ describe("the product name rule on the compiled messages", () => {
     );
     expect(
       namedFunctions.get("settingsIntegrationsCommandTitle")?.match(/Infinitary/g)?.length,
-    ).toBe(12);
+    ).toBe(13);
   });
 
   it("puts the particle after the name that Encephalon's ending takes in Korean", () => {
-    const attached = new RegExp(`Infinitary[${KOREAN_PARTICLES}]`, "g");
+    const attached = new RegExp(`Infinitary(?:[${KOREAN_PARTICLES}]|예요)`, "g");
     const ordinary = (functions: Map<string, string>) =>
       [...functions]
         .filter(([id]) => !rewordedIds.includes(id) && !rule.keep.includes(id))
@@ -135,10 +137,12 @@ describe("the product name rule on the compiled messages", () => {
         .join("\n");
     const attachedCount = ordinary(plainFunctions).match(attached)?.length;
     expect(attachedCount).toBeGreaterThan(200);
-    expect(ordinary(namedFunctions)).not.toMatch(new RegExp(`Encephalon[${KOREAN_PARTICLES}]`));
-    expect(ordinary(namedFunctions).match(/Encephalon(이|을|은|으로|과|이라)/g)?.length).toBe(
-      attachedCount,
+    expect(ordinary(namedFunctions)).not.toMatch(
+      new RegExp(`Encephalon(?:[${KOREAN_PARTICLES}]|예요)`),
     );
+    expect(
+      ordinary(namedFunctions).match(/Encephalon(이에요|이라|이|을|은|으로|과)/g)?.length,
+    ).toBe(attachedCount);
     // Typed from the catalog's Korean "Infinitary가 …" and "Infinitary를 …" lines.
     expect(plainFunctions.get("accountsAntigravityNotGemini")).toContain("Infinitary는");
     expect(namedFunctions.get("accountsAntigravityNotGemini")).toContain("Encephalon은");
@@ -165,8 +169,8 @@ describe("the product name rule on the compiled messages", () => {
   });
 
   it("words the update check as true while the release feed receives nothing, in every language (D4)", () => {
-    expect(plain.output).toContain("Infinitary Labs");
-    expect(named.output).not.toContain("Labs");
+    expect(plain.inline).toContain("Infinitary Labs");
+    expect(named.inline).not.toContain("Labs");
     const update = namedFunctions.get("settingsSharingUpdateCheck") ?? "";
     for (const tag of Object.keys(sources)) {
       const words = rule.reword.settingsSharingUpdateCheck?.words[tag] ?? "";
@@ -237,6 +241,12 @@ describe("the product name rule on the compiled messages", () => {
     expect(served(root, {}, id)).toBeUndefined();
     const renamedModule = served(root, { [ENCEPHALON_WORDS]: "1" }, id);
     expect(renamedModule).toBe(named.output);
+    // A language's own module loads on its own once a process speaks that language (docs/i18n.md, "The catalog").
+    const german = resolve(root, dirname(COMPILED_PATH), translationFile("de"));
+    expect(served(root, {}, german)).toBeUndefined();
+    expect(named.translations.de).toContain("Encephalon");
+    expect(plain.translations.de).not.toContain("Encephalon");
+    expect(served(root, { [ENCEPHALON_WORDS]: "1" }, german)).toBe(named.translations.de);
     const bare = tempFolder();
     expect(served(bare, { [ENCEPHALON_WORDS]: "1" }, id)).toBeUndefined();
   });
