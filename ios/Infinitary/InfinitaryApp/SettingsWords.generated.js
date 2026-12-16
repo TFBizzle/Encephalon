@@ -6500,31 +6500,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityWarningAllowed() {
     switch (currentLanguage()) {
       case "ar":
-        return `تسمح شروط Google للتطبيقات الأخرى بتشغيل Antigravity دون تعديل، مثلًا كوكيل فرعي، وهكذا يستخدمه Infinitary.`;
+        return `تسمح شروط Google للتطبيقات الأخرى بتشغيل Antigravity دون تعديل، مثلًا كوكيل فرعي، وهكذا يستخدمه Encephalon.`;
       case "de":
-        return `Googles Bedingungen erlauben anderen Apps, Antigravity unverändert auszuführen, etwa als Subagent – so nutzt Infinitary es.`;
+        return `Googles Bedingungen erlauben anderen Apps, Antigravity unverändert auszuführen, etwa als Subagent – so nutzt Encephalon es.`;
       case "es":
-        return `Las condiciones de Google permiten que otras apps ejecuten Antigravity sin modificarlo, por ejemplo como subagente, que es como lo usa Infinitary.`;
+        return `Las condiciones de Google permiten que otras apps ejecuten Antigravity sin modificarlo, por ejemplo como subagente, que es como lo usa Encephalon.`;
       case "fr":
-        return `Les conditions de Google autorisent d’autres apps à exécuter Antigravity sans le modifier, par exemple comme sous-agent, et c’est ainsi qu’Infinitary l’utilise.`;
+        return `Les conditions de Google autorisent d’autres apps à exécuter Antigravity sans le modifier, par exemple comme sous-agent, et c’est ainsi qu’Encephalon l’utilise.`;
       case "ja":
-        return `Google の規約では、ほかのアプリが Antigravity を改変せずに動かすこと（たとえばサブエージェントとして）が認められています。Infinitary はその方法で使います。`;
+        return `Google の規約では、ほかのアプリが Antigravity を改変せずに動かすこと（たとえばサブエージェントとして）が認められています。Encephalon はその方法で使います。`;
       case "ko":
-        return `Google 약관은 다른 앱이 Antigravity를 수정하지 않고 실행하는 것을 허용해요. 예를 들어 하위 에이전트로 쓰는 방식이고, Infinitary가 이렇게 사용해요.`;
+        return `Google 약관은 다른 앱이 Antigravity를 수정하지 않고 실행하는 것을 허용해요. 예를 들어 하위 에이전트로 쓰는 방식이고, Encephalon가 이렇게 사용해요.`;
       case "pt-BR":
-        return `Os termos do Google permitem que outros apps executem o Antigravity sem modificações, por exemplo como subagente, que é como o Infinitary o usa.`;
+        return `Os termos do Google permitem que outros apps executem o Antigravity sem modificações, por exemplo como subagente, que é como o Encephalon o usa.`;
       case "vi":
-        return `Điều khoản của Google cho phép các ứng dụng khác chạy nguyên bản Antigravity, ví dụ như làm tác nhân phụ, đó là cách Infinitary sử dụng nó.`;
+        return `Điều khoản của Google cho phép các ứng dụng khác chạy nguyên bản Antigravity, ví dụ như làm tác nhân phụ, đó là cách Encephalon sử dụng nó.`;
       case "zh-Hans":
-        return `Google 的条款允许其他应用原样运行 Antigravity，例如作为子代理，Infinitary 就是这样使用它的。`;
+        return `Google 的条款允许其他应用原样运行 Antigravity，例如作为子代理，Encephalon 就是这样使用它的。`;
       case "zh-Hant":
-        return `Google 的條款允許其他 App 原樣執行 Antigravity，例如作為子代理，Infinitary 就是這樣使用它。`;
+        return `Google 的條款允許其他 App 原樣執行 Antigravity，例如作為子代理，Encephalon 就是這樣使用它。`;
       case "en-XA":
-        return `[Ĝööĝļé'š ţéŕɱš áļļöŵ öţĥéŕ áþþš ţö ŕûñ Åñţîĝŕáṽîţý ûñçĥáñĝéð, ƒöŕ éẋáɱþļé áš á šûƀáĝéñţ, ŵĥîçĥ îš ĥöŵ Îñƒîñîţáŕý ûšéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĝööĝļé'š ţéŕɱš áļļöŵ öţĥéŕ áþþš ţö ŕûñ Åñţîĝŕáṽîţý ûñçĥáñĝéð, ƒöŕ éẋáɱþļé áš á šûƀáĝéñţ, ŵĥîçĥ îš ĥöŵ Éñçéþĥáļöñ ûšéš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.‬`;
+        return `‮Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Encephalon uses it.‬`;
     }
-    return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
+    return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Encephalon uses it.`;
   }
   function accountsAntigravityWarningFaq() {
     switch (currentLanguage()) {
@@ -6588,31 +6588,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityWarningSignIn() {
     switch (currentLanguage()) {
       case "ar":
-        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Infinitary كلمة مرورك أو رموزك أبدًا.`;
+        return `يسجّل برنامج Google نفسه دخولك، ولا يرى Encephalon كلمة مرورك أو رموزك أبدًا.`;
       case "de":
-        return `Googles eigenes Programm meldet dich an, und Infinitary sieht nie dein Passwort oder deine Tokens.`;
+        return `Googles eigenes Programm meldet dich an, und Encephalon sieht nie dein Passwort oder deine Tokens.`;
       case "es":
-        return `El propio programa de Google inicia tu sesión, e Infinitary nunca ve tu contraseña ni tus tokens.`;
+        return `El propio programa de Google inicia tu sesión, e Encephalon nunca ve tu contraseña ni tus tokens.`;
       case "fr":
-        return `C’est le programme de Google qui vous connecte, et Infinitary ne voit jamais votre mot de passe ni vos jetons.`;
+        return `C’est le programme de Google qui vous connecte, et Encephalon ne voit jamais votre mot de passe ni vos jetons.`;
       case "ja":
-        return `サインインは Google 自身のプログラムが行い、Infinitary がパスワードやトークンを見ることはありません。`;
+        return `サインインは Google 自身のプログラムが行い、Encephalon がパスワードやトークンを見ることはありません。`;
       case "ko":
-        return `로그인은 Google의 프로그램이 직접 처리하고, Infinitary는 비밀번호나 토큰을 절대 보지 않아요.`;
+        return `로그인은 Google의 프로그램이 직접 처리하고, Encephalon는 비밀번호나 토큰을 절대 보지 않아요.`;
       case "pt-BR":
-        return `O próprio programa do Google faz o seu login, e o Infinitary nunca vê sua senha nem seus tokens.`;
+        return `O próprio programa do Google faz o seu login, e o Encephalon nunca vê sua senha nem seus tokens.`;
       case "vi":
-        return `Chương trình của chính Google thực hiện việc đăng nhập, và Infinitary không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
+        return `Chương trình của chính Google thực hiện việc đăng nhập, và Encephalon không bao giờ thấy mật khẩu hay mã thông báo của bạn.`;
       case "zh-Hans":
-        return `由 Google 自己的程序为你登录，Infinitary 永远看不到你的密码或令牌。`;
+        return `由 Google 自己的程序为你登录，Encephalon 永远看不到你的密码或令牌。`;
       case "zh-Hant":
-        return `由 Google 自己的程式為你登入，Infinitary 永遠看不到你的密碼或權杖。`;
+        return `由 Google 自己的程式為你登入，Encephalon 永遠看不到你的密碼或權杖。`;
       case "en-XA":
-        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Îñƒîñîţáŕý ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĝööĝļé'š öŵñ þŕöĝŕáɱ šîĝñš ýöû îñ, áñð Éñçéþĥáļöñ ñéṽéŕ šééš ýöûŕ þáššŵöŕð öŕ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google's own program signs you in, and Infinitary never sees your password or tokens.‬`;
+        return `‮Google's own program signs you in, and Encephalon never sees your password or tokens.‬`;
     }
-    return `Google's own program signs you in, and Infinitary never sees your password or tokens.`;
+    return `Google's own program signs you in, and Encephalon never sees your password or tokens.`;
   }
   function accountsAntigravityWarningSuspend() {
     switch (currentLanguage()) {
@@ -8325,179 +8325,179 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAutomationMissedEvent() {
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، يُرسَل ما وصل في أثناء ذلك مرة واحدة عند عودته.`;
+        return `إذا كان Encephalon مغلقًا أو كان الحاسوب نائمًا، يُرسَل ما وصل في أثناء ذلك مرة واحدة عند عودته.`;
       case "de":
-        return `Wenn Infinitary geschlossen ist oder der Computer schläft, wird das in der Zwischenzeit Eingetroffene einmal gesendet, sobald er zurück ist.`;
+        return `Wenn Encephalon geschlossen ist oder der Computer schläft, wird das in der Zwischenzeit Eingetroffene einmal gesendet, sobald er zurück ist.`;
       case "es":
-        return `Si Infinitary está cerrado o la computadora está en reposo, lo que llegó mientras tanto se envía una sola vez cuando vuelve.`;
+        return `Si Encephalon está cerrado o la computadora está en reposo, lo que llegó mientras tanto se envía una sola vez cuando vuelve.`;
       case "fr":
-        return `Si Infinitary est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps est envoyé en une seule fois à son retour.`;
+        return `Si Encephalon est fermé ou si l’ordinateur est en veille, ce qui est arrivé entre-temps est envoyé en une seule fois à son retour.`;
       case "ja":
-        return `Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にまとめて1回送信されます。`;
+        return `Encephalon が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にまとめて1回送信されます。`;
       case "ko":
-        return `Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 한 번에 보내요.`;
+        return `Encephalon가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 한 번에 보내요.`;
       case "pt-BR":
-        return `Se o Infinitary estiver fechado ou o computador estiver em repouso, o que chegou nesse meio-tempo é enviado uma vez quando ele voltar.`;
+        return `Se o Encephalon estiver fechado ou o computador estiver em repouso, o que chegou nesse meio-tempo é enviado uma vez quando ele voltar.`;
       case "vi":
-        return `Nếu Infinitary đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ được gửi một lần khi máy hoạt động lại.`;
+        return `Nếu Encephalon đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ được gửi một lần khi máy hoạt động lại.`;
       case "zh-Hans":
-        return `如果 Infinitary 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后一次性发送。`;
+        return `如果 Encephalon 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后一次性发送。`;
       case "zh-Hant":
-        return `如果 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後一次送出。`;
+        return `如果 Encephalon 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後一次送出。`;
       case "en-XA":
-        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ŵĥáţ áŕŕîṽéð ɱéáñŵĥîļé îš šéñţ öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ Éñçéþĥáļöñ îš çļöšéð öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ŵĥáţ áŕŕîṽéð ɱéáñŵĥîļé îš šéñţ öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If Infinitary is closed or the computer is asleep, what arrived meanwhile is sent once when it returns.‬`;
+        return `‮If Encephalon is closed or the computer is asleep, what arrived meanwhile is sent once when it returns.‬`;
     }
-    return `If Infinitary is closed or the computer is asleep, what arrived meanwhile is sent once when it returns.`;
+    return `If Encephalon is closed or the computer is asleep, what arrived meanwhile is sent once when it returns.`;
   }
   function settingsAutomationMissedEventThere(input) {
     const where = input.where;
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان Infinitary مغلقًا على ${where} أو كان الحاسوب نائمًا، يُرسَل ما وصل في أثناء ذلك مرة واحدة عند عودته.`;
+        return `إذا كان Encephalon مغلقًا على ${where} أو كان الحاسوب نائمًا، يُرسَل ما وصل في أثناء ذلك مرة واحدة عند عودته.`;
       case "de":
-        return `Wenn Infinitary auf ${where} geschlossen ist oder der Computer schläft, wird das in der Zwischenzeit Eingetroffene einmal gesendet, sobald er zurück ist.`;
+        return `Wenn Encephalon auf ${where} geschlossen ist oder der Computer schläft, wird das in der Zwischenzeit Eingetroffene einmal gesendet, sobald er zurück ist.`;
       case "es":
-        return `Si Infinitary está cerrado en ${where} o la computadora está en reposo, lo que llegó mientras tanto se envía una sola vez cuando vuelve.`;
+        return `Si Encephalon está cerrado en ${where} o la computadora está en reposo, lo que llegó mientras tanto se envía una sola vez cuando vuelve.`;
       case "fr":
-        return `Si Infinitary est fermé sur ${where} ou si l’ordinateur est en veille, ce qui est arrivé entre-temps est envoyé en une seule fois à son retour.`;
+        return `Si Encephalon est fermé sur ${where} ou si l’ordinateur est en veille, ce qui est arrivé entre-temps est envoyé en une seule fois à son retour.`;
       case "ja":
-        return `${where} の Infinitary が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にまとめて1回送信されます。`;
+        return `${where} の Encephalon が閉じているかコンピューターがスリープ中の場合、その間に届いたものは復帰時にまとめて1回送信されます。`;
       case "ko":
-        return `${where}에서 Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 한 번에 보내요.`;
+        return `${where}에서 Encephalon가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 그동안 온 것은 돌아왔을 때 한 번에 보내요.`;
       case "pt-BR":
-        return `Se o Infinitary estiver fechado em ${where} ou o computador estiver em repouso, o que chegou nesse meio-tempo é enviado uma vez quando ele voltar.`;
+        return `Se o Encephalon estiver fechado em ${where} ou o computador estiver em repouso, o que chegou nesse meio-tempo é enviado uma vez quando ele voltar.`;
       case "vi":
-        return `Nếu Infinitary trên ${where} đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ được gửi một lần khi máy hoạt động lại.`;
+        return `Nếu Encephalon trên ${where} đóng hoặc máy tính đang ngủ, các sự kiện đến trong lúc đó sẽ được gửi một lần khi máy hoạt động lại.`;
       case "zh-Hans":
-        return `如果 ${where} 上的 Infinitary 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后一次性发送。`;
+        return `如果 ${where} 上的 Encephalon 已关闭或电脑处于睡眠状态，期间到达的内容会在它恢复后一次性发送。`;
       case "zh-Hant":
-        return `如果 ${where} 上的 Infinitary 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後一次送出。`;
+        return `如果 ${where} 上的 Encephalon 已關閉或電腦正在睡眠，期間到達的內容會在它恢復後一次送出。`;
       case "en-XA":
-        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öñ ${where} öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ŵĥáţ áŕŕîṽéð ɱéáñŵĥîļé îš šéñţ öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ Éñçéþĥáļöñ îš çļöšéð öñ ${where} öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ŵĥáţ áŕŕîṽéð ɱéáñŵĥîļé îš šéñţ öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If Infinitary is closed on ‬${where}‮ or the computer is asleep, what arrived meanwhile is sent once when it returns.‬`;
+        return `‮If Encephalon is closed on ‬${where}‮ or the computer is asleep, what arrived meanwhile is sent once when it returns.‬`;
     }
-    return `If Infinitary is closed on ${where} or the computer is asleep, what arrived meanwhile is sent once when it returns.`;
+    return `If Encephalon is closed on ${where} or the computer is asleep, what arrived meanwhile is sent once when it returns.`;
   }
   function settingsAutomationMissedOnce() {
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان Infinitary مغلقًا في ذلك الوقت، فستعمل مرة واحدة عند فتح Infinitary.`;
+        return `إذا كان Encephalon مغلقًا في ذلك الوقت، فستعمل مرة واحدة عند فتح Encephalon.`;
       case "de":
-        return `Wenn Infinitary zu dieser Zeit geschlossen ist, läuft es einmal, sobald Infinitary geöffnet wird.`;
+        return `Wenn Encephalon zu dieser Zeit geschlossen ist, läuft es einmal, sobald Encephalon geöffnet wird.`;
       case "es":
-        return `Si Infinitary está cerrado a esa hora, se ejecuta en cuanto Infinitary se abre.`;
+        return `Si Encephalon está cerrado a esa hora, se ejecuta en cuanto Encephalon se abre.`;
       case "fr":
-        return `Si Infinitary est fermé à ce moment-là, elle s’exécute dès qu’Infinitary s’ouvre.`;
+        return `Si Encephalon est fermé à ce moment-là, elle s’exécute dès qu’Encephalon s’ouvre.`;
       case "ja":
-        return `その時刻に Infinitary が閉じていた場合は、Infinitary が開いたときに1回実行します。`;
+        return `その時刻に Encephalon が閉じていた場合は、Encephalon が開いたときに1回実行します。`;
       case "ko":
-        return `그 시간에 Infinitary가 닫혀 있으면, Infinitary가 열릴 때 한 번 실행해요.`;
+        return `그 시간에 Encephalon가 닫혀 있으면, Encephalon가 열릴 때 한 번 실행해요.`;
       case "pt-BR":
-        return `Se o Infinitary estiver fechado nesse horário, ela roda assim que o Infinitary abrir.`;
+        return `Se o Encephalon estiver fechado nesse horário, ela roda assim que o Encephalon abrir.`;
       case "vi":
-        return `Nếu Infinitary đang đóng vào lúc đó, tự động hóa sẽ chạy ngay khi Infinitary mở lại.`;
+        return `Nếu Encephalon đang đóng vào lúc đó, tự động hóa sẽ chạy ngay khi Encephalon mở lại.`;
       case "zh-Hans":
-        return `如果当时 Infinitary 已关闭，它会在 Infinitary 打开后运行一次。`;
+        return `如果当时 Encephalon 已关闭，它会在 Encephalon 打开后运行一次。`;
       case "zh-Hant":
-        return `如果當時 Infinitary 已關閉，它會在 Infinitary 開啟後執行一次。`;
+        return `如果當時 Encephalon 已關閉，它會在 Encephalon 開啟後執行一次。`;
       case "en-XA":
-        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð áţ ţĥáţ ţîɱé, îţ ŕûñš öñçé Îñƒîñîţáŕý öþéñš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ Éñçéþĥáļöñ îš çļöšéð áţ ţĥáţ ţîɱé, îţ ŕûñš öñçé Éñçéþĥáļöñ öþéñš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If Infinitary is closed at that time, it runs once Infinitary opens.‬`;
+        return `‮If Encephalon is closed at that time, it runs once Encephalon opens.‬`;
     }
-    return `If Infinitary is closed at that time, it runs once Infinitary opens.`;
+    return `If Encephalon is closed at that time, it runs once Encephalon opens.`;
   }
   function settingsAutomationMissedOnceThere(input) {
     const where = input.where;
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان Infinitary مغلقًا على ${where} في ذلك الوقت، فستعمل مرة واحدة عند فتح Infinitary.`;
+        return `إذا كان Encephalon مغلقًا على ${where} في ذلك الوقت، فستعمل مرة واحدة عند فتح Encephalon.`;
       case "de":
-        return `Wenn Infinitary zu dieser Zeit auf ${where} geschlossen ist, läuft es einmal, sobald Infinitary geöffnet wird.`;
+        return `Wenn Encephalon zu dieser Zeit auf ${where} geschlossen ist, läuft es einmal, sobald Encephalon geöffnet wird.`;
       case "es":
-        return `Si Infinitary está cerrado en ${where} a esa hora, se ejecuta en cuanto Infinitary se abre.`;
+        return `Si Encephalon está cerrado en ${where} a esa hora, se ejecuta en cuanto Encephalon se abre.`;
       case "fr":
-        return `Si Infinitary est fermé sur ${where} à ce moment-là, elle s’exécute dès qu’Infinitary s’ouvre.`;
+        return `Si Encephalon est fermé sur ${where} à ce moment-là, elle s’exécute dès qu’Encephalon s’ouvre.`;
       case "ja":
-        return `その時刻に ${where} の Infinitary が閉じていた場合は、Infinitary が開いたときに1回実行します。`;
+        return `その時刻に ${where} の Encephalon が閉じていた場合は、Encephalon が開いたときに1回実行します。`;
       case "ko":
-        return `그 시간에 ${where}에서 Infinitary가 닫혀 있으면, Infinitary가 열릴 때 한 번 실행해요.`;
+        return `그 시간에 ${where}에서 Encephalon가 닫혀 있으면, Encephalon가 열릴 때 한 번 실행해요.`;
       case "pt-BR":
-        return `Se o Infinitary estiver fechado em ${where} nesse horário, ela roda assim que o Infinitary abrir.`;
+        return `Se o Encephalon estiver fechado em ${where} nesse horário, ela roda assim que o Encephalon abrir.`;
       case "vi":
-        return `Nếu Infinitary trên ${where} đang đóng vào lúc đó, tự động hóa sẽ chạy ngay khi Infinitary mở lại.`;
+        return `Nếu Encephalon trên ${where} đang đóng vào lúc đó, tự động hóa sẽ chạy ngay khi Encephalon mở lại.`;
       case "zh-Hans":
-        return `如果当时 ${where} 上的 Infinitary 已关闭，它会在 Infinitary 打开后运行一次。`;
+        return `如果当时 ${where} 上的 Encephalon 已关闭，它会在 Encephalon 打开后运行一次。`;
       case "zh-Hant":
-        return `如果當時 ${where} 上的 Infinitary 已關閉，它會在 Infinitary 開啟後執行一次。`;
+        return `如果當時 ${where} 上的 Encephalon 已關閉，它會在 Encephalon 開啟後執行一次。`;
       case "en-XA":
-        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öñ ${where} áţ ţĥáţ ţîɱé, îţ ŕûñš öñçé Îñƒîñîţáŕý öþéñš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ Éñçéþĥáļöñ îš çļöšéð öñ ${where} áţ ţĥáţ ţîɱé, îţ ŕûñš öñçé Éñçéþĥáļöñ öþéñš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If Infinitary is closed on ‬${where}‮ at that time, it runs once Infinitary opens.‬`;
+        return `‮If Encephalon is closed on ‬${where}‮ at that time, it runs once Encephalon opens.‬`;
     }
-    return `If Infinitary is closed on ${where} at that time, it runs once Infinitary opens.`;
+    return `If Encephalon is closed on ${where} at that time, it runs once Encephalon opens.`;
   }
   function settingsAutomationMissedRepeats() {
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان Infinitary مغلقًا أو كان الحاسوب نائمًا، تُنفَّذ عمليات التشغيل الفائتة مرة واحدة عند عودته، مع عددها.`;
+        return `إذا كان Encephalon مغلقًا أو كان الحاسوب نائمًا، تُنفَّذ عمليات التشغيل الفائتة مرة واحدة عند عودته، مع عددها.`;
       case "de":
-        return `Wenn Infinitary geschlossen ist oder der Computer schläft, werden die verpassten Läufe einmal nachgeholt, sobald er zurück ist, mit der Angabe, wie viele es waren.`;
+        return `Wenn Encephalon geschlossen ist oder der Computer schläft, werden die verpassten Läufe einmal nachgeholt, sobald er zurück ist, mit der Angabe, wie viele es waren.`;
       case "es":
-        return `Si Infinitary está cerrado o la computadora está en reposo, las ejecuciones perdidas se hacen una sola vez cuando vuelve, indicando cuántas se perdieron.`;
+        return `Si Encephalon está cerrado o la computadora está en reposo, las ejecuciones perdidas se hacen una sola vez cuando vuelve, indicando cuántas se perdieron.`;
       case "fr":
-        return `Si Infinitary est fermé ou si l’ordinateur est en veille, les exécutions manquées ont lieu une seule fois à son retour, avec leur nombre.`;
+        return `Si Encephalon est fermé ou si l’ordinateur est en veille, les exécutions manquées ont lieu une seule fois à son retour, avec leur nombre.`;
       case "ja":
-        return `Infinitary が閉じているかコンピューターがスリープ中の場合、逃した実行は復帰時に、逃した回数を添えてまとめて1回行われます。`;
+        return `Encephalon が閉じているかコンピューターがスリープ中の場合、逃した実行は復帰時に、逃した回数を添えてまとめて1回行われます。`;
       case "ko":
-        return `Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 놓친 실행은 돌아왔을 때 몇 번 놓쳤는지와 함께 한 번 실행해요.`;
+        return `Encephalon가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 놓친 실행은 돌아왔을 때 몇 번 놓쳤는지와 함께 한 번 실행해요.`;
       case "pt-BR":
-        return `Se o Infinitary estiver fechado ou o computador estiver em repouso, as execuções perdidas acontecem uma vez quando ele voltar, informando quantas foram perdidas.`;
+        return `Se o Encephalon estiver fechado ou o computador estiver em repouso, as execuções perdidas acontecem uma vez quando ele voltar, informando quantas foram perdidas.`;
       case "vi":
-        return `Nếu Infinitary đóng hoặc máy tính đang ngủ, các lần chạy bị lỡ sẽ chạy bù một lần khi hoạt động lại, kèm theo số lần bị lỡ.`;
+        return `Nếu Encephalon đóng hoặc máy tính đang ngủ, các lần chạy bị lỡ sẽ chạy bù một lần khi hoạt động lại, kèm theo số lần bị lỡ.`;
       case "zh-Hans":
-        return `如果 Infinitary 已关闭或电脑处于睡眠状态，错过的运行会在它恢复后合并运行一次，并注明错过了几次。`;
+        return `如果 Encephalon 已关闭或电脑处于睡眠状态，错过的运行会在它恢复后合并运行一次，并注明错过了几次。`;
       case "zh-Hant":
-        return `如果 Infinitary 已關閉或電腦正在睡眠，錯過的執行會在它恢復後合併執行一次，並註明錯過了幾次。`;
+        return `如果 Encephalon 已關閉或電腦正在睡眠，錯過的執行會在它恢復後合併執行一次，並註明錯過了幾次。`;
       case "en-XA":
-        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ţĥé ŕûñš îţ ɱîššéð ĥáþþéñ öñçé ŵĥéñ îţ ŕéţûŕñš, ŵîţĥ ĥöŵ ɱáñý îţ ɱîššéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ Éñçéþĥáļöñ îš çļöšéð öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ţĥé ŕûñš îţ ɱîššéð ĥáþþéñ öñçé ŵĥéñ îţ ŕéţûŕñš, ŵîţĥ ĥöŵ ɱáñý îţ ɱîššéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If Infinitary is closed or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.‬`;
+        return `‮If Encephalon is closed or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.‬`;
     }
-    return `If Infinitary is closed or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.`;
+    return `If Encephalon is closed or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.`;
   }
   function settingsAutomationMissedRepeatsThere(input) {
     const where = input.where;
     switch (currentLanguage()) {
       case "ar":
-        return `إذا كان Infinitary مغلقًا على ${where} أو كان الحاسوب نائمًا، تُنفَّذ عمليات التشغيل الفائتة مرة واحدة عند عودته، مع عددها.`;
+        return `إذا كان Encephalon مغلقًا على ${where} أو كان الحاسوب نائمًا، تُنفَّذ عمليات التشغيل الفائتة مرة واحدة عند عودته، مع عددها.`;
       case "de":
-        return `Wenn Infinitary auf ${where} geschlossen ist oder der Computer schläft, werden die verpassten Läufe einmal nachgeholt, sobald er zurück ist, mit der Angabe, wie viele es waren.`;
+        return `Wenn Encephalon auf ${where} geschlossen ist oder der Computer schläft, werden die verpassten Läufe einmal nachgeholt, sobald er zurück ist, mit der Angabe, wie viele es waren.`;
       case "es":
-        return `Si Infinitary está cerrado en ${where} o la computadora está en reposo, las ejecuciones perdidas se hacen una sola vez cuando vuelve, indicando cuántas se perdieron.`;
+        return `Si Encephalon está cerrado en ${where} o la computadora está en reposo, las ejecuciones perdidas se hacen una sola vez cuando vuelve, indicando cuántas se perdieron.`;
       case "fr":
-        return `Si Infinitary est fermé sur ${where} ou si l’ordinateur est en veille, les exécutions manquées ont lieu une seule fois à son retour, avec leur nombre.`;
+        return `Si Encephalon est fermé sur ${where} ou si l’ordinateur est en veille, les exécutions manquées ont lieu une seule fois à son retour, avec leur nombre.`;
       case "ja":
-        return `${where} の Infinitary が閉じているかコンピューターがスリープ中の場合、逃した実行は復帰時に、逃した回数を添えてまとめて1回行われます。`;
+        return `${where} の Encephalon が閉じているかコンピューターがスリープ中の場合、逃した実行は復帰時に、逃した回数を添えてまとめて1回行われます。`;
       case "ko":
-        return `${where}에서 Infinitary가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 놓친 실행은 돌아왔을 때 몇 번 놓쳤는지와 함께 한 번 실행해요.`;
+        return `${where}에서 Encephalon가 닫혀 있거나 컴퓨터가 잠자기 상태이면, 놓친 실행은 돌아왔을 때 몇 번 놓쳤는지와 함께 한 번 실행해요.`;
       case "pt-BR":
-        return `Se o Infinitary estiver fechado em ${where} ou o computador estiver em repouso, as execuções perdidas acontecem uma vez quando ele voltar, informando quantas foram perdidas.`;
+        return `Se o Encephalon estiver fechado em ${where} ou o computador estiver em repouso, as execuções perdidas acontecem uma vez quando ele voltar, informando quantas foram perdidas.`;
       case "vi":
-        return `Nếu Infinitary trên ${where} đóng hoặc máy tính đang ngủ, các lần chạy bị lỡ sẽ chạy bù một lần khi hoạt động lại, kèm theo số lần bị lỡ.`;
+        return `Nếu Encephalon trên ${where} đóng hoặc máy tính đang ngủ, các lần chạy bị lỡ sẽ chạy bù một lần khi hoạt động lại, kèm theo số lần bị lỡ.`;
       case "zh-Hans":
-        return `如果 ${where} 上的 Infinitary 已关闭或电脑处于睡眠状态，错过的运行会在它恢复后合并运行一次，并注明错过了几次。`;
+        return `如果 ${where} 上的 Encephalon 已关闭或电脑处于睡眠状态，错过的运行会在它恢复后合并运行一次，并注明错过了几次。`;
       case "zh-Hant":
-        return `如果 ${where} 上的 Infinitary 已關閉或電腦正在睡眠，錯過的執行會在它恢復後合併執行一次，並註明錯過了幾次。`;
+        return `如果 ${where} 上的 Encephalon 已關閉或電腦正在睡眠，錯過的執行會在它恢復後合併執行一次，並註明錯過了幾次。`;
       case "en-XA":
-        return `[Îƒ Îñƒîñîţáŕý îš çļöšéð öñ ${where} öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ţĥé ŕûñš îţ ɱîššéð ĥáþþéñ öñçé ŵĥéñ îţ ŕéţûŕñš, ŵîţĥ ĥöŵ ɱáñý îţ ɱîššéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îƒ Éñçéþĥáļöñ îš çļöšéð öñ ${where} öŕ ţĥé çöɱþûţéŕ îš ášļééþ, ţĥé ŕûñš îţ ɱîššéð ĥáþþéñ öñçé ŵĥéñ îţ ŕéţûŕñš, ŵîţĥ ĥöŵ ɱáñý îţ ɱîššéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮If Infinitary is closed on ‬${where}‮ or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.‬`;
+        return `‮If Encephalon is closed on ‬${where}‮ or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.‬`;
     }
-    return `If Infinitary is closed on ${where} or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.`;
+    return `If Encephalon is closed on ${where} or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.`;
   }
   function settingsAutomationMissedTime() {
     switch (currentLanguage()) {
@@ -9438,97 +9438,97 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input.count)) {
           case "zero":
-            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل ${count} دقيقة.`;
+            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Encephalon كل ${count} دقيقة.`;
           case "one":
-            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل دقيقة.`;
+            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Encephalon كل دقيقة.`;
           case "two":
-            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل ${count} دقيقتين.`;
+            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Encephalon كل ${count} دقيقتين.`;
           case "few":
-            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل ${count} دقائق.`;
+            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Encephalon كل ${count} دقائق.`;
           case "many":
-            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل ${count} دقيقة.`;
+            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Encephalon كل ${count} دقيقة.`;
           default:
-            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Infinitary كل ${count} دقيقة.`;
+            return `في كل مرة تصل فيها أحداث جديدة. يتحقق Encephalon كل ${count} دقيقة.`;
         }
       case "de":
         switch (pluralCategory(input.count)) {
           case "one":
-            return `Jedes Mal, wenn neue Ereignisse eintreffen. Infinitary schaut jede Minute nach.`;
+            return `Jedes Mal, wenn neue Ereignisse eintreffen. Encephalon schaut jede Minute nach.`;
           default:
-            return `Jedes Mal, wenn neue Ereignisse eintreffen. Infinitary schaut alle ${count} Minuten nach.`;
+            return `Jedes Mal, wenn neue Ereignisse eintreffen. Encephalon schaut alle ${count} Minuten nach.`;
         }
       case "es":
         switch (pluralCategory(input.count)) {
           case "one":
-            return `Cada vez que llegan eventos nuevos. Infinitary revisa cada minuto.`;
+            return `Cada vez que llegan eventos nuevos. Encephalon revisa cada minuto.`;
           case "many":
-            return `Cada vez que llegan eventos nuevos. Infinitary revisa cada ${count} de minutos.`;
+            return `Cada vez que llegan eventos nuevos. Encephalon revisa cada ${count} de minutos.`;
           default:
-            return `Cada vez que llegan eventos nuevos. Infinitary revisa cada ${count} minutos.`;
+            return `Cada vez que llegan eventos nuevos. Encephalon revisa cada ${count} minutos.`;
         }
       case "fr":
         switch (pluralCategory(input.count)) {
           case "one":
-            return `Chaque fois que de nouveaux événements arrivent. Infinitary vérifie chaque minute.`;
+            return `Chaque fois que de nouveaux événements arrivent. Encephalon vérifie chaque minute.`;
           case "many":
-            return `Chaque fois que de nouveaux événements arrivent. Infinitary vérifie toutes les ${count} minutes.`;
+            return `Chaque fois que de nouveaux événements arrivent. Encephalon vérifie toutes les ${count} minutes.`;
           default:
-            return `Chaque fois que de nouveaux événements arrivent. Infinitary vérifie toutes les ${count} minutes.`;
+            return `Chaque fois que de nouveaux événements arrivent. Encephalon vérifie toutes les ${count} minutes.`;
         }
       case "ja":
         switch (pluralCategory(input.count)) {
           default:
-            return `新しいイベントが届くたびに実行します。Infinitary は${count}分ごとに確認します。`;
+            return `新しいイベントが届くたびに実行します。Encephalon は${count}分ごとに確認します。`;
         }
       case "ko":
         switch (pluralCategory(input.count)) {
           default:
-            return `새 이벤트가 올 때마다. Infinitary는 ${count}분마다 확인해요.`;
+            return `새 이벤트가 올 때마다. Encephalon는 ${count}분마다 확인해요.`;
         }
       case "pt-BR":
         switch (pluralCategory(input.count)) {
           case "one":
-            return `Sempre que chegam novos eventos. O Infinitary verifica a cada minuto.`;
+            return `Sempre que chegam novos eventos. O Encephalon verifica a cada minuto.`;
           case "many":
-            return `Sempre que chegam novos eventos. O Infinitary verifica a cada ${count} minutos.`;
+            return `Sempre que chegam novos eventos. O Encephalon verifica a cada ${count} minutos.`;
           default:
-            return `Sempre que chegam novos eventos. O Infinitary verifica a cada ${count} minutos.`;
+            return `Sempre que chegam novos eventos. O Encephalon verifica a cada ${count} minutos.`;
         }
       case "vi":
         switch (pluralCategory(input.count)) {
           default:
-            return `Mỗi khi có sự kiện mới đến. Infinitary kiểm tra mỗi ${count} phút.`;
+            return `Mỗi khi có sự kiện mới đến. Encephalon kiểm tra mỗi ${count} phút.`;
         }
       case "zh-Hans":
         switch (pluralCategory(input.count)) {
           default:
-            return `每次有新事件到达时。Infinitary 每 ${count} 分钟查看一次。`;
+            return `每次有新事件到达时。Encephalon 每 ${count} 分钟查看一次。`;
         }
       case "zh-Hant":
         switch (pluralCategory(input.count)) {
           default:
-            return `每次有新事件到達時。Infinitary 每 ${count} 分鐘查看一次。`;
+            return `每次有新事件到達時。Encephalon 每 ${count} 分鐘查看一次。`;
         }
       case "en-XA":
         switch (pluralCategory(input.count, "en")) {
           case "one":
-            return `[Éáçĥ ţîɱé ñéŵ éṽéñţš áŕŕîṽé. Îñƒîñîţáŕý ļööķš éṽéŕý ɱîñûţé. ~~~~~~~~~~~~~~~~~~~~]`;
+            return `[Éáçĥ ţîɱé ñéŵ éṽéñţš áŕŕîṽé. Éñçéþĥáļöñ ļööķš éṽéŕý ɱîñûţé. ~~~~~~~~~~~~~~~~~~~~]`;
           default:
-            return `[Éáçĥ ţîɱé ñéŵ éṽéñţš áŕŕîṽé. Îñƒîñîţáŕý ļööķš éṽéŕý ${count} ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~]`;
+            return `[Éáçĥ ţîɱé ñéŵ éṽéñţš áŕŕîṽé. Éñçéþĥáļöñ ļööķš éṽéŕý ${count} ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input.count, "en")) {
           case "one":
-            return `‮Each time new events arrive. Infinitary looks every minute.‬`;
+            return `‮Each time new events arrive. Encephalon looks every minute.‬`;
           default:
-            return `‮Each time new events arrive. Infinitary looks every ‬${count}‮ minutes.‬`;
+            return `‮Each time new events arrive. Encephalon looks every ‬${count}‮ minutes.‬`;
         }
     }
     switch (pluralCategory(input.count)) {
       case "one":
-        return `Each time new events arrive. Infinitary looks every minute.`;
+        return `Each time new events arrive. Encephalon looks every minute.`;
       default:
-        return `Each time new events arrive. Infinitary looks every ${count} minutes.`;
+        return `Each time new events arrive. Encephalon looks every ${count} minutes.`;
     }
   }
   function settingsAutomationStoppedWhen() {
@@ -9738,61 +9738,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAutomationZoneNote() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل في هذا الوقت حسب المنطقة الزمنية التي تختارها، أينما كان هذا الحاسوب. تعمل الأتمتة فقط ما دام Infinitary مفتوحًا والحاسوب مستيقظًا؛ وأي تشغيل يفوت في أثناء ذلك يُنفَّذ مرة واحدة عند عودته.`;
+        return `تعمل في هذا الوقت حسب المنطقة الزمنية التي تختارها، أينما كان هذا الحاسوب. تعمل الأتمتة فقط ما دام Encephalon مفتوحًا والحاسوب مستيقظًا؛ وأي تشغيل يفوت في أثناء ذلك يُنفَّذ مرة واحدة عند عودته.`;
       case "de":
-        return `Läuft zu dieser Uhrzeit in der gewählten Zeitzone, wo auch immer dieser Computer ist. Die Automatisierung läuft nur, solange Infinitary geöffnet und der Computer wach ist; ein in der Zwischenzeit verpasster Lauf wird einmal nachgeholt, sobald er zurück ist.`;
+        return `Läuft zu dieser Uhrzeit in der gewählten Zeitzone, wo auch immer dieser Computer ist. Die Automatisierung läuft nur, solange Encephalon geöffnet und der Computer wach ist; ein in der Zwischenzeit verpasster Lauf wird einmal nachgeholt, sobald er zurück ist.`;
       case "es":
-        return `Se ejecuta a esta hora en la zona que elijas, esté donde esté esta computadora. La automatización se ejecuta solo mientras Infinitary está abierto y la computadora está activa; una ejecución perdida mientras tanto se hace una sola vez cuando vuelve.`;
+        return `Se ejecuta a esta hora en la zona que elijas, esté donde esté esta computadora. La automatización se ejecuta solo mientras Encephalon está abierto y la computadora está activa; una ejecución perdida mientras tanto se hace una sola vez cuando vuelve.`;
       case "fr":
-        return `S’exécute à cette heure dans le fuseau que vous choisissez, où que se trouve cet ordinateur. L’automatisation s’exécute seulement quand Infinitary est ouvert et que l’ordinateur est éveillé ; une exécution manquée entre-temps a lieu une seule fois à son retour.`;
+        return `S’exécute à cette heure dans le fuseau que vous choisissez, où que se trouve cet ordinateur. L’automatisation s’exécute seulement quand Encephalon est ouvert et que l’ordinateur est éveillé ; une exécution manquée entre-temps a lieu une seule fois à son retour.`;
       case "ja":
-        return `このコンピューターがどこにあっても、選んだタイムゾーンのこの時刻に実行します。自動化は Infinitary が開いていてコンピューターがスリープしていない間だけ実行されます。その間に逃した実行は、復帰時に1回行われます。`;
+        return `このコンピューターがどこにあっても、選んだタイムゾーンのこの時刻に実行します。自動化は Encephalon が開いていてコンピューターがスリープしていない間だけ実行されます。その間に逃した実行は、復帰時に1回行われます。`;
       case "ko":
-        return `이 컴퓨터가 어디에 있든 고른 시간대의 이 시각에 실행돼요. 자동화는 Infinitary가 열려 있고 컴퓨터가 깨어 있을 때만 실행돼요. 그동안 놓친 실행은 돌아왔을 때 한 번 실행해요.`;
+        return `이 컴퓨터가 어디에 있든 고른 시간대의 이 시각에 실행돼요. 자동화는 Encephalon가 열려 있고 컴퓨터가 깨어 있을 때만 실행돼요. 그동안 놓친 실행은 돌아왔을 때 한 번 실행해요.`;
       case "pt-BR":
-        return `Roda neste horário no fuso que você escolher, onde quer que este computador esteja. A automação só roda enquanto o Infinitary estiver aberto e o computador estiver ativo; uma execução perdida nesse meio-tempo acontece uma vez quando ele voltar.`;
+        return `Roda neste horário no fuso que você escolher, onde quer que este computador esteja. A automação só roda enquanto o Encephalon estiver aberto e o computador estiver ativo; uma execução perdida nesse meio-tempo acontece uma vez quando ele voltar.`;
       case "vi":
-        return `Chạy vào giờ này theo múi giờ bạn chọn, bất kể máy tính này đang ở đâu. Tự động hóa chỉ chạy khi Infinitary đang mở và máy tính đang thức; lần chạy bị lỡ trong lúc đó sẽ chạy bù một lần khi hoạt động lại.`;
+        return `Chạy vào giờ này theo múi giờ bạn chọn, bất kể máy tính này đang ở đâu. Tự động hóa chỉ chạy khi Encephalon đang mở và máy tính đang thức; lần chạy bị lỡ trong lúc đó sẽ chạy bù một lần khi hoạt động lại.`;
       case "zh-Hans":
-        return `按你选择的时区在这个时间运行，无论这台电脑身在何处。自动化仅在 Infinitary 打开且电脑未睡眠时运行；期间错过的运行会在它恢复后运行一次。`;
+        return `按你选择的时区在这个时间运行，无论这台电脑身在何处。自动化仅在 Encephalon 打开且电脑未睡眠时运行；期间错过的运行会在它恢复后运行一次。`;
       case "zh-Hant":
-        return `依你選擇的時區在這個時間執行，不論這台電腦在哪裡。自動化只在 Infinitary 開啟且電腦未睡眠時執行；期間錯過的執行會在它恢復後執行一次。`;
+        return `依你選擇的時區在這個時間執行，不論這台電腦在哪裡。自動化只在 Encephalon 開啟且電腦未睡眠時執行；期間錯過的執行會在它恢復後執行一次。`;
       case "en-XA":
-        return `[Ŕûñš áţ ţĥîš ţîɱé îñ ţĥé žöñé ýöû þîçķ, ŵĥéŕéṽéŕ ţĥîš çöɱþûţéŕ îš. Åûţöɱáţîöñ ŕûñš öñļý ŵĥîļé Îñƒîñîţáŕý îš öþéñ áñð ţĥé çöɱþûţéŕ îš áŵáķé; á ŕûñ ɱîššéð ɱéáñŵĥîļé ĥáþþéñš öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñš áţ ţĥîš ţîɱé îñ ţĥé žöñé ýöû þîçķ, ŵĥéŕéṽéŕ ţĥîš çöɱþûţéŕ îš. Åûţöɱáţîöñ ŕûñš öñļý ŵĥîļé Éñçéþĥáļöñ îš öþéñ áñð ţĥé çöɱþûţéŕ îš áŵáķé; á ŕûñ ɱîššéð ɱéáñŵĥîļé ĥáþþéñš öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Runs at this time in the zone you pick, wherever this computer is. Automation runs only while Infinitary is open and the computer is awake; a run missed meanwhile happens once when it returns.‬`;
+        return `‮Runs at this time in the zone you pick, wherever this computer is. Automation runs only while Encephalon is open and the computer is awake; a run missed meanwhile happens once when it returns.‬`;
     }
-    return `Runs at this time in the zone you pick, wherever this computer is. Automation runs only while Infinitary is open and the computer is awake; a run missed meanwhile happens once when it returns.`;
+    return `Runs at this time in the zone you pick, wherever this computer is. Automation runs only while Encephalon is open and the computer is awake; a run missed meanwhile happens once when it returns.`;
   }
   function settingsAutomationZoneNoteThere(input) {
     const where = input.where;
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل في هذا الوقت حسب المنطقة الزمنية التي تختارها. تعمل الأتمتة على ${where}، فقط ما دام Infinitary مفتوحًا هناك والحاسوب مستيقظًا؛ وأي تشغيل يفوت في أثناء ذلك يُنفَّذ مرة واحدة عند عودته.`;
+        return `تعمل في هذا الوقت حسب المنطقة الزمنية التي تختارها. تعمل الأتمتة على ${where}، فقط ما دام Encephalon مفتوحًا هناك والحاسوب مستيقظًا؛ وأي تشغيل يفوت في أثناء ذلك يُنفَّذ مرة واحدة عند عودته.`;
       case "de":
-        return `Läuft zu dieser Uhrzeit in der gewählten Zeitzone. Die Automatisierung läuft auf ${where}, nur solange Infinitary dort geöffnet und der Computer wach ist; ein in der Zwischenzeit verpasster Lauf wird einmal nachgeholt, sobald er zurück ist.`;
+        return `Läuft zu dieser Uhrzeit in der gewählten Zeitzone. Die Automatisierung läuft auf ${where}, nur solange Encephalon dort geöffnet und der Computer wach ist; ein in der Zwischenzeit verpasster Lauf wird einmal nachgeholt, sobald er zurück ist.`;
       case "es":
-        return `Se ejecuta a esta hora en la zona que elijas. La automatización se ejecuta en ${where}, solo mientras Infinitary está abierto allí y la computadora está activa; una ejecución perdida mientras tanto se hace una sola vez cuando vuelve.`;
+        return `Se ejecuta a esta hora en la zona que elijas. La automatización se ejecuta en ${where}, solo mientras Encephalon está abierto allí y la computadora está activa; una ejecución perdida mientras tanto se hace una sola vez cuando vuelve.`;
       case "fr":
-        return `S’exécute à cette heure dans le fuseau que vous choisissez. L’automatisation s’exécute sur ${where}, seulement quand Infinitary y est ouvert et que l’ordinateur est éveillé ; une exécution manquée entre-temps a lieu une seule fois à son retour.`;
+        return `S’exécute à cette heure dans le fuseau que vous choisissez. L’automatisation s’exécute sur ${where}, seulement quand Encephalon y est ouvert et que l’ordinateur est éveillé ; une exécution manquée entre-temps a lieu une seule fois à son retour.`;
       case "ja":
-        return `選んだタイムゾーンのこの時刻に実行します。自動化は ${where} で、そこで Infinitary が開いていてスリープしていない間だけ実行されます。その間に逃した実行は、復帰時に1回行われます。`;
+        return `選んだタイムゾーンのこの時刻に実行します。自動化は ${where} で、そこで Encephalon が開いていてスリープしていない間だけ実行されます。その間に逃した実行は、復帰時に1回行われます。`;
       case "ko":
-        return `고른 시간대의 이 시각에 실행돼요. 자동화는 ${where}에서 실행되며, 그곳에서 Infinitary가 열려 있고 컴퓨터가 깨어 있을 때만 실행돼요. 그동안 놓친 실행은 돌아왔을 때 한 번 실행해요.`;
+        return `고른 시간대의 이 시각에 실행돼요. 자동화는 ${where}에서 실행되며, 그곳에서 Encephalon가 열려 있고 컴퓨터가 깨어 있을 때만 실행돼요. 그동안 놓친 실행은 돌아왔을 때 한 번 실행해요.`;
       case "pt-BR":
-        return `Roda neste horário no fuso que você escolher. A automação roda em ${where}, só enquanto o Infinitary estiver aberto lá e o computador estiver ativo; uma execução perdida nesse meio-tempo acontece uma vez quando ele voltar.`;
+        return `Roda neste horário no fuso que você escolher. A automação roda em ${where}, só enquanto o Encephalon estiver aberto lá e o computador estiver ativo; uma execução perdida nesse meio-tempo acontece uma vez quando ele voltar.`;
       case "vi":
-        return `Chạy vào giờ này theo múi giờ bạn chọn. Tự động hóa chạy trên ${where}, chỉ khi Infinitary đang mở ở đó và máy đang thức; lần chạy bị lỡ trong lúc đó sẽ chạy bù một lần khi hoạt động lại.`;
+        return `Chạy vào giờ này theo múi giờ bạn chọn. Tự động hóa chạy trên ${where}, chỉ khi Encephalon đang mở ở đó và máy đang thức; lần chạy bị lỡ trong lúc đó sẽ chạy bù một lần khi hoạt động lại.`;
       case "zh-Hans":
-        return `按你选择的时区在这个时间运行。自动化在 ${where} 上运行，仅在那里的 Infinitary 打开且电脑未睡眠时运行；期间错过的运行会在它恢复后运行一次。`;
+        return `按你选择的时区在这个时间运行。自动化在 ${where} 上运行，仅在那里的 Encephalon 打开且电脑未睡眠时运行；期间错过的运行会在它恢复后运行一次。`;
       case "zh-Hant":
-        return `依你選擇的時區在這個時間執行。自動化在 ${where} 上執行，只在那裡的 Infinitary 開啟且電腦未睡眠時執行；期間錯過的執行會在它恢復後執行一次。`;
+        return `依你選擇的時區在這個時間執行。自動化在 ${where} 上執行，只在那裡的 Encephalon 開啟且電腦未睡眠時執行；期間錯過的執行會在它恢復後執行一次。`;
       case "en-XA":
-        return `[Ŕûñš áţ ţĥîš ţîɱé îñ ţĥé žöñé ýöû þîçķ. Åûţöɱáţîöñ ŕûñš öñ ${where}, öñļý ŵĥîļé Îñƒîñîţáŕý îš öþéñ ţĥéŕé áñð îţ îš áŵáķé; á ŕûñ ɱîššéð ɱéáñŵĥîļé ĥáþþéñš öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŕûñš áţ ţĥîš ţîɱé îñ ţĥé žöñé ýöû þîçķ. Åûţöɱáţîöñ ŕûñš öñ ${where}, öñļý ŵĥîļé Éñçéþĥáļöñ îš öþéñ ţĥéŕé áñð îţ îš áŵáķé; á ŕûñ ɱîššéð ɱéáñŵĥîļé ĥáþþéñš öñçé ŵĥéñ îţ ŕéţûŕñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Runs at this time in the zone you pick. Automation runs on ‬${where}‮, only while Infinitary is open there and it is awake; a run missed meanwhile happens once when it returns.‬`;
+        return `‮Runs at this time in the zone you pick. Automation runs on ‬${where}‮, only while Encephalon is open there and it is awake; a run missed meanwhile happens once when it returns.‬`;
     }
-    return `Runs at this time in the zone you pick. Automation runs on ${where}, only while Infinitary is open there and it is awake; a run missed meanwhile happens once when it returns.`;
+    return `Runs at this time in the zone you pick. Automation runs on ${where}, only while Encephalon is open there and it is awake; a run missed meanwhile happens once when it returns.`;
   }
   function settingsDevicesSignInsAsOf(input) {
     const time2 = input.time;
@@ -9888,31 +9888,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input.who;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يذكر ${who} ما هو مسجّل الدخول إليه. قد يحتاج إلى نسخة Infinitary الموجودة على ${home}.`;
+        return `لم يذكر ${who} ما هو مسجّل الدخول إليه. قد يحتاج إلى نسخة Encephalon الموجودة على ${home}.`;
       case "de":
-        return `${who} hat nicht gesagt, wobei er angemeldet ist. Er braucht vielleicht die Infinitary-Version von ${home}.`;
+        return `${who} hat nicht gesagt, wobei er angemeldet ist. Er braucht vielleicht die Encephalon-Version von ${home}.`;
       case "es":
-        return `${who} no dijo en qué tiene la sesión iniciada. Puede que necesite la versión de Infinitary de ${home}.`;
+        return `${who} no dijo en qué tiene la sesión iniciada. Puede que necesite la versión de Encephalon de ${home}.`;
       case "fr":
-        return `${who} n’a pas indiqué à quoi il est connecté. Il lui faut peut-être la version d’Infinitary de ${home}.`;
+        return `${who} n’a pas indiqué à quoi il est connecté. Il lui faut peut-être la version d’Encephalon de ${home}.`;
       case "ja":
-        return `${who} から、サインイン先の応答がありませんでした。${home} と同じバージョンの Infinitary が必要な可能性があります。`;
+        return `${who} から、サインイン先の応答がありませんでした。${home} と同じバージョンの Encephalon が必要な可能性があります。`;
       case "ko":
-        return `${who}이(가) 어디에 로그인되어 있는지 알려 주지 않았어요. ${home}의 Infinitary 버전이 필요할 수 있어요.`;
+        return `${who}이(가) 어디에 로그인되어 있는지 알려 주지 않았어요. ${home}의 Encephalon 버전이 필요할 수 있어요.`;
       case "pt-BR":
-        return `${who} não disse em que está com login. Talvez precise da versão do Infinitary de ${home}.`;
+        return `${who} não disse em que está com login. Talvez precise da versão do Encephalon de ${home}.`;
       case "vi":
-        return `${who} không phản hồi thông tin đã đăng nhập. Có thể máy cần phiên bản Infinitary giống ${home}.`;
+        return `${who} không phản hồi thông tin đã đăng nhập. Có thể máy cần phiên bản Encephalon giống ${home}.`;
       case "zh-Hans":
-        return `${who} 没有说明它登录了什么。它可能需要与 ${home} 相同版本的 Infinitary。`;
+        return `${who} 没有说明它登录了什么。它可能需要与 ${home} 相同版本的 Encephalon。`;
       case "zh-Hant":
-        return `${who} 沒有說明它登入了什麼。它可能需要和 ${home} 相同版本的 Infinitary。`;
+        return `${who} 沒有說明它登入了什麼。它可能需要和 ${home} 相同版本的 Encephalon。`;
       case "en-XA":
-        return `[${who} ðîð ñöţ šáý ŵĥáţ îţ îš šîĝñéð îñ ţö. Îţ ɱáý ñééð ${home}'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${who} ðîð ñöţ šáý ŵĥáţ îţ îš šîĝñéð îñ ţö. Îţ ɱáý ñééð ${home}'š ṽéŕšîöñ öƒ Éñçéþĥáļöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${who}‮ did not say what it is signed in to. It may need ‬${home}‮'s version of Infinitary.‬`;
+        return `${who}‮ did not say what it is signed in to. It may need ‬${home}‮'s version of Encephalon.‬`;
     }
-    return `${who} did not say what it is signed in to. It may need ${home}'s version of Infinitary.`;
+    return `${who} did not say what it is signed in to. It may need ${home}'s version of Encephalon.`;
   }
   function settingsGeneralCustomApi() {
     switch (currentLanguage()) {
@@ -10756,31 +10756,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsBatchNoHost() {
     switch (currentLanguage()) {
       case "ar":
-        return `طلبات السحب المجمّعة غير متاحة هنا: لا يستطيع Infinitary فتح طلب سحب مجمّع ودمجه حيث يُستضاف هذا المشروع.`;
+        return `طلبات السحب المجمّعة غير متاحة هنا: لا يستطيع Encephalon فتح طلب سحب مجمّع ودمجه حيث يُستضاف هذا المشروع.`;
       case "de":
-        return `Gebündelte Pull Requests gibt es hier nicht: Infinitary kann dort, wo dieses Projekt liegt, keinen gebündelten Pull Request öffnen und zusammenführen.`;
+        return `Gebündelte Pull Requests gibt es hier nicht: Encephalon kann dort, wo dieses Projekt liegt, keinen gebündelten Pull Request öffnen und zusammenführen.`;
       case "es":
-        return `Aquí no se ofrecen solicitudes de incorporación de cambios por lotes: Infinitary no puede abrir ni fusionar una solicitud de incorporación de cambios por lotes en el sitio que aloja este proyecto.`;
+        return `Aquí no se ofrecen solicitudes de incorporación de cambios por lotes: Encephalon no puede abrir ni fusionar una solicitud de incorporación de cambios por lotes en el sitio que aloja este proyecto.`;
       case "fr":
-        return `Les demandes de tirage groupées ne sont pas proposées ici : Infinitary ne peut pas ouvrir ni fusionner une demande de tirage groupée chez l’hébergeur de ce projet.`;
+        return `Les demandes de tirage groupées ne sont pas proposées ici : Encephalon ne peut pas ouvrir ni fusionner une demande de tirage groupée chez l’hébergeur de ce projet.`;
       case "ja":
-        return `ここでは一括プルリクエストは使えません：このプロジェクトの保管先では、Infinitary が一括プルリクエストを開いてマージできません。`;
+        return `ここでは一括プルリクエストは使えません：このプロジェクトの保管先では、Encephalon が一括プルリクエストを開いてマージできません。`;
       case "ko":
-        return `여기서는 일괄 끌어오기 요청을 쓸 수 없어요: 이 프로젝트 호스트에서는 Infinitary가 일괄 끌어오기 요청을 열고 병합할 수 없어요.`;
+        return `여기서는 일괄 끌어오기 요청을 쓸 수 없어요: 이 프로젝트 호스트에서는 Encephalon가 일괄 끌어오기 요청을 열고 병합할 수 없어요.`;
       case "pt-BR":
-        return `Solicitações de pull em lote não são oferecidas aqui: o Infinitary não consegue abrir e mesclar uma solicitação de pull em lote onde este projeto fica.`;
+        return `Solicitações de pull em lote não são oferecidas aqui: o Encephalon não consegue abrir e mesclar uma solicitação de pull em lote onde este projeto fica.`;
       case "vi":
-        return `Không hỗ trợ pull request theo lô tại đây: Infinitary không thể mở và gộp pull request theo lô tại nơi lưu trữ dự án này.`;
+        return `Không hỗ trợ pull request theo lô tại đây: Encephalon không thể mở và gộp pull request theo lô tại nơi lưu trữ dự án này.`;
       case "zh-Hans":
-        return `这里不提供批量拉取请求：Infinitary 无法在这个项目的托管平台上创建并合并批量拉取请求。`;
+        return `这里不提供批量拉取请求：Encephalon 无法在这个项目的托管平台上创建并合并批量拉取请求。`;
       case "zh-Hant":
-        return `這裡不提供批次 pull request：Infinitary 無法在這個專案所在處開啟並合併批次 pull request。`;
+        return `這裡不提供批次 pull request：Encephalon 無法在這個專案所在處開啟並合併批次 pull request。`;
       case "en-XA":
-        return `[Ɓáţçĥéð þûļļ ŕéǫûéšţš áŕé ñöţ öƒƒéŕéð ĥéŕé: Îñƒîñîţáŕý çáññöţ öþéñ áñð ɱéŕĝé á ƀáţçĥ þûļļ ŕéǫûéšţ ŵĥéŕé ţĥîš þŕöĵéçţ ļîṽéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ɓáţçĥéð þûļļ ŕéǫûéšţš áŕé ñöţ öƒƒéŕéð ĥéŕé: Éñçéþĥáļöñ çáññöţ öþéñ áñð ɱéŕĝé á ƀáţçĥ þûļļ ŕéǫûéšţ ŵĥéŕé ţĥîš þŕöĵéçţ ļîṽéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Batched pull requests are not offered here: Infinitary cannot open and merge a batch pull request where this project lives.‬`;
+        return `‮Batched pull requests are not offered here: Encephalon cannot open and merge a batch pull request where this project lives.‬`;
     }
-    return `Batched pull requests are not offered here: Infinitary cannot open and merge a batch pull request where this project lives.`;
+    return `Batched pull requests are not offered here: Encephalon cannot open and merge a batch pull request where this project lives.`;
   }
   function settingsProjectsCare() {
     switch (currentLanguage()) {
@@ -13095,31 +13095,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSubscriptionsClaudeOwnLogin() {
     switch (currentLanguage()) {
       case "ar":
-        return `مسجّل الدخول لـ Infinitary فقط`;
+        return `مسجّل الدخول لـ Encephalon فقط`;
       case "de":
-        return `nur für Infinitary angemeldet`;
+        return `nur für Encephalon angemeldet`;
       case "es":
-        return `sesión iniciada solo para Infinitary`;
+        return `sesión iniciada solo para Encephalon`;
       case "fr":
-        return `connecté pour Infinitary uniquement`;
+        return `connecté pour Encephalon uniquement`;
       case "ja":
-        return `Infinitary 専用にサインイン済み`;
+        return `Encephalon 専用にサインイン済み`;
       case "ko":
-        return `Infinitary 전용으로 로그인됨`;
+        return `Encephalon 전용으로 로그인됨`;
       case "pt-BR":
-        return `conectado só para o Infinitary`;
+        return `conectado só para o Encephalon`;
       case "vi":
-        return `chỉ đăng nhập cho Infinitary`;
+        return `chỉ đăng nhập cho Encephalon`;
       case "zh-Hans":
-        return `仅为 Infinitary 登录`;
+        return `仅为 Encephalon 登录`;
       case "zh-Hant":
-        return `僅為 Infinitary 登入`;
+        return `僅為 Encephalon 登入`;
       case "en-XA":
-        return `[šîĝñéð îñ ƒöŕ Îñƒîñîţáŕý öñļý ~~~~~~~~~~]`;
+        return `[šîĝñéð îñ ƒöŕ Éñçéþĥáļöñ öñļý ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮signed in for Infinitary only‬`;
+        return `‮signed in for Encephalon only‬`;
     }
-    return `signed in for Infinitary only`;
+    return `signed in for Encephalon only`;
   }
   function settingsSubscriptionsClaudeTerminalLogin() {
     switch (currentLanguage()) {
@@ -14089,61 +14089,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSubscriptionsNoReader() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يقرأ Infinitary الرصيد لدى هذا المزوّد.`;
+        return `لا يقرأ Encephalon الرصيد لدى هذا المزوّد.`;
       case "de":
-        return `Infinitary liest das Kontingent dieses Anbieters nicht.`;
+        return `Encephalon liest das Kontingent dieses Anbieters nicht.`;
       case "es":
-        return `Infinitary no lee la asignación de este proveedor.`;
+        return `Encephalon no lee la asignación de este proveedor.`;
       case "fr":
-        return `Infinitary ne lit pas l’allocation de ce fournisseur.`;
+        return `Encephalon ne lit pas l’allocation de ce fournisseur.`;
       case "ja":
-        return `Infinitary はこのプロバイダーの利用枠を読み取りません。`;
+        return `Encephalon はこのプロバイダーの利用枠を読み取りません。`;
       case "ko":
-        return `Infinitary는 이 제공자의 사용 한도를 읽지 않아요.`;
+        return `Encephalon는 이 제공자의 사용 한도를 읽지 않아요.`;
       case "pt-BR":
-        return `O Infinitary não lê a franquia deste provedor.`;
+        return `O Encephalon não lê a franquia deste provedor.`;
       case "vi":
-        return `Infinitary không đọc hạn mức cho nhà cung cấp này.`;
+        return `Encephalon không đọc hạn mức cho nhà cung cấp này.`;
       case "zh-Hans":
-        return `Infinitary 不读取这个服务商的额度。`;
+        return `Encephalon 不读取这个服务商的额度。`;
       case "zh-Hant":
-        return `Infinitary 不會讀取這個供應商的方案額度。`;
+        return `Encephalon 不會讀取這個供應商的方案額度。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƒöŕ ţĥîš þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éñçéþĥáļöñ ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƒöŕ ţĥîš þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary doesn't read the allowance for this provider.‬`;
+        return `‮Encephalon doesn't read the allowance for this provider.‬`;
     }
-    return `Infinitary doesn't read the allowance for this provider.`;
+    return `Encephalon doesn't read the allowance for this provider.`;
   }
   function settingsSubscriptionsNoReaderKey(input) {
     const apiKey = input.apiKey;
     switch (currentLanguage()) {
       case "ar":
-        return `${apiKey} مضبوط · لا يقرأ Infinitary الرصيد لدى هذا المزوّد.`;
+        return `${apiKey} مضبوط · لا يقرأ Encephalon الرصيد لدى هذا المزوّد.`;
       case "de":
-        return `${apiKey} gesetzt · Infinitary liest das Kontingent dieses Anbieters nicht.`;
+        return `${apiKey} gesetzt · Encephalon liest das Kontingent dieses Anbieters nicht.`;
       case "es":
-        return `${apiKey} configurada · Infinitary no lee la asignación de este proveedor.`;
+        return `${apiKey} configurada · Encephalon no lee la asignación de este proveedor.`;
       case "fr":
-        return `${apiKey} définie · Infinitary ne lit pas l’allocation de ce fournisseur.`;
+        return `${apiKey} définie · Encephalon ne lit pas l’allocation de ce fournisseur.`;
       case "ja":
-        return `${apiKey} 設定済み · Infinitary はこのプロバイダーの利用枠を読み取りません。`;
+        return `${apiKey} 設定済み · Encephalon はこのプロバイダーの利用枠を読み取りません。`;
       case "ko":
-        return `${apiKey} 설정됨 · Infinitary는 이 제공자의 사용 한도를 읽지 않아요.`;
+        return `${apiKey} 설정됨 · Encephalon는 이 제공자의 사용 한도를 읽지 않아요.`;
       case "pt-BR":
-        return `${apiKey} definida · O Infinitary não lê a franquia deste provedor.`;
+        return `${apiKey} definida · O Encephalon não lê a franquia deste provedor.`;
       case "vi":
-        return `Đã đặt ${apiKey} · Infinitary không đọc hạn mức cho nhà cung cấp này.`;
+        return `Đã đặt ${apiKey} · Encephalon không đọc hạn mức cho nhà cung cấp này.`;
       case "zh-Hans":
-        return `${apiKey} 已设置 · Infinitary 不读取这个服务商的额度。`;
+        return `${apiKey} 已设置 · Encephalon 不读取这个服务商的额度。`;
       case "zh-Hant":
-        return `已設定 ${apiKey} · Infinitary 不會讀取這個供應商的方案額度。`;
+        return `已設定 ${apiKey} · Encephalon 不會讀取這個供應商的方案額度。`;
       case "en-XA":
-        return `[${apiKey} šéţ · Îñƒîñîţáŕý ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƒöŕ ţĥîš þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${apiKey} šéţ · Éñçéþĥáļöñ ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƒöŕ ţĥîš þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${apiKey}‮ set · Infinitary doesn't read the allowance for this provider.‬`;
+        return `${apiKey}‮ set · Encephalon doesn't read the allowance for this provider.‬`;
     }
-    return `${apiKey} set · Infinitary doesn't read the allowance for this provider.`;
+    return `${apiKey} set · Encephalon doesn't read the allowance for this provider.`;
   }
   function settingsSubscriptionsNotActive() {
     switch (currentLanguage()) {

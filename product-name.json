@@ -1,9 +1,7 @@
 {
   "from": "Infinitary",
   "to": "Encephalon",
-  "keep": [
-    "settingsIntegrationsCommandTitle"
-  ],
+  "keep": ["settingsIntegrationsCommandTitle"],
   "reword": {
     "settingsSharingUpdateCheck": {
       "en": "Whatever Diagnostics says, the update check also marks whether Infinitary on this computer already checked today and this month, so the computers using the app can be counted. It carries no ID.",

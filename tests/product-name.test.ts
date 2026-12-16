@@ -23,14 +23,19 @@ function functionsOf(output: string): Map<string, string> {
 const plainFunctions = functionsOf(plain.output);
 const namedFunctions = functionsOf(named.output);
 
-const links = (text: string) => text.match(/https?:\/\/[^\s`"'<>)]+|\.infinitary\/[^\s`"'<>)]*/g) ?? [];
+const links = (text: string) =>
+  text.match(/https?:\/\/[^\s`"'<>)]+|\.infinitary\/[^\s`"'<>)]*/g) ?? [];
 // The compiled text writes ar-XB's direction marks as the escape \u202e, which runs into a name as a letter would.
-const swapped = (text: string) => text.replaceAll(/\bInfinitary\b|(?<=\\u202[a-e])Infinitary\b/g, "Encephalon");
+const swapped = (text: string) =>
+  text.replaceAll(/\bInfinitary\b|(?<=\\u202[a-e])Infinitary\b/g, "Encephalon");
 // The accented pseudo-language is made from the renamed English, so its letters differ from a swap of its text.
 const PSEUDO_NAME = "Îñƒîñîţáŕý";
 const PSEUDO_RENAMED = "Éñçéþĥáļöñ";
 const withoutPseudoName = (text: string) =>
-  text.split("\n").filter((line) => !line.includes(PSEUDO_NAME) && !line.includes(PSEUDO_RENAMED)).join("\n");
+  text
+    .split("\n")
+    .filter((line) => !line.includes(PSEUDO_NAME) && !line.includes(PSEUDO_RENAMED))
+    .join("\n");
 
 describe("the product name rule on the compiled messages", () => {
   const tempFolders: string[] = [];
@@ -43,9 +48,19 @@ describe("the product name rule on the compiled messages", () => {
   });
 
   it("leaves Kun's own message check passing in every catalog language", () => {
-    expect(Object.keys(sources).sort()).toEqual(
-      ["ar", "de", "en", "es", "fr", "ja", "ko", "pt-BR", "vi", "zh-Hans", "zh-Hant"],
-    );
+    expect(Object.keys(sources).sort()).toEqual([
+      "ar",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "ja",
+      "ko",
+      "pt-BR",
+      "vi",
+      "zh-Hans",
+      "zh-Hant",
+    ]);
     expect(plain.problems).toEqual([]);
     expect(named.problems).toEqual([]);
   });
@@ -87,7 +102,9 @@ describe("the product name rule on the compiled messages", () => {
     expect(namedFunctions.get("settingsIntegrationsCommandTitle")).toBe(
       plainFunctions.get("settingsIntegrationsCommandTitle"),
     );
-    expect(namedFunctions.get("settingsIntegrationsCommandTitle")?.match(/Infinitary/g)?.length).toBe(12);
+    expect(
+      namedFunctions.get("settingsIntegrationsCommandTitle")?.match(/Infinitary/g)?.length,
+    ).toBe(12);
   });
 
   it("words the update check without naming who receives it, in every language (D4)", () => {
@@ -95,15 +112,24 @@ describe("the product name rule on the compiled messages", () => {
     expect(named.output).not.toContain("Labs");
     const update = namedFunctions.get("settingsSharingUpdateCheck") ?? "";
     for (const tag of Object.keys(sources)) {
-      expect(update, tag).toContain(`return \`${rule?.reword.settingsSharingUpdateCheck?.[tag]?.replaceAll("Infinitary", "Encephalon")}\``);
+      expect(update, tag).toContain(
+        `return \`${rule?.reword.settingsSharingUpdateCheck?.[tag]?.replaceAll("Infinitary", "Encephalon")}\``,
+      );
       expect(rule?.reword.settingsSharingUpdateCheck?.[tag], tag).not.toMatch(/Labs|TFBizzle/);
     }
-    expect(update).toContain("return `Whatever Diagnostics says, the update check also marks whether Encephalon on this computer");
+    expect(update).toContain(
+      "return `Whatever Diagnostics says, the update check also marks whether Encephalon on this computer",
+    );
   });
 
   it("refuses a reworded message with no words for a language", () => {
-    const without = { ...rule, reword: { settingsSharingUpdateCheck: { en: "Words" } } } as NonNullable<typeof rule>;
-    expect(() => compileCatalogs(sources, infoPlist, undefined, without)).toThrow(/needs its words in ar/);
+    const without = {
+      ...rule,
+      reword: { settingsSharingUpdateCheck: { en: "Words" } },
+    } as NonNullable<typeof rule>;
+    expect(() => compileCatalogs(sources, infoPlist, undefined, without)).toThrow(
+      /needs its words in ar/,
+    );
   });
 
   it("leaves the phone's files and the parity facts as Kun words them", () => {
