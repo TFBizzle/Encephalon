@@ -51,6 +51,10 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/linux-recipes.ts",
   "scripts/generate-messages.ts",
   "scripts/github-errors.ts",
+  // The build plugin that swaps the product name into the compiled messages, the rule it reads and the words it applies.
+  "scripts/encephalon-words.ts",
+  "scripts/product-name.ts",
+  "product-name.json",
 ];
 
 /**
