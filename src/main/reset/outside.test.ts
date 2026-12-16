@@ -200,12 +200,33 @@ describe("the phone keys a reset clears", () => {
     expect(statSync(dotfiles).mode & 0o777).toBe(0o600);
   });
 
-  it("leaves the lines while Infinitary's folder is beside, because its phones place the same comment", () => {
-    for (const name of ["infinitary", "infinitary-dev"]) {
-      const at = account([PERSON, PHONE], [name]);
-      expect(clearPhoneKeys({ platform: "linux", flavor: "release", ...at })).toBe(true);
-      expect(readFileSync(at.file, "utf8")).toContain(PHONE);
+  // ENCE-61 row 1: Infinitary's phones place the same comment, so while its
+  // folder sits beside this app's, every line is Infinitary's to keep.
+  it("leaves the file as it was while Infinitary's folder is beside, for every file of up to three lines", () => {
+    const LINES = [PERSON, PHONE, `${PHONE}  `, "# phones", ""];
+    const files: string[][] = [[]];
+    for (const a of LINES) {
+      files.push([a]);
+      for (const b of LINES) {
+        files.push([a, b]);
+        for (const c of LINES) files.push([a, b, c]);
+      }
     }
+    expect(files).toHaveLength(156);
+    const ownFolder = { release: "encephalon", dev: "encephalon-dev" } as const;
+
+    for (const beside of [["infinitary"], ["infinitary-dev"], ["infinitary", "infinitary-dev"]])
+      for (const flavor of ["release", "dev"] as const)
+        for (const platform of ["darwin", "linux"] as const) {
+          const at = account([], beside);
+          const dataDir = join(at.dataDir, "..", ownFolder[flavor]);
+          for (const lines of files) {
+            const text = lines.join("\n");
+            writeFileSync(at.file, text);
+            expect(clearPhoneKeys({ platform, flavor, homeDir: at.homeDir, dataDir })).toBe(true);
+            expect(readFileSync(at.file, "utf8")).toBe(text);
+          }
+        }
   });
 
   it("leaves the lines while another flavor's folder is beside, and finds nothing to do without the file", () => {
