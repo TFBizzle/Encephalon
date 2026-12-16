@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-paperwork",
+      "reason": "Repository paperwork only: the license copyright line, README, CLA, CONTRIBUTING and the pull request template for Encephalon. No behavior, app or docs-site change."
+    }
+  ]
+}
