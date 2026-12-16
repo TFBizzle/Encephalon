@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
+import { asciiSourcePlugin } from "./scripts/ascii-source";
 import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { encephalonWords } from "./scripts/encephalon-words";
@@ -121,9 +122,11 @@ export default defineConfig({
       encephalonWords(__dirname, { required: true }),
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
+      asciiSourcePlugin(),
     ],
   },
   preload: {
+    plugins: [asciiSourcePlugin()],
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
@@ -181,6 +184,6 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin(), encephalonWords(__dirname, { required: true })],
+    plugins: [react(), cspMetaPlugin(), encephalonWords(__dirname, { required: true }), asciiSourcePlugin()],
   },
 });

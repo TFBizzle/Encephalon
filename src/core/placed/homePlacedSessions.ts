@@ -1,5 +1,6 @@
 import { deviceRunsWork } from "@shared/devices";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CREW_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
@@ -30,7 +31,11 @@ export function startHomePlacedSessions({
   now,
   homePersonalSet,
   selectors,
-}: Pick<PlacedSessionsOptions, "tasks" | "paths" | "browsers" | "now" | "selectors"> & {
+  policyOf,
+}: Pick<
+  PlacedSessionsOptions,
+  "tasks" | "paths" | "browsers" | "now" | "selectors" | "policyOf"
+> & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
   sessionFactories: SessionFactories;
@@ -82,7 +87,8 @@ export function startHomePlacedSessions({
     refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
     folderMissing,
     projectOrigin: (repoId) => repos.get(repoId)?.origin,
-    workingBranch: (repoId) => repos.get(repoId)?.workingBranch,
+    workingBranch: (repoId, taskId) =>
+      branchWorkGoesInto(taskId ? tasks.get(taskId) : undefined, repos.get(repoId)),
     projects: () => repos.list().map((repo) => repo.id),
     // A task there is routed among that computer's own sign-ins, with the
     // models they say they serve, as this Mac's catalog describes them.
@@ -100,5 +106,6 @@ export function startHomePlacedSessions({
     broadcastEvent: (event) => broadcastEvent(event),
     now,
     personal: homePersonalSet,
+    ...(policyOf ? { policyOf } : {}),
   });
 }

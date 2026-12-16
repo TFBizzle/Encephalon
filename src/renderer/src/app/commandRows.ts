@@ -6,6 +6,7 @@ import {
   COMMAND_IDS,
   type CommandId,
   type CommandSections,
+  isBrowserCommand,
   isCatalogCommand,
   isWindowCommand,
   KEYBOARD_COMMANDS,
@@ -79,6 +80,7 @@ function catalogSearchWords(command: KeyboardCommand): readonly string[] {
  */
 export function commandOffered(id: CommandId, sections: CommandSections): boolean {
   if (id === "projects.move-from-firstmate" && !OFFER_MOVE_FROM_FIRSTMATE) return false;
+  if (sections.browserDisabled && isBrowserCommand(id)) return false;
   const { section } = KEYBOARD_COMMANDS[id] as KeyboardCommand;
   return section === undefined || sections[section] === true;
 }
