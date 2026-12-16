@@ -467,7 +467,7 @@ export async function verifyPowerShellTaskCommands(options: {
       const posixCaptain = join(axiBinDir, "encephalon-axi").replace(/\\/g, "/");
       const doorAttempt = await runPsNative(
         ps.exe,
-        `$env:INFINITARY_AXI_KEY=''; $env:INFINITARY_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,
+        `$env:INFINITARY_AXI_KEY=''; $env:ENCEPHALON_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,
         env,
         dir,
       );

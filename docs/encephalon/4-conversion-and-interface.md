@@ -27,6 +27,7 @@ Two kinds of name exist:
 One plumbing name is a system name too, and Encephalon changes it: the captain's own command and its Claude Code skill are `encephalon-axi` (decided 2026-12-16, ENCE-61), because two apps on one computer cannot both own `/usr/local/bin/infinitary-axi` or `~/.claude/skills/infinitary-axi`.
 The same holds for any name two installed apps would write to the same place: the remote Linux account and AppImage file, the `dpkg` package name, the overflow folder, the developer scripts' WSL names.
 The crew task commands stay `infinitary-*-axi`: they live inside each app's own bundle and are put on a path only for a task's shell.
+Two settings are a person's own too, and Encephalon changes them (decided 2026-12-16, ENCE-65): the captain's command reads its data folder from `ENCEPHALON_DATA` or `ENCEPHALON_INBOX`, because a person sets them in a shell that an Infinitary on the same computer reads as well, and either app's variable would send the other's command to the wrong door.
 
 Why leave the plumbing: it does not point at Kun, renaming it would touch thousands of lines that conflict with every upstream merge, and the `inf:` channels are the protocol between computers, so renaming them would break pairing with phones and work computers.
 
@@ -140,6 +141,8 @@ No provider checks any of them against a fixed list.
 
 `INFINITARY_*` settings (198), `inf:` channels, `window.infinitary`, `data-inf-*`, `@infinitary/ui`, `infinitary-*-axi` crew task commands, `mcp__infinitary__*`, `refs/infinitary/*`, `.infinitary/` project folder, internal process labels.
 None points at Kun.
+
+The exception is the two variables the captain's command reads in a person's own shell, `ENCEPHALON_DATA` and `ENCEPHALON_INBOX` (`resources/axi-bin/encephalon-axi`, the Settings line in `src/core/integrations/providers/inbox.ts`): the strategy above says why.
 
 ### F. Repository paperwork
 

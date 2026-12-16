@@ -171,7 +171,7 @@ function run(
         env: {
           PATH: process.env.PATH ?? "",
           HOME: scratchDir("infinitary-axi-home-"),
-          INFINITARY_DATA: userDataDir,
+          ENCEPHALON_DATA: userDataDir,
           ...env,
         },
       },
@@ -192,7 +192,7 @@ function inTheCrewsShell(line: string): Promise<{ stdout: string; exitCode: numb
     ...grant.env,
     PATH: [...grant.path, process.env.PATH ?? ""].join(":"),
     HOME: scratchDir("infinitary-axi-crew-home-"),
-    INFINITARY_DATA: userDataDir,
+    ENCEPHALON_DATA: userDataDir,
   };
   const exported = Object.entries(env)
     .map(([name, value]) => `export ${name}='${value.split("'").join(`'\\''`)}'`)
@@ -238,7 +238,7 @@ async function leftRunning(
   const shell = {
     env: {
       ...grant.env,
-      INFINITARY_DATA: userDataDir,
+      ENCEPHALON_DATA: userDataDir,
       HOME: scratchDir("infinitary-axi-crew-home-"),
     },
     path: grant.path,
@@ -472,7 +472,7 @@ describe("encephalon-axi", () => {
     const elsewhere = scratchDir("infinitary-axi-wrong-");
     cpSync(core.paths.localDoorDir, join(elsewhere, "local-door"), { recursive: true });
     writeFileSync(join(elsewhere, "local-door", "key"), `${"0".repeat(64)}\n`, { mode: 0o600 });
-    const wrong = await run(["allowance"], { INFINITARY_DATA: elsewhere });
+    const wrong = await run(["allowance"], { ENCEPHALON_DATA: elsewhere });
     expect(wrong.exitCode).toBe(1);
     expect(wrong.stdout).toContain("code: NO_CHANNEL");
 
@@ -523,6 +523,18 @@ describe("encephalon-axi", () => {
     expect((await run(["allowance"])).exitCode).toBe(0);
     const missed = answer((await run(["watch", "--after", before.cursor, "--for", "0"])).stdout);
     expect(missed).toMatchObject({ reloaded: true });
+  });
+
+  // ENCE-65, item 12 of ENCE-60's list: Infinitary's launcher reads INFINITARY_DATA and
+  // INFINITARY_INBOX, so a person who set either for that app must not send this command to its door.
+  it("follows only this app's own variables to a data folder, never Infinitary's", async () => {
+    expect((await run(["allowance"])).exitCode).toBe(0);
+    const inbox = join(userDataDir, "integrations", INBOX_ID);
+    for (const infinitarys of [{ INFINITARY_DATA: userDataDir }, { INFINITARY_INBOX: inbox }]) {
+      const elsewhere = await run(["allowance"], { ENCEPHALON_DATA: "", ...infinitarys });
+      expect(elsewhere.exitCode).toBe(1);
+      expect(elsewhere.stdout).toContain("code: NO_CHANNEL");
+    }
   });
 
   it("sends back the version card show printed, never the card's version at the press", async () => {
@@ -676,7 +688,7 @@ describe("encephalon-axi", () => {
     const inbox = join(userDataDir, "integrations", INBOX_ID);
     const named = await run(
       ["receipts", "--json"],
-      { INFINITARY_DATA: "", INFINITARY_INBOX: inbox },
+      { ENCEPHALON_DATA: "", ENCEPHALON_INBOX: inbox },
       INBOX_COMMAND,
     );
     expect(named.exitCode).toBe(0);

@@ -167,7 +167,7 @@ export type InboxOptions = {
 };
 
 /**
- * The data folder the launcher reads when `INFINITARY_DATA` names none: the
+ * The data folder the launcher reads when `ENCEPHALON_DATA` names none: the
  * release's own, `~/Library/Application Support/encephalon` on a Mac and
  * `$XDG_CONFIG_HOME/encephalon` (or `~/.config`) on Linux, as
  * `resources/axi-bin/encephalon-axi` writes it.
@@ -289,7 +289,7 @@ export class Inbox {
   /** What Settings shows: the line to copy, and the link a click can make. */
   doorView(): IntegrationDoorView {
     const { command, dataDir, defaultDataDir, linkDir, installedDir } = this.options;
-    const named = dataDir === defaultDataDir ? "" : `INFINITARY_DATA=${quoted(dataDir)} `;
+    const named = dataDir === defaultDataDir ? "" : `ENCEPHALON_DATA=${quoted(dataDir)} `;
     const line = `${named}${quoted(command)}`;
     const oldName = this.oldName();
     const seen = { command, line, ...(oldName ? { oldName } : {}) };
