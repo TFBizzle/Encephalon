@@ -80,6 +80,7 @@ describe("the product name rule on the compiled messages", () => {
       "ja",
       "ko",
       "pt-BR",
+      "ru",
       "vi",
       "zh-Hans",
       "zh-Hant",
@@ -123,7 +124,7 @@ describe("the product name rule on the compiled messages", () => {
     );
     expect(
       namedFunctions.get("settingsIntegrationsCommandTitle")?.match(/Infinitary/g)?.length,
-    ).toBe(12);
+    ).toBe(13);
   });
 
   it("puts the particle after the name that Encephalon's ending takes in Korean", () => {

@@ -14,6 +14,7 @@
         "ja": "診断の設定にかかわらず、Infinitary にアップデートの配信元がない間は、アップデートの確認でこのコンピューターの情報は何も送られません。",
         "ko": "진단 설정과 관계없이, Infinitary에 업데이트 피드가 없는 동안에는 업데이트 확인이 이 컴퓨터에 대한 정보를 아무것도 보내지 않아요.",
         "pt-BR": "Seja qual for o Diagnóstico, a verificação de atualizações não envia nada sobre este computador enquanto o Infinitary não tiver um feed de atualizações.",
+        "ru": "Независимо от «Диагностики», проверка обновлений ничего не отправляет об этом компьютере, пока у Infinitary нет источника обновлений.",
         "vi": "Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật không gửi gì về máy tính này khi Infinitary chưa có nguồn cấp cập nhật.",
         "zh-Hans": "无论诊断是否开启，只要 Infinitary 还没有更新源，检查更新就不会发送任何有关这台电脑的信息。",
         "zh-Hant": "無論診斷是否開啟，只要 Infinitary 還沒有更新來源，檢查更新就不會傳送任何有關這台電腦的資訊。"
