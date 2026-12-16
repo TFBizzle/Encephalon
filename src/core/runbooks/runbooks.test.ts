@@ -204,6 +204,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       "heartbeat",
       "computer-cleanup",
       "from-firstmate",
+      "feedback",
       "architecture",
       "formal-verification",
     ]);
@@ -218,6 +219,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       architecture: false,
       "formal-verification": false,
       "from-firstmate": false,
+      feedback: false,
     });
     const off = { text: runbookGuidesRead(books), crew: books.crew(code) };
     expect(off.text).not.toContain("# Advanced architecture");
@@ -237,6 +239,7 @@ describe("runbooks over existing prompt and skill doors", () => {
       architecture: false,
       "formal-verification": false,
       "from-firstmate": false,
+      feedback: false,
     });
     const beforeOn = runbookGuidesRead(updated);
     updated.set("architecture", true);
@@ -758,12 +761,11 @@ describe("runbooks over existing prompt and skill doors", () => {
       readFileSync(join(root, "lessons/skills/lessons/parts/quiz.html"), "utf8"),
     );
     books.set("lessons", false);
-    // A skill rides its runbook, not a care: the care runbook's, the programs', the secrets move's and the feedback report's stay (the kunchenguid/firstmate move starts off in Encephalon).
+    // A skill rides its runbook, not a care: the care runbook's, the programs', and the secrets move's stay (the kunchenguid/firstmate move and the feedback report start off in Encephalon).
     expect(books.crew(code).skills.map((skill) => skill.name)).toEqual([
       "careful-change",
       "programs",
       "bring-secrets",
-      "feedback-report",
     ]);
   });
   // Intent: the captain's "for new installs, let's turn off the computer cleanup runbook. some new users
