@@ -1488,7 +1488,10 @@ export async function startGitHubStub(
     },
     refreshes: () => [...refreshes],
     exchanges: () => exchanges,
-    clientIds: () => [...clientIds],
+    deviceScreen: async () => [
+      clientIds.at(-1) ?? "",
+      /<h1>(.*)<\/h1>/.exec(await (await fetch(`${base}/login/device`)).text())?.[1] ?? "",
+    ],
     device: {
       setCode: (code) => {
         userCode = code;
