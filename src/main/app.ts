@@ -56,6 +56,7 @@ import {
 import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
+import { OFFER_PHONE_ARG, offersPhoneApp } from "@shared/sitePages";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { nameAppMenu } from "./appMenu";
@@ -214,8 +215,9 @@ let keyReminders: KeyReminderStore | null = null;
 
 /**
  * What every app page learns from its preload's argv before its first paint:
- * its desktop (src/shared/platform.ts), its language (docs/i18n.md) and the
- * computer's languages (docs/fonts.md).
+ * its desktop (src/shared/platform.ts), its language (docs/i18n.md), the
+ * computer's languages (docs/fonts.md) and whether its run offers the phone
+ * app (src/shared/sitePages.ts).
  */
 function pageArguments(): string[] {
   return [
@@ -223,6 +225,7 @@ function pageArguments(): string[] {
     languageArgument(defaultLanguage(systemLanguage)),
     ...(computerLocale ? [localeArgument(computerLocale)] : []),
     computerLanguagesArgument(computerLanguages),
+    ...(offersPhoneApp(app.isPackaged, process.env) ? [OFFER_PHONE_ARG] : []),
   ];
 }
 

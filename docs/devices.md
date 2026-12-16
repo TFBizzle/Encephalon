@@ -1979,6 +1979,8 @@ A click from a script in a card's frame names no window.
 
 Every build offers the tab and the first mate's device cards: `inf:devices:shown` answers yes on every home, stable, alpha and development alike.
 The tab offers **+ A phone** on every build that offers the phone app (`OFFER_PHONE_APP`); no other flag gates it.
+A development or end-to-end run of a build that offers none may name `INFINITARY_OFFER_PHONE_APP=1` (`offersPhoneApp` in `src/shared/sitePages.ts`), so the phone panel's journeys run there too: the main process names it in each page's arguments, the preload marks the document with `data-offer-phone`, and the tab draws the row.
+A packaged app follows the build's switch alone, whatever the environment says.
 On an app that controls another Mac the tab is that Mac's row with Leave, Reach MacBook Pro at another address under it while that Mac is out of reach, then that Mac's own Devices, read and changed there; one too old to answer a view's devices shows "Update Infinitary on Mac mini to do this from here." in its place (`docs/view.md`, "Settings on a view").
 
 The tab after Usage, built to the agreed design in the design skill's `components/devices/DevicesTab` (`src/renderer/src/settings/DevicesTab.tsx`):

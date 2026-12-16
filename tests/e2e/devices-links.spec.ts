@@ -7,7 +7,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { CONNECTION_CLOSE } from "@shared/connection";
 import { PAIRING_LINK_PREFIX, parsePairingLink, phoneRouteWords } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { PANEL_WORDS } from "../../src/renderer/src/settings/devicesWords";
 import { aDevice, chipWords } from "../../src/shared/deviceNames";
 import { connectClient } from "../helpers/connectionClient";
@@ -22,7 +21,7 @@ import {
   scrollToAdd,
   selectDevice,
 } from "./deviceFixtures";
-import { launchApp } from "./launch";
+import { launchApp, PHONE_APP_OFFERED } from "./launch";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import { pressKey } from "./windowKeys";
@@ -298,8 +297,7 @@ test("a phone joins as a view whichever link it used, and this Mac announces whi
 
 /** INF-64's accepted piece-2 scan-code choice: the phone panel works by keyboard and joins a view. */
 test("A phone opens its code by keyboard, joins read-only and can stop an unused link", async () => {
-  test.skip(!OFFER_PHONE_APP, "this build offers no phone app, so Devices draws no phone row");
-  const app = await launchApp();
+  const app = await launchApp({ env: PHONE_APP_OFFERED });
   try {
     const { page } = app;
     await openDevices(page);
@@ -346,9 +344,10 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
 
 /** INF-1156 accepted option A: keyboard opening explains the detected route without promising reachability. */
 test("phone links explain private preference and local-only fallback", async () => {
-  test.skip(!OFFER_PHONE_APP, "this build offers no phone app, so Devices draws no phone row");
   for (const addresses of ["192.168.1.20,100.101.7.3", "192.168.1.20"]) {
-    const app = await launchApp({ env: { INFINITARY_STAND_IN_ADDRESSES: addresses } });
+    const app = await launchApp({
+      env: { ...PHONE_APP_OFFERED, INFINITARY_STAND_IN_ADDRESSES: addresses },
+    });
     try {
       const { page } = app;
       await openDevices(page);

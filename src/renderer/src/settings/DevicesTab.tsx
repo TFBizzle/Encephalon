@@ -32,7 +32,7 @@ import {
   remoteLoginRefusalLines,
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
-import { OFFER_PHONE_APP } from "@shared/sitePages";
+import { OFFER_PHONE_APP, OFFER_PHONE_ATTRIBUTE } from "@shared/sitePages";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../accounts/connectChips.css";
@@ -195,6 +195,14 @@ export function DevicesTab() {
 type AddWith = { leave?: boolean; confirm?: string; password?: string; abilities?: AbilityChoice };
 
 /** What an add sends of a choice: only one that turned a switch off, so an older home still adds. */
+/** Whether this page offers the phone app: the build's switch, or the mark its run made (`offersPhoneApp`). */
+function pageOffersPhone(): boolean {
+  return (
+    OFFER_PHONE_APP ||
+    globalThis.document?.documentElement?.hasAttribute(OFFER_PHONE_ATTRIBUTE) === true
+  );
+}
+
 function abilitiesToSend(choice: AbilityChoice | undefined): { abilities?: AbilityChoice } {
   return choice && grantOnly(choice) ? { abilities: choice } : {};
 }
@@ -1697,7 +1705,7 @@ export function DevicesTabView(
             {plusIcon}
             <span>{m.settingsDevicesAddComputer()}</span>
           </button>
-          {(props.offerPhone ?? OFFER_PHONE_APP) && (
+          {(props.offerPhone ?? pageOffersPhone()) && (
             <button
               type="button"
               className="fm-connect-chip"

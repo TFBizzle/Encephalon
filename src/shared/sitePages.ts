@@ -1,4 +1,5 @@
 import releaseSource from "../../packaging/release-source.json" with { type: "json" };
+import { settingFrom } from "./envSettings.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 
 /**
@@ -23,6 +24,24 @@ export const DOWNLOADS_PAGE: string = releaseSource.releasePage;
  * link (docs/encephalon/4-conversion-and-interface.md, A10 and B4).
  */
 export const OFFER_PHONE_APP = false;
+/**
+ * Whether this run offers the phone app. A development or end-to-end run may name `INFINITARY_OFFER_PHONE_APP=1`, so
+ * the journeys of the phone panel and of `link --phone` keep running on every change while the build's switch is off.
+ * A packaged app follows the build's switch alone, whatever the environment says.
+ */
+export function offersPhoneApp(
+  packaged: boolean,
+  env: Readonly<Record<string, string | undefined>>,
+  build: boolean = OFFER_PHONE_APP,
+): boolean {
+  return build || (!packaged && settingFrom(env, "OFFER_PHONE_APP") === "1");
+}
+/**
+ * How a page learns that its run offers the phone app where the build's switch is off: the main process names it in
+ * the page's arguments, and the preload marks the document with it, as it marks the page's desktop (./platform.ts).
+ */
+export const OFFER_PHONE_ARG = "--inf-offer-phone";
+export const OFFER_PHONE_ATTRIBUTE = "data-offer-phone";
 /**
  * Infinitary for iPhone and iPad on the App Store: the phone's General settings open it, the desktop's phone panel
  * draws it as a code for the phone's camera, and `infinitary link --phone` prints it. The address names no country, so

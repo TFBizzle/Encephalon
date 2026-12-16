@@ -12,7 +12,7 @@ import { LINK_WORDS, linkOutput, terminalCode } from "../../src/main/linkCommand
 import { RUN_WORDS } from "../../src/main/runCommand";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
-import { builtAppDir, defaultClaudeStubDir, hermeticEnv } from "./launch";
+import { builtAppDir, defaultClaudeStubDir, hermeticEnv, PHONE_APP_OFFERED } from "./launch";
 import { writeMockClaudeClient } from "./mockClaudeClient";
 
 /**
@@ -111,13 +111,19 @@ function printedLink(out: string): string {
 
 test("link prints a computer's link and a phone's code from a running command, each joining once", async () => {
   const data = scratchDir("link-command-data-");
-  const env = await environment(data);
+  const built = await environment(data);
+  const env = { ...built, ...PHONE_APP_OFFERED };
   const notRunning = linkOutput({ for: "computer", json: false }, { kind: "not-running" }, 0);
 
   expect((await link(env, [], 1)).error).toBe(notRunning.error);
   expect(existsSync(join(data, "firstmate.db"))).toBe(false);
-  const usage = OFFER_PHONE_APP ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone();
-  expect((await link(env, ["--qr"], 2)).error).toBe(`${usage.join("\n")}\n`);
+  expect((await link(env, ["--qr"], 2)).error).toBe(`${LINK_WORDS.usage.join("\n")}\n`);
+  // docs/encephalon/4-conversion-and-interface.md, A10: a build with no phone app takes no
+  // --phone unless its run names the setting above, which no packaged app reads.
+  if (!OFFER_PHONE_APP)
+    expect((await link(built, ["--phone"], 2)).error).toBe(
+      `${LINK_WORDS.usageWithoutPhone().join("\n")}\n`,
+    );
 
   const running = command(env, ["run"]);
   await running.started;
@@ -129,18 +135,12 @@ test("link prints a computer's link and a phone's code from a running command, e
   expect(air.kind).toBe("view");
   await expect(claimLink(forComputer, { ...AT_FIRST_LAUNCH, name: "Again" })).rejects.toThrow();
 
-  if (OFFER_PHONE_APP) {
-    // A phone scans the printed code, which holds the printed link, and joins.
-    const phone = await link(env, ["--phone"], 0);
-    const forPhone = printedLink(phone.out);
-    for (const line of terminalCode(phoneCodeModules(forPhone))) expect(phone.out).toContain(line);
-    const iphone = await claimLink(forPhone, { kind: "mac", name: "Test iPhone", system: "ios" });
-    expect(iphone.kind).toBe("view");
-  } else {
-    // docs/encephalon/4-conversion-and-interface.md, A10: a build with no phone app takes no
-    // --phone, and a running app makes no link for one.
-    expect((await link(env, ["--phone"], 2)).error).toBe(`${usage.join("\n")}\n`);
-  }
+  // A phone scans the printed code, which holds the printed link, and joins.
+  const phone = await link(env, ["--phone"], 0);
+  const forPhone = printedLink(phone.out);
+  for (const line of terminalCode(phoneCodeModules(forPhone))) expect(phone.out).toContain(line);
+  const iphone = await claimLink(forPhone, { kind: "mac", name: "Test iPhone", system: "ios" });
+  expect(iphone.kind).toBe("view");
 
   const json = JSON.parse((await link(env, ["--json"], 0)).out) as Record<string, unknown>;
   expect(json).toMatchObject({ schemaVersion: 1, for: "computer" });
