@@ -146,17 +146,19 @@ function expectEveryBodyAllowlisted(stub: StubEndpoint, appVersion: string): voi
     expect(DIAGNOSTIC_EVENT_NAMES).toContain(payload.name);
     expect(diagnosticDataViolation(payload.name, payload.data)).toBeNull();
     expect(payload.data.version).toBe(appVersion);
+    // Encephalon's ask: what a configured build sends names Encephalon, never
+    // Firstmate 3000 (docs/encephalon/4-conversion-and-interface.md, section 11, B5).
     expect(payload).toMatchObject({
       website: "e2e-site",
       hostname: "app",
-      title: "Firstmate 3000",
-      url: `app://firstmate-3000/${payload.name}`,
+      title: "Encephalon",
+      url: `app://encephalon/${payload.name}`,
     });
     expect(payload.id).toMatch(DIAGNOSTIC_INSTALL_ID_PATTERN);
     expect(Number.isInteger(payload.timestamp)).toBe(true);
     // The request carries no cookie and names only the build.
     expect(headers.cookie).toBeUndefined();
-    expect(headers["user-agent"]).toBe(`firstmate-3000/${appVersion} telemetry`);
+    expect(headers["user-agent"]).toBe(`encephalon/${appVersion} telemetry`);
   }
 }
 
