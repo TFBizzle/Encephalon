@@ -13,23 +13,23 @@ import { dnsSdLine, instanceLabel, windowsLookAsk } from "./windowsDnsSd";
 
 describe("Windows network browsing, said as dns-sd", () => {
   it("asks for what dns-sd's own arguments name", () => {
-    expect(windowsLookAsk(["-t", "3", "-B", "_infinitary._tcp", "local."])).toEqual({
+    expect(windowsLookAsk(["-t", "3", "-B", "_encephalon._tcp", "local."])).toEqual({
       look: "browse",
-      type: "_infinitary._tcp",
+      type: "_encephalon._tcp",
       seconds: 3,
     });
     expect(
-      windowsLookAsk(["-t", "3", "-L", "Kun.s Mac mini", "_infinitary._tcp", "local."]),
+      windowsLookAsk(["-t", "3", "-L", "Kun.s Mac mini", "_encephalon._tcp", "local."]),
     ).toEqual({
       look: "resolve",
-      instance: "Kun\\.s Mac mini._infinitary._tcp.local",
+      instance: "Kun\\.s Mac mini._encephalon._tcp.local",
       seconds: 3,
     });
     expect(windowsLookAsk(["-t", "3", "-B", "; Remove-Item C:\\", "local."])).toBeNull();
   });
 
   it("reads a name back from DNS-SD's escapes", () => {
-    expect(instanceLabel("Kun\\.s Mac mini._infinitary._tcp.local")).toBe("Kun.s Mac mini");
+    expect(instanceLabel("Kun\\.s Mac mini._encephalon._tcp.local")).toBe("Kun.s Mac mini");
     expect(instanceLabel("Sam\\226\\128\\153s MacBook._ssh._tcp.local")).toBe("Sam\u2019s MacBook");
     expect(instanceLabel("Sam\u2019s MacBook._ssh._tcp.local")).toBe("Sam\u2019s MacBook");
     expect(instanceLabel("")).toBeNull();
@@ -37,7 +37,7 @@ describe("Windows network browsing, said as dns-sd", () => {
 
   it("finds a home a Mac announced, through the readers a Mac uses", async () => {
     const said = {
-      browse: ["add\t12\tKun's Mac mini._infinitary._tcp.local", "add\t12\tbroken"],
+      browse: ["add\t12\tKun's Mac mini._encephalon._tcp.local", "add\t12\tbroken"],
       resolve: ["reached\t12\t47623\tkuns-mac-mini.local.\t192.168.1.20"],
     };
     const run: DnsSdRun = (args, heard) => {
@@ -47,7 +47,7 @@ describe("Windows network browsing, said as dns-sd", () => {
       heard.ended(true);
       return { stop: () => {} };
     };
-    const browse = { look: "browse", type: "_infinitary._tcp", seconds: 3 } as const;
+    const browse = { look: "browse", type: "_encephalon._tcp", seconds: 3 } as const;
     expect(said.browse.flatMap((line) => dnsSdLine(browse, line)).map(readBrowseLine)).toEqual([
       { kind: "add", name: "Kun's Mac mini", interfaceIndex: 12 },
     ]);

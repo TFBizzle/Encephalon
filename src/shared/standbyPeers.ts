@@ -21,8 +21,12 @@ export const STANDBY_PEERS_CHANGE = "standby-peers";
 /**
  * The port a copy asks for first to listen for the other copies; when it is
  * taken, as by a second copy on the same computer, the system picks one.
+ * Encephalon's own, the connection's port plus one, never Infinitary's 47624:
+ * a computer that keeps a copy for both apps would hand one of them a port the
+ * system picks at each start, which a firewall line written for the fixed
+ * port keeps out (docs/encephalon/4-conversion-and-interface.md, A15).
  */
-export const COPY_LINK_PORT = 47_624;
+export const COPY_LINK_PORT = 47_724;
 
 /** The path a copy's dial upgrades on. */
 export const COPY_LINK_PATH = "/copies";

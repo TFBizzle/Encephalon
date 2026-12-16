@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ANNOUNCE_SERVICE, dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
 import { avahiAnnounceArgs } from "./avahi";
 import type { DnsSdRun } from "./dnsSd";
+import { windowsServiceName } from "./windowsAnnounce";
 
 /**
  * INF-64 piece 1: while a phone is on the list, this Mac announces itself
@@ -50,6 +51,32 @@ function announcer(
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+/**
+ * Encephalon's conversion, A16 (docs/encephalon/4-conversion-and-interface.md):
+ * the official Infinitary announces `_infinitary._tcp`. Under one service
+ * Bonjour renames the second home on a computer that runs both apps, and a
+ * device looking for its home hears both apps' homes and dials each.
+ */
+describe("announcing a service of its own", () => {
+  it("names Encephalon's service to dns-sd, Avahi and Windows alike, never the official Infinitary's", () => {
+    expect(dnsSdAnnounceArgs("Mini", 47_723)).toEqual([
+      "-R",
+      "Mini",
+      "_encephalon._tcp",
+      "local.",
+      "47723",
+    ]);
+    expect(avahiAnnounceArgs("studio", 47_723)).toEqual([
+      "--no-fail",
+      "--service",
+      "studio",
+      "_encephalon._tcp",
+      "47723",
+    ]);
+    expect(windowsServiceName("Sam.s PC")).toBe("Sam\\.s PC._encephalon._tcp.local");
+  });
+});
 
 describe("announcing to a phone", () => {
   // INF-64 piece 2: Nearby must find the first phone's Mac before that phone is paired.

@@ -428,3 +428,185 @@ describe("hostEnv (no repository chosen by whoever started the app)", () => {
     }
   });
 });
+
+/**
+ * Encephalon's conversion, A18 (docs/encephalon/4-conversion-and-interface.md;
+ * the maintainer's ask: an Encephalon started from a shell the official
+ * Infinitary gave its crewmate hands none of that task's channel on). Both
+ * apps keep the same variable names and the same folder name for a task's
+ * commands, so a child that inherited them ran `infinitary-*-axi` against
+ * Infinitary's task.
+ */
+describe("hostEnv (no task's channel from whoever started the app)", () => {
+  /** What a shell the official Infinitary gave a crewmate on a Mac carries, and the older names its commands still read. */
+  const INHERITED: Readonly<Record<string, string>> = {
+    INFINITARY_AXI_ADDRESS: "127.0.0.1:58280",
+    INFINITARY_AXI_KEY:
+      "/Users/sam/Library/Application Support/infinitary/task-channel/4be1c2a09d6f3e7a51.key",
+    INFINITARY_AXI_VERSION: "0.8.19",
+    INFINITARY_AXI_BASH: "C:\\Program Files\\Git\\bin\\bash.exe",
+    FM3000_AXI_ADDRESS: "127.0.0.1:58280",
+    FM3000_AXI_KEY:
+      "/Users/sam/Library/Application Support/infinitary/task-channel/4be1c2a09d6f3e7a51.key",
+    FM3000_AXI_VERSION: "0.8.19",
+    INFINITARY_LOAD_HOLD: "ca5b9ada-aff3-452b-a4ce-a7cd92324237",
+  };
+  const NAMES = Object.keys(INHERITED);
+  /** Where the official Infinitary keeps its task commands on a Mac: first on the path of every shell it gives a crewmate. */
+  const THEIR_COMMANDS = "/Applications/Infinitary.app/Contents/Resources/axi-bin";
+  const OWN_COMMANDS = "/Applications/Encephalon.app/Contents/Resources/axi-bin";
+  /** What this app's own channel grants a task's shell, with and without the load line. */
+  const OWN_GRANT = {
+    env: {
+      INFINITARY_AXI_ADDRESS: "127.0.0.1:61402",
+      INFINITARY_AXI_KEY:
+        "/Users/sam/Library/Application Support/encephalon/task-channel/9a03f7d1c25b8e4f60.key",
+      INFINITARY_AXI_VERSION: "0.8.19",
+    },
+    path: [OWN_COMMANDS],
+  };
+  const OWN_GRANT_WITH_LOAD = {
+    env: { ...OWN_GRANT.env, INFINITARY_LOAD_HOLD: "" },
+    path: [OWN_COMMANDS],
+  };
+
+  const saved = {
+    PATH: process.env.PATH,
+    SHELL: process.env.SHELL,
+    names: NAMES.map((name) => process.env[name]),
+  };
+
+  beforeEach(() => {
+    resetLoginPathForTests();
+    process.env.PATH = SYSTEM_PATH;
+    for (const name of NAMES) delete process.env[name];
+  });
+
+  afterEach(() => {
+    resetLoginPathForTests();
+    process.env.PATH = saved.PATH;
+    process.env.SHELL = saved.SHELL;
+    NAMES.forEach((name, i) => {
+      if (saved.names[i] === undefined) delete process.env[name];
+      else process.env[name] = saved.names[i];
+    });
+  });
+
+  it("hands a child none of the other task's variables and no folder of its commands, and a task's shell this app's own", () => {
+    Object.assign(process.env, INHERITED);
+    process.env.PATH = `${THEIR_COMMANDS}:${SYSTEM_PATH}`;
+
+    const child = hostEnv();
+    expect(NAMES.filter((name) => name in child)).toEqual([]);
+    expect(child.PATH?.split(":")).not.toContain(THEIR_COMMANDS);
+    expect(child.PATH?.split(":")).toEqual(expect.arrayContaining(SYSTEM_PATH.split(":")));
+    expect(child.HOME).toBe(process.env.HOME);
+
+    const shell = withTaskShell(hostEnv(), OWN_GRANT_WITH_LOAD);
+    expect(
+      Object.fromEntries(NAMES.filter((name) => name in shell).map((n) => [n, shell[n]])),
+    ).toEqual(OWN_GRANT_WITH_LOAD.env);
+    expect(shell.PATH?.split(":")[0]).toBe(OWN_COMMANDS);
+    expect(shell.PATH?.split(":")).not.toContain(THEIR_COMMANDS);
+
+    // A caller that names one keeps it: the load line's own tests wrap a program this way.
+    expect(hostEnv({ INFINITARY_LOAD_HOLD: "an-outer-hold" }).INFINITARY_LOAD_HOLD).toBe(
+      "an-outer-hold",
+    );
+  });
+
+  it("starts a child that finds no task command of the app that started this one, and reads no key of its task", async () => {
+    const dir = scratch();
+    const theirs = join(dir, "Infinitary.app", "Contents", "Resources", "axi-bin");
+    const own = join(dir, "Encephalon.app", "Contents", "Resources", "axi-bin");
+    plantProgram(theirs, "infinitary-task-axi", "reached the other app");
+    plantProgram(own, "infinitary-task-axi", "reached this app");
+    // The shell asked at boot inherits the folder too, and hands it back in its answer.
+    process.env.SHELL = writeLoginShellStub(join(dir, "shell"), {}).shell;
+    Object.assign(process.env, INHERITED);
+    process.env.PATH = `${theirs}:${SYSTEM_PATH}`;
+    expect((await captureLoginPath()).entries).toContain(theirs);
+
+    const asks =
+      'infinitary-task-axi 2>/dev/null || echo "no task command"; echo "key:$INFINITARY_AXI_KEY"';
+    expect(await runAsChild(asks)).toBe("no task command\nkey:");
+
+    const granted = { env: OWN_GRANT.env, path: [own] };
+    const inShell = await new Promise<string>((resolve, reject) => {
+      execFile("/bin/sh", ["-c", asks], { env: withTaskShell(hostEnv(), granted) }, (error, out) =>
+        error ? reject(error) : resolve(String(out).trim()),
+      );
+    });
+    expect(inShell).toBe(`reached this app\nkey:${OWN_GRANT.env.INFINITARY_AXI_KEY}`);
+  });
+
+  /**
+   * The rule, checked on every case up to a bound: what a child gets is what it
+   * would get had the app been started with no task's channel at all. Each
+   * case's expected environment is the one built from the same boot answer
+   * and grant with nothing inherited, never worked out from the names.
+   */
+  it("gives every child the environment it would have with nothing inherited, for every set of the eight names and every place of the folder", async () => {
+    const dir = scratch();
+    const system = SYSTEM_PATH.split(":");
+    /** How the search path was answered at boot, with the other app's folder in that answer or not. */
+    type Boot = (folder: string | null) => Promise<void>;
+    const noShellAnswered: Boot = async () => resetLoginPathForTests();
+    const thePersonsShell: Boot = async (folder) => {
+      resetLoginPathForTests();
+      const startup = `PATH=${folder ? `'${folder}':` : ""}'/Users/sam/.nvm/versions/node/v24.11.0/bin':"$PATH"`;
+      process.env.SHELL = writeLoginShellStub(join(dir, "shell"), {
+        interactive: startup,
+      }).shell;
+      await captureLoginPath();
+    };
+    const aSettingsFile: Boot = async (folder) => {
+      resetLoginPathForTests();
+      configureSettingsPath(["/opt/tools/bin", ...(folder ? [folder] : []), "/usr/bin", "/bin"]);
+    };
+    const boots: [Boot, string | null][] = [
+      [noShellAnswered, null],
+      [thePersonsShell, null],
+      [thePersonsShell, THEIR_COMMANDS],
+      [aSettingsFile, null],
+      [aSettingsFile, THEIR_COMMANDS],
+    ];
+    /** The other app's folder on the process path: nowhere, first as its shell puts it, between, and last. */
+    const places = [
+      system,
+      [THEIR_COMMANDS, ...system],
+      [...system.slice(0, 1), THEIR_COMMANDS, ...system.slice(1)],
+      [...system, THEIR_COMMANDS],
+    ];
+    const grants = [undefined, OWN_GRANT, OWN_GRANT_WITH_LOAD];
+    const built = () => grants.map((grant) => withTaskShell(hostEnv(), grant));
+    const startedClean = () => {
+      process.env.PATH = SYSTEM_PATH;
+      for (const name of NAMES) delete process.env[name];
+    };
+
+    let cases = 0;
+    for (const [boot, folder] of boots) {
+      startedClean();
+      await boot(null);
+      const expected = built();
+      startedClean();
+      await boot(folder);
+      for (const place of places) {
+        process.env.PATH = place.join(":");
+        for (let set = 0; set < 2 ** NAMES.length; set += 1) {
+          NAMES.forEach((name, bit) => {
+            if (set & (1 << bit)) process.env[name] = INHERITED[name];
+            else delete process.env[name];
+          });
+          const got = built();
+          // Comparing as text first keeps 15,360 cases quick; a difference is then shown whole.
+          if (JSON.stringify(got) !== JSON.stringify(expected)) expect(got).toEqual(expected);
+          cases += got.length;
+        }
+      }
+    }
+    // 5 boot answers, 4 places of the folder, 256 sets of the names, 3 grants.
+    expect(cases).toBe(5 * 4 * 256 * 3);
+  });
+});

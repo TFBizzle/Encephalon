@@ -29,20 +29,20 @@ describe("hearing where a home announces itself", () => {
     const { run, asked } = standIn((args) => {
       if (args.includes("-B"))
         return [
-          "Browsing for _infinitary._tcp.local.",
+          "Browsing for _encephalon._tcp.local.",
           "Timestamp     A/R    Flags  if Domain               Service Type         Instance Name",
-          "19:24:47.007  Add        3  14 local.               _infinitary._tcp.    Kun’s MacBook Pro",
-          "19:24:47.007  Add        2   4 local.               _infinitary._tcp.    Kun’s MacBook Pro",
-          "19:24:47.007  Add        2  14 local.               _infinitary._tcp.    studio",
+          "19:24:47.007  Add        3  14 local.               _encephalon._tcp.    Kun’s MacBook Pro",
+          "19:24:47.007  Add        2   4 local.               _encephalon._tcp.    Kun’s MacBook Pro",
+          "19:24:47.007  Add        2  14 local.               _encephalon._tcp.    studio",
         ];
       if (args.includes("Kun’s MacBook Pro"))
         return [
-          "Lookup Kun’s MacBook Pro._infinitary._tcp.local.",
-          "19:24:47.112  Kun’s\\032MacBook\\032Pro._infinitary._tcp.local. can be reached at Kuns-MacBook-Pro.local.:47623 (interface 14)",
-          "19:24:47.113  Kun’s\\032MacBook\\032Pro._infinitary._tcp.local. can be reached at Kuns-MacBook-Pro.local.:47623 (interface 4)",
+          "Lookup Kun’s MacBook Pro._encephalon._tcp.local.",
+          "19:24:47.112  Kun’s\\032MacBook\\032Pro._encephalon._tcp.local. can be reached at Kuns-MacBook-Pro.local.:47623 (interface 14)",
+          "19:24:47.113  Kun’s\\032MacBook\\032Pro._encephalon._tcp.local. can be reached at Kuns-MacBook-Pro.local.:47623 (interface 4)",
         ];
       return [
-        "19:24:47.120  studio._infinitary._tcp.local. can be reached at studio.local.:51000 (interface 14)",
+        "19:24:47.120  studio._encephalon._tcp.local. can be reached at studio.local.:51000 (interface 14)",
       ];
     });
     await expect(announcedWithDnsSd(run)).resolves.toEqual([
@@ -62,7 +62,7 @@ describe("hearing where a home announces itself", () => {
     const denied = standIn(() => ["19:24:47.007  Error code -65570"]);
     await expect(announcedWithDnsSd(denied.run)).resolves.toEqual([]);
     expect(denied.asked).toHaveLength(1);
-    const quiet = standIn(() => ["Browsing for _infinitary._tcp.local."]);
+    const quiet = standIn(() => ["Browsing for _encephalon._tcp.local."]);
     await expect(announcedWithDnsSd(quiet.run)).resolves.toEqual([]);
   });
 
@@ -80,11 +80,11 @@ describe("hearing where a home announces itself", () => {
         if (args.includes("-B"))
           for (const name of many)
             heard.line(
-              `19:24:47.007  Add        2  14 local.               _infinitary._tcp.    ${name}`,
+              `19:24:47.007  Add        2  14 local.               _encephalon._tcp.    ${name}`,
             );
         else
           heard.line(
-            `19:24:47.120  ${args[3]}._infinitary._tcp.local. can be reached at ${args[3]}.local.:47623 (interface 14)`,
+            `19:24:47.120  ${args[3]}._encephalon._tcp.local. can be reached at ${args[3]}.local.:47623 (interface 14)`,
           );
         running -= 1;
         heard.ended(true);
@@ -97,11 +97,11 @@ describe("hearing where a home announces itself", () => {
     expect(found).toHaveLength(ANNOUNCED_HOMES_MAX);
   });
 
-  it("reads Avahi's resolved lines for Infinitary's service alone", async () => {
+  it("reads Avahi's resolved lines for this app's service alone", async () => {
     const { run, asked } = standIn(() => [
-      "+;eth0;IPv4;studio;_infinitary._tcp;local",
-      "=;eth0;IPv4;studio;_infinitary._tcp;local;studio.local;192.168.1.20;47623;",
-      "=;eth0;IPv6;studio;_infinitary._tcp;local;studio.local;fd00::20;47623;",
+      "+;eth0;IPv4;studio;_encephalon._tcp;local",
+      "=;eth0;IPv4;studio;_encephalon._tcp;local;studio.local;192.168.1.20;47623;",
+      "=;eth0;IPv6;studio;_encephalon._tcp;local;studio.local;fd00::20;47623;",
       "=;eth0;IPv4;studio;_ssh._tcp;local;studio.local;192.168.1.20;22;",
     ]);
     await expect(announcedWithAvahi(run)).resolves.toEqual([

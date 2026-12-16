@@ -11,8 +11,8 @@ import { runWindowsDnsSd } from "./windowsDnsSd";
 /**
  * A device's last way to its home (docs/devices.md, "Finding the home
  * again"): when no address its grant keeps answers with the home's key, it
- * listens for the computers announcing Infinitary on the local network
- * (`_infinitary._tcp`, `./announce.ts`) and answers where each can be
+ * listens for the computers announcing Encephalon on the local network
+ * (`_encephalon._tcp`, `./announce.ts`) and answers where each can be
  * reached. It only listens and asks the system's Bonjour: it sends nothing to
  * any address, and it trusts nothing it heard - the announcement carries no
  * key, so the dial checks the home's key at each address as at any other.

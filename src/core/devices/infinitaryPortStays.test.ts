@@ -19,6 +19,9 @@ import { DevicePairing } from "./pairing";
 /** Where the official Infinitary's connection listens, on loopback and every private address. */
 const INFINITARY_CONNECTION_PORT = 47_623;
 
+/** The port the official Infinitary's standby copies ask for first, to listen for each other. */
+const INFINITARY_COPY_LINK_PORT = 47_624;
+
 const iface = (address: string): NetworkInterfaceInfo =>
   ({
     address,
@@ -36,9 +39,12 @@ describe("Encephalon's connection keeps off the official Infinitary's port", () 
   });
 
   it("asks for a port of its own, apart from every other fixed port of either app", () => {
-    expect([INFINITARY_CONNECTION_PORT, COPY_LINK_PORT, MCP_OWN_APP_PORT]).not.toContain(
-      CONNECTION_PORT,
-    );
+    expect([
+      INFINITARY_CONNECTION_PORT,
+      INFINITARY_COPY_LINK_PORT,
+      COPY_LINK_PORT,
+      MCP_OWN_APP_PORT,
+    ]).not.toContain(CONNECTION_PORT);
   });
 
   it("sends a joining computer to that port at every address a link names", () => {
@@ -51,5 +57,24 @@ describe("Encephalon's connection keeps off the official Infinitary's port", () 
     const ports = [link.at, ...(link.also ?? [])].map((at) => splitDialAddress(at)?.port);
     // Typed, not read from the constant: a firewall line a person already ran names this port.
     expect(ports).toEqual([47_723, 47_723]);
+  });
+});
+
+/**
+ * Encephalon's conversion, A15: a computer may keep a standby copy for both
+ * apps. On one port the second copy to start listens at a port the system
+ * picks, new at each start, which a firewall rule written for the fixed port
+ * keeps out.
+ */
+describe("Encephalon's standby copies keep off the official Infinitary's copy link port", () => {
+  it("asks first for a port of its own, apart from every other fixed port of either app", () => {
+    // Typed, not read from the constant: a firewall rule a person writes for a copy names this port.
+    expect(COPY_LINK_PORT).toBe(47_724);
+    expect([
+      INFINITARY_CONNECTION_PORT,
+      INFINITARY_COPY_LINK_PORT,
+      CONNECTION_PORT,
+      MCP_OWN_APP_PORT,
+    ]).not.toContain(COPY_LINK_PORT);
   });
 });

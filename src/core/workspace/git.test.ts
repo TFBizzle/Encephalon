@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Socket } from "node:net";
-import { delimiter, join } from "node:path";
+import { basename, delimiter, join } from "node:path";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { compileGitLauncher } from "../../../scripts/build-git-launcher";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -193,9 +193,13 @@ describe("a crewmate's shell", () => {
     const entries = (env.PATH ?? "").split(delimiter);
     expect(entries[0]).toBe(resolved?.shimDir);
     expect(entries.filter((entry) => entry === resolved?.shimDir)).toHaveLength(1);
-    for (const entry of (process.env.PATH ?? "").split(delimiter).filter(Boolean)) {
-      expect(entries).toContain(entry);
-    }
+    // A folder of task commands is the one entry left out on purpose: this
+    // suite runs from a task's shell too, whose path holds one, and
+    // `hostEnv.test.ts` owns that it goes.
+    const kept = (process.env.PATH ?? "")
+      .split(delimiter)
+      .filter((entry) => entry !== "" && basename(entry) !== "axi-bin");
+    for (const entry of kept) expect(entries).toContain(entry);
     const run = spawnSync("/bin/sh", ["-c", "git log --oneline"], { env, encoding: "utf8" });
     expect(run.stdout.split("\n")[0]).toBe("app-git log --oneline");
   });

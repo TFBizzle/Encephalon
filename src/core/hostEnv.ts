@@ -1,4 +1,4 @@
-import { delimiter, win32 } from "node:path";
+import { basename, delimiter, win32 } from "node:path";
 import { SETTING_PREFIXES } from "../shared/envSettings";
 import { hostPlatform } from "./platform";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
@@ -261,6 +261,21 @@ export function bundledGit(): BundledGit | undefined {
 }
 
 /**
+ * The name of the folder a task's commands sit in (`resources/axi-bin`), the
+ * same in every build of this app and in the official Infinitary's, which
+ * Encephalon runs beside.
+ */
+const TASK_COMMANDS_FOLDER = "axi-bin";
+
+/**
+ * Whether a search path entry is a folder of task commands, whichever app's:
+ * the folder a task's shell is given first on its path (`withTaskShell`).
+ */
+export function isTaskCommandsFolder(entry: string): boolean {
+  return basename(entry) === TASK_COMMANDS_FOLDER;
+}
+
+/**
  * The search path every child runs with (see `mergeSearchPath`, or
  * `settingsSearchPath` when a settings file named the folders), with the
  * app's git directory ahead of everything when there is one: `git` in a
@@ -268,6 +283,11 @@ export function bundledGit(): BundledGit | undefined {
  * visible behind it. On Windows the Git for Windows the app chose
  * (`windowsGit.ts`) adds its `cmd` folder after the rest when the path
  * lacks it, as an install made since the app started does.
+ *
+ * No folder of task commands is on it, wherever it came from: an app started
+ * from a task's shell has that task's folder on its process path, and the
+ * shell asked at boot hands the same folder back in its answer. A task's
+ * own shell gets this app's folder from its grant (`withTaskShell`).
  */
 export function hostPath(): string {
   const merged = withWindowsGit(
@@ -275,8 +295,9 @@ export function hostPath(): string {
       ? settingsSearchPath(captured.entries, process.env.PATH)
       : mergeSearchPath(captured?.entries ?? [], process.env.PATH, installerDirs(process.env)),
   );
-  if (!bundled) return merged;
-  const rest = merged.split(delimiter).filter((entry) => entry !== bundled?.shimDir);
+  const entries = merged.split(delimiter).filter((entry) => !isTaskCommandsFolder(entry));
+  if (!bundled) return entries.join(delimiter);
+  const rest = entries.filter((entry) => entry !== bundled?.shimDir);
   return [bundled.shimDir, ...rest].join(delimiter);
 }
 
@@ -312,6 +333,21 @@ export const SHELL_STARTED_ENV = "INFINITARY_SHELL_STARTED_MS";
  * is told.
  */
 export const SHELL_ID_ENV = "INFINITARY_SHELL_ID";
+
+/** The load line's hold, which a program the load command wraps hands its children (`resources/axi-bin/infinitary-load-run`). */
+const LOAD_HOLD_ENV = "INFINITARY_LOAD_HOLD";
+
+/**
+ * Whether a variable is part of a task's channel as its shell carries it
+ * (docs/axi-commands.md): the channel's address, key file, version and
+ * Windows bash, under `INFINITARY_AXI_` and under `FM3000_AXI_`, the older
+ * names the task commands still read, and the load line's hold.
+ */
+export function isTaskChannelVariable(name: string): boolean {
+  return (
+    name === LOAD_HOLD_ENV || SETTING_PREFIXES.some((prefix) => name.startsWith(`${prefix}AXI_`))
+  );
+}
 
 /**
  * An environment with a session's shell laid over it (`SessionSpec.shell`):
@@ -367,7 +403,9 @@ export const REPOSITORY_GIT_VARIABLES = [
  * search path (`git-bin/git`, `scripts/git-launcher.c`) which tree to run.
  * Nothing that chooses a repository is inherited
  * (`REPOSITORY_GIT_VARIABLES`); a caller that wants one, such as a scratch
- * index, names it in `extra`.
+ * index, names it in `extra`. No task's channel is inherited either
+ * (`isTaskChannelVariable`, and `hostPath` for its folder of commands): a
+ * task's shell gets this app's own from its grant (`withTaskShell`).
  */
 export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   // An app started from a Pi shell inherits that shell's limit and id. A
@@ -383,6 +421,13 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   // starts, such as a crewmate's test run, never reads its session or asks it to update.
   for (const prefix of SETTING_PREFIXES) delete inherited[`${prefix}${DEV_STARTER_SETTING}`];
   for (const name of REPOSITORY_GIT_VARIABLES) delete inherited[name];
+  // An app started from a task's shell inherits that task's channel: a
+  // crewmate's test run of this app, or Encephalon opened from a shell the
+  // official Infinitary started for its crewmate, since both apps keep these
+  // names. A child handed it would run a task command against that other
+  // task, in that other app.
+  for (const name of Object.keys(inherited))
+    if (isTaskChannelVariable(name)) delete inherited[name];
   return {
     ...inherited,
     ...gitSignInEnv(),

@@ -17,13 +17,18 @@ export function looksForAnnouncement(
 
 /**
  * How this computer announces itself for a device to join or reconnect
- * (docs/devices.md, "Announcing to devices"): Bonjour's `_infinitary._tcp` in
+ * (docs/devices.md, "Announcing to devices"): Bonjour's `_encephalon._tcp` in
  * the local domain, at the port the connection listens on, so a phone can
  * find this computer before joining, and a phone or another computer after
  * its address moved. It carries no key and no secret: the device proves this
  * computer by the invitation's or its saved public-key pin.
+ *
+ * Encephalon's own service, never Infinitary's `_infinitary._tcp`: under one
+ * service Bonjour renames the second home on a computer that runs both, and
+ * a device looking for its home hears both apps' homes and dials each
+ * (docs/encephalon/4-conversion-and-interface.md, A16).
  */
-export const ANNOUNCE_SERVICE = "_infinitary._tcp";
+export const ANNOUNCE_SERVICE = "_encephalon._tcp";
 
 /** What macOS's own `dns-sd -R` is asked: the name, the service, the local domain and the port. */
 export function dnsSdAnnounceArgs(name: string, port: number): string[] {
