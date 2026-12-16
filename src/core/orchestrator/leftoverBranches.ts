@@ -10,7 +10,8 @@ import type { CrewCore } from "./crewCore";
  * retires them the way a closed task's branch goes: whatever each holds
  * that never landed is saved on its task's hidden kept ref, then the branch
  * is deleted (captain: "we should not bother users with things that the
- * crew can take care of and doesn't really need user judgment"). Nothing is
+ * crew can take care of and doesn't really need user judgment"). A branch
+ * whose task this app has no record of is left alone. Nothing is
  * said about a branch that went; answers each one that stays, with why.
  */
 export async function retireLeftoverBranches(core: CrewCore): Promise<string[]> {
@@ -22,7 +23,9 @@ export async function retireLeftoverBranches(core: CrewCore): Promise<string[]> 
   for (const [repoDir, repoName] of repoDirs) {
     for (const { branch, taskId } of await core.options.workspace.listTaskBranches(repoDir)) {
       const record = core.options.tasks.get(taskId);
-      if (record && (record.status === "active" || record.workspaceState === "present")) continue;
+      // No record here: the branch is another app's, which marks its branches
+      // the same way when both apps keep one repository folder, so it stays.
+      if (!record || record.status === "active" || record.workspaceState === "present") continue;
       const outcome = await core.options.workspace.retireTaskBranch(repoDir, branch, taskId);
       if (outcome.outcome === "kept") kept.push(`${branch} in ${repoName} (${outcome.reason})`);
     }
