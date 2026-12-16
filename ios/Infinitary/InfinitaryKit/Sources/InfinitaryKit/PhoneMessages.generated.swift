@@ -4572,6 +4572,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesLabel`() -> String { PhoneWords.format("settingsDevicesLabel", []) }
     public static func `settingsDevicesLastAbilityAsk`(`device`: String) -> String { PhoneWords.format("settingsDevicesLastAbilityAsk", [`device`]) }
     public static func `settingsDevicesLeaveAndAdd`() -> String { PhoneWords.format("settingsDevicesLeaveAndAdd", []) }
+    public static func `settingsDevicesLinkCommandUsage`() -> String { PhoneWords.format("settingsDevicesLinkCommandUsage", []) }
     public static func `settingsDevicesListMode`() -> String { PhoneWords.format("settingsDevicesListMode", []) }
     public static func `settingsDevicesLivesHere`() -> String { PhoneWords.format("settingsDevicesLivesHere", []) }
     public static func `settingsDevicesLivesThere`() -> String { PhoneWords.format("settingsDevicesLivesThere", []) }
@@ -11406,6 +11407,7 @@ extension PhoneWords {
         "settingsDevicesLabel": [],
         "settingsDevicesLastAbilityAsk": ["device"],
         "settingsDevicesLeaveAndAdd": [],
+        "settingsDevicesLinkCommandUsage": [],
         "settingsDevicesListMode": [],
         "settingsDevicesLivesHere": [],
         "settingsDevicesLivesThere": [],

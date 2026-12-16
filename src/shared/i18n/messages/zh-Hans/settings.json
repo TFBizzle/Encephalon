@@ -532,6 +532,7 @@
   "settingsDevicesLabel": "你的设备",
   "settingsDevicesLastAbilityAsk": "{device} 将无事可做。要移除它吗？",
   "settingsDevicesLeaveAndAdd": "离开它并添加",
+  "settingsDevicesLinkCommandUsage": "从这里运行的 Infinitary 打印一个仅可使用一次的链接，供另一台电脑使用。",
   "settingsDevicesListMode": "列表",
   "settingsDevicesLivesHere": "你的大副在这里",
   "settingsDevicesLivesThere": "你的大副在那里",

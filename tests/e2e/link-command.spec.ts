@@ -116,7 +116,7 @@ test("link prints a computer's link and a phone's code from a running command, e
 
   expect((await link(env, [], 1)).error).toBe(notRunning.error);
   expect(existsSync(join(data, "firstmate.db"))).toBe(false);
-  const usage = OFFER_PHONE_APP ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone;
+  const usage = OFFER_PHONE_APP ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone();
   expect((await link(env, ["--qr"], 2)).error).toBe(`${usage.join("\n")}\n`);
 
   const running = command(env, ["run"]);

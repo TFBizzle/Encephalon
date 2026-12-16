@@ -4389,6 +4389,7 @@
 "settingsDevicesLabel" = "Ваши устройства";
 "settingsDevicesLastAbilityAsk" = "Компьютеру %1$@ больше нечего будет делать. Удалить его?";
 "settingsDevicesLeaveAndAdd" = "Покинуть и добавить";
+"settingsDevicesLinkCommandUsage" = "Выводит одноразовую ссылку для другого компьютера из Infinitary, запущенного здесь.";
 "settingsDevicesListMode" = "Список";
 "settingsDevicesLivesHere" = "Здесь живёт ваш старпом";
 "settingsDevicesLivesThere" = "Там живёт ваш старпом";

@@ -4925,6 +4925,7 @@
     <string name="settingsDevicesLabel">Thiết bị của bạn</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s sẽ không còn việc gì để làm. Gỡ bỏ?</string>
     <string name="settingsDevicesLeaveAndAdd">Rời khỏi và thêm</string>
+    <string name="settingsDevicesLinkCommandUsage">In ra một liên kết dùng một lần cho máy tính khác, từ Infinitary đang chạy ở đây.</string>
     <string name="settingsDevicesListMode">Danh sách</string>
     <string name="settingsDevicesLivesHere">Thuyền phó của bạn chạy ở đây</string>
     <string name="settingsDevicesLivesThere">Thuyền phó của bạn chạy ở đó</string>

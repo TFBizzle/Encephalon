@@ -5281,6 +5281,7 @@
     <string name="settingsDevicesLabel">Seus dispositivos</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s ficaria sem nada para fazer. Remover?</string>
     <string name="settingsDevicesLeaveAndAdd">Sair dele e adicionar</string>
+    <string name="settingsDevicesLinkCommandUsage">Imprime um link de uso único para outro computador a partir do Infinitary em execução aqui.</string>
     <string name="settingsDevicesListMode">Lista</string>
     <string name="settingsDevicesLivesHere">Seu imediato mora aqui</string>
     <string name="settingsDevicesLivesThere">Seu imediato mora lá</string>

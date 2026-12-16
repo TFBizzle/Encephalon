@@ -4572,6 +4572,7 @@ object PhoneMessages {
     fun `settingsDevicesLabel`(): String = PhoneWords.format("settingsDevicesLabel", listOf())
     fun `settingsDevicesLastAbilityAsk`(`device`: String): String = PhoneWords.format("settingsDevicesLastAbilityAsk", listOf(`device`))
     fun `settingsDevicesLeaveAndAdd`(): String = PhoneWords.format("settingsDevicesLeaveAndAdd", listOf())
+    fun `settingsDevicesLinkCommandUsage`(): String = PhoneWords.format("settingsDevicesLinkCommandUsage", listOf())
     fun `settingsDevicesListMode`(): String = PhoneWords.format("settingsDevicesListMode", listOf())
     fun `settingsDevicesLivesHere`(): String = PhoneWords.format("settingsDevicesLivesHere", listOf())
     fun `settingsDevicesLivesThere`(): String = PhoneWords.format("settingsDevicesLivesThere", listOf())

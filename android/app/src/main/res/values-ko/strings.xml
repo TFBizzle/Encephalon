@@ -4925,6 +4925,7 @@
     <string name="settingsDevicesLabel">내 기기</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s 컴퓨터에 할 일이 남지 않아요. 제거할까요?</string>
     <string name="settingsDevicesLeaveAndAdd">나가고 추가</string>
+    <string name="settingsDevicesLinkCommandUsage">여기서 실행 중인 Infinitary에서 한 번만 쓸 수 있는 다른 컴퓨터용 링크를 출력해요.</string>
     <string name="settingsDevicesListMode">목록</string>
     <string name="settingsDevicesLivesHere">일등항해사는 여기에 있어요</string>
     <string name="settingsDevicesLivesThere">일등항해사는 그곳에 있어요</string>

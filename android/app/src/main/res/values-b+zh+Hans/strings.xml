@@ -4925,6 +4925,7 @@
     <string name="settingsDevicesLabel">你的设备</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s 将无事可做。要移除它吗？</string>
     <string name="settingsDevicesLeaveAndAdd">离开它并添加</string>
+    <string name="settingsDevicesLinkCommandUsage">从这里运行的 Infinitary 打印一个仅可使用一次的链接，供另一台电脑使用。</string>
     <string name="settingsDevicesListMode">列表</string>
     <string name="settingsDevicesLivesHere">你的大副在这里</string>
     <string name="settingsDevicesLivesThere">你的大副在那里</string>

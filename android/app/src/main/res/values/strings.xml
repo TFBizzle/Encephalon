@@ -5103,6 +5103,7 @@
     <string name="settingsDevicesLabel">Your devices</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s would have nothing left to do. Remove it?</string>
     <string name="settingsDevicesLeaveAndAdd">Leave it and add</string>
+    <string name="settingsDevicesLinkCommandUsage">Prints a one-use link for another computer from Infinitary running here.</string>
     <string name="settingsDevicesListMode">List</string>
     <string name="settingsDevicesLivesHere">Your first mate lives here</string>
     <string name="settingsDevicesLivesThere">Your first mate lives there</string>

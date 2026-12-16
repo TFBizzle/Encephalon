@@ -539,6 +539,7 @@
   "settingsDevicesLabel": "Deine Geräte",
   "settingsDevicesLastAbilityAsk": "{device} hätte nichts mehr zu tun. Entfernen?",
   "settingsDevicesLeaveAndAdd": "Verlassen und hinzufügen",
+  "settingsDevicesLinkCommandUsage": "Gibt aus dem hier laufenden Infinitary einen einmal nutzbaren Link für einen anderen Computer aus.",
   "settingsDevicesListMode": "Liste",
   "settingsDevicesLivesHere": "Dein erster Offizier lebt hier",
   "settingsDevicesLivesThere": "Dein erster Offizier lebt dort",

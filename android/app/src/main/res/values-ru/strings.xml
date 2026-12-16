@@ -5459,6 +5459,7 @@
     <string name="settingsDevicesLabel">Ваши устройства</string>
     <string name="settingsDevicesLastAbilityAsk">Компьютеру %1$s больше нечего будет делать. Удалить его?</string>
     <string name="settingsDevicesLeaveAndAdd">Покинуть и добавить</string>
+    <string name="settingsDevicesLinkCommandUsage">Выводит одноразовую ссылку для другого компьютера из Infinitary, запущенного здесь.</string>
     <string name="settingsDevicesListMode">Список</string>
     <string name="settingsDevicesLivesHere">Здесь живёт ваш старпом</string>
     <string name="settingsDevicesLivesThere">Там живёт ваш старпом</string>

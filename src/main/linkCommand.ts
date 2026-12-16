@@ -40,10 +40,7 @@ export const LINK_WORDS = {
     `Prints a one-use link for another ${COMPUTER.one}, or with --phone a code for a phone, from Infinitary running here.`,
   ],
   /** The usage of a build that offers no phone app (`OFFER_PHONE_APP`), which takes no --phone. */
-  usageWithoutPhone: [
-    "Usage: infinitary link [--json]",
-    `Prints a one-use link for another ${COMPUTER.one} from Infinitary running here.`,
-  ],
+  usageWithoutPhone: () => ["Usage: infinitary link [--json]", m.settingsDevicesLinkCommandUsage()],
   /** How long the link works, from when it expires. */
   lasts: (ms: number) => `It works once, for ${minutesWords(ms)}.`,
   notRunning: [
@@ -275,7 +272,7 @@ export async function runLinkCommand(
 ): Promise<LinkOutput> {
   const asked = linkAsked(words, offerPhone);
   if (!asked) {
-    const usage = offerPhone ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone;
+    const usage = offerPhone ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone();
     return { code: 2, out: "", error: `${usage.join("\n")}\n` };
   }
   const answer = await askForLink(dataDir, asked.for);
