@@ -1,5 +1,12 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { chmodSync, createWriteStream, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  createWriteStream,
+  mkdtempSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+} from "node:fs";
 import { hostname } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
@@ -340,6 +347,13 @@ async function keepHere(
 ): Promise<(() => Promise<void>) | undefined> {
   const kept = installed.app as string;
   if (basename(bundle) === basename(kept)) return await keepOnTrial(options, installed, bundle);
+  // A Linux copy stays under the name it was first kept as: an earlier build
+  // named its AppImage otherwise, and its background starts it by that path.
+  if (kept.endsWith(".AppImage") && bundle.endsWith(".AppImage")) {
+    const named = join(dirname(bundle), basename(kept));
+    renameSync(bundle, named);
+    return await keepOnTrial(options, installed, named);
+  }
   if (otherSpelling(basename(kept), basename(bundle)))
     return keepRenamed(options, installed, bundle);
   throw new Error("The home sent another app than the one kept here, so nothing changed.");
