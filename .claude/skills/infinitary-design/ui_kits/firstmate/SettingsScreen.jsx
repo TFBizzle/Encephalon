@@ -3,15 +3,15 @@ const {Button,Input,Switch,KeyCap,MachineRow}=NS2;
 const {GroupedPills}=window.GroupedPills;
 // Settings → Devices (components/devices/DevicesTab.prompt.md). The link and commands are fake and drawn from memory only.
 const KEY="Vq3oP8h1sLx0w2yT6mZkNcE4rB7aJ9dGfQ5uHi3KeAo";
-const LINK=`encephalon://join?as=mac&at=192.168.1.20:47623&key=${KEY}&code=…`;
+const LINK=`encephalon://join?as=mac&at=192.168.1.20:47723&key=${KEY}&code=…`;
 const PANELS={
   link:{label:"New link",say:"Paste this link into Infinitary on your other computer, at its first launch.",text:LINK,copy:"Copy link",joined:"iMac joined. It can control your first mate and run its work.",
     add:{id:"imac",name:"iMac",detail:"a computer · joined today 15:20 · seen just now",summary:"Controlling your first mate now · Runs no project yet · No sign-ins yet"}},
   mac:{label:"New command · another computer",say:"Run this once in Terminal on the other computer, as the user who should run its work. It gets Infinitary from this computer, so both need the same network.",
-    text:`curl -fsSk --pinnedpubkey 'sha256//${KEY}=' https://192.168.1.20:47623/work | sh -s '${LINK}'`,copy:"Copy command",joined:"Mac mini joined. It has git and Claude Code, and no sign-ins yet.",
+    text:`curl -fsSk --pinnedpubkey 'sha256//${KEY}=' https://192.168.1.20:47723/work | sh -s '${LINK}'`,copy:"Copy command",joined:"Mac mini joined. It has git and Claude Code, and no sign-ins yet.",
     add:{id:"mini",name:"Mac mini",detail:"a computer · joined today 15:22 · seen just now",summary:"Runs no project yet · No sign-ins yet"}},
   user:{label:"New command · running as another user",say:"Log in as the user who should run the work, and run this once in Terminal. Switch back when it says it joined.",
-    text:`'/Applications/Infinitary.app/Contents/MacOS/Infinitary' 'work' 'join' 'encephalon://join?as=user&at=127.0.0.1:47623&key=${KEY}&code=…'`,copy:"Copy command",joined:"Running as Builder is set up. It runs work only, and has no sign-ins yet.",
+    text:`'/Applications/Infinitary.app/Contents/MacOS/Infinitary' 'work' 'join' 'encephalon://join?as=user&at=127.0.0.1:47723&key=${KEY}&code=…'`,copy:"Copy command",joined:"Running as Builder is set up. It runs work only, and has no sign-ins yet.",
     add:{id:"builder",name:"Running as Builder",detail:"another user on this computer · runs work only, while Builder is logged in · seen just now",summary:"Runs no project yet · No sign-ins yet"}}
 };
 const ADDRESSES=[{value:"192.168.1.20",kind:"this network"},{value:"100.101.7.3",kind:"private network"}];

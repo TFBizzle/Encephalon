@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-connection-port",
+      "reason": "Encephalon fork identity: its connection listens on port 47723 and its links, firewall lines and typed addresses name it, so Encephalon runs beside Infinitary on one computer and a computer that dials Encephalon no longer reaches Infinitary. Infinitary's own port and users are unchanged."
+    }
+  ]
+}

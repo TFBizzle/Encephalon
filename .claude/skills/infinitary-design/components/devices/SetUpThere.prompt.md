@@ -21,7 +21,7 @@ Infinitary already open there reads "Infinitary already runs on studio." over "C
 3. "Check its system" - the computer's own name
 4. "Send Infinitary" - "42 MB sent" while it sends
 5. "Start your first mate there" - "on after a restart"
-6. "Connect from here" - "port 47623"
+6. "Connect from here" - "port 47723"
 7. "Connect a subscription for it" - "signs in from here"
 
 A done row has an `ok` dot, the row under way a `busy` dot and `aria-current="step"`, a row not started an `idle` dot with its name at `--fg-3`.

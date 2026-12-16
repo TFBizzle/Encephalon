@@ -261,8 +261,14 @@ export const fetchAppRefusalSchema = z.strictObject({
   reason: z.string(),
 });
 
-/** The port a paired device dials, on loopback and on the chosen address alike. */
-export const CONNECTION_PORT = 47_623;
+/**
+ * The port a paired device dials, on loopback and on the chosen address alike.
+ * Encephalon's own, never Infinitary's 47623: both apps run on one computer,
+ * and a device that dialed Encephalon at Infinitary's port would reach
+ * Infinitary and be turned away by its key (docs/encephalon/4-conversion-and-interface.md, A14).
+ * 47723 is unassigned at IANA and clear of `COPY_LINK_PORT` and `MCP_OWN_APP_PORT`.
+ */
+export const CONNECTION_PORT = 47_723;
 
 /**
  * The local door (docs/connection.md, "The local door"): how a client on the
