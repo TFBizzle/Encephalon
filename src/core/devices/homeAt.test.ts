@@ -174,7 +174,7 @@ describe.runIf(SSH_SERVER_AVAILABLE && !SYSTEMD)("on a Linux computer without sy
  */
 describe("a root sign-in on a Linux computer", () => {
   const ROOT = "root@vps";
-  const ACCOUNT = "infinitary@vps";
+  const ACCOUNT = "encephalon@vps";
   const linuxLook = (more: Partial<Look>): Look => ({
     os: "Linux",
     arch: "x86_64",
@@ -193,7 +193,7 @@ describe("a root sign-in on a Linux computer", () => {
       script,
       [
         "const words = process.argv.slice(2).join(' ');",
-        "if (words.includes('useradd')) { process.stdout.write('infinitary:account=infinitary\\n'); process.exit(0); }",
+        "if (words.includes('useradd')) { process.stdout.write('infinitary:account=encephalon\\n'); process.exit(0); }",
         "if (words.includes('start-at-boot')) { process.stderr.write('Connection closed by 203.0.113.5 port 22\\n'); process.exit(255); }",
         "process.exit(0);",
       ].join("\n"),
