@@ -363,9 +363,9 @@ describe("the signed channel workflow", () => {
       zip_name: `Encephalon-${version}-universal.zip`,
       old_cask: "true",
       prerelease: "true",
-      public_tag: `encephalon-alpha-v${version}`,
+      public_tag: `infinitary-alpha-v${version}`,
       old_public_tag: `firstmate-3000-alpha-v${version}`,
-      cask_token: "encephalon@alpha",
+      cask_token: "infinitary@alpha",
       ...signingOutputs("9T2J7MNUP9"),
       ...overrides,
     });
@@ -880,7 +880,7 @@ describe("the signed channel workflow", () => {
     const tag = `v${version}`;
     const zipName = `Encephalon-${version}-universal.zip`;
     const dmgName = `Encephalon-${version}-mac-universal.dmg`;
-    const tapTag = `encephalon-alpha-v${version}`;
+    const tapTag = `infinitary-alpha-v${version}`;
     const oldTapTag = `firstmate-3000-alpha-v${version}`;
     const tapRepository = release.env.TAP_REPO ?? "";
     const oldTapRepository = release.env.OLD_TAP_REPO ?? "";
@@ -1346,7 +1346,7 @@ describe("the publication job's fetch-back", () => {
   const places = {
     record: `/record/${tag}`,
     cloudflare: `/releases/v${version}`,
-    tap: `/TFBizzle/homebrew-tap/releases/download/encephalon-alpha-v${version}`,
+    tap: `/infinitary-labs/homebrew-tap/releases/download/infinitary-alpha-v${version}`,
     "old-tap": `/kunchenguid/homebrew-tap/releases/download/firstmate-3000-alpha-v${version}`,
   } as const;
   type Place = keyof typeof places;

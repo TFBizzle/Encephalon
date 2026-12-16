@@ -368,7 +368,7 @@ describe("the private alpha (roadmap 1.2)", () => {
           outputs: {
             release_repository: releaseSource.repository,
             tag_name: "v1.2.3",
-            public_tag: "encephalon-v1.2.3",
+            public_tag: "infinitary-v1.2.3",
             zip_name: "Infinitary-1.2.3-universal.zip",
           },
         },
@@ -382,7 +382,7 @@ describe("the private alpha (roadmap 1.2)", () => {
     const taps = workflow.jobs.upload.steps.filter((step) => step.env?.PUBLIC_TAG !== undefined);
     expect(taps.map((step) => step.id)).toEqual(["adopt", "upload"]);
     for (const step of taps)
-      expect(workflowValue(step.env?.PUBLIC_TAG ?? "", context), step.id).toBe("encephalon-v1.2.3");
+      expect(workflowValue(step.env?.PUBLIC_TAG ?? "", context), step.id).toBe("infinitary-v1.2.3");
     // The upload and publication jobs publish under the same names (INF-1716).
     expect(publication.env).toEqual(job.env);
     for (const [name, value] of Object.entries(workflow.jobs.upload.env))
