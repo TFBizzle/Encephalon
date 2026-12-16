@@ -289,6 +289,11 @@ describe("the signed channel workflow", () => {
           HOME: home,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,
+          // Apple's Command Line Tools Python, /usr/bin/python3 on a Mac,
+          // caches its bytecode under $HOME/Library/Caches/com.apple.python
+          // (its sys.pycache_prefix). That cache is Python's, not the key's,
+          // so without this the empty-home checks fail on such a Mac alone.
+          PYTHONDONTWRITEBYTECODE: "1",
           ...Object.fromEntries(env),
         },
       });

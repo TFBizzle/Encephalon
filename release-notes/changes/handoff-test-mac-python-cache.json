@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "handoff-test-mac-python-cache",
+      "reason": "Lets the release workflow test of the notarization key's removal pass on a Mac whose python3 is Apple's Command Line Tools Python; tests only, no app behavior changes."
+    }
+  ]
+}
