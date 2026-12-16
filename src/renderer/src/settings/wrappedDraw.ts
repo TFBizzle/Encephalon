@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { formatNumber } from "@shared/i18n/format";
 import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
@@ -104,8 +105,8 @@ const PALETTES: Readonly<Record<WrappedColors, Palette>> = {
   },
 };
 
-/** The domain every picture names in its corner; a web address, never translated. */
-const SITE = "getinfinitary.com";
+/** What every picture names in its corner: the app, which has no site of its own to name; never translated. */
+const CORNER_NAME = OWN_APP_NAME;
 
 type TextStyle = {
   size: number;
@@ -289,7 +290,7 @@ class Painter {
 
   foot() {
     this.mark(84, 1288, 22, this.p.muted);
-    this.text(SITE, 124, 1300, { size: 34, fit: 440, color: this.p.fg, mono: true });
+    this.text(CORNER_NAME, 124, 1300, { size: 34, fit: 440, color: this.p.fg, mono: true });
     this.label(wrappedStamp(this.scene.read), 1020, 1300, this.p.muted, 420, "right");
   }
 

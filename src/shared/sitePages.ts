@@ -1,3 +1,4 @@
+import releaseSource from "../../packaging/release-source.json" with { type: "json" };
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 
 /**
@@ -5,8 +6,23 @@ import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
  * only: the site serves no translated copy, so a language's own address would not answer.
  */
 export const PRIVACY_POLICY_PAGE = "https://getinfinitary.com/privacy/";
-/** Where a person gets Infinitary for their computer, which the phone's first screen names. */
-export const DOWNLOADS_PAGE = "https://getinfinitary.com/downloads/";
+/**
+ * Whether the app sends a person to the website and docs site of Infinitary's maker: the Sharing section's privacy
+ * policy and the allowance reader's format page. Off in Encephalon, which has no site of its own and whose reports go
+ * nowhere that policy covers (docs/encephalon/4-conversion-and-interface.md, B7).
+ */
+export const LINK_UPSTREAM_SITE = false;
+/**
+ * Where a person gets this app for their computer, which the phone's first screen names: the release page of the
+ * project the releases come from (`packaging/release-source.json`).
+ */
+export const DOWNLOADS_PAGE: string = releaseSource.releasePage;
+/**
+ * Whether the desktop offers the phone app: Settings -> Devices -> + A phone and `link --phone`. Off in Encephalon
+ * while its phone apps are parked, since the store pages below are Infinitary's and that app refuses an Encephalon
+ * link (docs/encephalon/4-conversion-and-interface.md, A10 and B4).
+ */
+export const OFFER_PHONE_APP = false;
 /**
  * Infinitary for iPhone and iPad on the App Store: the phone's General settings open it, the desktop's phone panel
  * draws it as a code for the phone's camera, and `infinitary link --phone` prints it. The address names no country, so

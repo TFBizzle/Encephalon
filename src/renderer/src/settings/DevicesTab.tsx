@@ -32,6 +32,7 @@ import {
   remoteLoginRefusalLines,
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
+import { OFFER_PHONE_APP } from "@shared/sitePages";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "../accounts/connectChips.css";
@@ -1696,16 +1697,18 @@ export function DevicesTabView(
             {plusIcon}
             <span>{m.settingsDevicesAddComputer()}</span>
           </button>
-          <button
-            type="button"
-            className="fm-connect-chip"
-            data-device-add="phone"
-            disabled={busy === "link" || !!packageOwner}
-            onClick={() => reveal.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
-          >
-            {plusIcon}
-            <span>{m.settingsDevicesAddPhone()}</span>
-          </button>
+          {(props.offerPhone ?? OFFER_PHONE_APP) && (
+            <button
+              type="button"
+              className="fm-connect-chip"
+              data-device-add="phone"
+              disabled={busy === "link" || !!packageOwner}
+              onClick={() => reveal.onPhoneStep(props.devices.some(isPhone) ? "join" : "app")}
+            >
+              {plusIcon}
+              <span>{m.settingsDevicesAddPhone()}</span>
+            </button>
+          )}
           <button
             type="button"
             className="fm-connect-chip"

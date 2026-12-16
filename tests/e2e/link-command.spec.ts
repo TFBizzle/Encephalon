@@ -6,6 +6,7 @@ import { claimLink } from "@core/devices/dial";
 import { expect, test } from "@playwright/test";
 import { PAIRING_LINK_TTL_MS, parsePairingLink } from "@shared/devices";
 import { phoneCodeModules } from "@shared/phoneCode";
+import { OFFER_PHONE_APP } from "@shared/sitePages";
 import electronPath from "electron";
 import { LINK_WORDS, linkOutput, terminalCode } from "../../src/main/linkCommand";
 import { RUN_WORDS } from "../../src/main/runCommand";
@@ -115,7 +116,8 @@ test("link prints a computer's link and a phone's code from a running command, e
 
   expect((await link(env, [], 1)).error).toBe(notRunning.error);
   expect(existsSync(join(data, "firstmate.db"))).toBe(false);
-  expect((await link(env, ["--qr"], 2)).error).toBe(`${LINK_WORDS.usage.join("\n")}\n`);
+  const usage = OFFER_PHONE_APP ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone;
+  expect((await link(env, ["--qr"], 2)).error).toBe(`${usage.join("\n")}\n`);
 
   const running = command(env, ["run"]);
   await running.started;
@@ -127,12 +129,18 @@ test("link prints a computer's link and a phone's code from a running command, e
   expect(air.kind).toBe("view");
   await expect(claimLink(forComputer, { ...AT_FIRST_LAUNCH, name: "Again" })).rejects.toThrow();
 
-  // A phone scans the printed code, which holds the printed link, and joins.
-  const phone = await link(env, ["--phone"], 0);
-  const forPhone = printedLink(phone.out);
-  for (const line of terminalCode(phoneCodeModules(forPhone))) expect(phone.out).toContain(line);
-  const iphone = await claimLink(forPhone, { kind: "mac", name: "Test iPhone", system: "ios" });
-  expect(iphone.kind).toBe("view");
+  if (OFFER_PHONE_APP) {
+    // A phone scans the printed code, which holds the printed link, and joins.
+    const phone = await link(env, ["--phone"], 0);
+    const forPhone = printedLink(phone.out);
+    for (const line of terminalCode(phoneCodeModules(forPhone))) expect(phone.out).toContain(line);
+    const iphone = await claimLink(forPhone, { kind: "mac", name: "Test iPhone", system: "ios" });
+    expect(iphone.kind).toBe("view");
+  } else {
+    // docs/encephalon/4-conversion-and-interface.md, A10: a build with no phone app takes no
+    // --phone, and a running app makes no link for one.
+    expect((await link(env, ["--phone"], 2)).error).toBe(`${usage.join("\n")}\n`);
+  }
 
   const json = JSON.parse((await link(env, ["--json"], 0)).out) as Record<string, unknown>;
   expect(json).toMatchObject({ schemaVersion: 1, for: "computer" });

@@ -3,7 +3,7 @@ import { CLAUDE_ACCESS_ALLOWANCE_TEXT } from "@shared/claudeAccess";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { shown } from "./devicesTab";
@@ -22,6 +22,13 @@ import { openSize, openWindow } from "./window";
  * each button on the sheet is reached with Tab and pressed with Enter. The
  * row's actions button is focused directly, in place of tabbing to it.
  */
+
+// This build links no docs site (`LINK_UPSTREAM_SITE`), so its sheet draws no
+// format button; the journey below walks the sheet of a build that links one.
+vi.mock("@shared/sitePages", async (original) => ({
+  ...(await original<typeof import("@shared/sitePages")>()),
+  LINK_UPSTREAM_SITE: true,
+}));
 
 const ACCESS: AccountView = {
   id: "acct_claude_hub",

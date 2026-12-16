@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readerFormatPage } from "./AllowanceReaderSheet";
+import { readerFormatLink, readerFormatPage } from "./AllowanceReaderSheet";
 
 /**
  * The allowance reader sheet links the docs site's section on the JSON a
@@ -43,5 +43,15 @@ describe("the reader sheet's docs link", () => {
     const section = page.slice(page.indexOf(heading as string));
     const next = section.slice(1).search(/\n#{1,3} /);
     expect(section.slice(0, next).includes('"left_percent"')).toBe(true);
+  });
+
+  // Encephalon's ask: it publishes no docs site, so its sheet links none
+  // instead of the official Infinitary's.
+  it("is no link in this build, and the page in a build that links the docs site", () => {
+    expect(readerFormatLink("en")).toBeNull();
+    expect(readerFormatLink("ja")).toBeNull();
+    expect(readerFormatLink("en", true)).toBe(
+      "https://docs.getinfinitary.com/subscriptions-and-quota/#claude-code-access-through-a-hub",
+    );
   });
 });

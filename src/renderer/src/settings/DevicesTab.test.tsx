@@ -10,6 +10,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF, type NearbyMacsView, nearbyMacsWords } from "@shared/nearbyMacs";
 import { type RemoteLoginRefusedAnswer, remoteLoginWords } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
+import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { sshConnectionWords } from "@shared/sshConnection";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -176,12 +177,23 @@ describe("Settings -> Devices", () => {
     expect(html).not.toContain("data-device-chooser");
   });
 
-  // INF-416 L: every build offers a phone; no capability flag remains.
+  // INF-416 L: a build that offers the phone app draws its row beside the other two.
   it("offers a computer, another user, and a phone", () => {
-    const offered = render();
+    const offered = render({ offerPhone: true });
     for (const kind of ["mac", "user", "phone"])
       expect(offered).toContain(`data-device-add="${kind}"`);
     expect(offered).toContain("A phone");
+  });
+
+  // docs/encephalon/4-conversion-and-interface.md, A10: no phone app is published for this
+  // build, so Devices offers no row that would send a person to the other app's store page.
+  it("offers no phone in this build, whose phone apps are parked", () => {
+    const offered = render();
+    expect(OFFER_PHONE_APP).toBe(false);
+    expect(offered).toContain('data-device-add="mac"');
+    expect(offered).toContain('data-device-add="user"');
+    expect(offered).not.toContain('data-device-add="phone"');
+    expect(offered).not.toContain("A phone");
   });
 
   // INF-1456, the captain's answer: each computer's row names its chip, "one
