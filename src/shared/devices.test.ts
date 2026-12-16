@@ -61,11 +61,13 @@ describe("the pairing link", () => {
     expect(parsePairingLink(buildPairingLink(link))).not.toHaveProperty("via");
   });
 
-  it("reads a link in the Firstmate 3000 scheme the same as one in Infinitary's", () => {
-    const renamed = buildPairingLink(link);
-    const old = renamed.replace("encephalon://", "firstmate3000://");
-    expect(parsePairingLink(old)).toEqual(link);
-    expect(parsePairingLink(` ${old}\n`)).toEqual(parsePairingLink(renamed));
+  // Encephalon reads its own scheme alone: no Encephalon computer ever wrote the
+  // scheme of Firstmate 3000, which the official app still reads.
+  it("refuses a link in the Firstmate 3000 scheme, which only the other app's computers wrote", () => {
+    const old = buildPairingLink(link).replace("encephalon://", "firstmate3000://");
+    expect(() => parsePairingLink(old)).toThrow(
+      "This is not a link to join Infinitary on another computer.",
+    );
   });
 
   it("refuses a link in the official Infinitary's scheme (docs/encephalon A10)", () => {

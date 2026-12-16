@@ -85,6 +85,23 @@ describe("resolveTelemetryConfig", () => {
     });
     expect(optedOut.enabled).toBe(false);
   });
+
+  // Encephalon's ask: a website id with no host of its own sends nothing, where
+  // it used to reach the official Infinitary's diagnostics site.
+  it("stays disabled with a website id and no host, from the build or the environment", () => {
+    expect(resolveTelemetryConfig({ env: {}, buildHost: "", buildWebsiteID: "site-1" })).toEqual({
+      enabled: false,
+      host: "",
+      websiteID: "",
+    });
+    expect(
+      resolveTelemetryConfig({
+        env: { INFINITARY_UMAMI_WEBSITE_ID: "site-2" },
+        buildHost: " ",
+        buildWebsiteID: "",
+      }).enabled,
+    ).toBe(false);
+  });
 });
 
 describe("createTelemetryClient", () => {
@@ -149,7 +166,7 @@ describe("createTelemetryClient", () => {
     expect(calls[0]?.url).toBe("https://a.example.com/api/send");
     expect(JSON.parse(calls[0]?.body ?? "")).toEqual(body);
     // The header names the build, the same on every install of it.
-    expect(calls[0]?.userAgent).toBe("firstmate-3000/1.0.0 telemetry");
+    expect(calls[0]?.userAgent).toBe("encephalon/1.0.0 telemetry");
   });
 
   it("refuses, unsent, any body outside the policy - whoever built it", async () => {
@@ -178,7 +195,7 @@ describe("createTelemetryClient", () => {
       },
       {
         ...body,
-        payload: { ...payload, name: "conversation", url: "app://firstmate-3000/conversation" },
+        payload: { ...payload, name: "conversation", url: "app://encephalon/conversation" },
       },
       { ...body, payload: { ...payload, id: "kun@example.com" } },
       { ...body, payload: { ...payload, language: "en-US" } },
@@ -213,8 +230,8 @@ describe("buildDiagnosticBody", () => {
       payload: {
         website: "site-1",
         hostname: "app",
-        title: "Firstmate 3000",
-        url: "app://firstmate-3000/main_agent_turn_failed",
+        title: "Encephalon",
+        url: "app://encephalon/main_agent_turn_failed",
         name: "main_agent_turn_failed",
         data: { trigger: "operation", reason: "time_limit", version: "0.1.0" },
         timestamp: Math.floor(at / 1000),
@@ -248,8 +265,8 @@ describe("buildDiagnosticBody", () => {
       at,
     ).payload as Record<string, unknown>;
     for (const swapped of [
-      { ...payload, hostname: "app", title: "Firstmate 3000" },
-      { ...payload, url: "app://firstmate-3000/ios_launch" },
+      { ...payload, hostname: "app", title: "Encephalon" },
+      { ...payload, url: "app://encephalon/ios_launch" },
       { ...computer, hostname: "ios", title: "Infinitary" },
     ])
       expect(diagnosticBodyViolation({ ...body, payload: swapped })).not.toBeNull();

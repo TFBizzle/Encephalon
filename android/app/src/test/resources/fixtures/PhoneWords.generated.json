@@ -3618,6 +3618,7 @@
   {"said":{"m":"settingsDevicesLabel"},"words":"Your devices"},
   {"said":{"m":"settingsDevicesLastAbilityAsk","a":{"device":"‹device›"}},"words":"‹device› would have nothing left to do. Remove it?"},
   {"said":{"m":"settingsDevicesLeaveAndAdd"},"words":"Leave it and add"},
+  {"said":{"m":"settingsDevicesLinkCommandUsage"},"words":"Prints a one-use link for another computer from Infinitary running here."},
   {"said":{"m":"settingsDevicesListMode"},"words":"List"},
   {"said":{"m":"settingsDevicesLivesHere"},"words":"Your first mate lives here"},
   {"said":{"m":"settingsDevicesLivesThere"},"words":"Your first mate lives there"},

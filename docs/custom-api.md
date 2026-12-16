@@ -261,7 +261,7 @@ A home receiving a command from a view, and a work computer, must be on major 16
 ## An allowance reader
 
 A connection on **Connect with → Token command** may also have an **Allowance reader**: a command that asks the hub how much allowance is left and prints one reading in the JSON Claude Code access's reader prints (`docs/quota.md`, "An allowance reader"; INF-8894's plan, part 2).
-The field sits under the token command, with the same See the JSON format link, and Save shows the whole reader beside the token command and approves both; the owner refuses a reader on a connection with no token command (`CustomApiAccountOwner.prepare`), and the form offers none there.
+The field sits under the token command, with the same See the JSON format link where the build draws one (`docs/quota.md`), and Save shows the whole reader beside the token command and approves both; the owner refuses a reader on a connection with no token command (`CustomApiAccountOwner.prepare`), and the form offers none there.
 The reader is kept with the connection's input (`CustomApiInput.allowanceReader`, additive) and returned in its view for Edit; it is no part of a check (`credentialOf`), so changing or removing it asks again and checks no model, while a Save that changes it is not an unchanged Save (`namedLinesOf`).
 A Save that changes it reads that connection's allowance at once (`AccountVault.onAllowanceReaderChange`, `HomeQuota.readerChanged`), on the home and on a computer that runs work alike.
 It runs, and its reading becomes the connection's row, exactly as an access account's reader does: the same runner, limits, five-minute interval and outcomes, with the connection's own provider id as the row's provider (`ownAllowance`'s `accounts` and `resolve`).

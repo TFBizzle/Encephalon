@@ -4389,6 +4389,7 @@
 "settingsDevicesLabel" = "Thiết bị của bạn";
 "settingsDevicesLastAbilityAsk" = "%1$@ sẽ không còn việc gì để làm. Gỡ bỏ?";
 "settingsDevicesLeaveAndAdd" = "Rời khỏi và thêm";
+"settingsDevicesLinkCommandUsage" = "In ra một liên kết dùng một lần cho máy tính khác, từ Infinitary đang chạy ở đây.";
 "settingsDevicesListMode" = "Danh sách";
 "settingsDevicesLivesHere" = "Thuyền phó của bạn chạy ở đây";
 "settingsDevicesLivesThere" = "Thuyền phó của bạn chạy ở đó";

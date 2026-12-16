@@ -300,8 +300,19 @@ describe("checkClaudeClient", () => {
 describe("claudeEnvFor", () => {
   // INF-1627's accepted workaround for anthropics/claude-code#97074:
   // an inherited SDK or first-party identity must never win over our own.
-  it.each([undefined, "", "sdk-ts", "sdk-cli", "cli", "claude-vscode", "other-app", "infinitary"])(
-    "identifies Infinitary over inherited entrypoint %j without changing the source environment",
+  // Encephalon's ask: the label is its own, so an inherited official label loses too.
+  it.each([
+    undefined,
+    "",
+    "sdk-ts",
+    "sdk-cli",
+    "cli",
+    "claude-vscode",
+    "other-app",
+    "infinitary",
+    "encephalon",
+  ])(
+    "identifies the app over inherited entrypoint %j without changing the source environment",
     (entrypoint) => {
       const base = Object.freeze({
         PATH: "/usr/bin",
@@ -314,7 +325,7 @@ describe("claudeEnvFor", () => {
       const original = { ...base };
       const processBefore = { ...process.env };
       const env = claudeEnvFor(base);
-      expect(env.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
+      expect(env.CLAUDE_CODE_ENTRYPOINT).toBe("encephalon");
       expect(env).toMatchObject({ PATH: base.PATH, HOME: base.HOME, UNRELATED: base.UNRELATED });
       expect(env.ANTHROPIC_API_KEY).toBeUndefined();
       expect(env.CLAUDE_CONFIG_DIR).toBeUndefined();
@@ -402,9 +413,9 @@ fi
     vi.stubEnv("INFINITARY_CLAUDE_CLI", executable);
     vi.stubEnv("CLAUDE_CODE_ENTRYPOINT", "sdk-cli");
     expect(await readClaudeClientVersion(executable)).toBe("2.1.311");
-    expect(readFileSync(seenVersion, "utf8")).toBe("infinitary");
+    expect(readFileSync(seenVersion, "utf8")).toBe("encephalon");
     const result = await runClaude(["auth", "status", "--json"], "unused");
-    expect(result).toMatchObject({ code: 0, stdout: "infinitary" });
+    expect(result).toMatchObject({ code: 0, stdout: "encephalon" });
     expect(process.env.CLAUDE_CODE_ENTRYPOINT).toBe("sdk-cli");
   });
 });

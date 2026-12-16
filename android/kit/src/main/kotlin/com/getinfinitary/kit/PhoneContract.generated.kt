@@ -29,9 +29,9 @@ object PhoneContract {
     const val draftQuietMs = 400
     const val phonePush = "phone-push"
     const val phonePushWithdraw = "phone-push-withdraw"
-    const val pushRelay = "https://push.getinfinitary.com/v1/push"
+    const val pushRelay = "https://push.encephalon.invalid/v1/push"
     const val privacyPolicyPage = "https://getinfinitary.com/privacy/"
-    const val downloadsPage = "https://getinfinitary.com/downloads/"
+    const val downloadsPage = "https://github.com/TFBizzle/Encephalon/releases"
     const val appStorePage = "https://apps.apple.com/app/infinitary/id6838484382"
     const val messagesWhileReading = "messages-while-reading"
     const val homeUpdate = "home-update"

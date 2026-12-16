@@ -5815,6 +5815,7 @@
     <string name="settingsDevicesLabel">أجهزتك</string>
     <string name="settingsDevicesLastAbilityAsk">لن يبقى لـ %1$s ما يفعله. إزالته؟</string>
     <string name="settingsDevicesLeaveAndAdd">المغادرة والإضافة</string>
+    <string name="settingsDevicesLinkCommandUsage">يطبع رابطًا يعمل مرة واحدة لحاسوب آخر من Infinitary الذي يعمل هنا.</string>
     <string name="settingsDevicesListMode">القائمة</string>
     <string name="settingsDevicesLivesHere">يقيم نائب القبطان هنا</string>
     <string name="settingsDevicesLivesThere">يقيم نائب القبطان هناك</string>

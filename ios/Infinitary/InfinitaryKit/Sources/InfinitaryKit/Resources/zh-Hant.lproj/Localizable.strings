@@ -4389,6 +4389,7 @@
 "settingsDevicesLabel" = "你的裝置";
 "settingsDevicesLastAbilityAsk" = "%1$@ 將無事可做。要移除它嗎？";
 "settingsDevicesLeaveAndAdd" = "退出它並加入";
+"settingsDevicesLinkCommandUsage" = "從這裡執行中的 Infinitary 印出一個只能用一次的連結，供另一台電腦使用。";
 "settingsDevicesListMode" = "列表";
 "settingsDevicesLivesHere" = "你的大副在這裡";
 "settingsDevicesLivesThere" = "你的大副在那裡";

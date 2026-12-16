@@ -1,5 +1,5 @@
 {
-  "$schema": "https://docs.getinfinitary.com/schemas/project-rule.schema.json",
+  "$schema": "../../docs-site/public/schemas/project-rule.schema.json",
   "name": "Upstream sync",
   "when": { "kind": "daily", "times": ["06:00"] }
 }

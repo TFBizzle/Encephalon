@@ -84,6 +84,7 @@ function render(
   preview: SharingPreview | null,
   viewerOpen = false,
   termsOpen = false,
+  privacyPage?: string,
 ) {
   return renderToStaticMarkup(
     <SharingSectionView
@@ -94,6 +95,7 @@ function render(
       onSwitch={noop}
       onViewer={noop}
       onTerms={noop}
+      {...(privacyPage ? { privacyPage } : {})}
     />,
   );
 }
@@ -150,13 +152,23 @@ describe("SharingSectionView", () => {
   });
 
   // The App Store listing's piece of its approved plan: Settings links the
-  // privacy policy, whatever the switches say.
+  // privacy policy, whatever the switches say, in a build that has one to link.
   it("offers the privacy policy beside the switches, with Diagnostics on or off", () => {
     for (const view of [OFF, ON, null]) {
-      const html = render(view, null);
+      const html = render(view, null, false, false, "https://example.com/privacy/");
       expect(html).toMatch(
         new RegExp(`data-sharing-privacy[^>]*><button[^>]*>${m.settingsSharingPrivacyPolicy()}<`),
       );
+    }
+  });
+
+  // Encephalon's ask: it has no privacy page of its own, so the section links
+  // none instead of the official Infinitary's.
+  it("links no privacy policy in this build, with Diagnostics on or off", () => {
+    for (const view of [OFF, ON, null]) {
+      const html = render(view, null);
+      expect(html).not.toContain("data-sharing-privacy");
+      expect(html).not.toContain(m.settingsSharingPrivacyPolicy());
     }
   });
 

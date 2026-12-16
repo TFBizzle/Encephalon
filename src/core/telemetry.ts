@@ -1,15 +1,16 @@
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 // The Diagnostics wire (decision D-12, revised 2026-09-22; `docs/sharing.md`
 // is the one home). It carries only the events `src/shared/diagnostics.ts`
 // declares - each with its declared enum/boolean/number fields, the app
-// version and the anonymous install ID - to the self-hosted Umami instance
-// Infinitary Labs, Inc. operates. The body is built in one place
+// version and the anonymous install ID - to the Umami instance the build
+// names; Encephalon's builds name none. The body is built in one place
 // (`buildDiagnosticBody`), and the client re-checks every body against the
 // same allowlist before it posts (`diagnosticBodyViolation`), so nothing
 // outside the policy can leave even through a caller that builds its own.
 //
-// Source/dev/test builds have no destination unless a website id is
-// explicitly supplied; release builds inject the host and website id at
+// Source/dev/test builds have no destination unless a host and a website id
+// are explicitly supplied; a release build may inject both at
 // build time through electron.vite.config.ts (repository variables, not
 // secrets). Pi itself reports no installs (it dropped its install report in
 // 1.7.0).
@@ -21,11 +22,10 @@ import {
   isPhoneDiagnosticEvent,
 } from "@shared/diagnostics";
 
-const HARDCODED_FALLBACK_HOST = "https://diagnostics.getinfinitary.com";
 const UMAMI_PATH = "/api/send";
 const DEFAULT_HOSTNAME = "app";
-const DEFAULT_TITLE = "Firstmate 3000";
-const DEFAULT_APP = "firstmate-3000";
+const DEFAULT_TITLE = OWN_APP_NAME;
+const DEFAULT_APP = OWN_COMMAND;
 /**
  * A phone's events go under names of their own on the same site, so the
  * computer's series keeps its names (docs/sharing.md, "A phone's events").
@@ -95,10 +95,12 @@ export function resolveTelemetryConfig(
     return { enabled: false, host: "", websiteID: "" };
   }
 
-  const host =
-    String(settingFrom(input.env, "UMAMI_HOST") || "").trim() ||
-    input.buildHost.trim() ||
-    HARDCODED_FALLBACK_HOST;
+  // No host stands in for a missing one: a build with a website id and no
+  // host of its own sends nothing, never to another project's site.
+  const host = String(settingFrom(input.env, "UMAMI_HOST") || "").trim() || input.buildHost.trim();
+  if (!host) {
+    return { enabled: false, host: "", websiteID: "" };
+  }
   return { enabled: true, host, websiteID };
 }
 

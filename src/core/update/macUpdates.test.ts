@@ -21,8 +21,8 @@ import { releaseSource } from "./releaseSource";
 import {
   buildUpdateTarget,
   FIRSTMATE_TAP,
-  INFINITARY_TAP,
   readUpdateChannelMarker,
+  TAP,
   targetsUrlOf,
   UPDATE_CHANNEL_MARKER,
   upgradeCommandFor,
@@ -565,7 +565,7 @@ describe("an offered update on a direct Mac copy", () => {
 });
 
 describe("per-copy Mac installation routing", () => {
-  for (const tap of [INFINITARY_TAP, FIRSTMATE_TAP]) {
+  for (const tap of [TAP, FIRSTMATE_TAP]) {
     it.each(["stable", "alpha"] as const)(
       `keeps ${tap.tap} %s updates with Homebrew`,
       async (channel) => {

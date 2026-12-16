@@ -539,6 +539,7 @@
   "settingsDevicesLabel": "Your devices",
   "settingsDevicesLastAbilityAsk": "{device} would have nothing left to do. Remove it?",
   "settingsDevicesLeaveAndAdd": "Leave it and add",
+  "settingsDevicesLinkCommandUsage": "Prints a one-use link for another computer from Infinitary running here.",
   "settingsDevicesListMode": "List",
   "settingsDevicesLivesHere": "Your first mate lives here",
   "settingsDevicesLivesThere": "Your first mate lives there",

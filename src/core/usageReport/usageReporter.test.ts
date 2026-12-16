@@ -251,7 +251,7 @@ describe("UsageReporter", () => {
           received[0]?.body.resourceLogs[0].resource,
       ),
     ).toEqual({
-      "service.name": "infinitary",
+      "service.name": "encephalon",
       "user.email": "dev@example.com",
       team: "platform",
     });
@@ -775,7 +775,7 @@ describe("the company's Claude Code setup as a destination", () => {
     for (const entry of received) {
       const resource = (entry.body.resourceMetrics ?? entry.body.resourceLogs)[0].resource;
       expect(attrs(resource)).toEqual({
-        "service.name": "infinitary",
+        "service.name": "encephalon",
         "user.email": "dev@example.com",
         department: "engineering",
       });
@@ -828,7 +828,7 @@ describe("the company's Claude Code setup as a destination", () => {
     expect(call?.signal).toBe("metrics");
     expect(call?.metadata.authorization).toBe("Bearer your-token");
     expect(call?.metadata["x-team-token"]).toBe("from-helper");
-    expect(call?.metadata["user-agent"]).toMatch(/^infinitary /);
+    expect(call?.metadata["user-agent"]).toMatch(/^encephalon /);
     // The setup's own time limit for the signal, sent as grpc-timeout.
     expect(call?.timeoutMs).toBeGreaterThan(0);
     expect(call?.timeoutMs).toBeLessThanOrEqual(4000);
@@ -945,7 +945,7 @@ describe("the company's Claude Code setup as a destination", () => {
     for (const entry of received) {
       expect(entry.headers.authorization).toBe("Bearer managed-token");
       const resource = (entry.body.resourceMetrics ?? entry.body.resourceLogs)[0].resource;
-      expect(attrs(resource)).toEqual({ "service.name": "infinitary", department: "finance" });
+      expect(attrs(resource)).toEqual({ "service.name": "encephalon", department: "finance" });
     }
     expect(JSON.stringify(received)).toContain("openai-codex");
     expect(JSON.stringify(received)).not.toContain("anthropic-claude");

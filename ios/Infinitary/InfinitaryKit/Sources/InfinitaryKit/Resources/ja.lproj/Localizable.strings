@@ -4389,6 +4389,7 @@
 "settingsDevicesLabel" = "あなたのデバイス";
 "settingsDevicesLastAbilityAsk" = "%1$@ にはできることがなくなります。削除しますか？";
 "settingsDevicesLeaveAndAdd" = "離脱して追加";
+"settingsDevicesLinkCommandUsage" = "ここで動いている Infinitary から、別のコンピューター用の1回だけ有効なリンクを出力します。";
 "settingsDevicesListMode" = "リスト";
 "settingsDevicesLivesHere" = "一等航海士はここにいます";
 "settingsDevicesLivesThere" = "一等航海士はそちらにいます";

@@ -7,6 +7,7 @@ import {
   textDirection,
 } from "@shared/i18n/languages";
 import { PLATFORM_ATTRIBUTE, platformFromArgv } from "@shared/platform";
+import { OFFER_PHONE_ARG, OFFER_PHONE_ATTRIBUTE } from "@shared/sitePages";
 import { WINDOW_MATERIAL_ATTRIBUTE, windowMaterialFromArgv } from "@shared/windowMaterial";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { createApi } from "./api";
@@ -66,10 +67,13 @@ const computerLocale = localeFromArgv(process.argv);
 const computerLanguages = computerLanguagesFromArgv(process.argv);
 // The card overlay's page draws the stack alone (docs/card-overlay.md).
 const cardOverlay = isCardOverlayArgv(process.argv);
+// Whether this run offers the phone app where the build's switch is off (src/shared/sitePages.ts).
+const offerPhone = process.argv.includes(OFFER_PHONE_ARG);
 const markWindowMaterial = () => {
   document.documentElement?.setAttribute(WINDOW_MATERIAL_ATTRIBUTE, windowMaterial);
   if (platform) document.documentElement?.setAttribute(PLATFORM_ATTRIBUTE, platform);
   if (cardOverlay) document.documentElement?.setAttribute(CARD_OVERLAY_ATTRIBUTE, "");
+  if (offerPhone) document.documentElement?.setAttribute(OFFER_PHONE_ATTRIBUTE, "");
   document.documentElement?.setAttribute("lang", language);
   document.documentElement?.setAttribute("dir", textDirection(language));
   if (computerLocale)

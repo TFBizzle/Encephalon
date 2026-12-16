@@ -1,7 +1,8 @@
 import { COMPUTER } from "@shared/deviceNames";
 import { type DeviceInvite, type DeviceInviteRequest, deviceJoinedLine } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { expect, test } from "vitest";
+import { OFFER_PHONE_ATTRIBUTE } from "@shared/sitePages";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { PANEL_WORDS, WAYS_WORDS } from "../../src/renderer/src/settings/devicesWords";
 import { fakeBridge } from "./bridge";
@@ -29,6 +30,12 @@ import { openSize, openWindow } from "./window";
  * restructuring the tab (INF-2625's plan, the devices piece): the panel's
  * store and the container's link actions are reached by no unit test.
  */
+
+// This build offers no phone app (`OFFER_PHONE_APP`), so its Devices tab draws
+// no + A phone; the journey below walks the tab of a run that offers one, which
+// the page carries as the mark the preload makes (`offersPhoneApp`).
+beforeAll(() => document.documentElement.setAttribute(OFFER_PHONE_ATTRIBUTE, ""));
+afterAll(() => document.documentElement.removeAttribute(OFFER_PHONE_ATTRIBUTE));
 
 /** A link the home makes, in the shape `PAIRING_LINK_PREFIX` opens. */
 const linkOf = (n: number) =>

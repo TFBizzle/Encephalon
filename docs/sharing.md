@@ -5,6 +5,7 @@ Diagnostics was turned on by default by the captain's decision of 2026-09-22 ("o
 This page is the one home for what may leave this machine for us, and the code that keeps the promise.
 [Infinitary’s privacy policy](https://getinfinitary.com/privacy/) is the published policy for Diagnostics and phone notifications.
 Settings → General → Sharing on the computer and Settings → General on the phone link it (`PRIVACY_POLICY_PAGE` in `src/shared/sitePages.ts`); the policy is published in English only.
+The computer draws that link only in a build that links Infinitary's site (`LINK_UPSTREAM_SITE`), which Encephalon's builds do not: they send nothing that policy covers.
 It does not cover Contribution, which stays hidden and off until approved terms are published.
 Until then this page and the alpha notice (`packaging/alpha-notice.txt`) are what describe the build.
 
@@ -125,8 +126,8 @@ Each event is one POST to the endpoint's `/api/send`, Umami's event shape, with 
   "payload": {
     "website": "<the endpoint's site key>",
     "hostname": "app",
-    "title": "Firstmate 3000",
-    "url": "app://firstmate-3000/<event>",
+    "title": "Encephalon",
+    "url": "app://encephalon/<event>",
     "name": "<event>",
     "data": { "<field>": "<allowlisted value>", "version": "<the app version>" },
     "timestamp": <when it happened, whole seconds>,
@@ -135,7 +136,7 @@ Each event is one POST to the endpoint's `/api/send`, Umami's event shape, with 
 }
 ```
 
-The request's `User-Agent` is `firstmate-3000/<version> telemetry` (it passes Umami's bot check) and it carries no cookie.
+The request's `User-Agent` is `encephalon/<version> telemetry` (it passes Umami's bot check) and it carries no cookie.
 The site key is the endpoint's routing key, the same in every copy of a build.
 The timestamp is the event's own time, so an event that waited (for the notice, or offline) lands on the day it happened; the endpoint sees the arrival time anyway.
 

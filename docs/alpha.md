@@ -91,7 +91,7 @@ The host enables native replacement only for an installed release Mac, not a dev
 ## Builds by system and chip
 
 The selected Cloudflare snapshot serves `feeds/latest-mac.yml` for Stable and `feeds/alpha-mac.yml` for Alpha, using standard updater metadata with the finalized ZIP's URL, size and SHA-512.
-The same snapshot carries schema-1 `infinitary-updates.json`, `infinitary-builds.json`, and `versions/<version>.json` with immutable ZIP and disk-image identities.
+The same snapshot carries schema-1 `encephalon-updates.json`, `encephalon-builds.json`, and `versions/<version>.json` with immutable ZIP and disk-image identities.
 `releaseFeedFiles` reuses the existing forward-only target and builds producers and validates URLs against the configured destination.
 
 The builds file carries `macos` → `arm64` and `x64` → `zip` and `dmg`, `linux` → `x64` and `arm64` → `deb`, `rpm`, `appimage`, `arch` and `nix`, and `windows` → `x64` → `exe`, the unsigned installer the release's Windows check tested (`docs/windows.md`, "Published on every release").
@@ -515,7 +515,7 @@ Release objects and snapshot objects carry `Cache-Control: public, max-age=31536
 A snapshot lives under `feed-snapshots/<id>/`.
 The ID is SHA-256 of the JSON encoding of sorted `[filename, SHA256(content)]` pairs.
 The snapshot retains all prior feed files and version manifests and applies all changed channels together.
-`feeds/current.json` contains `{ "schemaVersion": 1, "prefix": "feed-snapshots/<id>/", "files": ["alpha-mac.yml", "infinitary-builds.json", "infinitary-updates.json", "latest-mac.yml", "versions/<version>.json"] }`, with the actual sorted list of files; a channel not yet published may be absent.
+`feeds/current.json` contains `{ "schemaVersion": 1, "prefix": "feed-snapshots/<id>/", "files": ["alpha-mac.yml", "encephalon-builds.json", "encephalon-updates.json", "latest-mac.yml", "versions/<version>.json"] }`, with the actual sorted list of files; a channel not yet published may be absent.
 The uploader requests identity encoding when reading R2 objects, verifies every snapshot object publicly, then replaces this pointer with `If-Match: <previous strong ETag>`, or `If-None-Match: *` for its first creation.
 If R2 still supplies a weak or missing validator, the uploader refuses the pointer write; it never strips `W/` or guesses a strong validator.
 A signed R2 read, of the pointer or of an object an immutable write found already there, waits out a server error (HTTP 5xx, 408 or 429) or a lost connection with the same patience as the public read-back, naming only the object's key in the log; any other answer fails at once.

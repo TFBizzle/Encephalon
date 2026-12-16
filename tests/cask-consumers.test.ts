@@ -31,7 +31,7 @@ import {
   buildUpdateTarget,
   CASK_TOKENS,
   FIRSTMATE_TAP,
-  INFINITARY_TAP,
+  TAP as OWN_TAP,
   resolveUpdateChannel,
   resolveUpdateTap,
   targetsUrlOf,
@@ -72,7 +72,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 
 const root = join(__dirname, "..");
 const STAND_IN_BUNDLE_ID = `${BUNDLE_ID}.cask-consumer-check`;
-const TAP = "infinitary-labs/tap";
+const TAP = "TFBizzle/tap";
 const COMMIT = "c".repeat(40);
 
 function installedHomebrew(): string | null {
@@ -472,7 +472,7 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
   it.each(versions)(
     "Homebrew %s executes the offered upgrade for an installation without tap trust",
     (version) => {
-      for (const tap of [INFINITARY_TAP, FIRSTMATE_TAP]) {
+      for (const tap of [OWN_TAP, FIRSTMATE_TAP]) {
         for (const channel of ["stable", "alpha"] as const) {
           const installedBrew = process.env.INFINITARY_CASK_PRETRUST_VERSION ?? version;
           const world = scratchWorld(homebrew as string, installedBrew);
@@ -618,7 +618,7 @@ describe.skipIf(!homebrew)("the casks under a real Homebrew, in scratch state", 
       const notice = readFileSync(join(root, "packaging/alpha-notice.txt"), "utf8");
       const artifactVersion = "0.1.25";
       const artifact = world.standIn(artifactVersion);
-      for (const tap of [INFINITARY_TAP, FIRSTMATE_TAP]) {
+      for (const tap of [OWN_TAP, FIRSTMATE_TAP]) {
         const target = buildUpdateTarget(
           {
             version: artifactVersion,

@@ -17,7 +17,7 @@ import {
   PHONE_DOOR_FOLDER,
   PHONE_DOOR_KEY_HEADER,
 } from "@shared/phoneLink";
-import { phoneAppStores } from "@shared/sitePages";
+import { OFFER_PHONE_APP, phoneAppStores } from "@shared/sitePages";
 import { lockHolder, processAlive } from "./runCommand";
 import { commandWords } from "./workCommand";
 
@@ -39,6 +39,8 @@ export const LINK_WORDS = {
     "Usage: infinitary link [--phone] [--json]",
     `Prints a one-use link for another ${COMPUTER.one}, or with --phone a code for a phone, from Infinitary running here.`,
   ],
+  /** The usage of a build that offers no phone app (`OFFER_PHONE_APP`), which takes no --phone. */
+  usageWithoutPhone: () => ["Usage: infinitary link [--json]", m.settingsDevicesLinkCommandUsage()],
   /** How long the link works, from when it expires. */
   lasts: (ms: number) => `It works once, for ${minutesWords(ms)}.`,
   notRunning: [
@@ -63,8 +65,12 @@ export function linkCommand(argv: readonly string[], defaultApp: boolean): strin
 
 export type LinkAsked = { for: LinkCommandFor; json: boolean };
 
-export function linkAsked(words: readonly string[]): LinkAsked | null {
-  const known = new Set(["--phone", "--json"]);
+/** What the command was asked for; null for words it does not take, --phone among them in a build that offers no phone app. */
+export function linkAsked(
+  words: readonly string[],
+  offerPhone: boolean = OFFER_PHONE_APP,
+): LinkAsked | null {
+  const known = new Set(offerPhone ? ["--phone", "--json"] : ["--json"]);
   if (words.some((word) => !known.has(word)) || new Set(words).size !== words.length) return null;
   return { for: words.includes("--phone") ? "phone" : "computer", json: words.includes("--json") };
 }
@@ -262,9 +268,13 @@ export async function runLinkCommand(
   words: readonly string[],
   dataDir: string,
   firewall: () => Promise<HomeFirewall | null> = ownFirewall,
+  offerPhone: boolean = OFFER_PHONE_APP,
 ): Promise<LinkOutput> {
-  const asked = linkAsked(words);
-  if (!asked) return { code: 2, out: "", error: `${LINK_WORDS.usage.join("\n")}\n` };
+  const asked = linkAsked(words, offerPhone);
+  if (!asked) {
+    const usage = offerPhone ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone();
+    return { code: 2, out: "", error: `${usage.join("\n")}\n` };
+  }
   const answer = await askForLink(dataDir, asked.for);
   // The JSON is for a program, which reads the link alone.
   const keepsOut =

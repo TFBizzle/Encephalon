@@ -6,7 +6,7 @@ import {
 } from "@shared/allowanceReader";
 import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
-import { docsPage } from "@shared/sitePages";
+import { docsPage, LINK_UPSTREAM_SITE } from "@shared/sitePages";
 import { useId, useState } from "react";
 import { create } from "zustand";
 import type { RowMenuItem } from "../design";
@@ -49,6 +49,11 @@ export function closeReaderSheet(): void {
 /** The docs site's section on the JSON a reader prints, in the person's language. */
 export function readerFormatPage(language: string): string {
   return docsPage("subscriptions-and-quota", "claude-code-access-through-a-hub", language);
+}
+
+/** The page the format button opens, or null in a build that links no docs site (`LINK_UPSTREAM_SITE`). */
+export function readerFormatLink(language: string, linked = LINK_UPSTREAM_SITE): string | null {
+  return linked ? readerFormatPage(language) : null;
 }
 
 /** The selector a command search entry puts focus on once the sheet draws. */
@@ -113,6 +118,7 @@ export function AllowanceReaderSheet({
   const [error, setError] = useState<string | null>(null);
   const trimmed = command.trim();
   const fieldId = useId();
+  const formatPage = readerFormatLink(currentLanguage());
 
   const fail = (caught: unknown) =>
     setError(caught instanceof Error ? caught.message : m.settingsSaveFailed());
@@ -171,20 +177,18 @@ export function AllowanceReaderSheet({
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>
         {m.settingsReaderIntro()}
       </div>
-      <div>
-        <Button
-          variant="secondary"
-          size="sm"
-          data-reader-format=""
-          onClick={() =>
-            void window.infinitary.app
-              .openExternal(readerFormatPage(currentLanguage()))
-              .catch(() => {})
-          }
-        >
-          {m.settingsReaderFormat()}
-        </Button>
-      </div>
+      {formatPage ? (
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-reader-format=""
+            onClick={() => void window.infinitary.app.openExternal(formatPage).catch(() => {})}
+          >
+            {m.settingsReaderFormat()}
+          </Button>
+        </div>
+      ) : null}
       {approving ? (
         <>
           <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}>

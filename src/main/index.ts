@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { offersPhoneApp } from "@shared/sitePages";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { hostPlatform } from "../core/platform";
 import { appExecutable } from "./appExecutable";
@@ -173,8 +174,14 @@ if (word) {
 } else if (link) {
   // Asked and answered before readiness, which waits for this module: no
   // screen, Dock icon, lock or core. The running app's door makes the link.
-  if (hostPlatform() === "darwin") (await import("electron")).app.setActivationPolicy("prohibited");
-  const result = await runLinkCommand(link, await commandDataDir());
+  const { app } = await import("electron");
+  if (hostPlatform() === "darwin") app.setActivationPolicy("prohibited");
+  const result = await runLinkCommand(
+    link,
+    await commandDataDir(),
+    undefined,
+    offersPhoneApp(app.isPackaged, process.env),
+  );
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
   if (result.error) await new Promise((done) => process.stderr.write(result.error, done));
   process.exit(result.code);

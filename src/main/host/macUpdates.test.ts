@@ -3,7 +3,7 @@ import { access } from "node:fs/promises";
 import { app, autoUpdater } from "electron";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { releaseSource } from "../../core/update/releaseSource";
-import { INFINITARY_TAP } from "../../core/update/updateChannels";
+import { TAP } from "../../core/update/updateChannels";
 import { readMacInstallation } from "./macInstallation";
 import { createMacUpdateDriver } from "./macUpdates";
 
@@ -99,7 +99,7 @@ describe("Mac updater native effects", () => {
     vi.mocked(readMacInstallation).mockReturnValue({
       kind: "homebrew",
       channel: "alpha",
-      tap: INFINITARY_TAP,
+      tap: TAP,
     });
     await expect(driver.download(offer, vi.fn(), new AbortController().signal)).rejects.toThrow(
       "Homebrew",

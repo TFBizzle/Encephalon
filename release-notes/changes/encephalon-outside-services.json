@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-outside-services",
+      "reason": "Encephalon fork conversion: the model starter list, tap, feed and Linux build names, the push relay, the telemetry names and the labels outside services see become Encephalon's own, and the phone row, link --phone, the privacy link and the docs link are off while Encephalon has no phone apps or site; Encephalon starts its own release notes separately."
+    }
+  ]
+}

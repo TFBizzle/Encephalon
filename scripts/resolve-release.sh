@@ -186,7 +186,7 @@ case "$CHANNEL" in
     VERSION="$(next_core "$SOURCE_COMMIT")-alpha.$RUN_NUMBER"
     PUBLIC_TAG="${TAP_TAG_PREFIX}alpha-v$VERSION"
     OLD_PUBLIC_TAG="${OLD_TAP_TAG_PREFIX:-}alpha-v$VERSION"
-    CASK_TOKEN=infinitary@alpha
+    CASK_TOKEN=encephalon@alpha
     PRERELEASE=true
     ;;
   stable)
@@ -235,7 +235,7 @@ case "$CHANNEL" in
     fi
     PUBLIC_TAG="${TAP_TAG_PREFIX}v$VERSION"
     OLD_PUBLIC_TAG="${OLD_TAP_TAG_PREFIX:-}v$VERSION"
-    CASK_TOKEN=infinitary
+    CASK_TOKEN=encephalon
     PRERELEASE=false
     ;;
   *)

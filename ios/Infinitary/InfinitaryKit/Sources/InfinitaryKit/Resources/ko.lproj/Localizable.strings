@@ -4389,6 +4389,7 @@
 "settingsDevicesLabel" = "내 기기";
 "settingsDevicesLastAbilityAsk" = "%1$@ 컴퓨터에 할 일이 남지 않아요. 제거할까요?";
 "settingsDevicesLeaveAndAdd" = "나가고 추가";
+"settingsDevicesLinkCommandUsage" = "여기서 실행 중인 Infinitary에서 한 번만 쓸 수 있는 다른 컴퓨터용 링크를 출력해요.";
 "settingsDevicesListMode" = "목록";
 "settingsDevicesLivesHere" = "일등항해사는 여기에 있어요";
 "settingsDevicesLivesThere" = "일등항해사는 그곳에 있어요";

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { UsageWorkKind } from "@shared/usage";
 import type { UsageRow } from "../storage/usageStore";
@@ -46,7 +47,7 @@ export type OtlpBodies = Partial<Record<OtlpSignal, unknown>>;
  */
 export const GEN_AI_SCHEMA_URL = "https://opentelemetry.io/schemas/1.37.0";
 
-const SCOPE = { name: "infinitary.usage-report", version: "1" };
+const SCOPE = { name: `${OWN_COMMAND}.usage-report`, version: "1" };
 
 /** gen_ai.client.token.usage's advised bucket boundaries, from the conventions. */
 const TOKEN_BUCKETS = [
@@ -72,7 +73,7 @@ function nanos(ms: number): string {
 }
 
 function resource(destination: Record<string, string>): { attributes: KeyValue[] } {
-  return { attributes: attributes({ "service.name": "infinitary", ...destination }) };
+  return { attributes: attributes({ "service.name": OWN_COMMAND, ...destination }) };
 }
 
 /** OTLP JSON's pieces, for the organization's own signals (`orgTelemetryFormats.ts`). */

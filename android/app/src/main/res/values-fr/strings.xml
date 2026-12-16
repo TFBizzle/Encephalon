@@ -5281,6 +5281,7 @@
     <string name="settingsDevicesLabel">Vos appareils</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s n’aurait plus rien à faire. Le retirer ?</string>
     <string name="settingsDevicesLeaveAndAdd">Le quitter et l’ajouter</string>
+    <string name="settingsDevicesLinkCommandUsage">Affiche un lien à usage unique pour un autre ordinateur, depuis Infinitary en cours d’exécution ici.</string>
     <string name="settingsDevicesListMode">Liste</string>
     <string name="settingsDevicesLivesHere">Votre second se trouve ici</string>
     <string name="settingsDevicesLivesThere">Votre second se trouve là-bas</string>

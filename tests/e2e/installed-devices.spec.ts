@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { chooseWhereFirstMateLives } from "./firstLaunch";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
@@ -30,10 +31,11 @@ test("an installed build offers joining at its first launch, Settings -> Devices
     await expect(search.row("devices.try-again")).toHaveCount(1);
     await page.keyboard.press("Escape");
     // The listed command means the build's answer has arrived, with + A phone
-    // offered now the phone app is on TestFlight (the captain's "Show it now,
-    // as you chose for TestFlight", INF-279).
+    // offered where the build offers the phone app (the captain's "Show it now,
+    // as you chose for TestFlight", INF-279) and no phone row where it offers none
+    // (docs/encephalon/4-conversion-and-interface.md, A10).
     await expect(page.locator('[data-device-add="user"]')).toBeVisible();
-    await expect(page.locator('[data-device-add="phone"]')).toBeVisible();
+    await expect(page.locator('[data-device-add="phone"]')).toHaveCount(OFFER_PHONE_APP ? 1 : 0);
   } finally {
     await app.close();
   }

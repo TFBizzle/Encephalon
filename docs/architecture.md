@@ -22,7 +22,7 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   Direct-install updates, Linux updates and paired-computer downloads read the build-owned HTTPS feed and immutable release files of `packaging/release-source.json` (`docs/alpha.md`, “Download storage”); a source on a `.invalid` host has no feed, so they offer nothing, and they never read another app's tap.
   When the person presses Add or Update for a Mac reached by its address, that Mac may download this computer's published version from the build's own download service, following HTTPS redirects to its release-asset storage and checking the published SHA-256 and the release publisher's signature before starting the app.
   The same download, with the same checks, is made by a Mac a command added when the person presses Update and it takes the download order, and by the command for another Mac after the person there types yes (`docs/devices.md`, "Downloading over the connection" and "Joining by a command").
-  Card pushes reach `push.getinfinitary.com` with a phone's push address, its relay grant and the card sealed under that phone's own key, only while a paired phone has asked for them and the Notifications switch is on (`docs/phone-push.md`).
+  Card pushes reach the relay `PHONE_PUSH_RELAY` names (`push.encephalon.invalid`, which never resolves while Encephalon's phone apps are parked) with a phone's push address, its relay grant and the card sealed under that phone's own key, only while a paired phone has asked for them and the Notifications switch is on (`docs/phone-push.md`).
   While built-in Tailscale is turned on (off by default, INF-9620), each computer (Settings -> Devices, `infinitary-<computer>`) and phone (`docs/ios.md`) reaches Tailscale's coordination server, its relays (DERP), and its certificate authority for its own embedded Tailscale device, with Tailscale log upload compiled out (`ts_omit_logtail`).
   No other program's GitHub sign-in is ever read.
   A project kept on this Mac reaches no host.
@@ -178,7 +178,7 @@ The session factory is the seam a session placed on another computer opens throu
 | Packaging | electron-builder ≥ 26.8.2, macOS universal, and Linux x64 packages (`docs/linux-packages.md`) |
 | Tailscale | Small Go helper (`tailscale-helper/`) on Tailscale's `tsnet` library (BSD-3-Clause, pinned `tailscale.com v1.106.4`), shipped outside `app.asar` beside bundled git with `ts_omit_logtail` |
 | Signing | Developer ID + hardened runtime + notarization + stapling |
-| Releases | `release.yml` from main: an alpha's reviewed candidate, a stable promoting it (bare `v` tags) → verified disk images and update feeds beside generated casks in `infinitary-labs/homebrew-tap` |
+| Releases | `release.yml` from main: an alpha's reviewed candidate, a stable promoting it (bare `v` tags) → verified disk images and update feeds beside generated casks in the tap `TAP` names (`src/core/update/updateChannels.ts`) |
 | Updates | Per-copy Mac ownership: Homebrew upgrade command for casks, consented native replacement for direct installs; on Linux the same indicator installs a checked deb, rpm or AppImage after the person presses Install |
 | Analytics | Umami, build-time host/site-id defines: an allowlisted set of anonymous events (launch, first mate turn end/failure, the first-run funnel) with enum/boolean/number fields, the app version and an anonymous random install ID, behind the Diagnostics switch - on by default, disclosed, opt-out (captain, 2026-09-22, `docs/sharing.md`) |
 | Tests | vitest · Playwright for Electron · realSession contract test pinning the `createAgentSession` shape |
@@ -567,6 +567,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
 
 **Allowlisted anonymous events to the captain's self-hosted Umami, on by default, disclosed, opt-out.**
 Host and website-id are baked in at build time via `define` (`INFINITARY_UMAMI_HOST` / `INFINITARY_UMAMI_WEBSITE_ID` - repository *variables*, not secrets, since they ship in the bundle).
+A build with no host sends nothing: no host stands in for a missing one (`src/core/telemetry.ts`).
 Pi itself phones nothing: 1.7.0 removed its install report along with the `enableInstallTelemetry` setting that turned it off.
 
 Since the captain's decisions of 2026-09-22 (the EONA alpha decision turned Diagnostics on by default; the same day widened it for funnel and retention accounting; `docs/sharing.md` is the one home) the wire carries only the events `src/shared/diagnostics.ts` declares - `app_launch`, `main_agent_turn_end`, `main_agent_turn_failed` and the `ftue_*` first-run funnel - each with allowlisted enum/boolean/number fields, the app version and an anonymous random install ID (a UUID tied to nothing, dropped when Diagnostics is turned off and minted anew when it is turned back on) that the endpoint's Umami 3.1 takes as the session's distinct id.

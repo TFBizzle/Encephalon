@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { isIP } from "node:net";
 import type { SecureContext } from "node:tls";
 import type * as GrpcJs from "@grpc/grpc-js";
+import { OWN_COMMAND } from "@shared/codeNames";
 import type { UsageReportingRefusalReason } from "@shared/usage";
 
 /**
@@ -126,7 +127,7 @@ export function grpcCollector(
           ? credentials.createSsl()
           : credentials.createInsecure(),
       {
-        "grpc.primary_user_agent": "infinitary",
+        "grpc.primary_user_agent": OWN_COMMAND,
         "grpc.client_idle_timeout_ms": IDLE_MS,
         "grpc.enable_retries": 0,
         // An unclosed channel stays in grpc-js's process-wide channelz list

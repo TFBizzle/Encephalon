@@ -546,6 +546,7 @@
   "settingsDevicesLabel": "Vos appareils",
   "settingsDevicesLastAbilityAsk": "{device} n’aurait plus rien à faire. Le retirer ?",
   "settingsDevicesLeaveAndAdd": "Le quitter et l’ajouter",
+  "settingsDevicesLinkCommandUsage": "Affiche un lien à usage unique pour un autre ordinateur, depuis Infinitary en cours d’exécution ici.",
   "settingsDevicesListMode": "Liste",
   "settingsDevicesLivesHere": "Votre second se trouve ici",
   "settingsDevicesLivesThere": "Votre second se trouve là-bas",

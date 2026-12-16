@@ -86,7 +86,7 @@ describe("the Claude crewmate's coding session", () => {
     const options = harness().options;
 
     expect(options.env?.CLAUDE_CONFIG_DIR).toBe(baseSpec.configDir);
-    expect(options.env?.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
+    expect(options.env?.CLAUDE_CODE_ENTRYPOINT).toBe("encephalon");
     expect(options.env?.ANTHROPIC_API_KEY).toBeUndefined();
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     // No proxy anywhere in the path: nothing redirects the client's traffic.

@@ -6,6 +6,7 @@ import { isIP } from "node:net";
 import { pipeline } from "node:stream";
 import { rootCertificates } from "node:tls";
 import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { addressKind, literalAddress } from "../browser/addresses";
 import { pageText } from "./pageText";
@@ -137,7 +138,7 @@ const normalRoots = [...rootCertificates];
 const REQUEST_HEADERS = {
   accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
   "accept-encoding": "gzip, deflate, br",
-  "user-agent": "Mozilla/5.0 (compatible; Infinitary web_read)",
+  "user-agent": `Mozilla/5.0 (compatible; ${OWN_APP_NAME} web_read)`,
 };
 
 /** An https GET that connects only to the addresses checked, never asking the resolver again. */

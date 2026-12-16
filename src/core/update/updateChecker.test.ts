@@ -34,9 +34,8 @@ import { type CrewWorkForUpdate, createUpdateSaving } from "./updateWork";
 import type { WindowsInstallPlan } from "./windowsInstall";
 
 const TARGETS_URL =
-  "https://raw.githubusercontent.com/infinitary-labs/homebrew-tap/HEAD/infinitary-updates.json";
-const RELEASES_URL =
-  "https://api.github.com/repos/infinitary-labs/homebrew-tap/releases?per_page=100";
+  "https://raw.githubusercontent.com/TFBizzle/homebrew-tap/HEAD/encephalon-updates.json";
+const RELEASES_URL = "https://api.github.com/repos/TFBizzle/homebrew-tap/releases?per_page=100";
 
 function target(version: string): UpdateTarget {
   return buildUpdateTarget({
@@ -203,17 +202,17 @@ describe("before the targets file exists", () => {
       // Another product on the tap, newer by date and by version.
       {
         tag_name: "other-tool-v9.0.0",
-        html_url: "https://github.com/infinitary-labs/homebrew-tap/releases/tag/other",
+        html_url: "https://github.com/TFBizzle/homebrew-tap/releases/tag/other",
       },
-      { tag_name: "infinitary-alpha-v0.3.0-alpha.1", prerelease: true },
-      { tag_name: "infinitary-v0.2.1", prerelease: true },
-      { tag_name: "infinitary-v0.3.0", draft: true },
-      { tag_name: "infinitary-v0.2.5-rc.1" },
+      { tag_name: "encephalon-alpha-v0.3.0-alpha.1", prerelease: true },
+      { tag_name: "encephalon-v0.2.1", prerelease: true },
+      { tag_name: "encephalon-v0.3.0", draft: true },
+      { tag_name: "encephalon-v0.2.5-rc.1" },
       {
-        tag_name: "infinitary-v0.2.0",
-        html_url: "https://github.com/infinitary-labs/homebrew-tap/releases/tag/infinitary-v0.2.0",
+        tag_name: "encephalon-v0.2.0",
+        html_url: "https://github.com/TFBizzle/homebrew-tap/releases/tag/encephalon-v0.2.0",
       },
-      { tag_name: "infinitary-v0.1.0" },
+      { tag_name: "encephalon-v0.1.0" },
     ],
   };
 
@@ -227,7 +226,7 @@ describe("before the targets file exists", () => {
       channel: "stable",
       latestVersion: "0.2.0",
       updateAvailable: true,
-      releaseUrl: "https://github.com/infinitary-labs/homebrew-tap/releases/tag/infinitary-v0.2.0",
+      releaseUrl: "https://github.com/TFBizzle/homebrew-tap/releases/tag/encephalon-v0.2.0",
       upgradeCommand: upgradeCommandFor("stable"),
     });
     expect(requests).toEqual([TARGETS_URL, RELEASES_URL]);
@@ -250,23 +249,23 @@ describe("before the targets file exists", () => {
     expect(requests).toEqual([TARGETS_URL]);
     await updates.openReleasePage();
     expect(opened).toEqual([
-      "https://github.com/infinitary-labs/homebrew-tap/releases?q=infinitary-alpha-v",
+      "https://github.com/TFBizzle/homebrew-tap/releases?q=encephalon-alpha-v",
     ]);
   });
 
   it("reads only this app's stable tags", () => {
     expect(pickNewestStableRelease(releases.body)).toEqual({
       version: "0.2.0",
-      url: "https://github.com/infinitary-labs/homebrew-tap/releases/tag/infinitary-v0.2.0",
+      url: "https://github.com/TFBizzle/homebrew-tap/releases/tag/encephalon-v0.2.0",
     });
     // A release page off the tap is not opened.
     expect(
       pickNewestStableRelease([
-        { tag_name: "infinitary-v1.4.0", html_url: "https://example.com/x" },
+        { tag_name: "encephalon-v1.4.0", html_url: "https://example.com/x" },
       ]),
     ).toEqual({ version: "1.4.0", url: null });
     expect(pickNewestStableRelease([{ tag_name: "other-tool-v1.0.0" }])).toBeNull();
-    expect(pickNewestStableRelease({ tag_name: "infinitary-v1.0.0" })).toBeNull();
+    expect(pickNewestStableRelease({ tag_name: "encephalon-v1.0.0" })).toBeNull();
     expect(pickNewestStableRelease(null)).toBeNull();
   });
 });
@@ -293,9 +292,7 @@ describe("failures never invent an update", () => {
       // Only a missing file reaches the legacy reader.
       expect(requests.every((url) => url === TARGETS_URL)).toBe(true);
       await updates.openReleasePage();
-      expect(opened).toEqual([
-        "https://github.com/infinitary-labs/homebrew-tap/releases?q=infinitary-v",
-      ]);
+      expect(opened).toEqual(["https://github.com/TFBizzle/homebrew-tap/releases?q=encephalon-v"]);
     }
   });
 
@@ -573,7 +570,7 @@ describe("the installed app's checker", () => {
 // update saves the crew's work before it replaces the copy, and Update
 // later lets it go with nothing replaced.
 describe("saving the crew's work before an in-app Linux update", () => {
-  const BUILDS = "https://builds.example.invalid/infinitary-builds.json";
+  const BUILDS = "https://builds.example.invalid/encephalon-builds.json";
   const download = {
     url: buildDownloadUrl("0.6.3", "infinitary-0.6.3-linux-amd64.deb"),
     sha256: "b".repeat(64),
@@ -673,7 +670,7 @@ describe("saving the crew's work before an in-app Linux update", () => {
 // reads the builds file first, so it installs the newest version, and installs the version
 // already offered when that read fails.
 describe("Install on Linux reads first", () => {
-  const BUILDS = "https://builds.example.invalid/infinitary-builds.json";
+  const BUILDS = "https://builds.example.invalid/encephalon-builds.json";
   function builds(version: string) {
     const release = target(version);
     return {
@@ -861,7 +858,7 @@ describe("the update check's active mark", () => {
 // one-click updates on the alpha and stable channels from the builds file,
 // under windows, x64 and exe, each channel its own version's installer.
 describe("updates on Windows", () => {
-  const BUILDS = "https://builds.example.invalid/infinitary-builds.json";
+  const BUILDS = "https://builds.example.invalid/encephalon-builds.json";
   const setupOf = (version: string) => ({
     url: buildDownloadUrl(version, `Infinitary-${version}-windows-x64-setup.exe`),
     sha256: "d".repeat(64),
@@ -1177,7 +1174,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
       currentVersion: "0.8.9-alpha.42",
       channel: () => "alpha",
       windows: { chip: "x64" },
-      buildsUrl: "https://builds.example.invalid/infinitary-builds.json",
+      buildsUrl: "https://builds.example.invalid/encephalon-builds.json",
       fetchImpl: (async () =>
         Response.json({
           schemaVersion: 1,
@@ -1235,7 +1232,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
       currentVersion: "0.8.9-alpha.42",
       channel: () => "alpha",
       windows: { chip: "x64" },
-      buildsUrl: "https://builds.example.invalid/infinitary-builds.json",
+      buildsUrl: "https://builds.example.invalid/encephalon-builds.json",
       fetchImpl: (async () => {
         reads += 1;
         // The third read is the second install's: it waits until the first install has failed.

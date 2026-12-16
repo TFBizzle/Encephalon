@@ -3,7 +3,7 @@ import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect } from "react";
 import { focusWithRing } from "../design/focus";
-import { readerFormatPage } from "../settings/AllowanceReaderSheet";
+import { readerFormatLink } from "../settings/AllowanceReaderSheet";
 import { FormInput } from "./FormInput";
 
 /**
@@ -43,6 +43,7 @@ export function CustomReaderField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const formatPage = readerFormatLink(currentLanguage());
   return (
     <>
       <label htmlFor={`${id}-reader`}>
@@ -59,20 +60,18 @@ export function CustomReaderField({
         onChange={(event) => onChange(event.target.value)}
       />
       <span className="fm-custom-hint">{m.accountsCustomApiReaderHint()}</span>
-      <div>
-        <button
-          type="button"
-          className="fm-custom-link"
-          data-custom-reader-format=""
-          onClick={() =>
-            void window.infinitary.app
-              .openExternal(readerFormatPage(currentLanguage()))
-              .catch(() => {})
-          }
-        >
-          {m.settingsReaderFormat()}
-        </button>
-      </div>
+      {formatPage ? (
+        <div>
+          <button
+            type="button"
+            className="fm-custom-link"
+            data-custom-reader-format=""
+            onClick={() => void window.infinitary.app.openExternal(formatPage).catch(() => {})}
+          >
+            {m.settingsReaderFormat()}
+          </button>
+        </div>
+      ) : null}
     </>
   );
 }

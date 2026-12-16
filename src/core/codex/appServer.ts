@@ -1,4 +1,5 @@
 import { type ChildProcessWithoutNullStreams, spawn } from "node:child_process";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import { hostEnv } from "../hostEnv";
 
 /**
@@ -81,8 +82,8 @@ export class CodexAppServer {
   }
 
   /**
-   * Starts Codex's app-server with `home` as its Codex home and greets it as
-   * Infinitary, with no experimental capability.
+   * Starts Codex's app-server with `home` as its Codex home and greets it under
+   * this app's own names, with no experimental capability.
    */
   static async start(input: {
     executable: string;
@@ -102,7 +103,7 @@ export class CodexAppServer {
       await server.request(
         "initialize",
         {
-          clientInfo: { name: "infinitary", title: "Infinitary", version: input.version },
+          clientInfo: { name: OWN_COMMAND, title: OWN_APP_NAME, version: input.version },
           capabilities: null,
         },
         input.answerWithinMs,

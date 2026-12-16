@@ -8,8 +8,11 @@ import { KEY_TEXT_PATTERN } from "./devices";
  * cannot read.
  */
 
-/** Where a computer posts every card push: Infinitary's relay (docs/architecture.md §1). */
-export const PHONE_PUSH_RELAY = "https://push.getinfinitary.com/v1/push";
+/**
+ * Where a computer posts every card push (docs/architecture.md §1). Encephalon runs no relay while its phone apps are
+ * parked, so the address is a reserved name nothing answers, and no phone can pair to be posted for.
+ */
+export const PHONE_PUSH_RELAY = "https://push.encephalon.invalid/v1/push";
 
 /**
  * Where a computer posts a withdrawal, beside `PHONE_PUSH_RELAY` on the same

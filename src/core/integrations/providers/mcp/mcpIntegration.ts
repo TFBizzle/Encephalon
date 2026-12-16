@@ -15,6 +15,7 @@ import {
   UnauthorizedError,
 } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { OWN_COMMAND } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import {
   INTEGRATION_KIND_NAMES,
@@ -325,7 +326,7 @@ export function mcpIntegration(
 
   const newLink = (): Link => {
     const client = new Client(
-      { name: "infinitary", version: options.version },
+      { name: OWN_COMMAND, version: options.version },
       { versionNegotiation: { mode: "auto" } },
     );
     const link: Link = {

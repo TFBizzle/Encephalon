@@ -2,16 +2,16 @@
 # generate-cask.sh - writes one channel's Infinitary Homebrew cask (decision
 # D-15; docs/alpha.md "Casks and update targets") to stdout.
 #
-# CHANNEL picks the cask: stable (the default, `infinitary`) or alpha
-# (`infinitary@alpha`). The two casks install the same app, conflict with
+# CHANNEL picks the cask: stable (the default, `encephalon`) or alpha
+# (`encephalon@alpha`). The two casks install the same app, conflict with
 # each other, quit the app before replacing it, and record their channel in
 # the release data root after every install or upgrade. The notarized app
 # needs no quarantine step.
 #
 # The product repository is not the Homebrew installer origin. The
 # artifact the cask points at is a release asset on the public tap itself,
-# under the app-prefixed tag of this VERSION (infinitary-v<version>, or
-# infinitary-alpha-v<version> for an alpha version), where Homebrew fetches
+# under the app-prefixed tag of this VERSION (encephalon-v<version>, or
+# encephalon-alpha-v<version> for an alpha version), where Homebrew fetches
 # it without a credential. A download URL anywhere else - the product
 # repository, a foreign host, or another product's or
 # version's release on the tap - is refused, as are a version the channel

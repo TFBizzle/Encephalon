@@ -4389,6 +4389,7 @@
 "settingsDevicesLabel" = "Tus dispositivos";
 "settingsDevicesLastAbilityAsk" = "%1$@ se quedaría sin nada que hacer. ¿Quitarlo?";
 "settingsDevicesLeaveAndAdd" = "Salir y agregarla";
+"settingsDevicesLinkCommandUsage" = "Imprime un enlace de un solo uso para otra computadora desde Infinitary, que se está ejecutando aquí.";
 "settingsDevicesListMode" = "Lista";
 "settingsDevicesLivesHere" = "Tu primer oficial vive aquí";
 "settingsDevicesLivesThere" = "Tu primer oficial vive allí";

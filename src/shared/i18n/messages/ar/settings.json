@@ -567,6 +567,7 @@
   "settingsDevicesLabel": "أجهزتك",
   "settingsDevicesLastAbilityAsk": "لن يبقى لـ {device} ما يفعله. إزالته؟",
   "settingsDevicesLeaveAndAdd": "المغادرة والإضافة",
+  "settingsDevicesLinkCommandUsage": "يطبع رابطًا يعمل مرة واحدة لحاسوب آخر من Infinitary الذي يعمل هنا.",
   "settingsDevicesListMode": "القائمة",
   "settingsDevicesLivesHere": "يقيم نائب القبطان هنا",
   "settingsDevicesLivesThere": "يقيم نائب القبطان هناك",

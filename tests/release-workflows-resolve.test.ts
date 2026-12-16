@@ -578,7 +578,7 @@ describe("resolving a release", () => {
       promoted_from: "",
       highlights: "",
     });
-    expect(alpha.outputs.public_tag).toBe("infinitary-alpha-v0.1.26-alpha.312");
+    expect(alpha.outputs.public_tag).toBe("encephalon-alpha-v0.1.26-alpha.312");
     expect(isAlphaVersion(alpha.outputs.version as string)).toBe(true);
     // Later runs sort later: alpha.10 is newer than alpha.9.
     const ninth = resolve(clone, { CANDIDATE: head, RUN_NUMBER: "9" });
@@ -588,7 +588,7 @@ describe("resolving a release", () => {
     ).toBeGreaterThan(0);
     // Only bare stable tags number a release.
     git(clone, "tag", "v9.9.9-beta.1");
-    git(clone, "tag", "infinitary-v9.0.0");
+    git(clone, "tag", "encephalon-v9.0.0");
     expect(resolve(clone, { CANDIDATE: head }).outputs.version).toBe("0.1.26-alpha.7");
     // A newer stable moves the line; a breaking change since it takes the next minor.
     git(clone, "tag", "v0.1.26", head);
@@ -725,7 +725,7 @@ describe("resolving a release", () => {
         promoted_from: alpha,
         highlights: "lead-change,second-change,third-change",
       });
-      expect(promoted.outputs.public_tag).toBe("infinitary-v0.1.26");
+      expect(promoted.outputs.public_tag).toBe("encephalon-v0.1.26");
       // The release tags that same commit; promoting it again retries the
       // same promotion, and any other alpha of that version is refused.
       git(clone, "tag", "v0.1.26", commit);

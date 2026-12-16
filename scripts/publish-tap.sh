@@ -77,7 +77,7 @@ SUMMARY="$WORK/tap-publication.json"
 VERIFIED="$WORK/verified-downloads"
 NAMES="${NAMES:-infinitary}"
 case "$NAMES" in
-  infinitary) TARGETS_FILE=infinitary-updates.json BUILDS_FILE=infinitary-builds.json ;;
+  infinitary) TARGETS_FILE=encephalon-updates.json BUILDS_FILE=encephalon-builds.json ;;
   firstmate) TARGETS_FILE=firstmate-3000-updates.json BUILDS_FILE=firstmate-3000-builds.json ;;
   *) fail "NAMES $NAMES is not infinitary or firstmate" ;;
 esac

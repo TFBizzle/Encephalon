@@ -464,6 +464,8 @@ export type DevicesTabViewProps = {
   onCancelLeave: () => void;
   /** `abilities` is + A computer's form's choice, which only the form's own buttons pass. */
   onMake: (what: DevicePanelMake, abilities?: AbilityChoice) => void;
+  /** Whether + A phone is drawn; absent, the build's own `OFFER_PHONE_APP` or the run's mark on the page decides. */
+  offerPhone?: boolean;
   /** The phone panel's step: getting the app, or joining, which makes the link. */
   onPhoneStep: (step: PhoneStep) => void;
   onStop: () => void;

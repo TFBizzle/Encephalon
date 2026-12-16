@@ -151,6 +151,14 @@ export function shippedChromiumEntry(appDir = builtAppDir()): string {
  */
 export const SHORT_TICK = { INFINITARY_TICK_PERIOD_MS: "2000" };
 
+/**
+ * A run that offers the phone app where the build's own switch is off
+ * (`offersPhoneApp`, src/shared/sitePages.ts), for a journey of Settings ->
+ * Devices' phone panel or of `link --phone`. A spec spreads it into `env`; a
+ * packaged launch ignores it.
+ */
+export const PHONE_APP_OFFERED = { INFINITARY_OFFER_PHONE_APP: "1" };
+
 export type LaunchOptions = {
   /** A test-only main entry injecting host capabilities; the real built renderer and isolation stay unchanged. */
   entry?: string;

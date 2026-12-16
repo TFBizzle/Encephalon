@@ -14,6 +14,7 @@ import {
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import type { DeviceChip } from "@shared/devices";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
@@ -27,7 +28,7 @@ import { LINUX_APP_FILE } from "./farSystems";
  * universal zip, or Linux's AppImage or Ubuntu package on x64 or arm64,
  * from this version's release on the public tap. Its SHA-256 is the one the
  * tap's builds file names for this
- * version (`infinitary-builds.json`), written after the release fetched
+ * version (`encephalon-builds.json`), written after the release fetched
  * every file back and checked it; a version the file no longer names is
  * checked against the `.sha256` its release publishes beside the file. The
  * bytes are kept only once they match, in this computer's own folder, and
@@ -80,25 +81,26 @@ export type PublishedBuildsOptions = {
 
 const SHA256 = /^[0-9a-f]{64}$/;
 const MAX_BYTES = 2 * 1024 * 1024 * 1024;
-const HEADERS = { "User-Agent": "infinitary" };
+const HEADERS = { "User-Agent": OWN_COMMAND };
 
 const LINUX_ASSET_NAMES: Record<
   "x64" | "arm64",
   Record<"appimage" | "deb", (version: string) => string>
 > = {
   x64: {
-    appimage: (version) => `infinitary-${version}-linux-x86_64.AppImage`,
-    deb: (version) => `infinitary-${version}-linux-amd64.deb`,
+    appimage: (version) => `${OWN_COMMAND}-${version}-linux-x86_64.AppImage`,
+    deb: (version) => `${OWN_COMMAND}-${version}-linux-amd64.deb`,
   },
   arm64: {
-    appimage: (version) => `infinitary-${version}-linux-arm64.AppImage`,
-    deb: (version) => `infinitary-${version}-linux-arm64.deb`,
+    appimage: (version) => `${OWN_COMMAND}-${version}-linux-arm64.AppImage`,
+    deb: (version) => `${OWN_COMMAND}-${version}-linux-arm64.deb`,
   },
 };
 
 /** The name each kind's file has on a release (`electron-builder.yml`, `electron-builder.linux.yml`). */
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
-  if (want.kind === "zip" && want.system === "macos") return `Encephalon-${version}-universal.zip`;
+  if (want.kind === "zip" && want.system === "macos")
+    return `${OWN_APP_NAME}-${version}-universal.zip`;
   if (
     want.system === "linux" &&
     (want.chip === "x64" || want.chip === "arm64") &&
@@ -112,8 +114,8 @@ export function publishedAssetName(version: string, want: PublishedWant): string
 /** The name it is kept under here, the same at every version. */
 function keptName(want: PublishedWant): string {
   if (want.kind === "appimage") return LINUX_APP_FILE;
-  if (want.kind === "deb") return "infinitary.deb";
-  return "Infinitary.zip";
+  if (want.kind === "deb") return `${OWN_COMMAND}.deb`;
+  return `${OWN_APP_NAME}.zip`;
 }
 
 export class PublishedBuilds {
@@ -147,7 +149,7 @@ export class PublishedBuilds {
     if (!asset || !publicTagFor(version))
       throw new PublishedBuildError(
         "none",
-        `No Infinitary ${version} is published for that system.`,
+        `No ${OWN_APP_NAME} ${version} is published for that system.`,
       );
     const folder = join(this.options.dir, version, `${want.system}-${want.chip}`);
     const path = join(folder, keptName(want));
@@ -164,7 +166,7 @@ export class PublishedBuilds {
     if (!published)
       throw new PublishedBuildError(
         "none",
-        `No Infinitary ${version} is published for that system.`,
+        `No ${OWN_APP_NAME} ${version} is published for that system.`,
       );
     if (readRecorded(recorded) === published.sha256 && (await sha256Of(path)) === published.sha256)
       return { path, sha256: published.sha256 };
@@ -341,7 +343,7 @@ const RELEASES_PREFIX = `https://github.com/${TAP_REPO}/releases/download/`;
 /**
  * A development run's stand-in for the public tap (docs/devices.md,
  * "Infinitary for another system"): the builds file and each release's files
- * read from `dir`, laid out as its builds file (`infinitary-builds.json`) and
+ * read from `dir`, laid out as its builds file (`encephalon-builds.json`) and
  * `<tag>/<file>`, so a test exercises every check with no network. A packaged
  * app never reads one.
  */

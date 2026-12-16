@@ -67,8 +67,8 @@ export type RecipeInput = {
 export function tapUrl(version: string, debName: string): string {
   // The approved pre-storage unblock must not emit recipes pointing at absent downloads.
   if (process.env.RECIPE_HOST === "tap") {
-    const prefix = version.includes("-alpha.") ? "infinitary-alpha-v" : "infinitary-v";
-    return `https://github.com/infinitary-labs/homebrew-tap/releases/download/${prefix}${version}/${debName}`;
+    const prefix = version.includes("-alpha.") ? "encephalon-alpha-v" : "encephalon-v";
+    return `https://github.com/TFBizzle/homebrew-tap/releases/download/${prefix}${version}/${debName}`;
   }
   const { downloadBase } = JSON.parse(readFileSync(join(root, "packaging/release-source.json"), "utf8"));
   const base = new URL(downloadBase);

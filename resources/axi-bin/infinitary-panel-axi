@@ -79,11 +79,14 @@ curl=/usr/bin/curl
 # (docs/axi-commands.md, "Infinitary from your terminal"): any program of
 # this user runs it, from any shell, through the app's local door - the
 # folder the running app writes its loopback address, its certificate's pin
-# and its key into, under the data folder INFINITARY_DATA names or the
+# and its key into, under the data folder ENCEPHALON_DATA names or the
 # release's. A script written for the old inbox may name its folder,
-# <data>/integrations/inbox, in INFINITARY_INBOX instead: the data folder
-# is the one above it. The key travels as a header read from a file only
-# this user can read, never on a command line. No shell's limit applies.
+# <data>/integrations/inbox, in ENCEPHALON_INBOX instead: the data folder
+# is the one above it. Both variables carry this app's name, since a person
+# sets them in a shell an Infinitary on the same computer reads too, and
+# either app's variable would send the other's command to the wrong door.
+# The key travels as a header read from a file only this user can read,
+# never on a command line. No shell's limit applies.
 person=
 case $tool in
   encephalon-axi | infinitary-inbox-axi) person=1 ;;
@@ -93,9 +96,9 @@ if [ -n "$person" ]; then
     printf 'error: %s is for you, never for the crew, so it does not run in a task'"'"'s shell\ncode: REFUSED\n' "$tool"
     exit 1
   fi
-  data=${INFINITARY_DATA:-}
-  if [ -z "$data" ] && [ -n "${INFINITARY_INBOX:-}" ]; then
-    data=${INFINITARY_INBOX%/}
+  data=${ENCEPHALON_DATA:-}
+  if [ -z "$data" ] && [ -n "${ENCEPHALON_INBOX:-}" ]; then
+    data=${ENCEPHALON_INBOX%/}
     data=${data%/*}
     data=${data%/*}
   fi
