@@ -1,19 +1,27 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { compileCatalogs, PHONE_INFO_PLIST, readCatalogs } from "../scripts/generate-messages";
-import { PRODUCT_NAME_FILE, readProductName } from "../scripts/product-name";
+import { ENCEPHALON_WORDS, encephalonWords } from "../scripts/encephalon-words";
+import {
+  COMPILED_PATH,
+  compileCatalogs,
+  PHONE_INFO_PLIST,
+  readCatalogs,
+} from "../scripts/generate-messages";
+import { PRODUCT_NAME_FILE, type ProductName, readProductName } from "../scripts/product-name";
 
 // Source: docs/encephalon/4-conversion-and-interface.md, section D, decided 2026-12-09 (option 2): Kun's catalogs
 // stay untouched and the compiler swaps the product name for the desktop only. Its open fact was that the swap
-// never changes a link, Kun's project names, quoted history or a name the system reads, and that D7's two
-// lowercase messages stay right.
-const rule = readProductName();
+// never changes a link, Kun's project names, quoted history or a name the system reads, and that lowercase
+// infinitary stays. The captain's choice on 2026-12-15 (card words-tests-choice): Kun's tests keep Kun's words and
+// only the build the app is made from says Encephalon.
+const rule = readProductName() as ProductName;
 const sources = readCatalogs();
 const infoPlist = readFileSync(PHONE_INFO_PLIST, "utf8");
 const plain = compileCatalogs(sources, infoPlist);
 const named = compileCatalogs(sources, infoPlist, undefined, rule);
+const rewordedIds = Object.keys(rule.reword);
 
 /** A compiled module cut into its message functions, by the message's name. */
 function functionsOf(output: string): Map<string, string> {
@@ -31,23 +39,33 @@ const swapped = (text: string) =>
 // The accented pseudo-language is made from the renamed English, so its letters differ from a swap of its text.
 const PSEUDO_NAME = "Îñƒîñîţáŕý";
 const PSEUDO_RENAMED = "Éñçéþĥáļöñ";
-const withoutPseudoName = (text: string) =>
+// Korean words join a particle to the name by its last sound, so a swap changes them too (see the Korean test).
+const withoutPseudoOrKorean = (text: string) =>
   text
     .split("\n")
-    .filter((line) => !line.includes(PSEUDO_NAME) && !line.includes(PSEUDO_RENAMED))
+    .filter(
+      (line) =>
+        !/[가-힣]/.test(line) && !line.includes(PSEUDO_NAME) && !line.includes(PSEUDO_RENAMED),
+    )
     .join("\n");
+const KOREAN_PARTICLES = "가를는로와라";
+
+const served = (root: string, env: Record<string, string>, id: string) =>
+  (encephalonWords(root, env).load as (id: string) => string | undefined)(id);
 
 describe("the product name rule on the compiled messages", () => {
   const tempFolders: string[] = [];
   afterEach(() => {
     for (const folder of tempFolders.splice(0)) rmSync(folder, { recursive: true, force: true });
   });
+  const tempFolder = () => {
+    const folder = mkdtempSync(join(tmpdir(), "product-name-"));
+    tempFolders.push(folder);
+    return folder;
+  };
 
   it("is on in this checkout and names Encephalon", () => {
     expect(rule).toMatchObject({ from: "Infinitary", to: "Encephalon" });
-  });
-
-  it("leaves Kun's own message check passing in every catalog language", () => {
     expect(Object.keys(sources).sort()).toEqual([
       "ar",
       "de",
@@ -61,8 +79,6 @@ describe("the product name rule on the compiled messages", () => {
       "zh-Hans",
       "zh-Hant",
     ]);
-    expect(plain.problems).toEqual([]);
-    expect(named.problems).toEqual([]);
   });
 
   it("changes every message's whole word Infinitary, and nothing else, but for the messages it keeps or rewords", () => {
@@ -70,12 +86,12 @@ describe("the product name rule on the compiled messages", () => {
     const changed: string[] = [];
     for (const [id, before] of plainFunctions) {
       const after = namedFunctions.get(id) ?? "";
-      if (Object.keys(rule?.reword ?? {}).includes(id)) continue;
-      if (rule?.keep.includes(id)) {
+      if (rewordedIds.includes(id)) continue;
+      if (rule.keep.includes(id)) {
         expect(after).toBe(before);
         continue;
       }
-      expect(withoutPseudoName(after), id).toBe(swapped(withoutPseudoName(before)));
+      expect(withoutPseudoOrKorean(after), id).toBe(swapped(withoutPseudoOrKorean(before)));
       expect(after, id).not.toContain(PSEUDO_NAME);
       if (after !== before) changed.push(id);
     }
@@ -83,12 +99,10 @@ describe("the product name rule on the compiled messages", () => {
     expect(changed.length).toBeGreaterThan(300);
   });
 
-  it("keeps lowercase infinitary as a command or an account, in every language (D7)", () => {
-    for (const id of ["shellGateCommandsMac", "devicesHomeAccountAsk"]) {
-      expect(namedFunctions.get(id), id).toBe(plainFunctions.get(id));
-      expect(namedFunctions.get(id), id).toContain("infinitary");
-      expect(namedFunctions.get(id), id).not.toContain("Encephalon");
-    }
+  it("keeps lowercase infinitary, as a command or an account, exactly where it was", () => {
+    const lowercase = (text: string) => text.match(/infinitary/g)?.length ?? 0;
+    expect(lowercase(plain.output)).toBeGreaterThan(20);
+    expect(lowercase(named.output)).toBe(lowercase(plain.output));
   });
 
   it("changes no link, no .infinitary folder and no message's own name", () => {
@@ -107,29 +121,75 @@ describe("the product name rule on the compiled messages", () => {
     ).toBe(12);
   });
 
-  it("words the update check without naming who receives it, in every language (D4)", () => {
+  it("puts the particle after the name that Encephalon's ending takes in Korean", () => {
+    const attached = new RegExp(`Infinitary[${KOREAN_PARTICLES}]`, "g");
+    const ordinary = (functions: Map<string, string>) =>
+      [...functions]
+        .filter(([id]) => !rewordedIds.includes(id) && !rule.keep.includes(id))
+        .map(([, text]) => text)
+        .join("\n");
+    const attachedCount = ordinary(plainFunctions).match(attached)?.length;
+    expect(attachedCount).toBeGreaterThan(200);
+    expect(ordinary(namedFunctions)).not.toMatch(new RegExp(`Encephalon[${KOREAN_PARTICLES}]`));
+    expect(ordinary(namedFunctions).match(/Encephalon(이|을|은|으로|과|이라)/g)?.length).toBe(
+      attachedCount,
+    );
+    // Typed from the catalog's Korean "Infinitary가 …" and "Infinitary를 …" lines.
+    expect(plainFunctions.get("accountsAntigravityNotGemini")).toContain("Infinitary는");
+    expect(namedFunctions.get("accountsAntigravityNotGemini")).toContain("Encephalon은");
+  });
+
+  it("words the update check as true while the release feed receives nothing, in every language (D4)", () => {
     expect(plain.output).toContain("Infinitary Labs");
     expect(named.output).not.toContain("Labs");
     const update = namedFunctions.get("settingsSharingUpdateCheck") ?? "";
     for (const tag of Object.keys(sources)) {
+      const words = rule.reword.settingsSharingUpdateCheck?.words[tag] ?? "";
+      expect(words, tag).not.toMatch(/Labs|TFBizzle|counted/);
       expect(update, tag).toContain(
-        `return \`${rule?.reword.settingsSharingUpdateCheck?.[tag]?.replaceAll("Infinitary", "Encephalon")}\``,
+        `return \`${words.replaceAll("Infinitary", "Encephalon").replace("Encephalon에", "Encephalon에")}\``,
       );
-      expect(rule?.reword.settingsSharingUpdateCheck?.[tag], tag).not.toMatch(/Labs|TFBizzle/);
     }
     expect(update).toContain(
-      "return `Whatever Diagnostics says, the update check also marks whether Encephalon on this computer",
+      "return `Whatever Diagnostics says, the update check sends nothing about this computer while Encephalon has no update feed.`",
     );
   });
 
-  it("refuses a reworded message with no words for a language", () => {
+  it("refuses a reworded line with no words for a language, or written against English that changed", () => {
+    const base = rule.reword.settingsSharingUpdateCheck;
     const without = {
       ...rule,
-      reword: { settingsSharingUpdateCheck: { en: "Words" } },
-    } as NonNullable<typeof rule>;
+      reword: { settingsSharingUpdateCheck: { ...base, words: { en: "Words" } } },
+    } as ProductName;
     expect(() => compileCatalogs(sources, infoPlist, undefined, without)).toThrow(
       /needs its words in ar/,
     );
+    const stale = {
+      ...rule,
+      reword: { settingsSharingUpdateCheck: { ...base, against: "An older line." } },
+    } as ProductName;
+    expect(() => compileCatalogs(sources, infoPlist, undefined, stale)).toThrow(
+      /changed in English/,
+    );
+  });
+
+  it("checks the renamed words as a catalog is checked, so a rule that adds a blank is refused", () => {
+    expect(named.problems).toEqual([]);
+    // A message that fills a {name}: words written with no blank for it are a problem in every language.
+    const catalog = JSON.parse(sources.en ?? "{}") as Record<string, unknown>;
+    const id = Object.keys(catalog).find(
+      (key) =>
+        typeof catalog[key] === "string" && /^[^{}]*\{\w+\}[^{}]*$/.test(catalog[key] as string),
+    ) as string;
+    const words = Object.fromEntries(
+      Object.keys(sources).map((tag) => [tag, "Words with no blank"]),
+    );
+    const bad = {
+      ...rule,
+      reword: { [id]: { against: catalog[id] as string, words } },
+    } as ProductName;
+    const problems = compileCatalogs(sources, infoPlist, undefined, bad).problems;
+    expect(problems.length).toBeGreaterThan(0);
   });
 
   it("leaves the phone's files and the parity facts as Kun words them", () => {
@@ -138,9 +198,28 @@ describe("the product name rule on the compiled messages", () => {
     expect(JSON.stringify(named.phone)).not.toContain("Encephalon");
   });
 
+  it("leaves the module on disk, which tests and the phone's bundles read, in Kun's words", () => {
+    expect(readFileSync(COMPILED_PATH, "utf8")).not.toContain("Encephalon");
+    for (const bundle of [
+      "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
+      "ios/Infinitary/InfinitaryApp/CardAssets/PanelHost.generated.js",
+      "ios/Infinitary/InfinitaryApp/SettingsWords.generated.js",
+    ])
+      expect(readFileSync(bundle, "utf8"), bundle).not.toContain("Encephalon");
+  });
+
+  it("serves a build the renamed module only when ENCEPHALON_WORDS is 1 and the rule file exists", () => {
+    const root = resolve(".");
+    const id = resolve(root, COMPILED_PATH);
+    expect(served(root, {}, id)).toBeUndefined();
+    const renamedModule = served(root, { [ENCEPHALON_WORDS]: "1" }, id);
+    expect(renamedModule).toBe(named.output);
+    const bare = tempFolder();
+    expect(served(bare, { [ENCEPHALON_WORDS]: "1" }, id)).toBeUndefined();
+  });
+
   it("reads no rule where the file is absent, as in Kun's own builds", () => {
-    const folder = mkdtempSync(join(tmpdir(), "product-name-"));
-    tempFolders.push(folder);
+    const folder = tempFolder();
     expect(readProductName(folder)).toBeUndefined();
     writeFileSync(join(folder, PRODUCT_NAME_FILE), JSON.stringify({ from: "A", to: "B" }));
     expect(readProductName(folder)).toEqual({ from: "A", to: "B", keep: [], reword: {} });

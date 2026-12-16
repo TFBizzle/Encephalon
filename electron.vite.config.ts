@@ -5,6 +5,7 @@ import type { Plugin } from "vite";
 import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
+import { encephalonWords } from "./scripts/encephalon-words";
 import { writeCompiledMessages } from "./scripts/generate-messages";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
 import { contractRevisionFiles } from "./src/core/prompts/contractVersion";
@@ -117,6 +118,7 @@ export default defineConfig({
           buildFseventsdRestartHelper();
         },
       },
+      encephalonWords(__dirname),
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
     ],
@@ -141,6 +143,7 @@ export default defineConfig({
         "@shared": resolve(__dirname, "src/shared"),
       },
     },
+    plugins: [encephalonWords(__dirname)],
   },
   renderer: {
     root: resolve(__dirname, "src/renderer"),
@@ -178,6 +181,6 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin()],
+    plugins: [react(), cspMetaPlugin(), encephalonWords(__dirname)],
   },
 });

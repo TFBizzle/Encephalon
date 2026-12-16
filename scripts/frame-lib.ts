@@ -10,6 +10,7 @@ import {
   builtinPanelSource,
 } from "../src/shared/plugins/frameLib";
 import { FILE_VIEWER_LIB_DIR } from "../src/shared/fileViewer";
+import { encephalonWords } from "./encephalon-words.ts";
 
 /**
  * The frame realm's library, built with the app (one plugin vehicle, Phase A
@@ -66,7 +67,7 @@ export async function buildFrameLib(root: string, outDir: string): Promise<Recor
     mode: "production",
     logLevel: "warn",
     publicDir: false,
-    plugins: [react()],
+    plugins: [react(), encephalonWords(root)],
     // electron-vite dev sets NODE_ENV=development before this build, and
     // Vite then compiles JSX to React's development-only `jsxDEV`, which the
     // production React below leaves undefined: every panel threw. The lib's
@@ -137,6 +138,7 @@ async function buildFileViewer(root: string, outDir: string): Promise<Record<str
     mode: "production",
     logLevel: "warn",
     publicDir: false,
+    plugins: [encephalonWords(root)],
     resolve: { alias: { "@shared": resolve(root, "src/shared") } },
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     build: {

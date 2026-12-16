@@ -47,7 +47,7 @@ import {
   SOURCE_LANGUAGE,
 } from "../src/shared/i18n/languages.ts";
 import { printErrors } from "./github-errors.ts";
-import { type ProductName, readProductName, renamed } from "./product-name.ts";
+import { type ProductName, renamed } from "./product-name.ts";
 
 export const CATALOG_DIR = "src/shared/i18n/messages";
 export const COMPILED_PATH = "src/shared/i18n/messages.generated.ts";
@@ -541,7 +541,7 @@ export function compileCatalogs(
     checkTranslation(tag, catalog, english, problems);
     translations.push([tag, catalog]);
   }
-  // The desktop's modules say the product name Encephalon's builds show; the phone's files below keep Kun's words.
+  // With a product name, the desktop's modules say the name Encephalon's builds show; the phone's files below keep Kun's words.
   const named = (tag: string, catalog: Catalog): Catalog =>
     new Map([...catalog].map(([id, message]) => [id, renamed(id, tag, message, productName)]));
   const desktopEnglish = named(SOURCE_LANGUAGE, english);
@@ -550,6 +550,8 @@ export function compileCatalogs(
     new Map([...desktopEnglish].map(([id, message]) => [id, pseudoMessage(tag, message)])),
   ]);
   const languages: [string, Catalog][] = [...translations.map(([tag, catalog]): [string, Catalog] => [tag, named(tag, catalog)]), ...pseudo];
+  // The renamed words against Kun's English, so a rule that drops or adds a blank is refused as a catalog would be.
+  if (productName) for (const [tag, catalog] of languages) if (!isPseudoLanguage(tag)) checkTranslation(tag, catalog, english, problems);
   const isShared = ([id]: [string, Message]) => panelOf(id) === undefined && !isPhoneOwn(id);
   const shared = [...desktopEnglish].filter(isShared);
   const output = [
@@ -927,7 +929,7 @@ function writeIfChanged(path: string, text: string): void {
  * (docs/i18n.md, "The catalog").
  */
 export function writeCompiledMessages(root = "."): void {
-  writeCompiled(root, compileCatalogs(readCatalogs(root), undefined, undefined, readProductName(root)));
+  writeCompiled(root, compileCatalogs(readCatalogs(root)));
 }
 
 function writeCompiled(root: string, compiled: { output: string; panels: Record<string, string> }): void {
@@ -1007,21 +1009,16 @@ async function main(): Promise<void> {
       for (const [path, text] of Object.entries(readGlossaries())) writeIfChanged(path, sortedGlossary(text));
       ({ files, strays } = readCatalogFiles());
     }
-    const productName = readProductName();
     const compiled = compileCatalogs(
       readCatalogs(),
       readFileSync(PHONE_INFO_PLIST, "utf8"),
       readFileSync(PHONE_SHORTCUTS_SWIFT, "utf8"),
-      productName,
     );
     const problems = [...layoutProblems(files, strays), ...glossaryProblems(readGlossaries()), ...compiled.problems];
     // The desktop's modules are built, never committed: written in every mode, before the fixture words facts with them.
-    // The fixture words Kun's English, which the phone replays, so with a product name the module is written
-    // with Kun's words for that one import and the named words follow.
-    writeCompiled(".", productName ? compileCatalogs(readCatalogs()) : compiled);
+    writeCompiled(".", compiled);
     const phone: Record<string, string> = compiled.output ? compiled.phone : {};
     if (compiled.output) phone[PHONE_WORDS_FIXTURE] = await phoneWordsFixture(compiled.facts);
-    if (productName) writeCompiled(".", compiled);
     for (const [path, text] of Object.entries(phone)) {
       if (checking) {
         let current = "";

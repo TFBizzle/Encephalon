@@ -99,7 +99,8 @@ Checked 2026-12-09: safe for the window's words, not as a blanket step for promp
 A narrow rule run through Kun's own message compiler on all 12 languages kept his message check passing.
 The same swap on prompts and runbooks would break redaction and rename names the operating system reads.
 Step 3 built it as `product-name.json` and `scripts/product-name.ts`, and `tests/product-name.test.ts` holds the facts across the languages.
-The app build and the unit tests ran with the rule on; the journey requests wait for the GitHub checks.
+Only the app's own build says Encephalon (the captain's choice): the unit tests and the journeys check Kun's words, and `tests/product-name.test.ts` proves the swap on every message in every language.
+The journey requests wait for the GitHub checks.
 
 **Decided (2026-12-09): one naming line in the prompt.**
 Prompts and runbooks keep Kun's text; models learn the on-screen name from one naming line added to the prompt, for example: "On screen this app is called Encephalon; commands, tools and folders keep their infinitary names."
