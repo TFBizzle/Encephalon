@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames";
 import { COMPUTER, HERE } from "./deviceNames";
 import { dialAddressSchema } from "./dialAddress";
 import * as m from "./i18n/messages.generated.ts";
@@ -64,7 +65,9 @@ function powerShellWord(text: string): string {
  * The one PowerShell line an administrator runs on a Windows home to let
  * its devices in: lets every incoming connection through where the profile
  * blocks them all, takes away the rules that block this app, and lets this
- * app take connections at its port on the profiles that keep them out.
+ * app take connections at its port on the profiles that keep them out. The
+ * new rule carries this app's own name, so Windows' list of rules never
+ * shows it as another app's.
  */
 export function windowsFirewallWay(firewall: WindowsFirewall): string {
   const program = powerShellWord(firewall.program);
@@ -80,7 +83,7 @@ export function windowsFirewallWay(firewall: WindowsFirewall): string {
           `Get-NetFirewallApplicationFilter -Program ${program} | Get-NetFirewallRule | Where-Object Action -eq Block | Remove-NetFirewallRule`,
         ]
       : []),
-    `New-NetFirewallRule -DisplayName 'Infinitary' -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${firewall.port} -Program ${program} -Profile ${profiles}`,
+    `New-NetFirewallRule -DisplayName ${powerShellWord(OWN_APP_NAME)} -Direction Inbound -Action Allow -Protocol TCP -LocalPort ${firewall.port} -Program ${program} -Profile ${profiles}`,
   ].join("; ");
 }
 

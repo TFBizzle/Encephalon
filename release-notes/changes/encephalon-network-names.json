@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-network-names",
+      "reason": "Encephalon fork identity: its standby copies ask for port 47724, it announces itself on the local network as _encephalon._tcp, its Windows firewall line names the rule Encephalon, and it hands its children no task channel inherited from the program that started it, so Encephalon runs beside Infinitary on one computer without sharing a port, a network name or a task's commands. Infinitary's own ports, names and users are unchanged."
+    }
+  ]
+}
