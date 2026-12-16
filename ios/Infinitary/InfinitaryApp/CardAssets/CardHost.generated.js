@@ -118619,6 +118619,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Leave it and add`;
   }
+  function settingsDevicesLinkCommandUsage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطبع رابطًا يعمل مرة واحدة لحاسوب آخر من Infinitary الذي يعمل هنا.`;
+      case "de":
+        return `Gibt aus dem hier laufenden Infinitary einen einmal nutzbaren Link für einen anderen Computer aus.`;
+      case "es":
+        return `Imprime un enlace de un solo uso para otra computadora desde Infinitary, que se está ejecutando aquí.`;
+      case "fr":
+        return `Affiche un lien à usage unique pour un autre ordinateur, depuis Infinitary en cours d’exécution ici.`;
+      case "ja":
+        return `ここで動いている Infinitary から、別のコンピューター用の1回だけ有効なリンクを出力します。`;
+      case "ko":
+        return `여기서 실행 중인 Infinitary에서 한 번만 쓸 수 있는 다른 컴퓨터용 링크를 출력해요.`;
+      case "pt-BR":
+        return `Imprime um link de uso único para outro computador a partir do Infinitary em execução aqui.`;
+      case "ru":
+        return `Выводит одноразовую ссылку для другого компьютера из Infinitary, запущенного здесь.`;
+      case "vi":
+        return `In ra một liên kết dùng một lần cho máy tính khác, từ Infinitary đang chạy ở đây.`;
+      case "zh-Hans":
+        return `从这里运行的 Infinitary 打印一个仅可使用一次的链接，供另一台电脑使用。`;
+      case "zh-Hant":
+        return `從這裡執行中的 Infinitary 印出一個只能用一次的連結，供另一台電腦使用。`;
+      case "en-XA":
+        return `[Þŕîñţš á öñé-ûšé ļîñķ ƒöŕ áñöţĥéŕ çöɱþûţéŕ ƒŕöɱ Îñƒîñîţáŕý ŕûññîñĝ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prints a one-use link for another computer from Infinitary running here.‬`;
+    }
+    return `Prints a one-use link for another computer from Infinitary running here.`;
+  }
   function settingsDevicesListMode() {
     switch (currentLanguage()) {
       case "ar":
@@ -197151,6 +197182,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesLabel,
     settingsDevicesLastAbilityAsk,
     settingsDevicesLeaveAndAdd,
+    settingsDevicesLinkCommandUsage,
     settingsDevicesListMode,
     settingsDevicesLivesHere,
     settingsDevicesLivesThere,
@@ -202706,6 +202738,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesLabel": [],
     "settingsDevicesLastAbilityAsk": ["device"],
     "settingsDevicesLeaveAndAdd": [],
+    "settingsDevicesLinkCommandUsage": [],
     "settingsDevicesListMode": [],
     "settingsDevicesLivesHere": [],
     "settingsDevicesLivesThere": [],
