@@ -14537,7 +14537,7 @@
           "link": {
             "type": "string",
             "format": "starts_with",
-            "pattern": "^infinitary:\\/\\/join\\?.*"
+            "pattern": "^encephalon:\\/\\/join\\?.*"
           },
           "kind": {
             "type": "string",

@@ -32,7 +32,7 @@ import { openSize, openWindow } from "./window";
 
 /** A link the home makes, in the shape `PAIRING_LINK_PREFIX` opens. */
 const linkOf = (n: number) =>
-  `infinitary://join?as=mac&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${String(n).repeat(43)}`;
+  `encephalon://join?as=mac&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${String(n).repeat(43)}`;
 
 /** The command for another user on this Mac carries the link after the app's own `work join`. */
 const userCommandOf = (link: string) =>

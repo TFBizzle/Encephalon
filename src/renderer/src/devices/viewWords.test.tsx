@@ -324,7 +324,7 @@ describe("joining another Mac at first launch", () => {
     );
     const paste = render({ step: "paste", notALink: false });
     expect(paste).toContain("Paste the link from Infinitary on your other computer");
-    expect(paste).toContain('placeholder="infinitary://join?…"');
+    expect(paste).toContain('placeholder="encephalon://join?…"');
     expect(paste).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
     expect(render({ step: "paste", notALink: true }, "hello")).toContain(
       "That is not a link from Infinitary. Copy it again on your other computer.",

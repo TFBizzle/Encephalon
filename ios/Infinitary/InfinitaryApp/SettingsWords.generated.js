@@ -18769,7 +18769,7 @@ ${events}` : prompt;
   _enum(["view", "work"]);
   const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
-  const PAIRING_LINK_PREFIX = "infinitary://join?";
+  const PAIRING_LINK_PREFIX = "encephalon://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
   const keyTextSchema = string().regex(KEY_TEXT_PATTERN);
   const deviceNameSchema = string().trim().min(1).max(64).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);

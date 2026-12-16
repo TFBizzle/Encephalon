@@ -16,7 +16,7 @@ import { openSize, openWindow } from "./window";
  */
 
 const PHONE: DeviceView = { ...AIR, id: "pocket", name: "Pocket phone", system: "ios" };
-const LINK = `infinitary://join?as=mac&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${"1".repeat(43)}`;
+const LINK = `encephalon://join?as=mac&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${"1".repeat(43)}`;
 
 async function arrive() {
   useShellStore.setState({ pendingDeviceArrival: { make: "phone" } });

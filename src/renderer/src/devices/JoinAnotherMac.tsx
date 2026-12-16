@@ -563,7 +563,7 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
                 mono
                 aria-label={m.devicesJoinLinkLabel({ computer: COMPUTER.one })}
                 // i18n-exempt: a sample link
-                placeholder="infinitary://join?…"
+                placeholder="encephalon://join?…"
                 value={value}
                 onChange={(event) => props.onValue(event.target.value)}
                 autoFocus
