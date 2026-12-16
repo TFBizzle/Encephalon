@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-backup-skips-working-copies",
+      "reason": "Keeps the maintainers' record backup script in the repository and makes it leave out parked and retired working copies and downloaded builds for other computers; a maintenance script outside the app, nothing a person using the app notices."
+    }
+  ]
+}

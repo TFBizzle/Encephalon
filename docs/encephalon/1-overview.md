@@ -201,6 +201,7 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 **Backups (decided 2026-12-09)**
 - Before the conversion touches anything, the crew snapshots Infinitary's record on the Mac Mini into a dated folder outside Infinitary's folder: now, right before conversion step 1's check beside Infinitary, and before the baseline.
   Caches, spare working copies and builds for other computers stay out; the two databases are copied with SQLite's own backup.
+  `scripts/encephalon/backup-now.sh` takes it and writes a manifest, checksums and restore steps beside the copy.
   The snapshot stays on the Mac Mini.
 - To restore: quit Infinitary fully, move its folder aside, copy the snapshot back, then open Infinitary.
 - Ongoing: a live copy on the gaming desktop, ready to take over.
