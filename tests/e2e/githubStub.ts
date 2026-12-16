@@ -63,6 +63,12 @@ export { STUB_REVIEW_REFUSAL };
 
 export const GITHUB_STUB_KEY = "gho_e2e_sign_in";
 export const STUB_USER_CODE = "WDJB-MJHT";
+
+/** The OAuth apps the stand-in's device page knows by client id, as GitHub's registry does. */
+export const STUB_OAUTH_APPS: Record<string, string> = {
+  Ov23liqyS984CnkUZRxg: "Encephalon",
+  Ov23li7sdJT3pjNDf3E7: "Infinitary",
+};
 export const STUB_LOGIN = "octo";
 /** The one open issue every stand-in project holds, which a reader's Build row names. */
 export const STUB_OPEN_ISSUE = 14;
@@ -176,6 +182,7 @@ export async function startGitHubStub(
   let refreshSerial = 0;
   let renewals = 0;
   let exchanges = 0;
+  const clientIds: string[] = [];
   const ended = new Set<string>();
   const refreshes: string[] = [];
   /** A sign-in as GitHub hands it over, short-lived or not. */
@@ -291,7 +298,17 @@ export async function startGitHubStub(
         };
 
         // GitHub's device flow (the OAuth host).
+        if (method === "GET" && path === "/login/device") {
+          // GitHub's own page names the OAuth app the code was asked for; the stand-in
+          // reads that name from a registry keyed by client id, as GitHub does.
+          const asked = clientIds.at(-1) ?? "";
+          const appName = STUB_OAUTH_APPS[asked] ?? "an unknown app";
+          res.writeHead(200, { "content-type": "text/html" });
+          res.end(`<h1>Authorize ${appName}</h1>`);
+          return;
+        }
         if (method === "POST" && path === "/login/device/code") {
+          clientIds.push(new URLSearchParams(raw).get("client_id") ?? "");
           // A new code starts pending: the test answers for the person.
           device = { ...device, mode: "pending" };
           send(200, {
@@ -1471,6 +1488,7 @@ export async function startGitHubStub(
     },
     refreshes: () => [...refreshes],
     exchanges: () => exchanges,
+    clientIds: () => [...clientIds],
     device: {
       setCode: (code) => {
         userCode = code;

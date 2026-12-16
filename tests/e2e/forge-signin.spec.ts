@@ -8,6 +8,7 @@ import {
   presentationCommitMessage,
   presentationMarkdown,
 } from "../../src/core/forge";
+import { GITHUB_OAUTH_CLIENT_ID } from "../../src/core/forge/providers/github/oauth";
 import { MERGE_WRITE_REFUSAL } from "../../src/core/forge/apiWriteGuard";
 import { SYNC_CAP_MS } from "../../src/core/jobs/jobManager";
 import { FOLLOWUP_PROVENANCE_OPENING } from "../../src/core/orchestrator/intentBrief";
@@ -391,6 +392,11 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
   await chip.click();
   await expect(codeOf(page)).toHaveText(STUB_USER_CODE);
   await page.screenshot({ path: test.info().outputPath("forge-signin-code.png") });
+  // The app asked for its code as Encephalon's own GitHub app, so GitHub's page for that
+  // code names Encephalon (the page here is the stand-in's registry lookup by client id).
+  expect(github.clientIds()).toEqual([GITHUB_OAUTH_CLIENT_ID]);
+  const devicePage = await (await fetch(`${github.url}/login/device`)).text();
+  expect(devicePage).toContain("Authorize Encephalon");
   await forges.getByRole("button", { name: "Copy code and open GitHub" }).click();
   await expect
     .poll(() =>

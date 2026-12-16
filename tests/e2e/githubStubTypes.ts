@@ -254,6 +254,8 @@ export type GitHubStub = {
   refreshes: () => string[];
   /** How many sign-ins GitHub handed over for an approved code. */
   exchanges: () => number;
+  /** The client id of each device code the app asked for, in order. */
+  clientIds: () => string[];
   /** How the next device code ends when the app asks for its sign-in. */
   device: {
     /** The user-facing code the next sign-in attempt displays. */

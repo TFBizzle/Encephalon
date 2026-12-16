@@ -4,8 +4,8 @@ import { fetchWithin } from "../../api";
 
 /**
  * The app's own GitHub sign-in (git integration PR 1.2, `docs/forge.md`):
- * GitHub's OAuth device flow for the Infinitary OAuth App, which the
- * infinitary-labs organization owns. The device flow needs no client
+ * GitHub's OAuth device flow for the Encephalon OAuth App, which the
+ * TFBizzle account owns. The device flow needs no client
  * secret, so the only thing the app carries is the client id, which GitHub
  * treats as public.
  *
@@ -29,11 +29,11 @@ import { fetchWithin } from "../../api";
  */
 
 /**
- * The Infinitary OAuth App's client id: a public identifier. Every released
- * version sends it, so it never changes - renaming the app and moving it to
- * infinitary-labs kept it (INF-875).
+ * The Encephalon OAuth App's client id: a public identifier. GitHub's
+ * sign-in page names the app this id belongs to, so a build that sends
+ * another app's id shows that app's name.
  */
-export const GITHUB_OAUTH_CLIENT_ID = "Ov23li7sdJT3pjNDf3E7";
+export const GITHUB_OAUTH_CLIENT_ID = "Ov23liqyS984CnkUZRxg";
 
 /**
  * What the sign-in may do: read and write the person's repositories and
