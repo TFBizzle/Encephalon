@@ -181,6 +181,7 @@ Bare `vX.Y.Z` tags stay Kun's alone; the update factory syncs only those.
 | iPhone bundle IDs (`com.getinfinitary.app`, `.glance`, `.push`, `.widget`, `.notifications`) and team `Y44V95NP6K` | `ios/` project, entitlements, `ExportOptions.plist` |
 | Android application ID `com.getinfinitary.app` | `android/` |
 | Push relay and generated contracts | `PhoneContract.generated.swift` / `.kt` |
+| Nearby's service name `_infinitary._tcp`, which finds no Encephalon home since A16 | `ios/Infinitary/Info.plist` (`NSBonjourServices`), `ios/Infinitary/InfinitaryApp/NearbyMacs.swift`, `android/app/src/main/kotlin/com/getinfinitary/app/NearbyComputers.kt`, and `docs/ios.md` and `docs/android.md`, which name it |
 
 ### Order of work
 
