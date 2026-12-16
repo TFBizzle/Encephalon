@@ -86,6 +86,22 @@ function install(args: string[], plan: { output: string; status: number }) {
 const TURN_OFF = "sudo tee /etc/apt/apt.conf.d/99-runner-no-automatic-updates";
 const REFRESH = "apt-get -o DPkg::Lock::Timeout=-1 update";
 
+// The helper's list refresh needs bash 4.4 or newer: it opens a descriptor by
+// name (4.1), tells a stalled refresh by read's status above 128 (4.0) and
+// waits for a process substitution (4.4). Every Ubuntu runner has one. macOS's
+// own bash is 3.2 and ends the helper there with status 127, which failed the
+// three cases that reach the refresh in a Mac's local round of the tests a
+// change reaches. So off Linux those cases run only where the first bash on
+// the search path can run the refresh. Linux runs them whatever that bash
+// answers, so no check there loses them to a wrong reading of it.
+const REFRESHES =
+  process.platform === "linux" ||
+  spawnSync(
+    "bash",
+    ["-c", "(( BASH_VERSINFO[0] > 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] >= 4) ))"],
+    { env: hostEnv() },
+  ).status === 0;
+
 it("downloads and installs nothing when the machine already has every package named", () => {
   const result = install(DESKTOP, { output: ALL_THERE, status: 0 });
   expect(result.status).toBe(0);
@@ -98,34 +114,40 @@ it("downloads and installs nothing when the machine already has every package na
   expect(result.stdout).toContain("already has every package named");
 });
 
-it("refreshes the lists and installs only what is missing, upgrading nothing already there", () => {
-  const result = install(DESKTOP, { output: XDOTOOL_MISSING, status: 0 });
-  expect(result.status).toBe(0);
-  expect(result.calls).toEqual([
-    TURN_OFF,
-    `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`,
-    "sudo flock --nonblock /var/lib/apt/daily_lock true",
-    "sudo apt-get",
-    REFRESH,
-    "sudo apt-get",
-    `apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade ${DESKTOP.join(" ")}`,
-  ]);
-});
+it.runIf(REFRESHES)(
+  "refreshes the lists and installs only what is missing, upgrading nothing already there",
+  () => {
+    const result = install(DESKTOP, { output: XDOTOOL_MISSING, status: 0 });
+    expect(result.status).toBe(0);
+    expect(result.calls).toEqual([
+      TURN_OFF,
+      `apt-get --simulate --no-upgrade install ${DESKTOP.join(" ")}`,
+      "sudo flock --nonblock /var/lib/apt/daily_lock true",
+      "sudo apt-get",
+      REFRESH,
+      "sudo apt-get",
+      `apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade ${DESKTOP.join(" ")}`,
+    ]);
+  },
+);
 
-it("refreshes the lists when the machine's own lists cannot plan the install", () => {
-  const result = install(["--no-install-recommends", "file"], {
-    output: "E: Unable to locate package file",
-    status: 100,
-  });
-  expect(result.status).toBe(0);
-  expect(result.calls.slice(-3)).toEqual([
-    REFRESH,
-    "sudo apt-get",
-    "apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade --no-install-recommends file",
-  ]);
-});
+it.runIf(REFRESHES)(
+  "refreshes the lists when the machine's own lists cannot plan the install",
+  () => {
+    const result = install(["--no-install-recommends", "file"], {
+      output: "E: Unable to locate package file",
+      status: 100,
+    });
+    expect(result.status).toBe(0);
+    expect(result.calls.slice(-3)).toEqual([
+      REFRESH,
+      "sudo apt-get",
+      "apt-get -o DPkg::Lock::Timeout=-1 install -y --no-upgrade --no-install-recommends file",
+    ]);
+  },
+);
 
-it("always installs a .deb file, over an older copy too", () => {
+it.runIf(REFRESHES)("always installs a .deb file, over an older copy too", () => {
   const deb = "dist/infinitary_1.0.0_amd64.deb";
   const result = install([deb], { output: ALL_THERE, status: 0 });
   expect(result.status).toBe(0);
