@@ -6,6 +6,7 @@ import { createServer } from "node:https";
 import { connect, type Socket } from "node:net";
 import { basename, join } from "node:path";
 import { RELEASE_REQUIREMENT } from "../../src/core/devices/remoteDownload";
+import { shellWord } from "../../src/core/devices/shellWord";
 import { BUILDS_FILE } from "../../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES } from "../../src/core/update/releaseSource";
 import { buildDownloadUrl, publicTagFor } from "../../src/core/update/updateChannels";
@@ -48,12 +49,20 @@ export async function macRelease(bundle: string, version = "0.13.0", paceMs = 0)
   const verification = join(dir, "verification.jsonl");
   writeFileSync(signature, "valid");
   const verifier = join(dir, "verify-release");
+  const verifierScript = join(dir, "verify-release.cjs");
   // Appended to once a held verification starts, so a test may make it a `reachMark` first.
   const verificationReady = join(dir, "verification-ready");
+  // macOS ends a `#!` line's program at its first space, so a Node under a
+  // folder such as `Application Support` would never start; the shell takes
+  // its path quoted.
   writeFileSync(
     verifier,
-    `#!${process.execPath}
-const fs = require('node:fs');
+    `#!/bin/sh\nexec ${shellWord(process.execPath)} ${shellWord(verifierScript)} "$@"\n`,
+    { mode: 0o755 },
+  );
+  writeFileSync(
+    verifierScript,
+    `const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(verification)}, JSON.stringify(args) + '\\n');
 const expected = ${JSON.stringify(["--verify", "--deep", "--strict", "-R", "=" + RELEASE_REQUIREMENT])};
@@ -63,7 +72,6 @@ if (fs.readFileSync(${JSON.stringify(signature)}, 'utf8') === 'hold') {
   const timer = setInterval(() => { if (fs.readFileSync(${JSON.stringify(signature)}, 'utf8') !== 'hold') { clearInterval(timer); finish(); } }, 10);
 } else finish();
 `,
-    { mode: 0o755 },
   );
   const zip = join(dir, "app.zip");
   execFileSync("/usr/bin/ditto", ["-c", "-k", "--keepParent", bundle, zip]);
