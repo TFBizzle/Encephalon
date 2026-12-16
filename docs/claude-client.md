@@ -32,7 +32,7 @@ A prefix the person set for their own client stays theirs, so a command left run
 
 ## Notes
 
-`claudeEnvFor` unconditionally sets `CLAUDE_CODE_ENTRYPOINT=infinitary`, replacing absent, empty and inherited labels with the app's own identity without mutating the supplied environment.
+`claudeEnvFor` unconditionally sets `CLAUDE_CODE_ENTRYPOINT=encephalon` (`OWN_COMMAND`), replacing absent, empty and inherited labels with the app's own identity without mutating the supplied environment.
 The shared environment reaches first mate, crewmate and decision-question sessions, model catalog reads, version checks and direct client runs, including sign-in and the one idle renewal after rejection.
 Both home and helper conversations use that same session factory.
 This applies the custom-entrypoint workaround discussed in [Claude Code issue 97074](https://github.com/anthropics/claude-code/issues/97074#issuecomment-6426128541); community reports of lower allowance consumption are not an Anthropic guarantee or a measured saving for Infinitary.

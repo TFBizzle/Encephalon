@@ -93,7 +93,7 @@ The phone opens it in its notification part and shows the title and the body as 
 
 ## What the relay receives
 
-The computer posts `{ "token", "environment", "grant", "sealed" }` as JSON to `PHONE_PUSH_RELAY` (`https://push.getinfinitary.com/v1/push`), with redirects refused and ten seconds to answer (`PhonePushes`, `src/core/phonePush.ts`).
+The computer posts `{ "token", "environment", "grant", "sealed" }` as JSON to `PHONE_PUSH_RELAY` (`https://push.encephalon.invalid/v1/push`, a host that never resolves: Encephalon keeps no relay while its phone apps are parked, and no phone can pair with it; `docs/encephalon/4-conversion-and-interface.md`, B4), with redirects refused and ten seconds to answer (`PhonePushes`, `src/core/phonePush.ts`).
 The relay reads no card's words and no key: it checks the grant names that push address and environment and has not expired, and sends the sealed text to Apple as an alert the phone opens.
 The relay's own contract is its project's push relay page; the answers mean:
 
@@ -131,7 +131,7 @@ A phone that keeps several computers hears each one's withdrawals, sealed under 
 Which phones set the flag is kept in `push-withdrawals.json`, apart from `pushes.json`; a write of it that fails is one log line and never stops the registration or removal it rides on; a phone that stops taking withdrawals stops at once and the file is written again with the next change or hand-over, while one that starts takes them only once the file is saved; the file names the stamp of the registration that asked, each registration's stamp later than any handed or saved before even when the clock repeats or goes back, so a flag whose later registration came without it is not taken up after a restart.
 
 The sealed text is the JSON `{ "v": 1, "kind": "withdraw", "cards": [{ "cardId", "pushes": [...] }, ...], "glance" }` (`phonePushWithdrawalSchema`), sealed as a card push is (`sealWithdrawal`).
-The computer posts `{ "token", "environment", "grant", "sealed" }` to the relay's withdraw request beside `PHONE_PUSH_RELAY` (`https://push.getinfinitary.com/v1/withdraw`, `phoneWithdrawRelay`), which checks the grant as for a card push and sends Apple a background push with `content-available` and the sealed text, at the lowest priority and with expiration 0, so Apple never stores it for an offline phone in place of a card push it holds.
+The computer posts `{ "token", "environment", "grant", "sealed" }` to the relay's withdraw request beside `PHONE_PUSH_RELAY` (`https://push.encephalon.invalid/v1/withdraw`, `phoneWithdrawRelay`), which checks the grant as for a card push and sends Apple a background push with `content-available` and the sealed text, at the lowest priority and with expiration 0, so Apple never stores it for an offline phone in place of a card push it holds.
 The relay's answers mean what they mean for a card push: a 410 or a 403 forgets the registration, a 429 holds that phone's withdrawals and card pushes a minute and a 503 every phone's, and any other answer is one log line.
 A relay without the withdraw request answers 404, which is one log line; card pushes go on as before.
 
@@ -152,9 +152,9 @@ So only that computer and the phone can name the box or open its letter; the rel
 The sealed text is `{ "v": 1, "kind": "renew", "token", "environment", "grant", "at" }` or `{ "v": 1, "kind": "stop", "at" }` (`phonePushLetterSchema`), where `at` is when the phone wrote it, in milliseconds, each letter later than the one before.
 The phone writes a renew letter to every computer it keeps once a new grant arrives, and when it opens to each computer whose last letter it wrote under an older grant.
 It writes a stop letter to a computer it forgets, the last one included, before it lets go of that computer's key, and keeps it until the relay answers it.
-The phone posts `{ "token", "environment", "grant", "box", "sealed" }` to the relay's letter request beside `PHONE_PUSH_RELAY` (`https://push.getinfinitary.com/v1/letter`), which keeps the newest letter in each box; the phone's half is `docs/ios.md`, "Card pushes".
+The phone posts `{ "token", "environment", "grant", "box", "sealed" }` to the relay's letter request beside `PHONE_PUSH_RELAY` (`https://push.encephalon.invalid/v1/letter`), which keeps the newest letter in each box; the phone's half is `docs/ios.md`, "Card pushes".
 
-The computer posts `{ "box" }` to the relay's read request (`https://push.getinfinitary.com/v1/letter/read`, `phoneLetterReadRelay`) for each phone it keeps a registration or a kept key for, at most once a day (`LETTER_READ_EVERY_MS`), at start and from an hourly pass, neither of which runs while the home is paused for a move, and once more right after the relay refuses that phone's grant with a 410 or a 403.
+The computer posts `{ "box" }` to the relay's read request (`https://push.encephalon.invalid/v1/letter/read`, `phoneLetterReadRelay`) for each phone it keeps a registration or a kept key for, at most once a day (`LETTER_READ_EVERY_MS`), at start and from an hourly pass, neither of which runs while the home is paused for a move, and once more right after the relay refuses that phone's grant with a 410 or a 403.
 The relay answers 200 with `{ "sealed" }`, or 204 for an empty box; a relay without letters answers 404, which means the same.
 Any other answer is one log line, and the box is read again at the next hourly pass.
 A letter that does not open with that phone's key, or names nothing the computer knows, is one log line and changes nothing.

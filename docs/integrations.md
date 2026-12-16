@@ -344,7 +344,7 @@ A Slack row is an MCP server row, kind `mcp`, that the binding knows by its addr
 Settings offers the Slack chip beside the MCP picks on a home that takes an app of the person's own (`thisMac.mcpOwnApps`), always, so a second workspace adds a row of its own under another name.
 It opens Slack's setup in the MCP form's place (`SlackSetup.tsx`), whose wait for the browser is the form's own ("MCP servers that sign in"):
 
-1. Open Slack's page, `https://api.slack.com/apps?new_app=1&manifest_json=…`, filled in from `slackManifest`: the app named Infinitary, only user scopes - the 32 Slack's server names in `scopes_supported` (`SLACK_USER_SCOPES`) - no bot, renewal keys that rotate, the one return address `http://localhost:47613/callback`, and the app's MCP switch on (`is_mcp_enabled`), without which Slack's server answers every request 400.
+1. Open Slack's page, `https://api.slack.com/apps?new_app=1&manifest_json=…`, filled in from `slackManifest`: the app named for this app (`OWN_APP_NAME`), only user scopes - the 32 Slack's server names in `scopes_supported` (`SLACK_USER_SCOPES`) - no bot, renewal keys that rotate, the one return address `http://localhost:47613/callback`, and the app's MCP switch on (`is_mcp_enabled`), without which Slack's server answers every request 400.
 2. Create it in the workspace; an admin may need to approve it first.
 3. Paste the app's Client ID and Client Secret; the secret goes only to the home, which keeps it in Secrets as the "<name> sign-in app" entry.
 4. Connect adds the server at Slack's address with that app (`inf:integrations:add` with `app`), which opens Slack's sign-in in the browser; sign-in, renewal, Sign in again and revocation are the own app's ("An app of the person's own").

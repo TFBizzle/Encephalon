@@ -46,14 +46,15 @@ So the listed rows are the head of each family group, a newcomer lands at the to
 ## The served starter list
 
 The starting levels can move for every install without an app release (captain, INF-1904: "a starter list served by us so defaults move for every install without a release").
-The file is `infinitary-starters.json` in the public tap `infinitary-labs/homebrew-tap`, beside the update targets file, read from its default branch (`STARTERS_URL` in `src/core/update/updateChannels.ts`).
+The file is `encephalon-starters.json` on the release source's own feed, beside the update feeds (`STARTERS_URL` in `src/core/update/releaseSource.ts`, built from `releaseSource.feedUrl`).
+A build whose release source keeps no feed (`hasFeed`), as Encephalon's builds do today, asks nobody: the shipped rows apply, and a list an earlier build kept is withdrawn, so the levels move only with this app's own builds and feed, never with another app's list.
 Its shape is `servedStartersSchema` in `src/shared/modelSlots.ts`: `{ "schema": 1, "starters": { "<provider>": { "<model id>": ["medium"] } } }`.
 Each provider it names replaces that provider's `STARTER_SLOTS` rows whole; a provider it leaves out keeps the shipped rows.
 `createServedStarters` (`src/core/models/servedStarters.ts`) is its one reader: it asks at start and then once a day, keeps the last answer in the `served-starters` settings row, and puts it in force (`starterMap()`) for seeding, reset, the fallback, listing and the account-list rail.
 A 404 withdraws the list, so the shipped map alone applies; a failed request or a file that does not parse keeps the last answer.
 A served row changes where a model starts, never a level an install already saved: a model this install has seen keeps its levels until the person moves it or resets the provider's levels.
 The catalog checks read the shipped map, since that is what a release puts in the bundle.
-Changing the starting levels is a commit to that file in the tap; a development run names its own file with `INFINITARY_STARTERS_URL`, and every journey points it at an unused port.
+Changing the starting levels is a new copy of that file on the feed; a development run names its own file with `INFINITARY_STARTERS_URL`, and every journey points it at an unused port.
 
 ## Where "served" comes from
 

@@ -3,8 +3,9 @@
 ## Who has it
 
 Every build offers multi-machine support, stable, alpha and development alike.
-Settings → Devices with **+ A phone**, the first mate's device cards, first-launch joining, a Mac controlling another, windowless work, a project's Runs on and a computer's own sign-ins are on in an installed build as they are in a checkout.
-`tests/e2e/installed-devices.spec.ts` holds that an installed build offers them, + A phone included, and `src/core/core.boot.test.ts`, "every build offers every device channel and card", holds the same for a packaged core.
+Settings → Devices, the first mate's device cards, first-launch joining, a Mac controlling another, windowless work, a project's Runs on and a computer's own sign-ins are on in an installed build as they are in a checkout.
+**+ A phone** is drawn in a build that offers the phone app (`OFFER_PHONE_APP` in `src/shared/sitePages.ts`), which Encephalon's builds do not while its phone apps are parked (`docs/encephalon/4-conversion-and-interface.md`, A10).
+`tests/e2e/installed-devices.spec.ts` holds that an installed build offers them, with + A phone exactly where the build offers the phone app, and `src/core/core.boot.test.ts`, "every build offers every device channel and card", holds the same for a packaged core.
 
 How a device joins the home and how the home keeps the list of what joined: the link, the keys each side proves itself with, the saved list, Remove, and the threat each rule meets.
 The connection that carries a paired device's requests and pushes is `docs/connection.md`; this page is pairing's.
@@ -127,7 +128,7 @@ No session is resumed: the home issues no ticket it can resume and keeps no sess
 encephalon://join?as=mac&at=192.168.1.20:47723&key=<pin>&code=<code>
 ```
 
-A pasted link reads in either scheme: `encephalon://join?` (what a home builds) or `firstmate3000://join?`, which a computer from before the rename built, with the same parts.
+A pasted link reads in one scheme, `encephalon://join?`, which a home builds; a link in the official Infinitary's scheme, or in Firstmate 3000's `firstmate3000://join?` from before that app's rename, is refused (`PAIRING_LINK_PREFIXES`).
 The official Infinitary's `infinitary://join?` is refused, so each app turns away the other's link.
 The parked phone app reads only `infinitary://join?`, so it refuses this desktop's links until phones are reopened.
 Firstmate 3000's computers from before the bridge release read only the old scheme (`docs/infinitary-rename.md`).
@@ -1977,7 +1978,7 @@ A click from a script in a card's frame names no window.
 ## Settings -> Devices
 
 Every build offers the tab and the first mate's device cards: `inf:devices:shown` answers yes on every home, stable, alpha and development alike.
-The tab offers **+ A phone** on every build too; no flag gates it.
+The tab offers **+ A phone** on every build that offers the phone app (`OFFER_PHONE_APP`); no other flag gates it.
 On an app that controls another Mac the tab is that Mac's row with Leave, Reach MacBook Pro at another address under it while that Mac is out of reach, then that Mac's own Devices, read and changed there; one too old to answer a view's devices shows "Update Infinitary on Mac mini to do this from here." in its place (`docs/view.md`, "Settings on a view").
 
 The tab after Usage, built to the agreed design in the design skill's `components/devices/DevicesTab` (`src/renderer/src/settings/DevicesTab.tsx`):
@@ -2087,7 +2088,7 @@ The tab after Usage, built to the agreed design in the design skill's `component
   A Mac whose user runs another first mate's work asks once under the foot, with Cancel focused, before anything is sent there (above, "Another first mate's Mac").
   A computer whose Infinitary is updating reads "Updating Infinitary on Mac mini…" in place of what it runs, with no Update or Remove.
   **+ Running as another user** makes the command for another user on this Mac at once.
-  **+ A phone**, offered on every build, opens the scan-code panel (`docs/ios.md`).
+  **+ A phone**, drawn where the build offers the phone app (`OFFER_PHONE_APP`), opens the scan-code panel (`docs/ios.md`).
   An Add press, or one of the two ways under + A computer, brings the panel it opens into view, since a tab scrolled to its foot holds the top out of sight, and moves focus to its first control: the phone's step row, or Copy link or Copy command, ringed when a key made the press.
   The link or command stands in a panel at the top of the tab with Copy link or Copy command, "works once · 9:41 left" and Stop it, then reads what joined (`deviceJoinedLine`), and for a computer that runs work "Give it a project in Projects when you want it to run work.", with Done; once that computer has a sign-in the panel goes, and Done dismisses it before then; or "The link expired before any computer used it."
   (or "The command expired…") with Make a new one.

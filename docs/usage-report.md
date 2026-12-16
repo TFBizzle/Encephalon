@@ -85,7 +85,7 @@ Both are written from the same ledger rows, so every number equals Settings → 
 
 Every metric, event, model call span and turn span is grouped by `infinitary.role` (`firstmate`, `crewmate` or `other`) and the task's saved kind of work (`infinitary.work_kind`); a tool run's span carries the tool's name and call id.
 Nothing carries a task title or project name, and only a connection with prompts and replies on carries words.
-`service.name` is `infinitary` unless the destination's own attributes name another.
+`service.name` is `encephalon` (`OWN_COMMAND`) unless the destination's own attributes name another.
 Metrics are delta sums: each batch says only what it adds.
 
 A session ends a step per model call, so a turn is not one session step: it opens at the session's first words or tool run and ends where its owner settles it, when the first mate is no longer busy or a crewmate's task is no longer running; a crewmate step that failed marks its turn failed, while the first mate's failed steps are not broadcast, so its turn is never marked failed.

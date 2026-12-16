@@ -11,12 +11,12 @@ Homebrew is not required for installation or later updates.
 ## Keep using Homebrew
 
 Homebrew Cask installation and publication remain supported for Stable and Alpha.
-Install the cask for the channel you want:
+Install the cask for the channel you want; no tap is published for Encephalon, so these names answer nothing today (`docs/encephalon/4-conversion-and-interface.md`, B8):
 
 ```sh
-brew install --cask infinitary-labs/tap/infinitary
+brew install --cask TFBizzle/tap/encephalon
 # Or choose Alpha instead:
-brew install --cask infinitary-labs/tap/infinitary@alpha
+brew install --cask TFBizzle/tap/encephalon@alpha
 ```
 
 A Homebrew copy shows its cask's upgrade command with Copy command, never Update and restart.
@@ -55,9 +55,9 @@ Copying an app does not remove Homebrew's ownership record.
 If you still have Homebrew, you may remove only the cask you installed **before** copying the new app:
 
 ```sh
-brew uninstall --cask infinitary
+brew uninstall --cask encephalon
 # Or, only if this is the cask you installed:
-brew uninstall --cask infinitary@alpha
+brew uninstall --cask encephalon@alpha
 brew uninstall --cask firstmate-3000
 brew uninstall --cask firstmate-3000@alpha
 ```
