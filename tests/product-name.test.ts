@@ -56,7 +56,7 @@ const withoutPseudoOrKorean = (text: string) =>
 const KOREAN_PARTICLES = "가를는로와라";
 
 const served = (root: string, env: Record<string, string>, id: string) =>
-  (encephalonWords(root, env).load as (id: string) => string | undefined)(id);
+  (encephalonWords(root, { env }).load as (id: string) => string | undefined)(id);
 
 describe("the product name rule on the compiled messages", () => {
   const tempFolders: string[] = [];
@@ -239,6 +239,20 @@ describe("the product name rule on the compiled messages", () => {
     expect(renamedModule).toBe(named.output);
     const bare = tempFolder();
     expect(served(bare, { [ENCEPHALON_WORDS]: "1" }, id)).toBeUndefined();
+  });
+
+  it("fails a required build that never loaded the module, and one that did load it passes", () => {
+    const end = (required: boolean, load: boolean) => {
+      const plugin = encephalonWords(resolve("."), { required, env: { [ENCEPHALON_WORDS]: "1" } });
+      if (load) (plugin.load as (id: string) => string | undefined)(resolve(COMPILED_PATH));
+      const error = (message: string) => {
+        throw new Error(message);
+      };
+      (plugin.buildEnd as (this: { error: typeof error }) => void).call({ error });
+    };
+    expect(() => end(true, false)).toThrow(/was never loaded/);
+    expect(() => end(true, true)).not.toThrow();
+    expect(() => end(false, false)).not.toThrow();
   });
 
   it("reads no rule where the file is absent, as in Kun's own builds", () => {

@@ -118,7 +118,7 @@ export default defineConfig({
           buildFseventsdRestartHelper();
         },
       },
-      encephalonWords(__dirname),
+      encephalonWords(__dirname, { required: true }),
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
     ],
@@ -143,7 +143,7 @@ export default defineConfig({
         "@shared": resolve(__dirname, "src/shared"),
       },
     },
-    plugins: [encephalonWords(__dirname)],
+    plugins: [encephalonWords(__dirname, { required: true })],
   },
   renderer: {
     root: resolve(__dirname, "src/renderer"),
@@ -181,6 +181,6 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin(), encephalonWords(__dirname)],
+    plugins: [react(), cspMetaPlugin(), encephalonWords(__dirname, { required: true })],
   },
 });

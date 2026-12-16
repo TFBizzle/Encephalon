@@ -13,13 +13,17 @@ export const ENCEPHALON_WORDS = "ENCEPHALON_WORDS";
  * The installer scripts that make the app people install set it (`package:mac`, `dist:mac`); every other build of
  * an installer, release or package sets it too (docs/encephalon/3-infrastructure.md, "Builds and checks"), and the
  * journeys' `pnpm build` leaves it off. The text is served in place, so no file is written and no import changes.
- * Without the rule file or the setting it does nothing; with both, a build that never loads the module fails, so a
+ * Without the rule file or the setting it does nothing; with both, a build marked `required` (the app's main, preload and renderer builds, which all load it) that never loads the module fails, so a
  * path that did not match cannot ship Kun's words unnoticed. Vite hands ids with forward slashes on every system, so
  * the key is normalized the same way.
  * The app's own panels are compiled from the module on disk outside Vite; no panel message names the product, and
  * `tests/product-name.test.ts` fails if one starts to.
  */
-export function encephalonWords(root: string, env: Record<string, string | undefined> = process.env): Plugin {
+export function encephalonWords(
+  root: string,
+  options: { required?: boolean; env?: Record<string, string | undefined> } = {},
+): Plugin {
+  const { required = false, env = process.env } = options;
   const rule = env[ENCEPHALON_WORDS] === "1" ? readProductName(root) : undefined;
   const key = normalizePath(resolve(root, COMPILED_PATH));
   const text = rule ? compileCatalogs(readCatalogs(root), undefined, undefined, rule).output : undefined;
@@ -33,7 +37,7 @@ export function encephalonWords(root: string, env: Record<string, string | undef
       return text;
     },
     buildEnd() {
-      if (text !== undefined && !served) this.error(`${ENCEPHALON_WORDS}=1 is set but ${COMPILED_PATH} was never loaded`);
+      if (required && text !== undefined && !served) this.error(`${ENCEPHALON_WORDS}=1 is set but ${COMPILED_PATH} was never loaded`);
     },
   };
 }
