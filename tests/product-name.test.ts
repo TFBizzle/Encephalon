@@ -9,7 +9,12 @@ import {
   PHONE_INFO_PLIST,
   readCatalogs,
 } from "../scripts/generate-messages";
-import { PRODUCT_NAME_FILE, type ProductName, readProductName } from "../scripts/product-name";
+import {
+  KOREAN_AFTER_CONSONANT,
+  PRODUCT_NAME_FILE,
+  type ProductName,
+  readProductName,
+} from "../scripts/product-name";
 
 // Source: docs/encephalon/4-conversion-and-interface.md, section D, decided 2026-12-09 (option 2): Kun's catalogs
 // stay untouched and the compiler swaps the product name for the desktop only. Its open fact was that the swap
@@ -139,6 +144,26 @@ describe("the product name rule on the compiled messages", () => {
     expect(namedFunctions.get("accountsAntigravityNotGemini")).toContain("Encephalon은");
   });
 
+  it("fails when a Korean catalog attaches a particle to the name that the swap neither handles nor knows to be neutral", () => {
+    const NEUTRAL = ["의", "에", "에서", "처럼", "만"];
+    const handled = Object.keys(KOREAN_AFTER_CONSONANT);
+    const after = new Set<string>();
+    for (const match of (sources.ko ?? "").matchAll(/Infinitary([가-힣]+)/g))
+      after.add(match[1] as string);
+    const unknown = [...after].filter(
+      (word) =>
+        !NEUTRAL.some((particle) => word.startsWith(particle)) &&
+        !handled.some((particle) => word.startsWith(particle)),
+    );
+    expect(unknown).toEqual([]);
+  });
+
+  it("leaves no panel message naming the product, since panels are compiled outside the rename", () => {
+    expect(Object.keys(plain.panels).length).toBeGreaterThan(0);
+    for (const [path, text] of Object.entries(plain.panels))
+      expect(text, path).not.toMatch(/\bInfinitary\b/);
+  });
+
   it("words the update check as true while the release feed receives nothing, in every language (D4)", () => {
     expect(plain.output).toContain("Infinitary Labs");
     expect(named.output).not.toContain("Labs");
@@ -146,9 +171,7 @@ describe("the product name rule on the compiled messages", () => {
     for (const tag of Object.keys(sources)) {
       const words = rule.reword.settingsSharingUpdateCheck?.words[tag] ?? "";
       expect(words, tag).not.toMatch(/Labs|TFBizzle|counted/);
-      expect(update, tag).toContain(
-        `return \`${words.replaceAll("Infinitary", "Encephalon").replace("Encephalon에", "Encephalon에")}\``,
-      );
+      expect(update, tag).toContain(`return \`${words.replaceAll("Infinitary", "Encephalon")}\``);
     }
     expect(update).toContain(
       "return `Whatever Diagnostics says, the update check sends nothing about this computer while Encephalon has no update feed.`",

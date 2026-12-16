@@ -45,10 +45,12 @@ export function readProductName(root = "."): ProductName | undefined {
 
 /**
  * Korean joins a particle to the name by the name's last sound: Infinitary ends in a vowel and Encephalon in a
- * consonant, so the particles after it change (Infinitary를 becomes Encephalon을). Only these six differ; 의, 에,
- * 에서, 도, 만 and the rest follow either ending alike.
+ * consonant, so the particles after it change (Infinitary를 becomes Encephalon을). These six cover every changing
+ * particle the catalogs attach to the name; the ones attached there besides (의, 에, 에서, 처럼, 만) follow either ending
+ * alike. Others also depend on the ending (나/이나, 랑/이랑, 야/아, 예요/이에요, 다/이다), so
+ * `tests/product-name.test.ts` fails when a catalog attaches a particle that is in neither set.
  */
-const KOREAN_AFTER_CONSONANT: Readonly<Record<string, string>> = {
+export const KOREAN_AFTER_CONSONANT: Readonly<Record<string, string>> = {
   가: "이",
   를: "을",
   는: "은",
