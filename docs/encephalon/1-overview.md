@@ -263,7 +263,9 @@ Then: design direction (09).
 - [ ] Which Linux the Oracle server runs, and the account's current Always Free limits before rebuilding (06)
 - [x] Whether Kun's Linux check jobs run on ARM64 (05).
   Yes (SCR-133): typecheck, `pnpm check`, the Tailscale helper tests and 1,928 unit tests pass as ARM64; Kun's alpha installs and builds on ARM64 Ubuntu 24.04.
-- [ ] That build-time word substitution works safely (11, D)
+- [x] That build-time word substitution works safely (11, D).
+  Yes, with two exemptions: the `Infinitary command` title keeps its name, and the update-check line is reworded to say it sends nothing while there is no update feed.
+  `tests/product-name.test.ts` holds it.
 
 ### First actions once planning is done
 

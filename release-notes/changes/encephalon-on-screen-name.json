@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-on-screen-name",
+      "reason": "Encephalon fork only: the app's own build says the product name Encephalon in the desktop's words, the update-check line is reworded, and the served prompts gain one naming line. Kun's catalogs and every Infinitary build are unchanged."
+    }
+  ]
+}

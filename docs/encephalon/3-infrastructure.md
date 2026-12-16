@@ -32,6 +32,10 @@ Build Windows and Linux only when testing on them, or nearer a release.
 Never package with Kun's release configuration (`electron-builder.yml` release signing) until it points at the captain's own signing identity (see 07).
 Kun's `AGENTS.md` already forbids packaging with the release config.
 
+Every Windows, Linux and release build sets `ENCEPHALON_WORDS=1`, which makes the app say Encephalon on screen (step 3).
+Only `package:mac` and `dist:mac` set it today; the workflows that build the other installers must set it before their output is shared.
+The journeys' `pnpm build` leaves it off, so Kun's tests check Kun's words.
+
 ### GitHub workflows
 
 Kun's repository has 45 workflow files (upstream `main`, 2026-12-09), not about 50.
