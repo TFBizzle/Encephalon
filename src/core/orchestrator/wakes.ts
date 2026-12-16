@@ -131,7 +131,7 @@ type CarrierFacts =
        * on rows older builds queued and on words with no saved message.
        */
       askId?: string;
-      /** The message came from the captain's own command, `infinitary-axi` (INF-3898 piece 2). */
+      /** The message came from the captain's own command, `encephalon-axi` (INF-3898 piece 2). */
       through?: Through;
       /** The captain pressed Suggest tags, which sent these words (docs/task-tags.md, "Suggesting tags"). */
       tagSuggestion?: TagSuggestionFacts;

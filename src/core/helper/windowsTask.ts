@@ -10,6 +10,7 @@ import {
   watch,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
@@ -138,7 +139,7 @@ export function runTaskXml(options: {
       ...(options.settings ? ["--settings", options.settings] : []),
       ...(options.agent ? ["--agent", options.agent] : []),
     ],
-    description: "Starts Infinitary with no window (docs/run.md).",
+    description: `Starts ${OWN_APP_NAME} with no window (docs/run.md).`,
     again: false,
   });
 }
@@ -166,7 +167,7 @@ export function workTaskXml(options: { launcher: Launcher; account: string }): s
     account: options.account,
     atLogin: true,
     words: ["work", "run"],
-    description: "Runs Infinitary's work for its home (docs/helper.md).",
+    description: `Runs ${OWN_APP_NAME}'s work for its home (docs/helper.md).`,
     again: true,
   });
 }

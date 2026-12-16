@@ -490,7 +490,8 @@ describe("fleet hygiene (interaction P0, WI-7)", () => {
   // start with nothing to click. The captain: "we should not bother users
   // with things that the crew can take care of and doesn't really need user
   // judgment" - boot retires them, each saved first, and names only one
-  // that could not be deleted.
+  // that could not be deleted. ENCE-61 row 2: a branch whose task this app
+  // has no record of is another app's in a shared repository folder, and stays.
   it("boot reconciliation retires leftover task branches and names only one it could not delete", async () => {
     const { supervisor, tasks, workspace, events, paths } = setup(fakeCrewmate());
     mkdirSync(join(paths.defaultWorkspaceDir, ".git"), { recursive: true });
@@ -506,13 +507,12 @@ describe("fleet hygiene (interaction P0, WI-7)", () => {
 
     expect(vi.mocked(workspace.retireTaskBranch).mock.calls).toEqual([
       [paths.defaultWorkspaceDir, "fm/task-gone", "gone"],
-      [paths.defaultWorkspaceDir, "fm/task-ghost", "ghost"],
     ]);
     expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
     expect(supervisor.cards.snapshot()).toEqual([]);
 
     vi.mocked(workspace.retireTaskBranch).mockImplementation(async (_repo, branch) =>
-      branch === "fm/task-ghost"
+      branch === "fm/task-gone"
         ? { outcome: "kept", reason: "branch is checked out" }
         : { outcome: "removed" },
     );
@@ -520,7 +520,7 @@ describe("fleet hygiene (interaction P0, WI-7)", () => {
     expect(events).toEqual([
       {
         type: "firstmate_note",
-        text: "1 leftover task branch is kept because it could not be deleted: fm/task-ghost in default workspace (branch is checked out).",
+        text: "1 leftover task branch is kept because it could not be deleted: fm/task-gone in default workspace (branch is checked out).",
       },
     ]);
   });

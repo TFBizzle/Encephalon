@@ -85,7 +85,7 @@ export function asWorker(
 export async function standInHome(options: Partial<Pick<ConnectionOptions, "app">> = {}) {
   const port = await claimedPort();
   const pairing = new DevicePairing({
-    dir: join(scratchDir("infinitary-wsl-home-"), "devices"),
+    dir: join(scratchDir("encephalon-wsl-home-"), "devices"),
     onProblem: () => {},
     interfaces: () => ({}),
     port,

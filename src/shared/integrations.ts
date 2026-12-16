@@ -676,7 +676,7 @@ export const INTEGRATIONS_MCP_WORDS = {
 } as const;
 
 /**
- * The words of the box of the captain's own command, `infinitary-axi`
+ * The words of the box of the captain's own command, `encephalon-axi`
  * (docs/axi-commands.md, "Infinitary from your terminal"; INF-1894, from
  * INF-1893's agreed design, titled as the captain picked). It took the
  * inbox's place (docs/integrations.md, "The inbox"; INF-1474, INF-1567):
@@ -707,15 +707,15 @@ export const INBOX_WORDS = {
   /** The thin skill that points the person's own AI agents at the command, by its short name once linked. */
   setup: (linked: boolean) =>
     linked
-      ? "Set up your own AI agents with infinitary-axi setup."
+      ? "Set up your own AI agents with encephalon-axi setup."
       : "Add setup to the line to set up your own AI agents.",
   copy: "Copy",
   linked: (path: string) => `Linked as ${path}, so the short name works too.`,
-  offered: (folder: string) => `Link it into ${folder} to use the short name infinitary-axi.`,
+  offered: (folder: string) => `Link it into ${folder} to use the short name encephalon-axi.`,
   link: "Link it",
   /** Something still runs the old name, `infinitary-inbox-axi`: when it last did, and from where. */
   oldName: (when: string, cwd: string) =>
-    `Something ran the old name infinitary-inbox-axi on ${when}, in ${cwd}. It still works; infinitary-axi is the new name.`,
+    `Something ran the old name infinitary-inbox-axi on ${when}, in ${cwd}. It still works; encephalon-axi is the new name.`,
   /**
    * The card a recorded run of the old name raises, once per folder: the
    * next version removes the name (the captain's words on INF-3904). Each

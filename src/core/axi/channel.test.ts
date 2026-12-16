@@ -423,7 +423,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     const dir = scratchDir("infinitary-axi-transport-timeout-");
     const curl = join(dir, "curl");
     writeFileSync(curl, "#!/bin/sh\nexit 28\n", { mode: 0o700 });
-    const launcher = readFileSync(join(BIN_DIR, "infinitary-axi"), "utf8").replace(
+    const launcher = readFileSync(join(BIN_DIR, "encephalon-axi"), "utf8").replace(
       "curl=/usr/bin/curl",
       `curl='${curl.replaceAll("'", "'\"'\"'")}'`,
     );

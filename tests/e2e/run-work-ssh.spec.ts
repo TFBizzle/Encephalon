@@ -68,7 +68,7 @@ test.afterEach(endRunWork);
  */
 function builtAppBundle(): string {
   if (process.platform === "linux") {
-    const app = join(scratchDir("infinitary-run-work-bundle-"), "infinitary.AppImage");
+    const app = join(scratchDir("infinitary-run-work-bundle-"), "encephalon.AppImage");
     writeFileSync(
       app,
       `#!/bin/sh\nexec ${shellWord(electronPath as unknown as string)} ${shellWord(builtAppDir())} "$@"\n`,

@@ -480,17 +480,17 @@ describe("electron-builder configuration", () => {
     expect(entries).toContainEqual({ from: "resources/axi-bin", to: "axi-bin" });
     // Copies, not links: a Windows checkout writes a link as a text file, and
     // the build's copy of the source cannot make one there (INF-1238).
-    const launcher = readFileSync(join(root, "resources/axi-bin/infinitary-axi"));
+    const launcher = readFileSync(join(root, "resources/axi-bin/encephalon-axi"));
     for (const name of [
       // INF-1894's command, which the person runs from any shell of theirs.
-      "infinitary-axi",
+      "encephalon-axi",
       "infinitary-browser-axi",
       "infinitary-integrations-axi",
       // INF-2468's files command, which reads a file on another of the captain's computers.
       "infinitary-files-axi",
       // INF-6172's feedback command, which drafts a /feedback report for the captain's click.
       "infinitary-feedback-axi",
-      // INF-1214's inbox command, now infinitary-axi's old name for one release (INF-1894).
+      // INF-1214's inbox command, now encephalon-axi's old name for one release (INF-1894).
       "infinitary-inbox-axi",
       "infinitary-secrets-axi",
       // INF-3447 piece 1's stops command, which registers how to stop what a task leaves running.
@@ -511,7 +511,7 @@ describe("electron-builder configuration", () => {
       expect(readFileSync(path).equals(launcher), name).toBe(true);
     }
     // INF-9314 part 2: Windows PowerShell launchers beside every crew task command,
-    // never beside the captain's own infinitary-axi or infinitary-inbox-axi.
+    // never beside the captain's own encephalon-axi or infinitary-inbox-axi.
     const winLaunch = join(root, "resources/axi-bin/infinitary-win-launch");
     expect(lstatSync(winLaunch).isFile(), "infinitary-win-launch").toBe(true);
     expect(statSync(winLaunch).mode & 0o111, "infinitary-win-launch").toBe(0o111);
@@ -535,7 +535,7 @@ describe("electron-builder configuration", () => {
       expect(lstatSync(cmdPath).isFile(), `${name}.cmd`).toBe(true);
       expect(readFileSync(cmdPath).equals(cmdLauncher), `${name}.cmd`).toBe(true);
     }
-    expect(existsSync(join(root, "resources/axi-bin/infinitary-axi.cmd"))).toBe(false);
+    expect(existsSync(join(root, "resources/axi-bin/encephalon-axi.cmd"))).toBe(false);
     expect(existsSync(join(root, "resources/axi-bin/infinitary-inbox-axi.cmd"))).toBe(false);
   });
 

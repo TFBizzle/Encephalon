@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Writable } from "node:stream";
 import {
@@ -183,7 +183,7 @@ describe("a Linux work computer's update the computer stops", () => {
       cert: device.cert,
     });
     const dataDir = scratchDir("infinitary-stopped-update-");
-    writeInstalled(dataDir, { service: null, app: join(dataDir, "app", "infinitary.AppImage") });
+    writeInstalled(dataDir, { service: null, app: join(dataDir, "app", "encephalon.AppImage") });
     const stopping = new AbortController();
 
     // A quiet stretch far past this test's own limit: only the stop can end it.
@@ -197,5 +197,38 @@ describe("a Linux work computer's update the computer stops", () => {
 
     await expect(updating).rejects.toThrow("Infinitary stopped here before all of it came.");
     expect(readdirSync(dataDir).filter((name) => name.startsWith("update-"))).toEqual([]);
+  });
+});
+
+// ENCE-61 row 3: this app's AppImage took its own name, and a computer that
+// kept one under the earlier name still updates in place.
+describe("a Linux work computer's update over a copy kept under an earlier name", () => {
+  it("replaces that copy at its own path, which its background starts", async () => {
+    const arrived = Buffer.alloc(16, 7);
+    const { pin, at } = await quietHome((socket) => {
+      socket.write(
+        "HTTP/1.1 200 OK\r\ncontent-type: application/octet-stream\r\ncontent-length: 16\r\n\r\n",
+      );
+      socket.write(arrived);
+    });
+    const device = createKeyIdentity("Firstmate device");
+    const grant = deviceGrantSchema.parse({
+      at,
+      homeKey: pin,
+      deviceId: "earlier-name-linux-device",
+      kind: "work",
+      key: device.key,
+      cert: device.cert,
+    });
+    const dataDir = scratchDir("infinitary-earlier-name-update-");
+    const kept = join(dataDir, "app", "infinitary.AppImage");
+    mkdirSync(join(dataDir, "app"));
+    writeFileSync(kept, "the copy kept before");
+    writeInstalled(dataDir, { service: null, app: kept });
+
+    await updateHere({ dataDir, grant, timeoutMs: QUIET });
+
+    expect(readFileSync(kept).equals(arrived)).toBe(true);
+    expect(readdirSync(join(dataDir, "app"))).toEqual(["infinitary.AppImage"]);
   });
 });

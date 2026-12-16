@@ -48,9 +48,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SOURCE="$(dirname "$HERE")"
 # The distribution's name, and its folder in the SSH user's own on the PC,
 # which both Windows and the distribution reach by this relative name.
-DISTRO=infinitary-wsl
-FOLDER=infinitary-wsl
-SCRIPT=/usr/local/lib/infinitary-wsl/wsl-computer.sh
+DISTRO=encephalon-wsl
+FOLDER=encephalon-wsl
+SCRIPT=/usr/local/lib/encephalon-wsl/wsl-computer.sh
 
 SSH_OPTIONS=(-o BatchMode=yes)
 [[ -n "${INF_WSL_SSH_CONFIG:-}" ]] && SSH_OPTIONS+=(-F "$INF_WSL_SSH_CONFIG")

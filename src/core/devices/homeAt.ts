@@ -46,7 +46,7 @@ import { UBUNTU_PACKAGE_BIN, ubuntuPackageRelease } from "./ubuntuPackage";
  * account already has, or a fresh one. Nothing there joins this computer's
  * first mate; the window joins the one there after (`inf:devices:join-at`).
  *
- * A root sign-in on Linux makes an ordinary account named `infinitary` once
+ * A root sign-in on Linux makes an ordinary account named `encephalon` once
  * the person agreed, carrying the keys root's SSH lets in, and goes on as
  * it. Cancel stops at the next step: before step 5 nothing runs there and
  * the copy sent is removed.

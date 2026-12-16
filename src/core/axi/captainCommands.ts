@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { ANYTHING_ELSE_ANSWER, type CardAnswer, type TaskLifecycleOp } from "@shared/cards";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { inLanguage } from "@shared/i18n/current";
 import {
   NOW_GROUP_LABELS,
@@ -24,7 +25,7 @@ import type { AxiArguments, AxiCommand, TaskAxiCli } from "./cli";
 import type { CaptainOp, CaptainOpInput, CaptainReply, InboxOp, InboxOpInput } from "./protocol";
 
 /**
- * `infinitary-axi`, Infinitary from your terminal (docs/axi-commands.md,
+ * `encephalon-axi`, Infinitary from your terminal (docs/axi-commands.md,
  * "Infinitary from your terminal"; INF-1894 from INF-1893's agreed design,
  * the captain's picks: nouns with verbs as gh-axi, the raw verb `api`, the
  * six daily nouns with automation and knowledge, and setup as a thin skill
@@ -1226,7 +1227,7 @@ async function api(
 /** The skill `setup` writes: a pointer at the command, nothing more (the captain's pick). */
 export const SKILL_TEXT = `---
 name: ${C}
-description: Use Infinitary from the terminal as the person - what waits on them, their cards, tasks, crew, allowance, projects, automation and knowledge; their words to their first mate, a card's buttons and a task's own buttons; and notes. Use when asked about Infinitary, its tasks or its cards.
+description: Use ${OWN_APP_NAME} from the terminal as the person - what waits on them, their cards, tasks, crew, allowance, projects, automation and knowledge; their words to their first mate, a card's buttons and a task's own buttons; and notes. Use when asked about ${OWN_APP_NAME}, its tasks or its cards.
 ---
 Run \`${C}\` first: it shows what waits on the person and the next commands. \`${C} --help\` lists every command, and \`${C} <command> --help\` explains one.
 `;

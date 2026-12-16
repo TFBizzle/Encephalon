@@ -22,7 +22,11 @@ Two kinds of name exist:
 | Kind | Examples | Encephalon |
 | --- | --- | --- |
 | **Surface**: what a person, an operating system or an outside service sees | App name, bundle ID, data folders, update feed, push relay, sign-in app, team IDs, user-facing words | **Change** |
-| **Plumbing**: internal code names that point at no one | 198 `INFINITARY_*` settings, `inf:` channels, `window.infinitary`, `data-inf-*` hooks, `infinitary-*-axi` task commands, `mcp__infinitary__*` tools, `.infinitary/` project folder | **Leave as is** |
+| **Plumbing**: internal code names that point at no one | 198 `INFINITARY_*` settings, `inf:` channels, `window.infinitary`, `data-inf-*` hooks, `infinitary-*-axi` crew task commands, `mcp__infinitary__*` tools, `.infinitary/` project folder | **Leave as is** |
+
+One plumbing name is a system name too, and Encephalon changes it: the captain's own command and its Claude Code skill are `encephalon-axi` (decided 2026-12-16, ENCE-61), because two apps on one computer cannot both own `/usr/local/bin/infinitary-axi` or `~/.claude/skills/infinitary-axi`.
+The same holds for any name two installed apps would write to the same place: the remote Linux account and AppImage file, the `dpkg` package name, the overflow folder, the developer scripts' WSL names.
+The crew task commands stay `infinitary-*-axi`: they live inside each app's own bundle and are put on a path only for a task's shell.
 
 Why leave the plumbing: it does not point at Kun, renaming it would touch thousands of lines that conflict with every upstream merge, and the `inf:` channels are the protocol between computers, so renaming them would break pairing with phones and work computers.
 
@@ -130,7 +134,7 @@ Those belong with section B, not the word rule.
 
 ### E. Plumbing left as is
 
-`INFINITARY_*` settings (198), `inf:` channels, `window.infinitary`, `data-inf-*`, `@infinitary/ui`, `infinitary-*-axi`, `mcp__infinitary__*`, `refs/infinitary/*`, `.infinitary/` project folder, internal process labels.
+`INFINITARY_*` settings (198), `inf:` channels, `window.infinitary`, `data-inf-*`, `@infinitary/ui`, `infinitary-*-axi` crew task commands, `mcp__infinitary__*`, `refs/infinitary/*`, `.infinitary/` project folder, internal process labels.
 None points at Kun.
 
 ### F. Repository paperwork

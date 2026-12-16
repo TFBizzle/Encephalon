@@ -200,6 +200,35 @@ describe("the phone keys a reset clears", () => {
     expect(statSync(dotfiles).mode & 0o777).toBe(0o600);
   });
 
+  // ENCE-61 row 1: Infinitary's phones place the same comment, so while its
+  // folder sits beside this app's, every line is Infinitary's to keep.
+  it("leaves the file as it was while Infinitary's folder is beside, for every file of up to three lines", () => {
+    const LINES = [PERSON, PHONE, `${PHONE}  `, "# phones", ""];
+    const files: string[][] = [[]];
+    for (const a of LINES) {
+      files.push([a]);
+      for (const b of LINES) {
+        files.push([a, b]);
+        for (const c of LINES) files.push([a, b, c]);
+      }
+    }
+    expect(files).toHaveLength(156);
+    const ownFolder = { release: "encephalon", dev: "encephalon-dev" } as const;
+
+    for (const beside of [["infinitary"], ["infinitary-dev"], ["infinitary", "infinitary-dev"]])
+      for (const flavor of ["release", "dev"] as const)
+        for (const platform of ["darwin", "linux"] as const) {
+          const at = account([], beside);
+          const dataDir = join(at.dataDir, "..", ownFolder[flavor]);
+          for (const lines of files) {
+            const text = lines.join("\n");
+            writeFileSync(at.file, text);
+            expect(clearPhoneKeys({ platform, flavor, homeDir: at.homeDir, dataDir })).toBe(true);
+            expect(readFileSync(at.file, "utf8")).toBe(text);
+          }
+        }
+  });
+
   it("leaves the lines while another flavor's folder is beside, and finds nothing to do without the file", () => {
     const at = account([PERSON, PHONE], ["encephalon-dev"]);
     expect(clearPhoneKeys({ platform: "linux", flavor: "release", ...at })).toBe(true);
@@ -222,30 +251,30 @@ describe("the command's link and skill a reset clears", () => {
     for (const name of beside) mkdirSync(join(parent, name));
     const linkDir = scratchDir("inf-reset-command-bin-");
     const homeDir = scratchDir("inf-reset-command-home-");
-    const skillDir = join(homeDir, ".claude", "skills", "infinitary-axi");
+    const skillDir = join(homeDir, ".claude", "skills", "encephalon-axi");
     mkdirSync(skillDir, { recursive: true });
     writeFileSync(join(skillDir, "SKILL.md"), SKILL_TEXT);
-    const command = join(parent, "Infinitary.app", "axi-bin", "infinitary-axi");
+    const command = join(parent, "Infinitary.app", "axi-bin", "encephalon-axi");
     return { linkDir, homeDir, skillDir, command, dataDir: join(parent, "encephalon") };
   }
 
   it("removes this copy's own link and the skill as the app wrote it", () => {
     const at = place();
-    symlinkSync(at.command, join(at.linkDir, "infinitary-axi"));
+    symlinkSync(at.command, join(at.linkDir, "encephalon-axi"));
     expect(clearCommandLink({ flavor: "release", ...at })).toBe(true);
-    expect(() => lstatSync(join(at.linkDir, "infinitary-axi"))).toThrow();
+    expect(() => lstatSync(join(at.linkDir, "encephalon-axi"))).toThrow();
     expect(existsSync(at.skillDir)).toBe(false);
   });
 
   it("keeps a link to another copy, a skill the person changed, and the shared skill beside another flavor", () => {
     const other = place();
     symlinkSync(
-      "/Applications/Infinitary Dev.app/axi-bin/infinitary-axi",
-      join(other.linkDir, "infinitary-axi"),
+      "/Applications/Infinitary Dev.app/axi-bin/encephalon-axi",
+      join(other.linkDir, "encephalon-axi"),
     );
     writeFileSync(join(other.skillDir, "SKILL.md"), `${SKILL_TEXT}\nMy own note.\n`);
     expect(clearCommandLink({ flavor: "release", ...other })).toBe(true);
-    expect(lstatSync(join(other.linkDir, "infinitary-axi")).isSymbolicLink()).toBe(true);
+    expect(lstatSync(join(other.linkDir, "encephalon-axi")).isSymbolicLink()).toBe(true);
     expect(existsSync(join(other.skillDir, "SKILL.md"))).toBe(true);
     const beside = place(["encephalon-dev"]);
     expect(clearCommandLink({ flavor: "release", ...beside })).toBe(true);

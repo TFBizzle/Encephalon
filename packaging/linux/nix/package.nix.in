@@ -140,8 +140,7 @@ stdenv.mkDerivation {
           vulkan-loader
         ]
       }
-    # No bin links for the infinitary-axi commands: Infinitary's package puts
-    # the same names in a profile's bin, and a profile reports the collision
+    # No bin link for encephalon-axi: Settings offers the command's full path
     # (docs/linux-packages.md, "Your own command").
     substituteInPlace "$out/share/applications/encephalon.desktop" \
       --replace-fail "/opt/encephalon/encephalon" "$out/bin/encephalon"

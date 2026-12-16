@@ -54,7 +54,9 @@ function makeAccount(shell: string, at: ReturnType<typeof computer>) {
 const calls = (at: ReturnType<typeof computer>) =>
   existsSync(at.calls) ? readFileSync(at.calls, "utf8") : "";
 
-describe.each(SHELLS)("making the infinitary account under %s", (shell) => {
+// ENCE-61 row 3: the account takes this app's own name, so a computer that
+// also has Infinitary's first mate keeps that app's `infinitary` account apart.
+describe.each(SHELLS)("making the first mate's account under %s", (shell) => {
   it("stops before writing any key when the account has no home folder", async () => {
     const at = computer("");
     const made = await makeAccount(shell, at);
@@ -64,13 +66,13 @@ describe.each(SHELLS)("making the infinitary account under %s", (shell) => {
   });
 
   it("adds root's keys as the account, once each, and keeps those already there", async () => {
-    const home = join(scratchDir("infinitary-account-home-"), "infinitary");
+    const home = join(scratchDir("infinitary-account-home-"), "encephalon");
     mkdirSync(join(home, ".ssh"), { recursive: true });
     writeFileSync(join(home, ".ssh", "authorized_keys"), `${KEYS[0]}\nssh-ed25519 AAAAown\n`);
     const at = computer(home);
     expect(await makeAccount(shell, at)).toEqual({
       code: 0,
-      stdout: "infinitary:account=infinitary\n",
+      stdout: "infinitary:account=encephalon\n",
     });
     expect(await makeAccount(shell, at)).toMatchObject({ code: 0 });
     expect(calls(at)).toContain(`su -s /bin/sh ${HOME_ACCOUNT} -c `);

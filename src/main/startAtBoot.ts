@@ -104,12 +104,6 @@ export const BOOT_WORDS = {
   ],
   /** A Mac's login agent, not started now: no one is logged in, or launchd did not start it. */
   macNextLogIn: (user: string) => `It starts the next time ${user} logs in.`,
-  /** The login agent an earlier `infinitary help run` showed how to save by hand, which starts it too. */
-  macHandAgent: (file: string) =>
-    `A login agent saved by hand, ${file}, also starts Infinitary; remove that file so only this one does.`,
-  /** That agent, left after --off, which still starts it. */
-  macHandAgentOff: (file: string) =>
-    `A login agent saved by hand, ${file}, still starts Infinitary; remove that file to stop it.`,
   /** The system job an administrator put in place earlier, which still starts first, and the one line that takes it away. */
   macEarlier: (line: string) => [
     "An administrator set Infinitary up earlier to start before anyone logs in. That run cannot use the Keychain, and it keeps this one from starting.",
@@ -197,15 +191,6 @@ export type BootResult = { code: number; out: string; error: string };
 
 /** Where a Mac's launchd reads the system's jobs at boot. */
 export const MAC_DAEMONS_DIR = "/Library/LaunchDaemons";
-
-/**
- * The login agent an earlier `infinitary help run` showed how to save by
- * hand, under the name it gave: it starts the same run, so the command says
- * when it is there and leaves the person's own file alone.
- */
-export function macHandAgentFile(homeDir: string): string {
-  return join(homeDir, "Library", "LaunchAgents", "infinitary.run.plist");
-}
 
 /**
  * Which start entry this command wrote is in place now: the unit in this
@@ -375,9 +360,7 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
       : was
         ? BOOT_WORDS.off(context.user)
         : BOOT_WORDS.wasOff(context.user);
-    const hand = macHandAgentFile(context.homeDir);
-    const also = existsSync(hand) ? [BOOT_WORDS.macHandAgentOff(hand)] : [];
-    return { code: 0, out: said([...lines, ...also]), error: "" };
+    return { code: 0, out: said(lines), error: "" };
   }
   const settings = settingsOf(asked, context);
   if (typeof settings === "object") return settings;
@@ -408,8 +391,6 @@ async function macStartAtBoot(asked: BootAsked, context: BootContext): Promise<B
   }
   const lines: string[] = [...BOOT_WORDS.macSet(context.user)];
   if (existsSync(placed)) lines.push(...BOOT_WORDS.macEarlier(removal));
-  const hand = macHandAgentFile(context.homeDir);
-  if (existsSync(hand)) lines.push(BOOT_WORDS.macHandAgent(hand));
   lines.push(...(await macStartNow(context, agent, domain)));
   lines.push(BOOT_WORDS.macLog(log));
   return { code: 0, out: said(lines), error: "" };

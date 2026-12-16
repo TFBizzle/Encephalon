@@ -6,7 +6,7 @@
 # this one file, and so is the fm-<tool>-axi name Firstmate 3000 gave it, kept
 # for a crewmate whose instructions predate the Infinitary rename: copies,
 # because a Windows checkout cannot make links. The name it ran
-# as says which command it is; infinitary-axi is the person's own, run from
+# as says which command it is; encephalon-axi is the person's own, run from
 # any shell of theirs, and infinitary-inbox-axi its old name, kept until
 # the person retires it (below). The
 # app puts this directory
@@ -24,7 +24,7 @@ nl='
 '
 tool=${0##*/}
 case $tool in
-  infinitary-axi | infinitary-*-axi | fm-*-axi) ;;
+  encephalon-axi | infinitary-*-axi | fm-*-axi) ;;
   *)
     printf 'error: run this as one of its infinitary-<tool>-axi names, such as infinitary-browser-axi\ncode: VALIDATION_ERROR\n'
     exit 2
@@ -75,7 +75,7 @@ shell=${INFINITARY_SHELL_ID:-}
 # The system's curl, which every command below sends its request with.
 curl=/usr/bin/curl
 [ -x "$curl" ] || curl=curl
-# infinitary-axi is the person's own command, not a task's
+# encephalon-axi is the person's own command, not a task's
 # (docs/axi-commands.md, "Infinitary from your terminal"): any program of
 # this user runs it, from any shell, through the app's local door - the
 # folder the running app writes its loopback address, its certificate's pin
@@ -86,7 +86,7 @@ curl=/usr/bin/curl
 # this user can read, never on a command line. No shell's limit applies.
 person=
 case $tool in
-  infinitary-axi | infinitary-inbox-axi) person=1 ;;
+  encephalon-axi | infinitary-inbox-axi) person=1 ;;
 esac
 if [ -n "$person" ]; then
   if [ -n "${INFINITARY_AXI_KEY:-}" ]; then

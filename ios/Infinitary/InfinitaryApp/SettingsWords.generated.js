@@ -22521,7 +22521,7 @@ ${events}` : prompt;
     words: string().optional(),
     /** The Firstmate's reply line, or null while none has been given. */
     reply: lastTurnReplySchema.nullable(),
-    /** The message came from the captain's own command, `infinitary-axi`, not the window. */
+    /** The message came from the captain's own command, `encephalon-axi`, not the window. */
     through: throughSchema.optional(),
     /** The message's id, which a take back names; absent from an older core. */
     askId: string().optional(),
@@ -23328,7 +23328,7 @@ ${events}` : prompt;
     object({
       type: literal("user_turn"),
       text: string(),
-      /** Sent from the captain's own command, `infinitary-axi`, not the window. */
+      /** Sent from the captain's own command, `encephalon-axi`, not the window. */
       through: throughSchema.optional(),
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),

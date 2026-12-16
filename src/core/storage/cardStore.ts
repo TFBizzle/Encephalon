@@ -157,7 +157,7 @@ export type CardResolution = {
   carried?: ChoiceCarriedRecord;
   /** Exact offer dispatched at the closing interaction, when capture exists. */
   offer?: CardObservationPayload<"offer">;
-  /** The choice came from the captain's own command, `infinitary-axi`, not the window. */
+  /** The choice came from the captain's own command, `encephalon-axi`, not the window. */
   through?: Through;
   by?: "host"; // The app's Decision cards choice: `host:<id>` on the row, `action` its id.
 };

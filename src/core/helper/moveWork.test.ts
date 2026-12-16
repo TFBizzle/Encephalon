@@ -68,7 +68,7 @@ function computer(
     writeFileSync(join(work, "home.json"), '{"grant":"the home it joined"}\n', { mode: 0o600 });
   writeFileSync(join(work, "tasks", "t1", "conversation.json"), "a conversation\n");
   // The copy the run starts from: an AppImage keeps one name whichever app it is.
-  const app = join(work, "app", "infinitary.AppImage");
+  const app = join(work, "app", "encephalon.AppImage");
   writeFileSync(app, "#!/bin/sh\n", { mode: 0o700 });
   // What live writers keep beside the work, which the move leaves behind.
   writeFileSync(join(work, "service.log"), "said by the run\n");
@@ -148,7 +148,7 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     }
 
     // Infinitary's agent starts the copy in the new folder while its grant is there.
-    const app = join(work, "app", "infinitary.AppImage");
+    const app = join(work, "app", "encephalon.AppImage");
     const file = at.agentFile(OWN_LABEL);
     expect(readInstalled(work)).toEqual({ service: { label: OWN_LABEL, file }, app });
     const plist = readFileSync(file, "utf8");
@@ -180,7 +180,7 @@ describe("Infinitary's run that finds its work in Firstmate 3000's folder", () =
     const at = computer({ refuses: OWN_LABEL });
     expect(await at.run()).toEqual({ kind: "here", dataDir: join(at.own, "work") });
     const work = join(at.own, "work");
-    const app = join(work, "app", "infinitary.AppImage");
+    const app = join(work, "app", "encephalon.AppImage");
     const file = at.agentFile(OLDER_LABEL);
     expect(readInstalled(work)).toEqual({ service: { label: OLDER_LABEL, file }, app });
     const plist = readFileSync(file, "utf8");

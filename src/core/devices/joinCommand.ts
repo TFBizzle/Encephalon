@@ -421,7 +421,7 @@ const MAC_SCRIPT = [
   // Whether linger was on before, and every package's state, so a stop after says what the install left.
   `g="$(lg)"`,
   'x0="$(dpkg -l 2>/dev/null | cksum)"',
-  `if ! sudo /bin/sh -c ${shellWord(UBUNTU_INSTALL)} firstmate "$F" "$U" "$h"; then if [ "$(dpkg -l 2>/dev/null | cksum)" = "$x0" ]; then ${say(commandInstallFailed())}; else ${say(commandInstallFailed("part").slice(0, 1))}; if dpkg -l infinitary 2>/dev/null | grep -q "^[a-z][^n]"; then ${say(commandInstallFailed("part").slice(1))}; else ${say(commandInstallFailed("needs").slice(1))}; fi; fi; rm -rf "$T"; exit 1; fi`,
+  `if ! sudo /bin/sh -c ${shellWord(UBUNTU_INSTALL)} firstmate "$F" "$U" "$h"; then if [ "$(dpkg -l 2>/dev/null | cksum)" = "$x0" ]; then ${say(commandInstallFailed())}; else ${say(commandInstallFailed("part").slice(0, 1))}; if dpkg -l ${OWN_COMMAND} 2>/dev/null | grep -q "^[a-z][^n]"; then ${say(commandInstallFailed("part").slice(1))}; else ${say(commandInstallFailed("needs").slice(1))}; fi; fi; rm -rf "$T"; exit 1; fi`,
   `rm -rf "$T"; j "$O" work join --agreed; if [ "$r" != 0 ] && [ "$g" != yes ] && [ "$(lg)" = yes ]; then ${say(lingerStays(USER))}; fi; exit "$r"`,
   "fi",
   'B=""',

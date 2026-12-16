@@ -209,7 +209,7 @@ type LinuxStandIns = {
   swaps?: boolean;
   /** Whether systemd lets this user keep its work on after logout itself, or runs at all (`none`, as in a container). */
   linger?: "allowed" | "refused" | "none";
-  /** Whether dpkg knows an `infinitary` package there. */
+  /** Whether dpkg knows an `encephalon` package there. */
   dpkg?: boolean;
   /** Where apt installs the Ubuntu package's program, the version that program answers, and how its join exits. */
   installs?: { program: string; version: string; exit?: number };
@@ -256,8 +256,10 @@ function linuxTools(has: LinuxStandIns): string {
       `cp "$deb" ${record("installed.deb")}`,
       ...(has.installs ? [`cp ${record("program")} ${shellWord(has.installs.program)}`] : []),
       // dpkg's own rows: a package half configured, or only one the package needs.
+      // ENCE-61 row 6: the row carries this app's own package name, the one the
+      // command asks dpkg about, never Infinitary's, which may be installed too.
       ...(has.apt.fails === "part"
-        ? [`echo "iF  infinitary 1.0 amd64 Infinitary" >> ${record("dpkg")}`, "exit 100"]
+        ? [`echo "iF  encephalon 1.0 amd64 Encephalon" >> ${record("dpkg")}`, "exit 100"]
         : []),
       ...(has.apt.fails === "needs"
         ? [

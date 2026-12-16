@@ -43,13 +43,12 @@ They leave Firstmate 3000's program path and command, `/opt/firstmate-3000/first
 
 ## Your own command
 
-The Ubuntu and Fedora packages put the person's own command on everyone's search path, so a script runs `infinitary-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal"), and its old name `infinitary-inbox-axi` until the captain retires it.
-Where Infinitary's package already holds those links, the short names reach Infinitary's commands and stay there.
-The Ubuntu and Fedora install script links `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` to the same names in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes each link away on a removal alone while it still leads into `/opt/encephalon`.
+The Ubuntu and Fedora packages put the person's own command on everyone's search path, so a script runs `encephalon-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal").
+Infinitary's package links `infinitary-axi`, a different name, so the two packages never share a link.
+The Ubuntu and Fedora install script links `/usr/bin/encephalon-axi` to the same name in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes the link away on a removal alone while it still leads into `/opt/encephalon`; it also takes away the `infinitary-axi` and `infinitary-inbox-axi` links an earlier build of this package made, by the same test.
 The Arch and Nix packages make no such links.
-Infinitary's packages own those paths, and a second package that claims them fails with a file conflict in pacman and a collision in a Nix profile.
 The commands stay in `resources/axi-bin` under each package's own folder.
-Settings reads the `/usr/bin/infinitary-axi` link as linked; with no link, as on Arch and Nix, it offers the full path.
+Settings reads the `/usr/bin/encephalon-axi` link as linked; with no link, as on Arch and Nix, it offers the full path.
 
 ## Arch, Omarchy and NixOS
 
@@ -62,7 +61,7 @@ Each recipe takes its channel's package names, the version's own by default, and
 Each writes `resources/update-channel.json` with its channel and version beside the app, so its update notice follows its own channel.
 Each Arch package provides `encephalon` and conflicts with the other channel's package alone.
 The Nix package's main program is `encephalon`.
-NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/jobs/jobManager.ts`) and `infinitary-load-axi run` (`resources/axi-bin/infinitary-axi` and `scripts/load-supervisor.c`) run in `/bin/bash` where there is one and otherwise in the bash on the search path, which the person's login shell gives with the system profile; with none, a command answers that bash is needed without running.
+NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/jobs/jobManager.ts`) and `infinitary-load-axi run` (`resources/axi-bin/encephalon-axi` and `scripts/load-supervisor.c`) run in `/bin/bash` where there is one and otherwise in the bash on the search path, which the person's login shell gives with the system profile; with none, a command answers that bash is needed without running.
 A Claude crewmate's crew shell also looks in NixOS's system profile and on the search path, in its own order (`docs/claude-client.md`, "A crewmate's shell").
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.
 The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path.
@@ -228,7 +227,7 @@ The computer reads that run's `SHA256SUMS` from a download of its own, then fetc
 `scripts/wsl-computer.sh` does each step inside the computer, and the run's log prints only facts that name no home.
 
 With `check`, the run's own source plays the home on the same computer: `check` names a file under `tests/wsl` without `.spec.ts`, which `playwright.wsl.config.ts` runs as root inside the computer, for at most `minutes`.
-Once apt has installed the package, the computer clones the run's checkout into `/opt/infinitary-home` and installs its packages there with its own Node, pinned by its SHA-256, and the pnpm `package.json` names, which the worker's PATH never reaches, so the package meets only what apt installed.
+Once apt has installed the package, the computer clones the run's checkout into `/opt/encephalon-home` and installs its packages there with its own Node, pinned by its SHA-256, and the pnpm `package.json` names, which the worker's PATH never reaches, so the package meets only what apt installed.
 Linux's Electron for that install comes from the Actions cache through `.github/actions/electron-download`, as every install's does.
 `tests/wsl/wslComputer.ts` gives a check the stand-in home: the real pairing and connection on the computer's loopback, which pair the worker as a computer that runs work, as the Mac app pairs it, and list each contact that reaches it.
 It also runs the script's `join` and `sample` phases as `worker`, and names the packages run's files, the Ubuntu package and the AppImage among them.
@@ -256,7 +255,7 @@ A check whose home must be a computer elsewhere, which this machine reaches, ins
 ## A WSL computer on a PC of your own
 
 `scripts/wsl-over-ssh.sh` makes the same computer on a Windows PC that runs WSL 2, from a computer that reaches the PC over SSH, such as a Mac on the same private network, so the home can be the Mac app itself and the evidence stays on the two computers.
-It signs in as one standard user of the PC, with WSL already installed, and keeps everything in a folder `infinitary-wsl` in that user's own folder and a distribution of the same name, both of which `remove` deletes.
+It signs in as one standard user of the PC, with WSL already installed, and keeps everything in a folder `encephalon-wsl` in that user's own folder and a distribution of the same name, both of which `remove` deletes.
 `INF_WSL_SSH_CONFIG` names an SSH config file to read instead of your own, such as one naming that user and its key.
 
 - `check` says whether WSL 2 runs on the PC.

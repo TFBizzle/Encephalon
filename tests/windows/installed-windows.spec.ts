@@ -887,7 +887,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     }
   });
 
-  await test.step("crew task commands answer from Windows PowerShell 5.1 and PowerShell 7, preserve quotes and JSON, claim the shell job for heavy runs, and keep infinitary-axi refused", async () => {
+  await test.step("crew task commands answer from Windows PowerShell 5.1 and PowerShell 7, preserve quotes and JSON, claim the shell job for heavy runs, and keep encephalon-axi refused", async () => {
     const pwsh7 = process.env.INFINITARY_WINDOWS_PWSH7;
     if (!pwsh7 || !existsSync(pwsh7)) {
       throw new Error(

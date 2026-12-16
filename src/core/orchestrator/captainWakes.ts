@@ -111,7 +111,7 @@ export type CaptainFacts =
        * had stopped, or it ended when the app quit.
        */
       browserGone?: "stopped" | "quit";
-      /** The choice came from the captain's own command, `infinitary-axi` (INF-3898 piece 2). */
+      /** The choice came from the captain's own command, `encephalon-axi` (INF-3898 piece 2). */
       through?: Through;
       /**
        * The app already carried out the choice - a merge, a discard, an app

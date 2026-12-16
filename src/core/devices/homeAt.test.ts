@@ -174,7 +174,7 @@ describe.runIf(SSH_SERVER_AVAILABLE && !SYSTEMD)("on a Linux computer without sy
  */
 describe("a root sign-in on a Linux computer", () => {
   const ROOT = "root@vps";
-  const ACCOUNT = "infinitary@vps";
+  const ACCOUNT = "encephalon@vps";
   const linuxLook = (more: Partial<Look>): Look => ({
     os: "Linux",
     arch: "x86_64",
@@ -193,7 +193,7 @@ describe("a root sign-in on a Linux computer", () => {
       script,
       [
         "const words = process.argv.slice(2).join(' ');",
-        "if (words.includes('useradd')) { process.stdout.write('infinitary:account=infinitary\\n'); process.exit(0); }",
+        "if (words.includes('useradd')) { process.stdout.write('infinitary:account=encephalon\\n'); process.exit(0); }",
         "if (words.includes('start-at-boot')) { process.stderr.write('Connection closed by 203.0.113.5 port 22\\n'); process.exit(255); }",
         "process.exit(0);",
       ].join("\n"),
@@ -271,7 +271,7 @@ describe("a root sign-in on a Linux computer", () => {
         }),
         [ACCOUNT]: linuxLook({
           uid: 1001,
-          user: "infinitary",
+          user: "encephalon",
           distro: "ubuntu",
           release: "24.04",
           sudo: "no",
@@ -307,7 +307,7 @@ describe("a root sign-in on a Linux computer", () => {
         [ACCOUNT]: linuxLook({
           arch: "aarch64",
           uid: 1001,
-          user: "infinitary",
+          user: "encephalon",
           distro: "ubuntu",
           release: "24.04",
           sudo: "no",
@@ -323,7 +323,7 @@ describe("a root sign-in on a Linux computer", () => {
     const { reach, installs } = reachFor(
       {
         [ROOT]: linuxLook({ uid: 0, user: "root" }),
-        [ACCOUNT]: linuxLook({ uid: 1001, user: "infinitary", sandboxOff: true }),
+        [ACCOUNT]: linuxLook({ uid: 1001, user: "encephalon", sandboxOff: true }),
       },
       false,
     );
@@ -341,7 +341,7 @@ describe("a root sign-in on a Linux computer", () => {
     const { reach, installs } = reachFor(
       {
         [ROOT]: linuxLook({ uid: 0, user: "root" }),
-        [ACCOUNT]: linuxLook({ uid: 1001, user: "infinitary", joined: true, home: other }),
+        [ACCOUNT]: linuxLook({ uid: 1001, user: "encephalon", joined: true, home: other }),
         "kun@box": linuxLook({ uid: 1000, user: "kun", windowHome: other, windowDevice: "d1" }),
       },
       false,
@@ -389,7 +389,7 @@ describe("a root sign-in on a Linux computer", () => {
         {
           [ACCOUNT]: linuxLook({
             uid: 1001,
-            user: "infinitary",
+            user: "encephalon",
             distro: "ubuntu",
             release: "24.04",
           }),
@@ -403,7 +403,7 @@ describe("a root sign-in on a Linux computer", () => {
   });
 
   it("keeps a running setup's Cancel when a second start is refused", async () => {
-    const { reach } = reachFor({ [ACCOUNT]: linuxLook({ uid: 1001, user: "infinitary" }) }, false);
+    const { reach } = reachFor({ [ACCOUNT]: linuxLook({ uid: 1001, user: "encephalon" }) }, false);
     const held = new Set<string>();
     reach.once = async (key, run) => {
       if (held.has(key)) throw new Error("Already being set up.");

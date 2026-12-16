@@ -25,7 +25,7 @@ import { focusOn, pressKey, runFromSearch } from "./windowKeys";
  * into the inbox and the first mate wakes on it as evidence from outside.
  *
  * INF-1894 (INF-1893's agreed design): the box is now the captain's own
- * command's, `infinitary-axi`, titled "Infinitary command", and a note is
+ * command's, `encephalon-axi`, titled "Infinitary command", and a note is
  * its `note` verb; the line to copy is the bare command.
  *
  * - Promised result: the inbox's own section, off at first, says what it
@@ -159,7 +159,7 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
     ),
   );
 
-  const receiptsLine = line.replace(/'[^']*infinitary-axi'$/, `${INFINITARY_COMMAND} receipts`);
+  const receiptsLine = line.replace(/'[^']*encephalon-axi'$/, `${INFINITARY_COMMAND} receipts`);
   await expect
     .poll(
       async () => {
@@ -180,7 +180,7 @@ test("a program's drop wakes the first mate through the inbox turned on by keys"
   // The old name still answers, with its notice, and the box says when and from where it last ran
   // (INF-3898, the captain's answers: the old name lives until they retire it, with one line in the box).
   const scriptDir = scratchDir("infinitary-inbox-script-");
-  const oldLine = line.replace(/infinitary-axi'$/, `${INBOX_COMMAND}'`);
+  const oldLine = line.replace(/encephalon-axi'$/, `${INBOX_COMMAND}'`);
   const old = await sh(`cd '${scriptDir}' && ${oldLine} receipts`, process.env.PATH ?? "");
   expect(old.exitCode).toBe(0);
   expect(old.stdout.split("\n")[0]).toBe(`notice: ${RENAMED_WORDS}`);

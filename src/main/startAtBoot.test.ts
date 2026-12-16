@@ -20,7 +20,6 @@ import {
   type BootContext,
   bootAsked,
   helpWords,
-  macHandAgentFile,
   runStartAtBoot,
   startAtBootCommand,
 } from "./startAtBoot";
@@ -505,24 +504,6 @@ describe("starting at boot on a Mac", () => {
     expect(existsSync(prepared)).toBe(false);
     // The administrator's folder is theirs to change.
     expect(existsSync(placed)).toBe(true);
-  });
-
-  it("says when a login agent saved by hand from an earlier help run also starts it, and leaves that file alone", async () => {
-    // The captain's answer on the review (help-run-duplicate-agent=c): help
-    // run no longer shows that file, and start-at-boot says when it is there.
-    const { context: c } = mac();
-    const hand = macHandAgentFile(c.homeDir);
-    mkdirSync(dirname(hand), { recursive: true });
-    writeFileSync(hand, "a login agent the person saved");
-
-    expect(lines((await runStartAtBoot({ off: false }, c)).out)).toContain(
-      BOOT_WORDS.macHandAgent(hand),
-    );
-    expect(lines((await runStartAtBoot({ off: true }, c)).out)).toEqual([
-      ...BOOT_WORDS.off("fm"),
-      BOOT_WORDS.macHandAgentOff(hand),
-    ]);
-    expect(existsSync(hand)).toBe(true);
   });
 
   it("quotes a folder with a space or a quote in the administrator's line", async () => {

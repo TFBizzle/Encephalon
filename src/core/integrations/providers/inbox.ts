@@ -30,8 +30,8 @@ import { INFINITARY_COMMAND } from "../commandWords";
  * listens to, so the first mate wakes on it as evidence from outside, never
  * an instruction.
  *
- * Since `infinitary-axi` (INF-1894) the inbox is that command's switch and
- * its notes: a program drops an event with `infinitary-axi note`, which
+ * Since `encephalon-axi` (INF-1894) the inbox is that command's switch and
+ * its notes: a program drops an event with `encephalon-axi note`, which
  * enters through the connection's local door like every other verb
  * (docs/axi-commands.md, "Infinitary from your terminal"), and the inbox
  * answers it through `door`.
@@ -57,7 +57,7 @@ export const INBOX_EVENT: IntegrationEventSpec = {
   name: "event_arrived",
   label: "An event arrives",
   description:
-    "Each event a program on this computer drops into the inbox with infinitary-axi note; the summary is where it came from, when the program named it, and its words.",
+    "Each event a program on this computer drops into the inbox with encephalon-axi note; the summary is where it came from, when the program named it, and its words.",
   every: 1,
   atOnce: true,
 };
@@ -149,7 +149,7 @@ export type InboxOptions = {
   dir: string;
   /** The app's data folder, whose local door the command enters through. */
   dataDir: string;
-  /** The launcher's `infinitary-axi` name in the app's `axi-bin` folder. */
+  /** The launcher's `encephalon-axi` name in the app's `axi-bin` folder. */
   command: string;
   /**
    * The data folder the launcher reads when nothing names one: the
@@ -170,7 +170,7 @@ export type InboxOptions = {
  * The data folder the launcher reads when `INFINITARY_DATA` names none: the
  * release's own, `~/Library/Application Support/encephalon` on a Mac and
  * `$XDG_CONFIG_HOME/encephalon` (or `~/.config`) on Linux, as
- * `resources/axi-bin/infinitary-axi` writes it.
+ * `resources/axi-bin/encephalon-axi` writes it.
  */
 export function launcherDataDir(platform: string, home: string, xdgConfigHome?: string): string {
   const appData =

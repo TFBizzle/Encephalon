@@ -8,6 +8,7 @@ import {
   safeDisplayName,
   stripControlChars,
 } from "@shared/attachments";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { cutText, cutTextEnd } from "@shared/textCut";
 
 /**
@@ -33,7 +34,7 @@ export function initOverflowDir(dir: string): void {
 }
 
 function dirFor(): string {
-  return overflowDir ?? join(tmpdir(), "infinitary-overflow");
+  return overflowDir ?? join(tmpdir(), `${OWN_COMMAND}-overflow`);
 }
 
 /**
