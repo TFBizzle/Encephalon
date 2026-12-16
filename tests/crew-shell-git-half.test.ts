@@ -20,7 +20,7 @@ describe("a test run started from a crewmate's shell", () => {
       signInDir: "/Users/ada/Library/Application Support/infinitary/forges",
       hosts: ["github.com", "gitlab.com", "bitbucket.org"],
     });
-    const shell = { PATH: "/usr/bin:/bin", ...gitSignInEnv() };
+    const shell: NodeJS.ProcessEnv = { PATH: "/usr/bin:/bin", ...gitSignInEnv() };
     expect(shell.GIT_CONFIG_PARAMETERS).toContain("'credential.https://gitlab.com.helper='");
     expect(shell.GIT_CONFIG_PARAMETERS).toContain("'credential.https://bitbucket.org.helper='");
 
