@@ -194,7 +194,7 @@ describe.each(["disableDiagnostics", "disableUsageConnection"] as const)("the ke
     ["0x0", false],
   ])("reads REG_DWORD %s from the computer's policy key", async (data, value) => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
@@ -215,7 +215,7 @@ describe.each(["disableDiagnostics", "disableUsageConnection"] as const)("the ke
 
   it("reads a REG_DWORD of 2 as unreadable", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
@@ -238,8 +238,8 @@ describe.each(["disableDiagnostics", "disableUsageConnection"] as const)("the ke
 describe("the Windows policy keys", () => {
   it("reads both keys' REG_DWORD values in the 64-bit view", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft", "Infinitary"),
-      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft", "Encephalon"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Encephalon"),
       [MACHINE]: {
         code: 0,
         stdout: [
@@ -319,7 +319,7 @@ describe("the Windows policy keys", () => {
       "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies": policies(
         "HKEY_LOCAL_MACHINE",
         "Microsoft",
-        "Infinitary",
+        "Encephalon",
       ),
       "HKEY_CURRENT_USER\\SOFTWARE\\Policies": policies("HKEY_CURRENT_USER"),
     });
@@ -446,8 +446,8 @@ describe("the Windows policy keys", () => {
 
   it("reads a value that is not a REG_DWORD of 0 or 1 as unreadable", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
-      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Encephalon"),
       [MACHINE]: {
         code: 0,
         stdout: ["", MACHINE, "    disableBrowser    REG_SZ    1", ""].join("\r\n"),
@@ -605,8 +605,8 @@ describe("a policy list", () => {
   // each item is trimmed and either string type is a list entry.
   it("reads a REG_MULTI_SZ and numbered values under the key's own subkey, in number order", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
-      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Encephalon"),
       [MACHINE]: {
         code: 0,
         stdout: [
@@ -654,7 +654,7 @@ describe("a policy list", () => {
     ["a numbered value that is not a REG_SZ", ["    1    REG_DWORD    0x1"]],
   ])("reads a list subkey with %s as unreadable", async (_, lines) => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
@@ -666,7 +666,7 @@ describe("a policy list", () => {
 
   it("reads a list set both as a value and as a subkey as unreadable", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
