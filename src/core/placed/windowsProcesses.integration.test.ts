@@ -727,7 +727,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
 });
 
 describe.skipIf(!windows)("Windows PowerShell task command launchers (INF-9314 part 2)", () => {
-  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi at the door, and claims the shell job for heavy runs", async () => {
+  it("runs every crew command by name, preserves quotes and JSON, refuses encephalon-axi at the door, and claims the shell job for heavy runs", async () => {
     const bash = windowsBash();
     expect(bash).toBeDefined();
     const shells = [{ name: "Windows PowerShell 5.1", exe: "powershell.exe" }];

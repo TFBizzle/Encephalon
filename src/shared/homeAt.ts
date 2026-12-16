@@ -29,7 +29,7 @@ export const homeAtOptionsSchema = z.strictObject({
   confirm: z.string().min(1).max(160).optional(),
   /** That account's password, typed once; never kept. */
   password: z.string().min(1).max(1024).optional(),
-  /** Their yes to making an ordinary account named infinitary there, after a root sign-in. */
+  /** Their yes to making an ordinary account named encephalon there, after a root sign-in. */
   account: z.literal(true).optional(),
 });
 export type HomeAtOptions = z.infer<typeof homeAtOptionsSchema>;

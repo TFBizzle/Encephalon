@@ -30,8 +30,15 @@ export const INFINITARY_COMMAND = CAPTAIN_COMMAND;
 export const FROM_THE_COMMAND = `from ${INFINITARY_COMMAND}`;
 
 /**
- * The inbox's own command before `infinitary-axi`, kept as a second name of
+ * The inbox's own command before `encephalon-axi`, kept as a second name of
  * it that adds a notice until the captain retires it (INF-1880's answer on
  * the old name, INF-3898's on how long it lives).
  */
 export const INBOX_COMMAND = "infinitary-inbox-axi";
+
+/**
+ * Infinitary's own command, which can sit beside this one on the same
+ * computer. Nothing here runs it; a skill of that name in the person's
+ * folders belongs to Infinitary and is never handed to a crewmate of this app.
+ */
+export const OTHER_APP_COMMAND = "infinitary-axi";

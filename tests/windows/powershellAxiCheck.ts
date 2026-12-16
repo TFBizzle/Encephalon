@@ -230,7 +230,7 @@ async function cancelOwnRun(
 /**
  * Shared Windows PowerShell 5.1 + PowerShell 7 verification for INF-9314 part 2:
  * runs every crew `.cmd` launcher by name via `PATHEXT`, checks quotes/spaces/JSON,
- * checks that `infinitary-axi` has no launcher and is refused at the local door
+ * checks that `encephalon-axi` has no launcher and is refused at the local door
  * even with `INFINITARY_AXI_KEY` cleared, and verifies `infinitary-load-axi run`
  * claims its crew-shell Windows job and admits/releases its heavy run.
  */
@@ -442,29 +442,29 @@ export async function verifyPowerShellTaskCommands(options: {
         );
       }
 
-      // 2. infinitary-axi has no Windows launcher in PowerShell (Get-Command still
+      // 2. encephalon-axi has no Windows launcher in PowerShell (Get-Command still
       // lists the extensionless POSIX script in PATH as Application, so check that
       // no PATHEXT launcher resolves and no .cmd file ships), and running the POSIX
       // script directly via Git Bash with INFINITARY_AXI_KEY cleared is refused by
       // the local door.
       if (
-        existsSync(join(axiBinDir, "infinitary-axi.cmd")) ||
+        existsSync(join(axiBinDir, "encephalon-axi.cmd")) ||
         existsSync(join(axiBinDir, "infinitary-inbox-axi.cmd"))
       ) {
         throw new Error(`${ps.name} unexpected captain .cmd launcher present in ${axiBinDir}`);
       }
       const capCmd = await runPs(
         ps.exe,
-        "Get-Command infinitary-axi -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.cmd','.bat','.exe','.ps1','.com' }",
+        "Get-Command encephalon-axi -All -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.cmd','.bat','.exe','.ps1','.com' }",
         env,
         dir,
       );
       if (capCmd.stdout.trim() !== "") {
         throw new Error(
-          `${ps.name} unexpectedly resolved a Windows launcher for infinitary-axi: ${capCmd.stdout}`,
+          `${ps.name} unexpectedly resolved a Windows launcher for encephalon-axi: ${capCmd.stdout}`,
         );
       }
-      const posixCaptain = join(axiBinDir, "infinitary-axi").replace(/\\/g, "/");
+      const posixCaptain = join(axiBinDir, "encephalon-axi").replace(/\\/g, "/");
       const doorAttempt = await runPsNative(
         ps.exe,
         `$env:INFINITARY_AXI_KEY=''; $env:INFINITARY_DATA='${dataDir}'; & '${bashPath}' '${posixCaptain}'`,

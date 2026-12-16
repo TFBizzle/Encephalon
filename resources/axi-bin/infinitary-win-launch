@@ -3,7 +3,7 @@
 # file in `resources/axi-bin/` (docs/axi-commands.md, "The launcher").
 #
 # Validates the tool name against the closed crew command allowlist (never
-# `infinitary-axi` or `infinitary-inbox-axi`), refuses outer `/c` lines that do
+# `encephalon-axi` or `infinitary-inbox-axi`), refuses outer `/c` lines that do
 # not start with this tool or leave `& | < >` outside `cmd.exe` quotes,
 # reconstructs argv from `INFINITARY_WIN_CMDLINE`, and runs the target script.
 # Each `.cmd` launcher starts Git Bash directly on `infinitary-crew-shell --exec`

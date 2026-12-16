@@ -7,6 +7,7 @@ import { buildIdentityOf } from "@core/helper/sourceBuild";
 import { watchRunStop } from "@core/helper/windowsTask";
 import { helperWords } from "@core/helper/words";
 import type { HostKeychain } from "@core/host";
+import { initOverflowDir } from "@core/overflow";
 import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
@@ -185,6 +186,10 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // in now: an older spelling's until the one-time move brings it over.
   let workingIn = place.dataDir;
   noteToLog(() => workingIn);
+  // Output too long for a message spills into the folder the work is in, as
+  // the home's does in its own: left unset it would go to a shared temp
+  // folder that another app on this computer may use too.
+  initOverflowDir(join(workingIn, "overflow"));
 
   // Ctrl-C, or a service stopping it, quits the app; the command ends
   // first and says so, then the app exits with its code.
@@ -309,6 +314,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     stopSignal: () => stopped,
     workingIn: (dataDir) => {
       workingIn = dataDir;
+      initOverflowDir(join(dataDir, "overflow"));
     },
   })
     .catch((error: unknown) => {

@@ -21,7 +21,11 @@ import { removeAll } from "@core/removeWhole";
 import type { CustodySlot, SecretCustody } from "@core/secrets/custody";
 import { appIdOf, runLabelOf, workLabels } from "@shared/codeNames";
 import { PHONE_KEY_COMMENT } from "@shared/phoneLink";
-import { type BuildFlavor, userDataFoldersNewestFirst } from "@shared/userDataFolders";
+import {
+  type BuildFlavor,
+  INFINITARY_USER_DATA_FOLDERS,
+  userDataFoldersNewestFirst,
+} from "@shared/userDataFolders";
 import {
   createDarwinSecretCustody,
   type DarwinCustodyApi,
@@ -127,13 +131,19 @@ function anotherFlavorBeside(flavor: BuildFlavor, dataDir: string): boolean {
   return userDataFoldersNewestFirst(other).some((name) => existsSync(join(parent, name)));
 }
 
+/** True while the official Infinitary's folder sits beside this one: its phones' key lines are its own. */
+function infinitaryBeside(dataDir: string): boolean {
+  const parent = dirname(dataDir);
+  return INFINITARY_USER_DATA_FOLDERS.some((name) => existsSync(join(parent, name)));
+}
+
 /**
  * Removes the key lines phones placed in this account's `authorized_keys`
  * to reach this computer over Remote Login, each ending in the phone's own
  * comment; every other line stays as it was. Phones reach only a Mac or
- * Linux, and every flavor's phones place the same comment, so the lines are
- * left while another flavor's folder sits beside this one. True once none is
- * left.
+ * Linux, and every flavor's phones, and Infinitary's, place the same
+ * comment, so the lines are left while another flavor's folder, or
+ * Infinitary's, sits beside this one. True once none is left.
  */
 export function clearPhoneKeys(input: {
   platform: NodeJS.Platform;
@@ -141,7 +151,12 @@ export function clearPhoneKeys(input: {
   dataDir: string;
   homeDir: string;
 }): boolean {
-  if (input.platform === "win32" || anotherFlavorBeside(input.flavor, input.dataDir)) return true;
+  if (
+    input.platform === "win32" ||
+    anotherFlavorBeside(input.flavor, input.dataDir) ||
+    infinitaryBeside(input.dataDir)
+  )
+    return true;
   const named = join(input.homeDir, ".ssh", "authorized_keys"); // i18n-exempt: OpenSSH's own file name
   let file: string;
   let text: string;

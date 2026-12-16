@@ -89,3 +89,12 @@ export function spellingOfUserDataFolder(name: string): Spelling | undefined {
     Object.values(USER_DATA_FOLDERS[spelling]).includes(name),
   );
 }
+
+/**
+ * The folders the official Infinitary app keeps its state in, under the same
+ * application-data directory as this app's. They are no spelling of this
+ * app: they only say that Infinitary is installed beside it, for what the
+ * two share outside their folders, such as a phone's key line in
+ * `~/.ssh/authorized_keys`.
+ */
+export const INFINITARY_USER_DATA_FOLDERS: readonly string[] = ["infinitary", "infinitary-dev"];

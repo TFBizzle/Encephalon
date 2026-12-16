@@ -183,7 +183,7 @@ describe("a Linux work computer's update the computer stops", () => {
       cert: device.cert,
     });
     const dataDir = scratchDir("infinitary-stopped-update-");
-    writeInstalled(dataDir, { service: null, app: join(dataDir, "app", "infinitary.AppImage") });
+    writeInstalled(dataDir, { service: null, app: join(dataDir, "app", "encephalon.AppImage") });
     const stopping = new AbortController();
 
     // A quiet stretch far past this test's own limit: only the stop can end it.

@@ -19,7 +19,7 @@
 #                answering its question with yes
 #   home         root, for a check: Node, pnpm and the run's own source from
 #                the checkout in INF_WSL_SOURCE, with its packages installed,
-#                in /opt/infinitary-home, apart from anything the worker runs
+#                in /opt/encephalon-home, apart from anything the worker runs
 #   check        root: the check INF_WSL_CHECK names under tests/wsl, which
 #                plays the home on this computer, for at most INF_WSL_MINUTES
 #   sample       worker: one look at the work, kept in the evidence; exits 3
@@ -31,7 +31,7 @@
 #   keep         root: the evidence as it is, into INF_WSL_KEPT, for a check
 #                whose home stood on this computer and so names nothing else
 #
-# The evidence gathers in INF_WSL_EVIDENCE, /var/tmp/infinitary-wsl unless set.
+# The evidence gathers in INF_WSL_EVIDENCE, /var/tmp/encephalon-wsl unless set.
 #
 # Joined by a link, the evidence names the home - its name and addresses in
 # the journal and the join's words - so it stays inside the distribution
@@ -45,13 +45,13 @@ PHASE="${1:-}"
 WORKER=worker
 # Where the evidence waits for `seal`: inside the distribution, never on the
 # Windows side.
-EVIDENCE="${INF_WSL_EVIDENCE:-/var/tmp/infinitary-wsl}"
+EVIDENCE="${INF_WSL_EVIDENCE:-/var/tmp/encephalon-wsl}"
 # The package's program, as the home's command for another computer starts it
 # (UBUNTU_PACKAGE_BIN, src/core/devices/ubuntuPackage.ts).
-PROGRAM=/opt/infinitary/infinitary
+PROGRAM=/opt/encephalon/encephalon
 # A check's stand-in home: its own Node, pnpm and source, which the worker's
 # PATH never reaches, so the package meets only what apt installed.
-STAND_IN=/opt/infinitary-home
+STAND_IN=/opt/encephalon-home
 
 say() { printf '%s\n' "$*"; }
 fail() {
@@ -125,8 +125,8 @@ case "$PHASE" in
     # namespaces is not there to turn on; no namespace at all is what a
     # restricted computer's unconfined program meets.
     if [[ "${INF_WSL_NAMESPACES:-open}" == blocked ]]; then
-      printf 'user.max_user_namespaces = 0\n' > /etc/sysctl.d/60-infinitary-wsl.conf
-      sysctl --quiet --load /etc/sysctl.d/60-infinitary-wsl.conf
+      printf 'user.max_user_namespaces = 0\n' > /etc/sysctl.d/60-encephalon-wsl.conf
+      sysctl --quiet --load /etc/sysctl.d/60-encephalon-wsl.conf
     fi
     say "user namespaces for $WORKER: $(runuser -u "$WORKER" -- bash -c "$(declare -f namespace_probe); namespace_probe")"
     say "FUSE device: $([[ -c /dev/fuse ]] && echo present || echo missing)"
@@ -141,15 +141,15 @@ case "$PHASE" in
       fail "The packages differ from the packages run's SHA256SUMS."
     grep -q "  $(basename "${debs[0]}")\$" "$packages/SHA256SUMS" || fail "SHA256SUMS does not list the Ubuntu package."
     # apt's own user downloads nothing from a folder it cannot read.
-    deb=/var/cache/infinitary-wsl.deb
+    deb=/var/cache/encephalon-wsl.deb
     cp "${debs[0]}" "$deb"
     chmod 644 "$deb"
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q > "$EVIDENCE/apt-update.txt" 2>&1 || fail "apt could not read its package lists."
     apt-get install -y -q "$deb" > "$EVIDENCE/apt-install.txt" 2>&1 || fail "apt could not install the Ubuntu package."
-    say "installed: $(dpkg-query -W -f '${Package} ${Version}' infinitary)"
+    say "installed: $(dpkg-query -W -f '${Package} ${Version}' encephalon)"
     say "FUSE 2: $(dpkg-query -W -f '${db:Status-Status}' libfuse2t64 2> /dev/null || echo not-installed)"
-    sandbox="$(stat -c '%A' /opt/infinitary/chrome-sandbox 2> /dev/null || echo missing)"
+    sandbox="$(stat -c '%A' /opt/encephalon/chrome-sandbox 2> /dev/null || echo missing)"
     say "the sandbox helper: $sandbox"
     ;;
 
@@ -274,7 +274,7 @@ case "$PHASE" in
       say "kept copy: ${app:-none}"
       systemctl --user list-units --all --plain --no-legend --type=service,timer 2> /dev/null
       ps -u "$WORKER" -o pid=,ppid=,etime=,args= 2> /dev/null
-      say "package: $(dpkg-query -W -f '${Version}' infinitary 2> /dev/null)"
+      say "package: $(dpkg-query -W -f '${Version}' encephalon 2> /dev/null)"
     } >> "$EVIDENCE/samples.txt"
     if [[ -n "$installed" || -n "$label" ]]; then
       seen=1 absent=0
@@ -282,7 +282,7 @@ case "$PHASE" in
       absent=$((absent + 1))
     fi
     echo "$seen $absent $count" > "$state"
-    say "$now · service ${active:-none} · runs ${runs} · AppImage mounted ${mounted} · --no-sandbox ${sandbox_off} · package $(dpkg-query -W -f '${Version}' infinitary 2> /dev/null || echo none)"
+    say "$now · service ${active:-none} · runs ${runs} · AppImage mounted ${mounted} · --no-sandbox ${sandbox_off} · package $(dpkg-query -W -f '${Version}' encephalon 2> /dev/null || echo none)"
     # Three looks in a row with nothing set up, after one that had it: the
     # home removed this computer (docs/helper.md, "Leaving").
     if ((seen == 1 && absent >= 3)); then
@@ -297,7 +297,7 @@ case "$PHASE" in
     mkdir -p "$out/units"
     {
       say "program: $("$PROGRAM" work version 2>&1 | head -n 1)"
-      say "command: $(command -v infinitary || echo none) $(infinitary work version 2>&1 | head -n 1)"
+      say "command: $(command -v encephalon || echo none) $(encephalon work version 2>&1 | head -n 1)"
       say "user namespaces: $(namespace_probe)"
       say "FUSE device: $([[ -c /dev/fuse ]] && echo present || echo missing)"
       say "FUSE 2 library: $(/sbin/ldconfig -p | grep -c 'libfuse.so.2 ')"
@@ -323,9 +323,9 @@ case "$PHASE" in
     out="$EVIDENCE/end"
     mkdir -p "$out"
     {
-      say "package: $(dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}' infinitary 2>&1)"
+      say "package: $(dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}' encephalon 2>&1)"
       say "FUSE 2 package: $(dpkg-query -W -f '${Package} ${Version} ${db:Status-Status}' libfuse2t64 2>&1)"
-      say "the sandbox helper: $(stat -c '%A %U' /opt/infinitary/chrome-sandbox 2>&1)"
+      say "the sandbox helper: $(stat -c '%A %U' /opt/encephalon/chrome-sandbox 2>&1)"
       say "user.max_user_namespaces: $(sysctl -n user.max_user_namespaces)"
       say "linger: $(loginctl show-user "$WORKER" -p Linger --value 2>&1)"
       say "sudo runs: $(journalctl _COMM=sudo --no-pager -q 2> /dev/null | grep -c 'COMMAND=')"

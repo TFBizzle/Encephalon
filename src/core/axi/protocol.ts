@@ -27,7 +27,7 @@ import type { StopsOp, StopsReply } from "./stopCommands";
 /**
  * The header a request carries its key in: a task's key file is that one
  * header line, which the launcher's curl sends as it is. A request to
- * `infinitary-axi` that carries it comes from a crewmate's shell and is
+ * `encephalon-axi` that carries it comes from a crewmate's shell and is
  * refused (docs/axi-commands.md, "Infinitary from your terminal").
  */
 export const AXI_KEY_HEADER = "x-infinitary-axi-key";
@@ -79,7 +79,7 @@ export type InboxOpInput = {
 };
 
 /**
- * What `infinitary-axi` may ask of the app as the captain
+ * What `encephalon-axi` may ask of the app as the captain
  * (docs/axi-commands.md, "Infinitary from your terminal"): one read of the
  * published contract, a channel's argument list, and the changes pushed
  * after a cursor - `CommandDoor`'s, nothing more.

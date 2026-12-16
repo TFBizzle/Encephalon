@@ -271,7 +271,7 @@ describe("a root sign-in on a Linux computer", () => {
         }),
         [ACCOUNT]: linuxLook({
           uid: 1001,
-          user: "infinitary",
+          user: "encephalon",
           distro: "ubuntu",
           release: "24.04",
           sudo: "no",
@@ -307,7 +307,7 @@ describe("a root sign-in on a Linux computer", () => {
         [ACCOUNT]: linuxLook({
           arch: "aarch64",
           uid: 1001,
-          user: "infinitary",
+          user: "encephalon",
           distro: "ubuntu",
           release: "24.04",
           sudo: "no",
@@ -323,7 +323,7 @@ describe("a root sign-in on a Linux computer", () => {
     const { reach, installs } = reachFor(
       {
         [ROOT]: linuxLook({ uid: 0, user: "root" }),
-        [ACCOUNT]: linuxLook({ uid: 1001, user: "infinitary", sandboxOff: true }),
+        [ACCOUNT]: linuxLook({ uid: 1001, user: "encephalon", sandboxOff: true }),
       },
       false,
     );
@@ -341,7 +341,7 @@ describe("a root sign-in on a Linux computer", () => {
     const { reach, installs } = reachFor(
       {
         [ROOT]: linuxLook({ uid: 0, user: "root" }),
-        [ACCOUNT]: linuxLook({ uid: 1001, user: "infinitary", joined: true, home: other }),
+        [ACCOUNT]: linuxLook({ uid: 1001, user: "encephalon", joined: true, home: other }),
         "kun@box": linuxLook({ uid: 1000, user: "kun", windowHome: other, windowDevice: "d1" }),
       },
       false,
@@ -389,7 +389,7 @@ describe("a root sign-in on a Linux computer", () => {
         {
           [ACCOUNT]: linuxLook({
             uid: 1001,
-            user: "infinitary",
+            user: "encephalon",
             distro: "ubuntu",
             release: "24.04",
           }),
@@ -403,7 +403,7 @@ describe("a root sign-in on a Linux computer", () => {
   });
 
   it("keeps a running setup's Cancel when a second start is refused", async () => {
-    const { reach } = reachFor({ [ACCOUNT]: linuxLook({ uid: 1001, user: "infinitary" }) }, false);
+    const { reach } = reachFor({ [ACCOUNT]: linuxLook({ uid: 1001, user: "encephalon" }) }, false);
     const held = new Set<string>();
     reach.once = async (key, run) => {
       if (held.has(key)) throw new Error("Already being set up.");

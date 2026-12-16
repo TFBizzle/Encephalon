@@ -297,7 +297,7 @@ private struct PhoneConversationRoundView: View {
         return BubbleColumn {
             VStack(alignment: .trailing, spacing: 4) {
                 if round.through {
-                    Text(PhoneMessages.shellLastTurnFromCommand(command: "infinitary-axi")).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted) // i18n-exempt: the command's own name
+                    Text(PhoneMessages.shellLastTurnFromCommand(command: "encephalon-axi")).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted) // i18n-exempt: the command's own name
                 }
                 // A message taken back reads Reverted before its struck bubble, as on the strip and the Mac.
                 HStack(alignment: .firstTextBaseline, spacing: 6) {

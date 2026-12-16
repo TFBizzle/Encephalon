@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-separate-system-names",
+      "reason": "Encephalon fork only: its terminal command and Claude Code skill are now encephalon-axi, and its remote-computer setup, reset, start-at-boot, overflow folder, Windows task descriptions and developer scripts no longer share names with the official Infinitary app. Kun's builds are unchanged."
+    }
+  ]
+}

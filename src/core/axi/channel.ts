@@ -168,7 +168,7 @@ export type TaskTools = {
    */
   inbox?: InboxDoor;
   /**
-   * What `infinitary-axi` asks as the captain (`CommandDoor`,
+   * What `encephalon-axi` asks as the captain (`CommandDoor`,
    * docs/axi-commands.md, "Infinitary from your terminal"): only a request
    * the connection's local door admitted reaches it (`person`).
    */
@@ -227,7 +227,7 @@ export type AxiChannelOptions = {
   platform?: NodeJS.Platform;
 };
 
-/** The variables a task's shell carries (`resources/axi-bin/infinitary-axi` and its Windows `.cmd` launchers read them). */
+/** The variables a task's shell carries (`resources/axi-bin/encephalon-axi` and its Windows `.cmd` launchers read them). */
 export const AXI_ADDRESS_ENV = "INFINITARY_AXI_ADDRESS";
 export const AXI_KEY_ENV = "INFINITARY_AXI_KEY";
 export const AXI_VERSION_ENV = "INFINITARY_AXI_VERSION";
@@ -476,7 +476,7 @@ export class AxiChannel {
   }
 
   /**
-   * One request of the captain's own command, `infinitary-axi` or its old
+   * One request of the captain's own command, `encephalon-axi` or its old
    * name, which the connection's local door admitted by its key
    * (docs/axi-commands.md, "Infinitary from your terminal"). It reaches the
    * tools it is given and no task's. A request that also carries a task's
@@ -1153,7 +1153,7 @@ export class AxiChannel {
     const captain = grant.tools.captain;
     const op = message.op as CaptainOp;
     if (!captain || !Object.hasOwn(captain, op))
-      return { text: "That is not an infinitary-axi operation.", refused: "invalid" };
+      return { text: "That is not an encephalon-axi operation.", refused: "invalid" };
     try {
       return { data: await captain[op]((message.input ?? {}) as never) };
     } catch (error) {

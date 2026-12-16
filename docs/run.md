@@ -484,7 +484,6 @@ The command takes that version's own copy in `~/Library/LaunchDaemons` away; one
 `--settings <file>` and its refusal are as on Linux.
 `--off` takes the agent away and stops its run; while an earlier version's system job is in place, it prints that same line.
 It stops the run first: when launchd refuses and may still hold the job, `--off` says so with launchd's words, exits 1 and keeps the agent, so the run still starts at log in and running it again asks launchd again (`launchdLifecycle`'s checked stop); a job launchd says it does not hold, as with nobody logged in, counts as stopped.
-An earlier `help run` showed how to save a login agent by hand as `~/Library/LaunchAgents/infinitary.run.plist`; it starts the same run, so while that file is there the command says so, setting up and with `--off`, and leaves the file alone.
 
 ### On Windows
 

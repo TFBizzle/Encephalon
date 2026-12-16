@@ -19,7 +19,7 @@ import { type AxiChannel, CaptainInvalid, type CaptainTool } from "./channel";
 import type { CaptainOpInput } from "./protocol";
 
 /**
- * The door `infinitary-axi` enters through (docs/axi-commands.md,
+ * The door `encephalon-axi` enters through (docs/axi-commands.md,
  * "Infinitary from your terminal"; INF-1894, from INF-1880's and INF-1893's
  * agreed plans): a request the connection's local door admitted by its key
  * runs as the captain, the actor the window on this computer has, in a
@@ -61,7 +61,7 @@ type Refusal = { refused: string; help?: string };
 
 const UNREAD: Refusal = { refused: CALLER_UNREAD, help: `Run ${INFINITARY_COMMAND} again` };
 
-/** Whether `infinitary-axi` reaches a core request at all, read or change. */
+/** Whether `encephalon-axi` reaches a core request at all, read or change. */
 export function commandReaches(channel: CoreInvokeChannel): boolean {
   return (
     invokeContract[channel].reach !== "work" &&

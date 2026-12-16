@@ -25,7 +25,7 @@ function makeKey(root: string) {
 
 // The computer's evidence folder as `seal` meets it, sealed for `key`.
 function seal(root: string, key: string) {
-  const evidence = join(root, "infinitary-wsl");
+  const evidence = join(root, "encephalon-wsl");
   mkdirSync(join(evidence, "end"), { recursive: true });
   writeFileSync(join(evidence, "join.txt"), `Joined ${HOME_NAME} at 192.168.1.20\n`);
   writeFileSync(join(evidence, "end", "facts.txt"), "user namespaces: passes\n");
@@ -55,8 +55,8 @@ it("opens what the computer sealed only with the key the request named", () => {
   const out = join(root, "opened");
   const opened = run("wsl-evidence.sh", ["open", key.private, sealed.sealed, out]);
   expect(opened.status, opened.stderr).toBe(0);
-  expect(readFileSync(join(out, "infinitary-wsl", "join.txt"), "utf8")).toContain(HOME_NAME);
-  expect(readFileSync(join(out, "infinitary-wsl", "end", "facts.txt"), "utf8")).toBe(
+  expect(readFileSync(join(out, "encephalon-wsl", "join.txt"), "utf8")).toContain(HOME_NAME);
+  expect(readFileSync(join(out, "encephalon-wsl", "end", "facts.txt"), "utf8")).toBe(
     "user namespaces: passes\n",
   );
 

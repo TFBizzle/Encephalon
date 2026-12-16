@@ -266,7 +266,7 @@ export const WORK_INVOKE_CHANNELS = CORE_INVOKE_CHANNELS.filter(isWorkInvokeChan
  * follow the system's own confirmation (docs/reset.md), and setting up an
  * approving device confirmed on such a computer (docs/secrets.md). The desktop adapter
  * serves the page none of them (`src/main/ipc/index.ts`), and
- * `infinitary-axi` reaches none (`commandReaches`).
+ * `encephalon-axi` reaches none (`commandReaches`).
  */
 export const PROGRAM_ONLY_CHANNELS: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>([
   "inf:devices:link-at",

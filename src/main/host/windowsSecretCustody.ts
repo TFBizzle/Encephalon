@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import koffi from "koffi";
 import { hostPlatform } from "../../core/platform";
 import type {
@@ -172,7 +173,7 @@ function bindCredentialManager(): WindowsCustodyApi {
           AttributeCount: 0,
           Attributes: null,
           TargetAlias: null,
-          UserName: "Infinitary",
+          UserName: OWN_APP_NAME,
         },
         0,
       );

@@ -23,7 +23,7 @@ it("falls back to the OS temp dir when no app dir has been wired yet", async () 
   const excerpt = capWithOverflow(text, "unwired", { limit: 5 });
   const file = /full text: (.+)\]$/.exec(excerpt)?.[1] ?? "";
   removeLater(dirname(file));
-  expect(dirname(file)).toBe(join(tmpdir(), "infinitary-overflow"));
+  expect(dirname(file)).toBe(join(tmpdir(), "encephalon-overflow"));
   expect(readFileSync(file, "utf8")).toBe(text);
 });
 

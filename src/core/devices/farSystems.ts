@@ -1,3 +1,4 @@
+import { OWN_COMMAND } from "@shared/codeNames";
 import type { DeviceChip, DeviceSystem, DeviceView } from "@shared/devices";
 import { type BuildFlavor, userDataFoldersNewestFirst } from "@shared/userDataFolders";
 import { RETIRED_PROFILE_MARKER } from "../storage/retiredProfile";
@@ -179,7 +180,7 @@ const BOOTSTRAP_TAIL = [
 export const SANDBOX_PROBE = "unshare -Ur true >/dev/null 2>&1";
 
 /** The name a Linux copy is kept under there, whatever the release called its file. */
-export const LINUX_APP_FILE = "infinitary.AppImage";
+export const LINUX_APP_FILE = `${OWN_COMMAND}.AppImage`;
 
 /**
  * The libraries the published AppImage needs from a Linux system to start
