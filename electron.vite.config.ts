@@ -126,7 +126,6 @@ export default defineConfig({
     ],
   },
   preload: {
-    plugins: [asciiSourcePlugin()],
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
@@ -146,7 +145,7 @@ export default defineConfig({
         "@shared": resolve(__dirname, "src/shared"),
       },
     },
-    plugins: [encephalonWords(__dirname, { required: true })],
+    plugins: [encephalonWords(__dirname, { required: true }), asciiSourcePlugin()],
   },
   renderer: {
     root: resolve(__dirname, "src/renderer"),
@@ -184,6 +183,11 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin(), encephalonWords(__dirname, { required: true }), asciiSourcePlugin()],
+    plugins: [
+      react(),
+      cspMetaPlugin(),
+      encephalonWords(__dirname, { required: true }),
+      asciiSourcePlugin(),
+    ],
   },
 });

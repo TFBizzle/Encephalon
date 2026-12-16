@@ -176732,7 +176732,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Em um Mac, digite ${path} no lugar de ${command}.`;
       case "ru":
-        return `На Mac введите ${path} вместо infinitary.`;
+        return `На Mac введите ${path} вместо ${command}.`;
       case "vi":
         return `Trên Mac, nhập ${path} thay cho ${command}.`;
       case "zh-Hans":
