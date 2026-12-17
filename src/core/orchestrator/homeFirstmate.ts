@@ -1,5 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { FmEvent } from "@shared/events";
+import { offersPhoneApp } from "@shared/sitePages";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
 import type { Batches } from "../batches/batches";
 import type { CoreServices } from "../coreServices";
@@ -189,6 +190,7 @@ export function startHomeFirstmate({
     runbooks,
     paths,
     platform: host.app.platform,
+    phoneApp: offersPhoneApp(host.app.packaged, process.env),
     ...(host.installedKeys ? { installedKeys: host.installedKeys } : {}),
     inbox,
     now: ticker.now,

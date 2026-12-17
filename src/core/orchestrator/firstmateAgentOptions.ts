@@ -41,6 +41,8 @@ export type FirstmateAgentOptions = {
   computerVersions?: () => RunningComputerVersion[];
   /** The home's system (`host.app.platform`), whose settings an offered card names; a Mac's unless named. */
   platform?: string;
+  /** Whether the home's run offers the phone app (`offersPhoneApp`); absent, the build's own switch decides. */
+  phoneApp?: boolean;
   /** The window's installed keys (`HostCapabilities.installedKeys`), for the `keyboard.keys` read. */
   installedKeys?: AppToolsDelegate["installedKeys"];
   /**

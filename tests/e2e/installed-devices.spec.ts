@@ -1,9 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { NO_PHONE_APP_REFUSAL } from "@shared/deviceInvite";
+import { phoneOffer } from "@shared/phoneInviteOffer";
 import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { chooseWhereFirstMateLives } from "./firstLaunch";
+import { handoverCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
-import { launchApp } from "./launch";
+import { launchApp, PHONE_APP_OFFERED } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
+import { latestServedTurn } from "./providerRequest";
+import { expectNoCard } from "./stack";
 import { commandSearch, pressWindowKey } from "./windowKeys";
 
 /**
@@ -53,6 +58,34 @@ test("asking an installed Firstmate to connect a Mac offers its card", async () 
         JSON.stringify({ action: "device-invite", value: { name: "MacBook Air" } }),
     );
     await expect(page.getByRole("button", { name: "Make a link", exact: true })).toBeVisible();
+  } finally {
+    await app.close();
+  }
+});
+
+// ENCE-73: a build that does not offer the phone app raises no Connect your phone card, and its
+// first mate is told that this build pairs no phone. The launch names the development setting
+// that offers the phone app, which an installed build ignores: its own switch alone decides.
+test("asking an installed first mate to connect a phone offers its card only where the build offers the phone app", async () => {
+  const app = await launchApp({ packaged: true, withMockProvider: true, env: PHONE_APP_OFFERED });
+  try {
+    const { page, mockProvider } = app;
+    await askFirstmate(
+      page,
+      APP_CATALOG_PROMPT_MARKER +
+        JSON.stringify({ action: "device-invite", value: { how: "phone" } }),
+    );
+    const offer = phoneOffer(null);
+    if (OFFER_PHONE_APP) {
+      await handoverCard(page, offer);
+      return;
+    }
+    // What the first mate heard back from its ask, which is all it has to tell the captain.
+    const heard = (mockProvider?.requestBodies() ?? []).flatMap(
+      (body) => latestServedTurn(body)?.toolResults ?? [],
+    );
+    expect(heard).toContain(NO_PHONE_APP_REFUSAL);
+    await expectNoCard(page, offer.title);
   } finally {
     await app.close();
   }
