@@ -26,6 +26,8 @@ They run on whichever computer the task runs on (see 06).
 | Linux ARM64 | Oracle server | Once it runs Ubuntu 24.04 (see 06) |
 | Linux x64 | PS5 (Linux) | |
 
+On request, `linux-packages.yml` and `windows.yml` also build the Linux packages (x64 and ARM64) and the Windows installer on GitHub's hosted machines, to keep on the run and install by hand.
+
 **Decided:** early on, build only the Mac version.
 Build Windows and Linux only when testing on them, or nearer a release.
 
@@ -33,7 +35,7 @@ Never package with Kun's release configuration (`electron-builder.yml` release s
 Kun's `AGENTS.md` already forbids packaging with the release config.
 
 Every Windows, Linux and release build sets `ENCEPHALON_WORDS=1`, which makes the app say Encephalon on screen (step 3).
-Only `package:mac` and `dist:mac` set it today; the workflows that build the other installers must set it before their output is shared.
+`package:mac` and `dist:mac` set it, and so do the build steps of `linux-packages.yml` and `windows.yml`; `release.yml`'s Mac build does not yet, and must before its output is shared.
 The journeys' `pnpm build` leaves it off, so Kun's tests check Kun's words.
 
 ### GitHub workflows

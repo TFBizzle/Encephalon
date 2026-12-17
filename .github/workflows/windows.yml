@@ -53,6 +53,16 @@ on:
         required: false
         type: string
         default: ''
+      clean_check:
+        description: After the build, install and check on the fresh Windows 11 machine, which needs a runner of that kind (docs/windows.md, "The checks"); off ends the run after its build
+        required: false
+        type: boolean
+        default: false
+      package_version:
+        description: The version the installer and zip carry and report, X.Y.Z (default - package.json's); unlike a release's version it brings no release notes, and the run builds its own files under their plain name
+        required: false
+        type: string
+        default: ''
   workflow_call:
     inputs:
       trigger:
@@ -339,7 +349,7 @@ jobs:
       # journeys"). A batch and a release always build their own.
       - name: Look for an earlier run's installers
         id: reuse
-        if: ${{ github.event_name == 'workflow_dispatch' && github.workflow == 'windows' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && github.workflow == 'windows' && !inputs.package_version }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ROUNDS: ${{ inputs.rounds }}
@@ -359,7 +369,9 @@ jobs:
       - run: pnpm build
         if: ${{ !steps.reuse.outputs.run }}
         env:
-          INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          # The app says Encephalon on screen (docs/encephalon/3-infrastructure.md, section 05).
+          ENCEPHALON_WORDS: '1'
+          INFINITARY_RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
       # The administrator policy reader against Windows' own registry, reg.exe
       # and PowerShell (docs/managed-policy.md, "Sources"), here because this
       # is the one job that runs the project on Windows whenever a batch
@@ -405,7 +417,7 @@ jobs:
           node -e 'const n = Number(process.env.ROUNDS || "1"); if (!Number.isInteger(n) || n < 1) { console.error("rounds must be a whole number of at least 1, not " + process.env.ROUNDS); process.exit(1); } console.log("rounds=" + JSON.stringify(Array.from({ length: n }, (_, i) => i + 1)) + "\ncount=" + n)' >> "$GITHUB_OUTPUT"
       - id: version
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
         run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
       - uses: ./.release-tooling/.github/actions/electron-builder-tools
         if: ${{ !steps.reuse.outputs.run }}
@@ -534,7 +546,10 @@ jobs:
     name: ${{ format('{0} · {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), (matrix.journey == 'card-overlay-windows' && 'Show the card overlay over a game' || 'Install and run the Windows app'), (needs.build.outputs.round_count != '1' && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count) || '')) }}
     needs: build
     # The PC's clean machine never takes a hosted run's installer.
-    if: ${{ !inputs.hosted && !inputs.update_check }}
+    # A request ends after its build unless it asks for this check
+    # (clean_check): where no clean machine serves the label, the job would
+    # wait unserved.
+    if: ${{ !inputs.hosted && !inputs.update_check && (github.workflow != 'windows' || inputs.clean_check) }}
     # One virtual machine per journey and round, side by side on the one
     # installer, so the installed app's journey and the card overlay's run at
     # once on the PC's two Windows 11 places rather than one after the other;
@@ -787,8 +802,9 @@ jobs:
     # fresh machine on the same test installers. With more than one round the
     # jobs run one at a time, in order, and a failed round cancels every round
     # after it, none of which has started; one round runs both channels side
-    # by side, each to its end.
-    if: ${{ !inputs.hosted && inputs.update_check }}
+    # by side, each to its end. As the check, a request runs it only when it
+    # asks for the clean machine (clean_check).
+    if: ${{ !inputs.hosted && inputs.update_check && (github.workflow != 'windows' || inputs.clean_check) }}
     # Reads the test installers from the run that keeps them, which may be
     # an earlier one (scripts/windows-update-builds.ts).
     permissions:
