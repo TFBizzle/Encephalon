@@ -47,7 +47,10 @@ describe("recovery file names", () => {
     const paths = { archive: join(dir, archiveName), key: join(dir, keyName) };
     expect(await saveSecretRecoveryFiles(paths, files())).toBe("saved");
     const restored = await readSecretRecoveryFiles(paths);
-    expect(openRecovery(restored?.archive ?? Buffer.alloc(0), restored?.key ?? Buffer.alloc(0))?.values[0]?.ref).toBe("calendar");
+    expect(
+      openRecovery(restored?.archive ?? Buffer.alloc(0), restored?.key ?? Buffer.alloc(0))
+        ?.values[0]?.ref,
+    ).toBe("calendar");
   });
 });
 

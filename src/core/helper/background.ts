@@ -2,7 +2,13 @@ import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { OWN_APP_NAME, OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
+import {
+  OWN_APP_NAME,
+  OWN_IDENTITY,
+  type Spelling,
+  workLabelOf,
+  workLabels,
+} from "@shared/codeNames";
 import { automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { z } from "zod";

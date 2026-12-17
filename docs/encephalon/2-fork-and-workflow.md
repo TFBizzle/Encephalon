@@ -90,7 +90,8 @@ Change the existing `inf` entry's values instead.
 #### Open task
 
 - [ ] A worker maps every place the identity is set (start from `docs/infinitary-rename.md`, which records the last rename), confirms the approach above, and proposes the exact change on a card before anything is renamed.
-- [x] A run from source keeps its saved data in the `encephalon-dev` folder, apart from an installed Encephalon and from an Infinitary install. Setting `INFINITARY_USER_DATA_DIR` to an empty folder still gives a run throwaway data.
+- [x] A run from source keeps its saved data in the `encephalon-dev` folder, apart from an installed Encephalon and from an Infinitary install.
+  Setting `INFINITARY_USER_DATA_DIR` to an empty folder still gives a run throwaway data.
 
 ### Done when
 

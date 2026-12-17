@@ -2,12 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  autostartPath,
-  desktopEntry,
-  readAutostart,
-  refreshAutostartName,
-} from "./autostartEntry";
+import { autostartPath, desktopEntry, readAutostart, refreshAutostartName } from "./autostartEntry";
 
 // ENCE-129 part 2: a Linux startup entry says Encephalon, and only an entry
 // an earlier version of this writer made is relabelled, changing nothing else.
