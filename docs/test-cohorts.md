@@ -425,6 +425,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/pnpm-action.test.ts` | bash, tar, and twice the project's own pnpm against a loopback stand-in for npm's registry | 5 s default, 20 s on the case that runs pnpm (Mac fastest 3.3 s) |
 | `tests/check-installed-packages.test.ts` | tar, and twice the project's own pnpm against a loopback stand-in for npm's registry, with the check as the project's `postinstall` | 20 s (Mac fastest 3.0 s) |
 | `tests/checkout-patience.test.ts` | bash and curl against a loopback stand-in for GitHub's git address | 5 s default |
+| `tests/fetch-container-image.test.ts` | bash and node run the Linux package check's image fetch against a stand-in `docker`, one of whose pulls stalls past a 2 s limit | 15 s (Mac fastest 2.0 s on the stalled pull, 1.2 s for a job's seven legs) |
 | `tests/docs-site-publish-workflow.test.ts` | bash and real git, with a scratch bare repository as origin | 5 s default |
 | `tests/release-checkouts.test.ts` | bash and real git, with a scratch bare repository as origin | 5 s default |
 | `tests/typecheck.test.ts` | the pinned checker through its real command, a scratch copy of the settings words and incremental imports, missing/failed native executables | 20 s for the eleven-check incremental journey; 5 s default elsewhere |

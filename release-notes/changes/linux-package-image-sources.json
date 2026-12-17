@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-package-image-sources",
+      "reason": "CI only: each container job of the Linux package check fetches its system image before it installs anything, from Docker Hub and then from registries that need no sign-in, and stops with one error line when none serves it; nothing in the app changes."
+    }
+  ]
+}

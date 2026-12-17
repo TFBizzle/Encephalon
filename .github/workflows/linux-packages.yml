@@ -363,7 +363,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: *check-checkout
       # The workflow's own actions, as in the build job, with the scripts the
-      # pnpm download and the package check run beside them.
+      # pnpm download, the package check and the image fetch run beside them.
       - id: tooling
         name: Check out the workflow's own actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -375,7 +375,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .github/actions/
+            scripts/fetch-container-image.ts
             scripts/fetch-without-credential.sh
+            scripts/github-errors.ts
             scripts/linux-package-sums.ts
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
@@ -416,6 +418,20 @@ jobs:
         timeout-minutes: 10
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *check-packages
+      # A container leg's system image, before anything installs. Docker Hub
+      # can refuse every anonymous pull from GitHub's hosted runners for half
+      # an hour, so the workflow's own script asks it, then other registries
+      # that need no sign-in, and keeps the first copy served under the name
+      # the check runs; when none serves it, the job stops here with one
+      # error line (scripts/fetch-container-image.ts; docs/linux-packages.md,
+      # "The checks").
+      - &system-image
+        name: Fetch the system image
+        if: matrix.image
+        timeout-minutes: 10
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: node .release-tooling/scripts/fetch-container-image.ts "$IMAGE"
       # The runner itself needs only Xvfb, which GitHub's hosted Ubuntu images
       # hold, so the helper downloads nothing there and a stalled mirror
       # cannot fail the check; the AppImage check takes its screen tools from
@@ -655,6 +671,7 @@ jobs:
         timeout-minutes: 10
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *check-arm64-packages
+      - *system-image
       - name: Install the virtual screen
         timeout-minutes: 10
         env:
