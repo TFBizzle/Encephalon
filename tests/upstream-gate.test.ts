@@ -415,9 +415,10 @@ describe("the pull request check, run as its workflow's steps", () => {
     git(fork, "checkout", "-q", "-b", "default-2");
     git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream v1.1.0", "v1.1.0");
 
-    const cases: { moved: number; merged: number; holds: number; head: string }[] = [];
+    const cases: { moved: number; merged: number; holds: number; point: string; head: string }[] =
+      [];
     for (let merged = 0; merged <= 2; merged++) {
-      for (let holds = 0; holds < upstreamPoints.length; holds++) {
+      for (const [holds, point] of upstreamPoints.entries()) {
         git(fork, "checkout", "-q", "-b", `pull-${merged}-${holds}`, opened);
         commit(
           fork,
@@ -434,15 +435,15 @@ describe("the pull request check, run as its workflow's steps", () => {
             "bring the branch up to date",
             `default-${merged}`,
           );
-        if (holds)
-          git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream", upstreamPoints[holds]);
+        if (holds) git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream", point);
         const head = git(fork, "rev-parse", "HEAD");
-        for (let moved = merged; moved <= 2; moved++) cases.push({ moved, merged, holds, head });
+        for (let moved = merged; moved <= 2; moved++)
+          cases.push({ moved, merged, holds, point, head });
       }
     }
     expect(cases).toHaveLength(24);
 
-    for (const [index, { moved, merged, holds, head }] of cases.entries()) {
+    for (const [index, { moved, merged, holds, point, head }] of cases.entries()) {
       const number = index + 1;
       git(fork, "update-ref", `refs/pull/${number}/head`, head);
       const ran = await check(
@@ -450,14 +451,14 @@ describe("the pull request check, run as its workflow's steps", () => {
         { number, head, recordedBase: opened },
       );
       // Of the default branch's points only the last holds any upstream past 1.0.0: release 1.1.0.
-      const alreadyThere = merged === 2 ? 1 : 0;
+      const [alreadyThere, firstBroughtIn] = merged === 2 ? [1, "v1.2.0"] : [0, "v1.1.0"];
       const expected =
         holds <= alreadyThere
           ? { status: 0, firstLine: NOTHING_TO_CHECK.trimEnd() }
-          : { status: 3, firstLine: `Release ${upstreamPoints[alreadyThere + 1]}: ask.` };
+          : { status: 3, firstLine: `Release ${firstBroughtIn}: ask.` };
       expect(
         { status: ran.status, firstLine: ran.out.split("\n")[0] },
-        `default branch moved ${moved}, pull request merged ${merged} and holds upstream to ${upstreamPoints[holds]}`,
+        `default branch moved ${moved}, pull request merged ${merged} and holds upstream to ${point}`,
       ).toEqual(expected);
     }
   });
