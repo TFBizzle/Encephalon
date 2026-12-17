@@ -486,6 +486,76 @@ describe("the review's bookkeeping", () => {
   });
 });
 
+describe("the review rule, in every case up to two parts and three reviews", () => {
+  // The rule, from the owner's choice of "two models from different makers; both must pass": a
+  // review passes only when two different makers each passed every part of this exact version and
+  // no reviewing model is the one that merged. Every combination below is run: three reviewers (two
+  // of one maker, one of them optionally the merging model, and one of another maker), each absent
+  // or giving each of two parts no answer, a pass, an ask, or a pass for another version's part.
+  const parts = [
+    { id: "part-001", sha256: "a".repeat(64) },
+    { id: "part-002", sha256: "b".repeat(64) },
+  ];
+  const reviewers = [
+    { maker: "Anthropic", model: "claude-opus-5-5" },
+    { maker: "anthropic", model: "claude-sonnet-5-5" },
+    { maker: "OpenAI", model: "gpt-5.5" },
+  ];
+  const ANSWERS = ["none", "pass", "ask", "stale"] as const;
+  type Answer = (typeof ANSWERS)[number];
+  const states: (Answer[] | null)[] = [
+    null,
+    ...ANSWERS.flatMap((first) => ANSWERS.map((second) => [first, second])),
+  ];
+
+  it("never passes without two makers that each passed every part, or with the merging model reviewing", () => {
+    let cases = 0;
+    let passes = 0;
+    for (const mergeModel of ["claude-opus-5-5", "claude-fable-5-2"])
+      for (const first of states)
+        for (const second of states)
+          for (const third of states) {
+            cases += 1;
+            const given = [first, second, third];
+            const reviews: Review[] = given.flatMap((answers, who) =>
+              answers
+                ? [
+                    {
+                      reviewer: reviewers[who],
+                      parts: answers.flatMap((answer, index) =>
+                        answer === "none"
+                          ? []
+                          : [
+                              {
+                                id: parts[index].id,
+                                sha256: answer === "stale" ? "c".repeat(64) : parts[index].sha256,
+                                verdict: answer === "ask" ? "ask" : "pass",
+                              },
+                            ],
+                      ),
+                    },
+                  ]
+                : [],
+            );
+            if (reviewVerdict({ manifest: { parts }, reviews, mergeModel }).verdict !== "pass")
+              continue;
+            passes += 1;
+            const makerPassedAll = (members: number[]) =>
+              parts.every((_, index) => members.some((who) => given[who]?.[index] === "pass"));
+            const mergerReviewed = given.some(
+              (answers, who) => answers && reviewers[who].model === mergeModel,
+            );
+            const sound = makerPassedAll([0, 1]) && makerPassedAll([2]) && !mergerReviewed;
+            if (!sound)
+              throw new Error(
+                `passed without the rule holding: ${JSON.stringify({ mergeModel, given })}`,
+              );
+          }
+    expect(cases).toBe(2 * 17 ** 3);
+    expect(passes).toBeGreaterThan(0);
+  });
+});
+
 describe("the owner's yes", () => {
   it("is a label that names one exact version", () => {
     expect(approvalLabel("ac237236fd452c1b22ccb0dd37105cf15c59eef2")).toBe("gate-ok-ac237236fd45");
