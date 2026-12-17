@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWN_APP_NAME } from "./codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { inLanguage } from "./i18n/current.ts";
 import { formatList, formatNumber } from "./i18n/format.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";

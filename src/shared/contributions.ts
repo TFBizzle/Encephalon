@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { z } from "zod";
 import { forgeOf } from "./forge";
 import { changeRequestHost } from "./forgeKinds";

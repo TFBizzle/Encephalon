@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import type { HandoverOffer } from "./actions";
 import { type AppFollowReport, appFollowWhy } from "./appFollow";
 import { shortCommit } from "./buildIdentity";

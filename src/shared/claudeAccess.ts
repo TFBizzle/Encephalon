@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 /**
  * Where a Claude account's access comes from when it is not a Claude
  * subscription sign-in: a token command Claude Code runs, named in the
