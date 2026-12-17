@@ -804,7 +804,8 @@
         "!tests/phone-since-pass-git.test.ts",
         "!tests/intake-scripts.test.ts",
         "!tests/intake-replay-set.test.ts",
-        "!tests/intake-owed-items.test.ts"
+        "!tests/intake-owed-items.test.ts",
+        "!tests/encephalon-launcher.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }

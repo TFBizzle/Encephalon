@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { runInNewContext } from "node:vm";
-import { transpileModule, ModuleKind } from "typescript";
+import { ModuleKind, transpileModule } from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 import { ENCEPHALON_WORDS, encephalonWords } from "../scripts/encephalon-words";
 import {
