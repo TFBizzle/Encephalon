@@ -91,6 +91,7 @@ export function refreshAutostartName(
 /** Whether `lines` are the earlier writer's entry for `exec`, with at most the desktop's own disable flags. */
 function isEarlierEntry(lines: readonly string[], exec: readonly string[]): boolean {
   const body = lines.at(-1) === "" ? lines.slice(0, -1) : lines;
+  // i18n-exempt: the freedesktop.org keys the earlier writer wrote, read back as they were, never shown.
   const head = [
     "[Desktop Entry]",
     "Type=Application",
