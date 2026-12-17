@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "upstream-gate-current-main",
+      "reason": "Repository rule only: the upstream gate's pull request check reads its script at the default branch's current commit, compares from the newest default branch commit the pull request holds and clones file contents too; nothing in the app's code changes."
+    }
+  ]
+}
