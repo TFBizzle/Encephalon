@@ -59,9 +59,13 @@ afterEach(async () => {
 /** A program that says it is ready and runs until its input ends. */
 const LONG =
   "console.log('ready');process.stdin.resume();process.stdin.on('end',()=>process.exit(0))";
-/** Holds about 300 MiB of touched memory for 3 seconds, then prints and exits 3. */
+/**
+ * Holds about 300 MiB for 3 seconds, writing it again every 50 milliseconds, then prints and
+ * exits 3. A buffer written once goes idle, and macOS moves idle pages out of resident memory
+ * when other programs need room, so a reading could list less than the buffer holds.
+ */
 const HOLDS =
-  "const b=Buffer.alloc(300*1024*1024,7);console.log('holding');setTimeout(()=>{console.log('done',b[0]);process.exit(3)},3000)";
+  "const b=Buffer.alloc(300*1024*1024,7);console.log('holding');setInterval(()=>b.fill(7),50);setTimeout(()=>{console.log('done',b[0]);process.exit(3)},3000)";
 
 async function setup(readings: boolean) {
   const dir = scratchDir("infinitary-load-peak-");
@@ -190,7 +194,7 @@ describe("a declared run's end line", () => {
     const release = f.journal().find((each) => each.event === "release");
     expect(release?.readings).toBeGreaterThan(0);
     const peakMiB = Math.ceil((release?.peakBytes ?? 0) / MIB);
-    // The 300 MiB buffer is touched, so every reading after it lists at least that much.
+    // The program keeps writing its 300 MiB buffer, so each later reading lists at least that.
     expect(peakMiB).toBeGreaterThanOrEqual(300);
     expect(program.errors()).toMatch(
       new RegExp(
