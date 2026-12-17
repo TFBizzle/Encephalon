@@ -63,7 +63,7 @@ afterEach(async () => {
   useSystemRootsForTests();
 });
 
-const VERSION = "Infinitary/0.8.17-alpha.148";
+const VERSION = "Encephalon/0.8.17-alpha.148";
 
 async function address(): Promise<PolicyServer> {
   const server = await policyServer(tls);
@@ -339,7 +339,7 @@ async function workCommand(args: readonly string[], dataDir: string, policyDir: 
     text += chunk;
   });
   const code = await runCli(args, {
-    version: VERSION.slice("Infinitary/".length),
+    version: VERSION.slice("Encephalon/".length),
     place: {
       packaged: false,
       flavor: "dev",
