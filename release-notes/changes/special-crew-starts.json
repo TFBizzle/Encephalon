@@ -7,7 +7,7 @@
       "body": "A runbook can now list special crews in a crews file: each has a name, when it fits, a level, an optional reasoning effort and preferred model, and a playbook skill. The first mate can start or file work with a crew by its id. The work then starts at the crew's level and reasoning unless the first mate named its own, tries the crew's model first without ever waiting for it, and tells the crewmate to open the crew's playbook. A runbook section can also be limited to work started with a crew.",
       "area": "crewmates",
       "noPicture": "A crew changes the level, model and instructions work starts with, and no screen draws it.",
-      "noDocsSite": "No docs site page covers how runbooks are written yet, and a line would need every shipped language.",
+      "docsSite": ["runbooks"],
       "provenance": { "origin": "change" }
     }
   ],

@@ -11,7 +11,7 @@ source:
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
-    "e8f69a71c316a9d6"
+    "b731c936a860cd51"
   "#make-a-built-in-runbook-yours":
     "33383ed4e56637b8"
   "#add-a-runbook-someone-shared":
@@ -133,6 +133,8 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
 Infinitary가 실제로 확인한 내용에 대한 자체 기록으로 그 표를 채우므로, 크루가 그것을 쓰는 일은 없습니다.
 Checked 아래의 확인 목록과 접힌 How it was checked도 다시 그릴 수 있습니다. "확인을 표로 보여 주는 런북을 만들어 줘"처럼 요청하세요.
 선원은 실행한 확인을 그대로 쓰고, Infinitary가 런북의 템플릿으로 그립니다.
+런북은 수준, 선호 모델, 플레이북 스킬을 가진 이름 있는 팀인 특별 크루도 선언할 수 있으며, 퍼스트 메이트가 그 크루로 작업을 시작할 수 있습니다.
+퍼스트 메이트에게 요청하세요. 예: "실패하는 검사를 고치는 크루가 있는 런북을 만들어 줘."
 
 ## 기본 제공 런북을 내 것으로 만들기 {#make-a-built-in-runbook-yours}
 

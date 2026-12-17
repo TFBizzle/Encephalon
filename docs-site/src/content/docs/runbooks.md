@@ -111,6 +111,8 @@ A runbook can redraw the merge card's Live validation table the same way, such a
 Infinitary fills it from its own record of what was checked live, so the crewmate never writes it.
 It can redraw the list of checks under Checked and the How it was checked fold too, such as "Make a runbook that shows the checks as a table."
 The crewmate still writes the checks it ran, and Infinitary draws them through the runbook's templates.
+A runbook can also declare special crews, named teams with a level, a preferred model and a playbook skill, that your first mate can start work with.
+Ask your first mate for one, such as "Make a runbook with a crew for fixing failing checks."
 
 ## Make a built-in runbook yours
 

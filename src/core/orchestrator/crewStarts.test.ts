@@ -6,6 +6,7 @@
  * playbook, and refuses a crew that does not exist naming those that do.
  * Each case drives the supervisor's real intake over real runbooks.
  */
+import { NO_POLICY } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
   fakeCrewmate,
@@ -15,7 +16,6 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { crewRunbooks } from "../../../tests/helpers/crewRunbook";
-import { crewBriefLine } from "./crewLine";
 
 fakeCrewTimersEachTest();
 
@@ -123,11 +123,25 @@ describe("a stronger-model retry of crew work", () => {
 });
 
 describe("the brief line under a task's serving", () => {
-  it("names a crew only where its runbook is served to the task", () => {
+  async function briefUnder(disablePersonalResources: boolean): Promise<string> {
+    const crewmate = fakeCrewmate();
     const { books } = crewRunbooks();
-    const record = { shape: { crew: "test-and-ci-fix" }, repoId: null } as never;
-    expect(crewBriefLine(books, record, {})).toContain("the skill ci-fixing");
-    expect(crewBriefLine(books, record, { personal: false })).toBeUndefined();
+    const h = setup(crewmate, {
+      runbooks: books,
+      policyOf: () => ({ ...NO_POLICY, disablePersonalResources }),
+    });
+    await h.supervisor.intake.commission({
+      title: "Fix the red check",
+      intent: intentOf("fix the red check on the meter branch"),
+      shape: { crew: "test-and-ci-fix", kind: "fix" },
+    });
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    return crewmate.promptCalls[0] ?? "";
+  }
+
+  it("names the playbook where the crew's runbook is served and not where a policy withholds it", async () => {
+    expect(await briefUnder(false)).toContain("Special crew: Test and CI fix");
+    expect(await briefUnder(true)).not.toContain("Special crew:");
   });
 });
 
