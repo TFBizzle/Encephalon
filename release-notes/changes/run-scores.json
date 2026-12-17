@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "run-scores",
+      "reason": "Scoring of closed crew tasks runs only when a runbook declares a rubric, and no runbook shipped with the app does yet; the score appears in a task's facts and a default-on use in Settings, Intelligence, Uses, with no other change to what a person sees."
+    }
+  ]
+}

@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "请用逗号分隔任务类型：{kinds}。",
   "encephalonCrewClosedKind": "类型",
   "encephalonCrewClosedProject": "项目",
-  "encephalonCrewClosedUnknownProject": "没有名为“{project}”的项目。请输入项目键。"
+  "encephalonCrewClosedUnknownProject": "没有名为“{project}”的项目。请输入项目键。",
+  "encephalonScoreLabel": "评分",
+  "encephalonScoreUseName": "为团队任务评分",
+  "encephalonScoreUseReads": "团队任务结束时，使用已启用的评分标准为任务记录评分。"
 }

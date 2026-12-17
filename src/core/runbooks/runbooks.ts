@@ -41,6 +41,7 @@ import { type CardSectionDefinition, readCardSections } from "./cardSections";
 import { readCrews } from "./crews";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
 import { checkRunbookFiles } from "./runbookFiles";
+import { readScoringRubric } from "./scoringRubric";
 
 /**
  * How the runbook guide index opens. It names the read the first mate's
@@ -188,6 +189,7 @@ export class Runbooks {
         readCardSections(dir, manifest);
         readReaderOffers(dir, manifest);
         readCrews(dir, manifest);
+        readScoringRubric(dir, manifest);
         return { manifest, dir, source: "builtin" as const };
       });
     const order = new Map<string, number>(BUILTIN_RUNBOOK_ORDER.map((id, index) => [id, index]));
@@ -626,6 +628,13 @@ export class Runbooks {
     const entries = kept ? this.keptEntries : this.entries;
     const states = this.servedStates(entries, serving);
     return entries.filter(({ manifest }) => states[manifest.id] ?? !manifest.startsOff);
+  }
+  scoring(project?: string) {
+    for (const entry of this.active(project)) {
+      const scoring = readScoringRubric(entry.dir, entry.manifest);
+      if (scoring) return scoring;
+    }
+    return undefined;
   }
   private active(project?: string, kept = false, serving: CrewServing = {}): Entry[] {
     return this.enabled(kept, serving).filter(

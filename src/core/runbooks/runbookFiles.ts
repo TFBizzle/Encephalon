@@ -5,6 +5,7 @@ import { findUnknownAppToolPlaceholders } from "../axi/appToolWords";
 import { readCardSections } from "./cardSections";
 import { readCrews } from "./crews";
 import { readReaderOffers } from "./readerOffers";
+import { readScoringRubric } from "./scoringRubric";
 
 /** A declared path names a real child, never an absolute path or an escape. */
 export function runbookPath(root: string, file: string): string {
@@ -119,5 +120,7 @@ export function checkRunbookFiles(
   readCardSections(root, manifest);
   readReaderOffers(root, manifest);
   readCrews(root, manifest);
+  if (manifest.scoring) reference(manifest.scoring);
+  readScoringRubric(root, manifest);
   return { ...manifest, author: manifest.author, version: manifest.version };
 }

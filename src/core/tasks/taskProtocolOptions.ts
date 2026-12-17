@@ -109,6 +109,9 @@ export type TaskProtocolOptions = {
   modelChoice?: (record: TaskRecord) => ModelChoice | undefined;
   /** Where the task's time went, read from its kept records now (docs/task-record.md, "Where a task's time went"). */
   time?: (record: TaskRecord, events: readonly TaskEvent[]) => TaskTime | undefined;
+  score?: (
+    taskId: string,
+  ) => { total: number; parts: { id: string; name: string; value: number }[] } | undefined;
   /** Live family spend through the cost-limit owner. */
   cost?: (record: TaskRecord) => TaskCostView | undefined;
   /** Where a task runs (`TaskDetail.runsOn`); absent when no other computer could run it. */

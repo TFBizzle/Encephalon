@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "أدخل أنواع المهام مفصولة بفواصل: {kinds}.",
   "encephalonCrewClosedKind": "النوع",
   "encephalonCrewClosedProject": "المشروع",
-  "encephalonCrewClosedUnknownProject": "لا يوجد مشروع باسم «{project}». أدخل مفتاح المشروع."
+  "encephalonCrewClosedUnknownProject": "لا يوجد مشروع باسم «{project}». أدخل مفتاح المشروع.",
+  "encephalonScoreLabel": "النتيجة",
+  "encephalonScoreUseName": "تقييم مهام الطاقم",
+  "encephalonScoreUseReads": "عند إغلاق مهمة للطاقم، يقيّم سجلها وفق معيار تقييم مفعّل."
 }

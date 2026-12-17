@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "Name task kinds separated by commas: {kinds}.",
   "encephalonCrewClosedKind": "Kind",
   "encephalonCrewClosedProject": "Project",
-  "encephalonCrewClosedUnknownProject": "No project is named “{project}”. Name a project by its key."
+  "encephalonCrewClosedUnknownProject": "No project is named “{project}”. Name a project by its key.",
+  "encephalonScoreLabel": "Score",
+  "encephalonScoreUseName": "Score crew tasks",
+  "encephalonScoreUseReads": "When a crew task closes, score its record using an enabled scoring rubric."
 }

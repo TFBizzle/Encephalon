@@ -766,6 +766,7 @@ const USE_WORDS: Record<
       m.settingsDecisionUseInsideJobCost(),
     ],
   },
+  "run-score": { name: m.encephalonScoreUseName, reads: m.encephalonScoreUseReads },
   "action-review": {
     name: m.settingsDecisionUseActionReviewName,
     reads: m.settingsDecisionUseActionReviewReads,

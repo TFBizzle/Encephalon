@@ -29,6 +29,7 @@ import type { CoreServices } from "./coreServices";
 import { CORRECTION_CASES, CORRECTION_QUESTIONS } from "./decisions/correctionConsumer";
 import { startHomeQuestions } from "./decisions/homeQuestions";
 import { startCorrections } from "./decisions/startCorrections";
+import { startRunScores } from "./decisions/startRunScores";
 import { startTaskTagger } from "./decisions/taskTagger";
 import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
@@ -772,20 +773,21 @@ export async function createServices(
   });
   const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
-  const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
-    paths,
-    standIns,
-    settings,
-    secrets: integrationKeys,
-    vault,
-    auth,
-    routing: homeRouting,
-    quota,
-    sessionFactories,
-    noteCutOff,
-    recordUsage,
-    broadcastEvent,
-  });
+  const { decisions, moveDecisionKeys, programQuestions, classifier, scoreModels } =
+    startHomeQuestions({
+      paths,
+      standIns,
+      settings,
+      secrets: integrationKeys,
+      vault,
+      auth,
+      routing: homeRouting,
+      quota,
+      sessionFactories,
+      noteCutOff,
+      recordUsage,
+      broadcastEvent,
+    });
   const { browserData, readBrowsers, browserDisabled } = startHomeBrowsers({
     host,
     paths,
@@ -1190,6 +1192,13 @@ export async function createServices(
     repos,
   });
   const tagging = startTaskTagger({ ...decisionUses, broadcastEvent });
+  const runScores = startRunScores({
+    db,
+    tasks,
+    models: decisions,
+    runbooks,
+    questionModels: scoreModels,
+  });
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
@@ -1501,6 +1510,7 @@ export async function createServices(
     eventScreenOffer,
     corrections,
     tagging,
+    runScores,
     stopLivenessSweep: () => {
       stopPolicyPush();
       yesAtHome.stop();

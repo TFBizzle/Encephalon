@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "작업 종류를 쉼표로 구분해 입력하세요: {kinds}.",
   "encephalonCrewClosedKind": "종류",
   "encephalonCrewClosedProject": "프로젝트",
-  "encephalonCrewClosedUnknownProject": "이름이 ‘{project}’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요."
+  "encephalonCrewClosedUnknownProject": "이름이 ‘{project}’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.",
+  "encephalonScoreLabel": "점수",
+  "encephalonScoreUseName": "크루 작업 점수 매기기",
+  "encephalonScoreUseReads": "크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다."
 }

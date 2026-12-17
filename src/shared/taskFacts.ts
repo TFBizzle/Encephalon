@@ -168,6 +168,7 @@ export type TaskModelWhy = {
 
 export type TaskFacts = {
   waits?: readonly TaskWait[];
+  score?: { total: number; parts: { id: string; name: string; value: number }[] };
   key: string;
   status: TaskStatusReading;
   title: string;
@@ -231,6 +232,7 @@ export type TaskFactsInput = TaskStatusInput & { waits?: readonly TaskWait[] } &
     modelReason?: ModelReason;
     modelChoice?: ModelChoice;
     browser?: TaskBrowserFact;
+    score?: { total: number; parts: { id: string; name: string; value: number }[] };
   };
 
 function modelWhyOf(
@@ -284,6 +286,7 @@ export function taskFactsOf(task: TaskFactsInput, modelName: (model: string) => 
   const model = task.model ? modelName(task.model) : null;
   return {
     waits: task.waits,
+    ...(task.score ? { score: task.score } : {}),
     key: task.key,
     status: taskStatusOf(task),
     title: task.title,
