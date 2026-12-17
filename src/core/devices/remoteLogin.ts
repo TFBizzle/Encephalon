@@ -66,7 +66,12 @@ import { afterLogoutLines, type BeforeUpdateSteps, RemoteLoginUbuntu } from "./r
 import { runSsh, SSH_FAILED, SshMaster, type SshProgram, type SshResult } from "./ssh";
 import { type PasswordMethod, passwordMethods } from "./sshPassword";
 import { sshRefusal } from "./sshRefusal";
-import { PACKAGE_SETUP, type SudoRight, ubuntuPackageRelease } from "./ubuntuPackage";
+import {
+  PACKAGE_SETUP,
+  type SudoRight,
+  ubuntuInstallNeed,
+  ubuntuPackageRelease,
+} from "./ubuntuPackage";
 
 /**
  * Adding a Mac or a Linux computer by its address over SSH (docs/devices.md,
@@ -352,6 +357,12 @@ export class RemoteLogin {
       // tap. A home with no published builds, including the tests, keeps the
       // AppImage way. The package brings the tools and keeps the sandbox on.
       const packageRelease = this.builds.readsPublished() ? ubuntuPackageRelease(look) : null;
+      // Refused before its tools, a password or a download is asked for: nothing would come.
+      // A package already at this version needs none, so an install by hand is added as it is.
+      const packageReady =
+        packageRelease !== null && ubuntuInstallNeed(look, this.options.version ?? "") === "ready";
+      if (!packageReady && this.builds.hasNone(far, chip, packageRelease ? "deb" : undefined))
+        return step.refuse("no-build", { name: look.name ?? address });
       if (!packageRelease) {
         if (look.needs.length > 0)
           return step.refuse("needs-tools", {

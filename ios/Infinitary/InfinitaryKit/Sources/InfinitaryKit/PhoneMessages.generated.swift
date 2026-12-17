@@ -1720,6 +1720,11 @@ public enum PhoneMessages {
     public static func `devicesNearbyPortPlaceholder`() -> String { PhoneWords.format("devicesNearbyPortPlaceholder", []) }
     public static func `devicesNearbyRemoteLoginOn`() -> String { PhoneWords.format("devicesNearbyRemoteLoginOn", []) }
     public static func `devicesNearbySshOn`() -> String { PhoneWords.format("devicesNearbySshOn", []) }
+    public static func `devicesNoBuild`(`device`: String) -> String { PhoneWords.format("devicesNoBuild", [`device`]) }
+    public static func `devicesNoBuildAdd`(`device`: String) -> String { PhoneWords.format("devicesNoBuildAdd", [`device`]) }
+    public static func `devicesNoBuildAddNext`(`device`: String) -> String { PhoneWords.format("devicesNoBuildAddNext", [`device`]) }
+    public static func `devicesNoBuildInstall`(`device`: String) -> String { PhoneWords.format("devicesNoBuildInstall", [`device`]) }
+    public static func `devicesNoBuildRow`() -> String { PhoneWords.format("devicesNoBuildRow", []) }
     public static func `devicesPackageAdminLine`(`line`: String) -> String { PhoneWords.format("devicesPackageAdminLine", [`line`]) }
     public static func `devicesPackageAdminUpdate`() -> String { PhoneWords.format("devicesPackageAdminUpdate", []) }
     public static func `devicesPackageByAddress`() -> String { PhoneWords.format("devicesPackageByAddress", []) }
@@ -9078,6 +9083,11 @@ extension PhoneWords {
         "devicesNearbyPortPlaceholder": [],
         "devicesNearbyRemoteLoginOn": [],
         "devicesNearbySshOn": [],
+        "devicesNoBuild": ["device"],
+        "devicesNoBuildAdd": ["device"],
+        "devicesNoBuildAddNext": ["device"],
+        "devicesNoBuildInstall": ["device"],
+        "devicesNoBuildRow": [],
         "devicesPackageAdminLine": ["line"],
         "devicesPackageAdminUpdate": [],
         "devicesPackageByAddress": [],

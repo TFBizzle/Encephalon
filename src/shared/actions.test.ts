@@ -11,9 +11,15 @@ import {
   uncoveredSettings,
 } from "./actionCoverage";
 import { ACTION_NAMES, ACTIONS, actionRefusal } from "./actions";
-import { deviceUpdateBody, sourceMatchCard } from "./deviceUpdateNudge";
+import {
+  deviceUpdateActions,
+  deviceUpdateBody,
+  deviceUpdatesItself,
+  sourceMatchCard,
+} from "./deviceUpdateNudge";
 import { inLanguage } from "./i18n/current";
 import * as m from "./i18n/messages.generated.ts";
+import { said, saidMark } from "./i18n/said";
 import {
   CORE_INVOKE_CHANNELS,
   type CoreInvokeChannel,
@@ -654,6 +660,43 @@ it("words a source target as the app's own card, and refuses it for a computer t
   expect(() =>
     makeOffer({ deviceId: device.id }, [{ ...device, system: "linux" }], { platform: "darwin" }),
   ).toThrow(m.devicesSourceNotMac({ device: "Mac mini" }));
+});
+
+it("refuses to offer an update this computer has no build to make, and says to install it there", () => {
+  const device = {
+    id: "build-server",
+    kind: "work" as const,
+    name: "Build server",
+    pairedAt: 1,
+    system: "linux" as const,
+    inReach: true,
+    otherVersion: { app: "0.0.1", than: "older", takesWork: true, updateBy: "connection" },
+  } as const;
+  const makeOffer = ACTIONS["device-update"].offer;
+  if (!makeOffer) throw new Error("No update offer.");
+  expect(() =>
+    makeOffer({ deviceId: device.id }, [{ ...device, noBuild: true }], { platform: "darwin" }),
+  ).toThrow(
+    "This computer cannot update Infinitary on Build server: it has no Infinitary for that computer's system, and none is published. Install this computer's version of Infinitary on Build server by hand, then choose Restart Infinitary on its row in Settings → Devices.",
+  );
+  // With a build to send, the same computer is offered its update.
+  expect(makeOffer({ deviceId: device.id }, [device], { platform: "darwin" }).arrival).toEqual({
+    update: device.id,
+  });
+  const facts = { ...device, deviceId: device.id, other: device.otherVersion, homeApp: "0.1.2" };
+  const body = deviceUpdateBody({ ...facts, noBuild: true });
+  expect(body).toContain(saidMark(said("devicesNoBuild", { device: "Build server" })));
+  expect(body).toContain(saidMark(said("devicesNoBuildInstall", { device: "Build server" })));
+  expect(body).not.toContain("Update it");
+  expect(deviceUpdatesItself({ ...facts, noBuild: true })).toBe(false);
+  expect(deviceUpdatesItself(facts)).toBe(true);
+  expect(deviceUpdateActions({ ...facts, noBuild: true }).map((action) => action.label)).toEqual([
+    "Got it",
+  ]);
+  expect(deviceUpdateActions(facts).map((action) => action.label)).toEqual([
+    "Update it",
+    "Not now",
+  ]);
 });
 
 // INF-322 direction B: a Mac a command added downloads over its own connection, or is sent this computer's copy.

@@ -1861,6 +1861,11 @@
     <string name="devicesNearbyPortPlaceholder">連接埠 22</string>
     <string name="devicesNearbyRemoteLoginOn">那台電腦必須開啟「遠端登入」。</string>
     <string name="devicesNearbySshOn">它的 SSH 伺服器（在 Mac 上是「遠端登入」）必須開啟。</string>
+    <string name="devicesNoBuild">這台電腦無法更新 %1$s 上的 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。</string>
+    <string name="devicesNoBuildAdd">這台電腦無法在 %1$s 上設定 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。</string>
+    <string name="devicesNoBuildAddNext">請在 %1$s 上手動安裝這台電腦所用版本的 Infinitary，然後用「在那裡執行指令」加入它。那裡沒有任何變更。</string>
+    <string name="devicesNoBuildInstall">請在 %1$s 上手動安裝這台電腦所用版本的 Infinitary，然後在「設定 → 裝置」中它那一列選擇「重新啟動 Infinitary」。</string>
+    <string name="devicesNoBuildRow">這台電腦沒有適合其系統的 Infinitary，無法更新它。請在那裡手動安裝這台電腦所用的版本，然後選擇「重新啟動 Infinitary」。</string>
     <string name="devicesPackageAdminLine">那邊沒有任何變化。請能在那邊安裝軟體的人執行這一行： %1$s</string>
     <string name="devicesPackageAdminUpdate">那邊沒有任何變化。請能在那邊安裝軟體的人更新 Infinitary。</string>
     <string name="devicesPackageByAddress">在 Ubuntu 上，安裝它的套件時可能會要求輸入它那邊帳號的密碼。</string>

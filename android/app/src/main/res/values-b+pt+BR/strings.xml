@@ -2005,6 +2005,11 @@
     <string name="devicesNearbyPortPlaceholder">Porta 22</string>
     <string name="devicesNearbyRemoteLoginOn">O Login Remoto precisa estar ativado lá.</string>
     <string name="devicesNearbySshOn">O servidor SSH dele, ou o Login Remoto em um Mac, precisa estar ativado.</string>
+    <string name="devicesNoBuild">Este computador não consegue atualizar o Infinitary em %1$s: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.</string>
+    <string name="devicesNoBuildAdd">Este computador não consegue configurar o Infinitary em %1$s: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.</string>
+    <string name="devicesNoBuildAddNext">Instale manualmente em %1$s a versão do Infinitary deste computador e depois adicione-o com “Executar um comando lá”. Nada mudou lá.</string>
+    <string name="devicesNoBuildInstall">Instale manualmente em %1$s a versão do Infinitary deste computador e depois escolha “Reiniciar o Infinitary” na linha dele em Ajustes → Dispositivos.</string>
+    <string name="devicesNoBuildRow">Este computador não tem o Infinitary para o sistema dele, então não consegue atualizá-lo. Instale lá manualmente a versão deste computador e depois escolha “Reiniciar o Infinitary”.</string>
     <string name="devicesPackageAdminLine">Nada mudou lá. Peça a alguém que possa instalar programas lá para executar esta linha: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nada mudou lá. Peça a alguém que possa instalar programas lá para atualizar o Infinitary.</string>
     <string name="devicesPackageByAddress">No Ubuntu, instalar o pacote dele pode pedir a senha da conta dele lá.</string>

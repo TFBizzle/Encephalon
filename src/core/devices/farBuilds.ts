@@ -72,6 +72,18 @@ export class FarBuilds {
     return this.options.published !== null;
   }
 
+  /**
+   * Whether this computer has no build of `kind` at all for that system and
+   * chip: its own does not suit, and its release source publishes none
+   * (`PublishedBuilds.publishes`). Such a computer is set up and updated by
+   * an install there (docs/devices.md, "A computer this one has no build for").
+   */
+  hasNone(far: FarSystem, chip: DeviceChip, kind: PublishedKind = far.published): boolean {
+    const { published } = this.options;
+    const own = kind === far.published ? this.ownFor(far, chip) : null;
+    return own === null && published !== null && !published.publishes();
+  }
+
   /** Whether that computer's copy must be got from the published release first. */
   fetches(far: FarSystem, chip: DeviceChip): boolean {
     return this.ownFor(far, chip) === null;

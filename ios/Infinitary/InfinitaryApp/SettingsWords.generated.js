@@ -21723,6 +21723,16 @@ ${events}` : prompt;
      */
     packageLineUbuntu: literal(true).optional(),
     /**
+     * On another version, and this computer has no build to bring it to its
+     * own: none of its own suits that computer's system, and its release
+     * source publishes none (`no-build-to-send`; docs/devices.md, "A computer
+     * this one has no build for"). Nothing here updates it, so its row and
+     * its card say to install this computer's version there and offer no
+     * update. A view that does not list the change is sent the list without
+     * it, and its Match is refused in the same words.
+     */
+    noBuild: literal(true).optional(),
+    /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
      * hears where this Mac is now (docs/devices.md, "Finding the home again").
@@ -24129,6 +24139,15 @@ ${events}` : prompt;
   lastRoundSchema.extend({
     previous: lastRoundSchema.nullable().optional()
   });
+  const downloadBase = "https://updates.encephalon.invalid/";
+  const releaseSource = {
+    downloadBase
+  };
+  function updateFeedHostOf(downloadBase2) {
+    const host = new URL(downloadBase2).hostname;
+    return host.endsWith(".invalid") ? null : host;
+  }
+  updateFeedHostOf(releaseSource.downloadBase);
   const remoteLoginAddressSchema = string().trim().min(1).max(255).regex(
     /^(?:(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?[A-Za-z0-9_[][A-Za-z0-9_.:%[\]-]{0,190}|ssh:\/\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,190}|\[[A-Za-z0-9:.%]{2,64}\]):[1-9][0-9]{0,4})$/
   );

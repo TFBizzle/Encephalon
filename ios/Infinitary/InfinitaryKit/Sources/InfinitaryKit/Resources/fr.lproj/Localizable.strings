@@ -1643,6 +1643,11 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "La Session à distance doit y être activée.";
 "devicesNearbySshOn" = "Son serveur SSH, ou la Session à distance sur un Mac, doit être activé.";
+"devicesNoBuild" = "Cet ordinateur ne peut pas mettre à jour Infinitary sur %1$@ : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.";
+"devicesNoBuildAdd" = "Cet ordinateur ne peut pas installer Infinitary sur %1$@ : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.";
+"devicesNoBuildAddNext" = "Installez à la main sur %1$@ la version d’Infinitary de cet ordinateur, puis ajoutez-le avec « Exécuter une commande là-bas ». Rien n’a changé là-bas.";
+"devicesNoBuildInstall" = "Installez à la main sur %1$@ la version d’Infinitary de cet ordinateur, puis choisissez « Redémarrer Infinitary » sur sa ligne dans Réglages → Appareils.";
+"devicesNoBuildRow" = "Cet ordinateur n’a pas d’Infinitary pour son système et ne peut donc pas le mettre à jour. Installez-y à la main la version de cet ordinateur, puis choisissez « Redémarrer Infinitary ».";
 "devicesPackageAdminLine" = "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels d’exécuter cette ligne : %1$@";
 "devicesPackageAdminUpdate" = "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels de mettre à jour Infinitary.";
 "devicesPackageByAddress" = "Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.";

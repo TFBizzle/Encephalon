@@ -20,6 +20,7 @@ import {
   HOME_ADDED_ADDRESSES,
   HOME_MOVE_WORK,
   MCP_COMMAND_EDIT,
+  NO_BUILD_TO_SEND,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
@@ -148,6 +149,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SYSTEM_PACKAGE_HELLO) ? [] : ["systemPackage"]),
     // A computer's package install order and its line, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
+    // A computer its home has no build for, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, NO_BUILD_TO_SEND) ? [] : ["noBuild"]),
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),

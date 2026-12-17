@@ -581,6 +581,7 @@ function computerNotices({
           installedThere(device),
           device.systemPackage,
           device.packageOrder,
+          device.noBuild,
         ),
       ),
       tone: other.takesWork ? undefined : "warn",

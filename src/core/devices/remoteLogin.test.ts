@@ -26,8 +26,10 @@ import {
   standInRecord,
 } from "../../../tests/helpers/standInFirstmate";
 import * as appArchive from "./appArchive";
+import { FarBuilds } from "./farBuilds";
 import { checkLine } from "./hostTrust";
 import { placeLocalityChallenge } from "./locality";
+import { PublishedBuilds } from "./publishedBuilds";
 import { RemoteLoginRefusedError, sendCopy } from "./remoteLogin";
 import { runSsh } from "./ssh";
 
@@ -453,6 +455,42 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
       remoteLoginWords.removing(device),
       remoteLoginWords.nothingThere(device),
     ]);
+  });
+
+  it("refuses a computer it has no Infinitary for before it says it is getting one, and asks nowhere for it", async () => {
+    const sshd = await server();
+    const them = otherUser();
+    const requests: string[] = [];
+    const builds = new FarBuilds({
+      own: () => null,
+      published: new PublishedBuilds({
+        version: "0.6.0",
+        dir: join(scratchDir("infinitary-remote-no-feed-"), "builds"),
+        hasFeed: false,
+        fetchImpl: async (input) => {
+          requests.push(String(input));
+          return new Response(null, { status: 404 });
+        },
+      }),
+      chip: "arm64",
+    });
+    const at = await home({
+      ssh: sshd.ssh({ remote: them.env, elsewhere: true }),
+      bundle: null,
+      builds,
+    });
+    await expect(addChecked(at.remote, sshd.address)).rejects.toMatchObject({
+      refusal: "no-build",
+    });
+    const name = at.said.at(-1)?.name ?? sshd.address;
+    // Reaching it, then the refusal's two lines: it never says it is getting a build.
+    expect(at.lines().slice(1)).toEqual([
+      ...remoteLoginWords.refused("no-build", { address: sshd.address, name, doing: "add" }),
+    ]);
+    expect(at.lines()).toHaveLength(3);
+    expect(at.lines()).not.toContain(remoteLoginWords.gettingBuild(name));
+    expect(requests).toEqual([]);
+    expect(at.pairing.list()).toEqual([]);
   });
 });
 

@@ -10,6 +10,7 @@ import {
   remoteLoginRefusalSchema,
   remoteLoginWords,
 } from "./remoteLogin";
+import { UPDATE_FEED_HOST } from "./sitePages";
 
 /**
  * Setting the first mate up on another computer over SSH, from the welcome
@@ -192,6 +193,11 @@ export function homeAtRefusalLines(
         remoteLoginWords.refused("cannot-install", { address, name })[0],
         m.devicesHomeInstallWay(),
       ];
+    case "no-build": {
+      const lines = remoteLoginWords.refused("no-build", { address, name, doing: "add" });
+      // With no update feed, asking again gets nothing: the commands install it there.
+      return UPDATE_FEED_HOST === null ? [lines[0], m.devicesHomeCommandsInstead()] : lines;
+    }
     default:
       return remoteLoginWords.refused(refused.refused, {
         address,

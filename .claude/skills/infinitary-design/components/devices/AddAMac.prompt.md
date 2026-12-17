@@ -68,6 +68,8 @@ A refusal is two feed lines with `warn` dots, never a card:
   Nothing changed there."
 - the published Infinitary for that system could not be got: "Could not get Infinitary for Studio's system from its published release." and "Check that this computer is online, then ask again.
   Nothing changed there."
+- on a build that publishes no Infinitary, a computer this one has none for is refused before anything is asked there or said to be got: "This computer cannot set up Infinitary on Studio: it has no Infinitary for that computer's system, and none is published." and "Install this computer's version of Infinitary on Studio by hand, then add it with Run a command there.
+  Nothing changed there."
 - the published Infinitary did not match its checksum: "The copy of Infinitary published for Studio's system did not match its checksum, so nothing was sent." and "Ask again later.
   Nothing changed there."
 - Remote Login off: "sam@mini.local did not answer over Remote Login." and "Turn on Remote Login there, in System Settings under General, Sharing, or start the SSH server on a Linux computer.

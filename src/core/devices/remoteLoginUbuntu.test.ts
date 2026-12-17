@@ -984,6 +984,68 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
     },
   );
 
+  // A home whose release source publishes nothing has no package to send: the
+  // computer installed by hand at this version is added as it is, and an older
+  // one is refused before its password or a download is asked for.
+  it.each([
+    { installed: "0.13.0", outcome: "is added with nothing installed" },
+    { installed: "0.12.0", outcome: "is refused with nothing asked there" },
+  ])(
+    "with no published package, an Ubuntu computer whose package is $installed $outcome",
+    async ({ installed }) => {
+      const sshd = await server();
+      const them = otherUser();
+      const record = scratchDir("infinitary-ubuntu-no-feed-record-");
+      const program = standInProgram(standInFirstmate(join(record, "started"), THEIR_UID));
+      const there = ubuntu(record, "on");
+      writeFileSync(join(there.bin, "dpkg-query"), `#!/bin/sh\necho ${installed}\n`);
+      const requests: string[] = [];
+      const builds = new FarBuilds({
+        own: () => null,
+        chip: "arm64",
+        published: new PublishedBuilds({
+          version: "0.13.0",
+          dir: join(scratchDir("infinitary-ubuntu-no-feed-builds-"), "builds"),
+          hasFeed: false,
+          fetchImpl: async (input) => {
+            requests.push(String(input));
+            return new Response(null, { status: 404 });
+          },
+        }),
+      });
+      const ssh = sshd.ssh({
+        remote: { ...them.env, PATH: there.path },
+        programs: {
+          "/etc/os-release": there.osRelease,
+          [UBUNTU_PACKAGE_BIN]: program,
+          [`${shellWord("sudo")} ${shellWord("-n")}`]: `${shellWord(there.sudo)} ${shellWord("-n")}`,
+        },
+      });
+      const at = await home({ ssh, bundle: null, builds, version: "0.13.0" });
+
+      if (installed === "0.13.0") {
+        const device = await addChecked(at.remote, sshd.address);
+        expect(device).toMatchObject({ kind: "work", remoteLogin: sshd.address });
+        expect(readFileSync(join(record, "started"), "utf8")).toMatch(
+          /^started: work join --from-home --agreed$/m,
+        );
+      } else {
+        await expect(addChecked(at.remote, sshd.address)).rejects.toMatchObject({
+          refusal: "no-build",
+        });
+        expect(existsSync(join(record, "started"))).toBe(false);
+        expect(at.pairing.list()).toEqual([]);
+      }
+      expect(
+        at.said.filter(
+          (event) => event.text === remoteLoginWords.gettingBuild(event.name ?? sshd.address),
+        ),
+      ).toEqual([]);
+      expect(existsSync(join(record, "apt-get"))).toBe(false);
+      expect(requests).toEqual([]);
+    },
+  );
+
   // INF-9050 part 3 (arm64-devices): adding and updating Ubuntu over SSH picks the computer's chip.
   it.each([
     { arch: "x86_64" as const, chip: "x64" as const },

@@ -7,6 +7,7 @@ import {
   buildsSourceThere,
   type DeviceCarryOn,
   type DeviceFold,
+  type DeviceOtherVersion,
   type DeviceRemovalStage,
   type DeviceRemoveWhen,
   type DeviceView,
@@ -312,6 +313,9 @@ export class Computers {
         ...(version?.app && !otherVersion ? { workVersion: version.app } : {}),
         ...systemPackageFact(device, version),
         ...packageRouteFact(device, version, () => this.packageLines.lineOf(device, version)),
+        ...(otherVersion && this.hasNoBuildFor(device, otherVersion)
+          ? { noBuild: true as const }
+          : {}),
         ...(app ? { appVersion: app } : {}),
         ...(seenAt !== undefined ? { seenAt } : {}),
         ...(connectedAt !== undefined ? { connectedAt } : {}),
@@ -378,6 +382,18 @@ export class Computers {
   }
 
   /**
+   * Whether this computer has no build to bring that one to its version
+   * (`ComputersOptions.noBuildFor`; docs/devices.md, "A computer this one
+   * has no build for"). One matched by this computer's source builds it
+   * there, and a Windows PC keeps its own words (`installedThere`).
+   */
+  private hasNoBuildFor(device: DeviceView, other: DeviceOtherVersion | undefined): boolean {
+    return (
+      !other?.source && device.system !== "windows" && (this.options.noBuildFor?.(device) ?? false)
+    );
+  }
+
+  /**
    * Match (docs/devices.md, "Updating" and "Matching the home's build"):
    * brings Firstmate on a computer that runs work to this Mac's build. A
    * home run from source has that computer build its commit over the
@@ -386,7 +402,8 @@ export class Computers {
    * address or one explicitly supplied, else over the connection: first for
    * a computer whose work may keep a copy, with an opt-in package fallback
    * if no copy changed, and straight to that fallback, with nothing saved,
-   * for one whose work said it keeps none. Answers it on the list
+   * for one whose work said it keeps none. One this computer has no build
+   * for is refused before any route starts. Answers it on the list
    * once it is back, or rejects with the refusal's two lines, which the feed
    * said too.
    */
@@ -406,6 +423,12 @@ export class Computers {
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
     // No home sends a Windows PC a build: a newer Infinitary is installed there.
     if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
+    // Refused before anything is asked there: no route has a build to bring. One
+    // already on this computer's version keeps the words that say so.
+    const running = this.options.work.version(deviceId);
+    const gap = running ? compareOtherVersion(device, running, this.options) : undefined;
+    if ((!running || gap) && this.hasNoBuildFor(device, gap))
+      throw new Error(installItThereWords(deviceLabel(device), true));
     const homeApp = this.options.home?.app;
     if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
       throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));

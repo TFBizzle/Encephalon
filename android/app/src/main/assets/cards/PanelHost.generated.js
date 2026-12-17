@@ -59897,6 +59897,165 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its SSH server, or Remote Login on a Mac, must be on.`;
   }
+  function devicesNoBuild(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب تحديث Infinitary على ${device}: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.`;
+      case "de":
+        return `Dieser Computer kann Infinitary auf ${device} nicht aktualisieren: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.`;
+      case "es":
+        return `Esta computadora no puede actualizar Infinitary en ${device}: no tiene Infinitary para el sistema de esa computadora, y no hay ninguno publicado.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas mettre à jour Infinitary sur ${device} : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.`;
+      case "ja":
+        return `このコンピューターからは ${device} の Infinitary をアップデートできません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。`;
+      case "ko":
+        return `이 컴퓨터에서는 ${device}의 Infinitary를 업데이트할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.`;
+      case "pt-BR":
+        return `Este computador não consegue atualizar o Infinitary em ${device}: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.`;
+      case "ru":
+        return `Этот компьютер не может обновить Infinitary на компьютере ${device}: у него нет Infinitary для системы того компьютера, и опубликованной версии тоже нет.`;
+      case "vi":
+        return `Máy tính này không thể cập nhật Infinitary trên ${device}: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.`;
+      case "zh-Hans":
+        return `这台电脑无法更新 ${device} 上的 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。`;
+      case "zh-Hant":
+        return `這台電腦無法更新 ${device} 上的 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ ûþðáţé Îñƒîñîţáŕý öñ ${device}: îţ ĥáš ñö Îñƒîñîţáŕý ƒöŕ ţĥáţ çöɱþûţéŕ'š šýšţéɱ, áñð ñöñé îš þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot update Infinitary on ‬${device}‮: it has no Infinitary for that computer's system, and none is published.‬`;
+    }
+    return `This computer cannot update Infinitary on ${device}: it has no Infinitary for that computer's system, and none is published.`;
+  }
+  function devicesNoBuildAdd(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب إعداد Infinitary على ${device}: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.`;
+      case "de":
+        return `Dieser Computer kann Infinitary auf ${device} nicht einrichten: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.`;
+      case "es":
+        return `Esta computadora no puede configurar Infinitary en ${device}: no tiene Infinitary para el sistema de esa computadora, y no hay ninguno publicado.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas installer Infinitary sur ${device} : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.`;
+      case "ja":
+        return `このコンピューターからは ${device} に Infinitary を準備できません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。`;
+      case "ko":
+        return `이 컴퓨터에서는 ${device}에 Infinitary를 설정할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.`;
+      case "pt-BR":
+        return `Este computador não consegue configurar o Infinitary em ${device}: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.`;
+      case "ru":
+        return `Этот компьютер не может настроить Infinitary на компьютере ${device}: у него нет Infinitary для системы того компьютера, и опубликованной версии тоже нет.`;
+      case "vi":
+        return `Máy tính này không thể thiết lập Infinitary trên ${device}: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.`;
+      case "zh-Hans":
+        return `这台电脑无法在 ${device} 上设置 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。`;
+      case "zh-Hant":
+        return `這台電腦無法在 ${device} 上設定 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ šéţ ûþ Îñƒîñîţáŕý öñ ${device}: îţ ĥáš ñö Îñƒîñîţáŕý ƒöŕ ţĥáţ çöɱþûţéŕ'š šýšţéɱ, áñð ñöñé îš þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot set up Infinitary on ‬${device}‮: it has no Infinitary for that computer's system, and none is published.‬`;
+    }
+    return `This computer cannot set up Infinitary on ${device}: it has no Infinitary for that computer's system, and none is published.`;
+  }
+  function devicesNoBuildAddNext(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبِّت يدويًا على ${device} إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم أضفه عبر «تشغيل أمر هناك». لم يتغيّر شيء هناك.`;
+      case "de":
+        return `Installiere die Infinitary-Version dieses Computers von Hand auf ${device} und füge ihn dann mit „Dort einen Befehl ausführen“ hinzu. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Instala a mano en ${device} la versión de Infinitary de esta computadora y luego agrégala con «Ejecutar un comando allí». No cambió nada allí.`;
+      case "fr":
+        return `Installez à la main sur ${device} la version d’Infinitary de cet ordinateur, puis ajoutez-le avec « Exécuter une commande là-bas ». Rien n’a changé là-bas.`;
+      case "ja":
+        return `このコンピューターと同じバージョンの Infinitary を ${device} に手動でインストールしてから、「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。`;
+      case "ko":
+        return `${device}에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, ‘그곳에서 명령 실행’으로 추가하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Instale manualmente em ${device} a versão do Infinitary deste computador e depois adicione-o com “Executar um comando lá”. Nada mudou lá.`;
+      case "ru":
+        return `Установите на компьютере ${device} вручную ту же версию Infinitary, что и на этом компьютере, затем добавьте его с помощью «Выполнить там команду». Там ничего не изменилось.`;
+      case "vi":
+        return `Hãy tự cài đặt phiên bản Infinitary của máy tính này trên ${device}, sau đó thêm máy bằng “Chạy một lệnh ở máy đó”. Chưa có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `请在 ${device} 上手动安装这台电脑所用版本的 Infinitary，然后用“在那里运行命令”添加它。那里没有任何改动。`;
+      case "zh-Hant":
+        return `請在 ${device} 上手動安裝這台電腦所用版本的 Infinitary，然後用「在那裡執行指令」加入它。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Îñšţáļļ ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý öñ ${device} ƀý ĥáñð, ţĥéñ áðð îţ ŵîţĥ Ŕûñ á çöɱɱáñð ţĥéŕé. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install this computer's version of Infinitary on ‬${device}‮ by hand, then add it with Run a command there. Nothing changed there.‬`;
+    }
+    return `Install this computer's version of Infinitary on ${device} by hand, then add it with Run a command there. Nothing changed there.`;
+  }
+  function devicesNoBuildInstall(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبِّت يدويًا على ${device} إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary» في صفّه ضمن الإعدادات ← الأجهزة.`;
+      case "de":
+        return `Installiere die Infinitary-Version dieses Computers von Hand auf ${device} und wähle dann „Infinitary neu starten“ in seiner Zeile unter Einstellungen → Geräte.`;
+      case "es":
+        return `Instala a mano en ${device} la versión de Infinitary de esta computadora y luego elige «Reiniciar Infinitary» en su fila de Configuración → Dispositivos.`;
+      case "fr":
+        return `Installez à la main sur ${device} la version d’Infinitary de cet ordinateur, puis choisissez « Redémarrer Infinitary » sur sa ligne dans Réglages → Appareils.`;
+      case "ja":
+        return `このコンピューターと同じバージョンの Infinitary を ${device} に手動でインストールしてから、設定 → デバイスのその行で「Infinitary を再起動」を選んでください。`;
+      case "ko":
+        return `${device}에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, 설정 → 기기의 해당 행에서 ‘Infinitary 다시 시작’을 선택하세요.`;
+      case "pt-BR":
+        return `Instale manualmente em ${device} a versão do Infinitary deste computador e depois escolha “Reiniciar o Infinitary” na linha dele em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Установите на компьютере ${device} вручную ту же версию Infinitary, что и на этом компьютере, затем выберите «Перезапустить Infinitary» в его строке в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Hãy tự cài đặt phiên bản Infinitary của máy tính này trên ${device}, sau đó chọn “Khởi động lại Infinitary” ở dòng của máy trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `请在 ${device} 上手动安装这台电脑所用版本的 Infinitary，然后在“设置 → 设备”中它那一行选择“重启 Infinitary”。`;
+      case "zh-Hant":
+        return `請在 ${device} 上手動安裝這台電腦所用版本的 Infinitary，然後在「設定 → 裝置」中它那一列選擇「重新啟動 Infinitary」。`;
+      case "en-XA":
+        return `[Îñšţáļļ ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý öñ ${device} ƀý ĥáñð, ţĥéñ çĥööšé Ŕéšţáŕţ Îñƒîñîţáŕý öñ îţš ŕöŵ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install this computer's version of Infinitary on ‬${device}‮ by hand, then choose Restart Infinitary on its row in Settings → Devices.‬`;
+    }
+    return `Install this computer's version of Infinitary on ${device} by hand, then choose Restart Infinitary on its row in Settings → Devices.`;
+  }
+  function devicesNoBuildRow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لدى هذا الحاسوب Infinitary مناسب لنظامه، لذا لا يستطيع تحديثه. ثبِّت هناك يدويًا الإصدار الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary».`;
+      case "de":
+        return `Dieser Computer hat kein Infinitary für sein System und kann ihn daher nicht aktualisieren. Installiere dort die Version dieses Computers von Hand und wähle dann „Infinitary neu starten“.`;
+      case "es":
+        return `Esta computadora no tiene Infinitary para su sistema, así que no puede actualizarla. Instala allí a mano la versión de esta computadora y luego elige «Reiniciar Infinitary».`;
+      case "fr":
+        return `Cet ordinateur n’a pas d’Infinitary pour son système et ne peut donc pas le mettre à jour. Installez-y à la main la version de cet ordinateur, puis choisissez « Redémarrer Infinitary ».`;
+      case "ja":
+        return `このコンピューターには、そのシステム用の Infinitary がないため、アップデートできません。このコンピューターと同じバージョンをそこで手動でインストールしてから、「Infinitary を再起動」を選んでください。`;
+      case "ko":
+        return `이 컴퓨터에는 그 시스템용 Infinitary가 없어서 업데이트할 수 없어요. 그곳에 이 컴퓨터와 같은 버전을 직접 설치한 뒤 ‘Infinitary 다시 시작’을 선택하세요.`;
+      case "pt-BR":
+        return `Este computador não tem o Infinitary para o sistema dele, então não consegue atualizá-lo. Instale lá manualmente a versão deste computador e depois escolha “Reiniciar o Infinitary”.`;
+      case "ru":
+        return `У этого компьютера нет Infinitary для его системы, поэтому обновить его отсюда нельзя. Установите там вручную ту же версию, что и на этом компьютере, затем выберите «Перезапустить Infinitary».`;
+      case "vi":
+        return `Máy tính này không có Infinitary dành cho hệ điều hành của máy đó nên không thể cập nhật máy. Hãy tự cài đặt phiên bản của máy tính này ở đó, sau đó chọn “Khởi động lại Infinitary”.`;
+      case "zh-Hans":
+        return `这台电脑没有适合其系统的 Infinitary，无法更新它。请在那里手动安装这台电脑所用的版本，然后选择“重启 Infinitary”。`;
+      case "zh-Hant":
+        return `這台電腦沒有適合其系統的 Infinitary，無法更新它。請在那裡手動安裝這台電腦所用的版本，然後選擇「重新啟動 Infinitary」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö Îñƒîñîţáŕý ƒöŕ îţš šýšţéɱ ţö ûþðáţé îţ ŵîţĥ. Îñšţáļļ ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ ţĥéŕé ƀý ĥáñð, ţĥéñ çĥööšé Ŕéšţáŕţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.‬`;
+    }
+    return `This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.`;
+  }
   function devicesPackageAdminLine(input2) {
     const line2 = input2.line;
     switch (currentLanguage()) {
@@ -211723,6 +211882,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
     devicesNearbySshOn,
+    devicesNoBuild,
+    devicesNoBuildAdd,
+    devicesNoBuildAddNext,
+    devicesNoBuildInstall,
+    devicesNoBuildRow,
     devicesPackageAdminLine,
     devicesPackageAdminUpdate,
     devicesPackageByAddress,
@@ -217769,6 +217933,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
     "devicesNearbySshOn": [],
+    "devicesNoBuild": ["device"],
+    "devicesNoBuildAdd": ["device"],
+    "devicesNoBuildAddNext": ["device"],
+    "devicesNoBuildInstall": ["device"],
+    "devicesNoBuildRow": [],
     "devicesPackageAdminLine": ["line"],
     "devicesPackageAdminUpdate": [],
     "devicesPackageByAddress": [],
@@ -232600,6 +232769,16 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     packageLineUbuntu: literal(true).optional(),
     /**
+     * On another version, and this computer has no build to bring it to its
+     * own: none of its own suits that computer's system, and its release
+     * source publishes none (`no-build-to-send`; docs/devices.md, "A computer
+     * this one has no build for"). Nothing here updates it, so its row and
+     * its card say to install this computer's version there and offer no
+     * update. A view that does not list the change is sent the list without
+     * it, and its Match is refused in the same words.
+     */
+    noBuild: literal(true).optional(),
+    /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
      * hears where this Mac is now (docs/devices.md, "Finding the home again").
@@ -232913,6 +233092,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     usingDefaults: boolean()
   });
   const intelligenceBucketSchema = slotSchema;
+  const downloadBase = "https://updates.encephalon.invalid/";
+  const releaseSource = {
+    downloadBase
+  };
+  function updateFeedHostOf(downloadBase2) {
+    const host = new URL(downloadBase2).hostname;
+    return host.endsWith(".invalid") ? null : host;
+  }
+  updateFeedHostOf(releaseSource.downloadBase);
   const remoteLoginAddressSchema = string().trim().min(1).max(255).regex(
     /^(?:(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?[A-Za-z0-9_[][A-Za-z0-9_.:%[\]-]{0,190}|ssh:\/\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,190}|\[[A-Za-z0-9:.%]{2,64}\]):[1-9][0-9]{0,4})$/
   );

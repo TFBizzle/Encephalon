@@ -1643,6 +1643,11 @@
 "devicesNearbyPortPlaceholder" = "المنفذ 22";
 "devicesNearbyRemoteLoginOn" = "يجب أن يكون «تسجيل الدخول عن بُعد» مفعّلًا هناك.";
 "devicesNearbySshOn" = "يجب أن يكون خادم SSH فيه مفعّلًا، أو «تسجيل الدخول عن بُعد» على Mac.";
+"devicesNoBuild" = "لا يستطيع هذا الحاسوب تحديث Infinitary على %1$@: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.";
+"devicesNoBuildAdd" = "لا يستطيع هذا الحاسوب إعداد Infinitary على %1$@: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.";
+"devicesNoBuildAddNext" = "ثبِّت يدويًا على %1$@ إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم أضفه عبر «تشغيل أمر هناك». لم يتغيّر شيء هناك.";
+"devicesNoBuildInstall" = "ثبِّت يدويًا على %1$@ إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary» في صفّه ضمن الإعدادات ← الأجهزة.";
+"devicesNoBuildRow" = "ليس لدى هذا الحاسوب Infinitary مناسب لنظامه، لذا لا يستطيع تحديثه. ثبِّت هناك يدويًا الإصدار الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary».";
 "devicesPackageAdminLine" = "لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يشغّل هذا السطر: %1$@";
 "devicesPackageAdminUpdate" = "لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يحدّث Infinitary.";
 "devicesPackageByAddress" = "على Ubuntu، قد يطلب تثبيت حزمته كلمة مرور حسابه هناك.";

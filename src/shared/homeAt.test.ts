@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CONNECTION_PORT } from "./connection";
 import { type HomeAtStarted, homeAtRefusalLines, homeConnectLines } from "./homeAt";
 import * as m from "./i18n/messages.generated";
+import { remoteLoginWords } from "./remoteLogin";
+import { UPDATE_FEED_HOST } from "./sitePages";
 
 /**
  * INF-6207's approved plan, part 2, "Stops": every stop says what stopped
@@ -47,6 +49,20 @@ describe("a stop's words", () => {
     ]);
     expect(homeAtRefusalLines({ ...failed, changed: true }, "sam@studio")[1]).toBe(
       m.devicesHomeOrCommands(),
+    );
+  });
+
+  it("sends the person to the commands where this build publishes no Infinitary to get", () => {
+    const stop = { refused: "no-build", step: "send", name: "studio" } as const;
+    const own = (publishes: boolean) =>
+      remoteLoginWords.refused("no-build", {
+        address: "sam@studio",
+        name: "studio",
+        doing: "add",
+        publishes,
+      });
+    expect(homeAtRefusalLines(stop, "sam@studio")).toEqual(
+      UPDATE_FEED_HOST === null ? [own(false)[0], m.devicesHomeCommandsInstead()] : own(true),
     );
   });
 

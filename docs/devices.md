@@ -549,13 +549,42 @@ A computer gets this app's own copy when it runs the same system and chip: a Mac
 Any other computer gets the copy of Infinitary published for its system at this computer's own version, from that version's release at this build's own release source, never another app's tap (`PublishedBuilds`, `src/core/devices/publishedBuilds.ts`; `docs/alpha.md`, "Builds by system and chip"): a Mac the universal zip, Linux on x64 or ARM64 the AppImage, and Ubuntu 24.04 and 26.04 the deb (above, "The Ubuntu package").
 Its SHA-256 is the one the release source's builds file names for this version, written after the release fetched every file back; a version the file no longer names, once a newer one is published, is checked against the `.sha256` its release publishes beside the file.
 The feed says "Getting Infinitary for Studio's system from its published release, and checking it." while it is got, and the row still reads "Preparing Infinitary for Studio…".
-Bytes that do not match are refused as `build-unverified` and kept nowhere; a release source that cannot be reached, a source with no update feed, or a version with no such build, is `no-build`.
+Bytes that do not match are refused as `build-unverified` and kept nowhere; a release source that cannot be reached, or a version with no such build, is `no-build`, and so is a source with no update feed, which is asked nothing (below, "A computer this one has no build for").
 Matching bytes are kept in `devices/builds/<version>/<system>-<chip>/`, checked again against the published checksum each time they are sent, used as they are when the release source cannot be reached, and deleted once another version's are kept.
 The other computer checks the copy against the same SHA-256 when it arrives (`sha256sum`, or a Mac's `shasum`), so a copy cut short is never kept.
 The same build answers a computer that names its system where it gets Infinitary (above, "Getting Infinitary from this Mac"): the command run on a Linux computer, and a computer updated over the connection, which this computer gets and checks before it asks the update order, so its copy starts at once.
 
-Only an installed release reads a release source, and a source with no update feed, as this fork's `.invalid` host is, answers `no-build`: that fork cannot send a build to a computer of another system or chip, which gets the app installed by hand.
+Only an installed release reads a release source.
 A development run, or an installed build that is no release, reads none, so it adds a computer of another system only by a link pasted at that computer's first launch (`docs/view.md`, "Joining"); a test stands in its own tap with `INFINITARY_PUBLISHED_TAP`, a folder laid out as the tap's releases (`standInTapFetch`), which a packaged app never reads.
+
+### A computer this one has no build for
+
+A release source with no update feed, as this fork's `.invalid` host is, publishes nothing (`PublishedBuilds.publishes`, read from `releaseSource.hasFeed`): no request for a build ever leaves this computer, and every lookup answers `no-build` at once.
+So this computer has a build only for a computer its own copy suits, the same system and, for an AppImage, the same chip (`FarBuilds.hasNone`); any other computer gets Infinitary installed there by hand, at first and at each new version.
+A computer that runs work, is connected on another version and has no build here carries `noBuild: true` on its list entry (`Computers.list`, `ComputersOptions.noBuildFor`; contract change `no-build-to-send`), which a window whose hello does not list that change never receives.
+It is never set for a Windows PC, which keeps its own words, for another user on this computer, who runs this computer's own app, or for a computer a home run from source matches to its commit.
+
+- **Never tried.**
+  It is not updated by itself (`deviceUpdatesItself`), nothing there is saved or paused, and no route starts.
+  `Computers.update` refuses it before anything is asked there, connected or not, in two sentences (`noBuildWords`, `src/shared/devices.ts`): "This computer cannot update Infinitary on Studio: it has no Infinitary for that computer's system, and none is published."
+  "Install this computer's version of Infinitary on Studio by hand, then choose Restart Infinitary on its row in Settings → Devices."
+- **Its card.**
+  The card for it goes up at once with those two sentences as saved facts and one button, Got it, since nothing here installs it; it comes down once that computer runs this computer's version.
+- **Its row.**
+  Its strip has no Match, and after its version it says: "This computer has no Infinitary for its system to update it with.
+  Install this computer's version there by hand, then choose Restart Infinitary."
+  Restart Infinitary on the row starts the installed version, over the connection or over SSH for one added by its address (below, "Restarting").
+- **The first mate's offer.**
+  Its offer to update that computer is refused in the same words.
+- **Adding one by its address.**
+  It is refused right after its system is read, before its tools are checked, a password is asked or the feed says a build is being got: "This computer cannot set up Infinitary on Studio: it has no Infinitary for that computer's system, and none is published."
+  "Install this computer's version of Infinitary on Studio by hand, then add it with Run a command there.
+  Nothing changed there."
+  An Ubuntu 24.04 or 26.04 computer whose installed package is already this computer's version needs no build (`ubuntuInstallNeed`), so it is added as it is.
+  Setting the first mate up there from the welcome screen stops with the same first sentence and, from `homeAtRefusalLines`, "Set it up with commands instead."
+
+A `no-build` refusal anywhere else in such a build says the same, never to check the connection, since asking again brings nothing (`remoteLoginWords.refused`, which reads `UPDATE_FEED_HOST`).
+A journey stands the same source in with `INFINITARY_NO_UPDATE_FEED=1`, which a packaged app never reads (`tests/e2e/devices-no-build.spec.ts`).
 
 ### Another first mate's Mac
 
@@ -603,6 +632,7 @@ Why SSH failed is read from its own fixed messages after it exits 255 (`sshRefus
 | `sandbox-off` | A Linux computer, other than Ubuntu 24.04 or 26.04, where the AppImage would run without Chromium's sandbox | "Studio would run Infinitary without its sandbox: its system keeps apps from making one." "Install the Infinitary package for its system there, then add it with Run a command there instead. Nothing changed there." |
 | `cannot-install` | An Ubuntu 24.04 or 26.04 account may not install software, and the package is missing or not this version | "Studio cannot install software there." "Use an account that can, or install Infinitary there and add it with Run a command there. Nothing changed there." |
 | `no-build` | This computer could not get the copy of Infinitary published for that computer's system at this version | "Could not get Infinitary for Studio's system from its published release." "Check that this computer is online, then ask again. Nothing changed there." |
+| `no-build`, in a build whose release source has no update feed | This computer has no Infinitary for that computer's system, and nothing is published to get ("A computer this one has no build for") | "This computer cannot set up Infinitary on Studio: it has no Infinitary for that computer's system, and none is published." "Install this computer's version of Infinitary on Studio by hand, then add it with Run a command there. Nothing changed there." |
 | `build-unverified` | The published Infinitary did not match its published checksum | "The copy of Infinitary published for Studio's system did not match its checksum, so nothing was sent." "Ask again later. Nothing changed there." |
 | `already-joined` | That user already runs work for a first mate whose key its grant does not name, or, when updating or changing its address, another first mate's | "sam@mini.local already runs work for another first mate." "Remove it from that first mate, then ask again." |
 | `still-answers` | The captain chose to leave another first mate that user runs work for, and it still answers there | "sam@mini.local runs work for another first mate, which still answers." "Remove it from that first mate, then ask again." |
@@ -676,7 +706,7 @@ The card below asks the captain instead when this Mac cannot do it alone:
 - **It did not go through.**
   The update was refused or failed, and its card carries what it said.
 - **Not this Mac's to do.**
-  The computer is too old to take the update order, so it needs a new command run there, or it is a Windows PC, where a newer Infinitary is installed there.
+  The computer is too old to take the update order, so it needs a new command run there, or it is a Windows PC, where a newer Infinitary is installed there, or this Mac has no build for its system, so its card says to install it there by hand (above, "A computer this one has no build for").
 - **The captain said Not now.**
   A Not now for that gap leaves the computer on its version: nothing updates it by itself until either version changes.
 
@@ -692,6 +722,7 @@ For a computer that keeps no copy of its own, takes no package install order, an
 For any other computer that keeps no copy of its own, it says that Devices updates Infinitary's Ubuntu package over Remote Login where that package runs on Ubuntu 24.04 or 26.04, which may ask for the password of its account there, and that otherwise Infinitary is updated there; for an older Linux computer that does not say, it names both the connection and that package route; for a Linux computer added by its address, it adds that installing Ubuntu's package may ask for the password of its account there.
 Those sentences, and the package refusal's lines, are saved facts each reader words in its own language (`docs/i18n.md`, "Saved facts"), on this card and on the first mate's offer for the same computer (`packageRouteSaid`).
 Its button is Update it, which opens Settings -> Devices with the update running (the `update` arrival), or Make the command for one too old to update from here.
+A Windows PC's card, and the card of a computer this Mac has no build for, carry Got it alone, since nothing here updates either.
 It is raised once per gap, with one feed line, and a reconnect that says the same raises nothing.
 Its answers carry the gap in their action ids (`update@<this>><that>`, `not-now@...`), so Not now and Update it hold across restarts for that gap only; this Mac or that computer changing version raises it again.
 A legacy dismissed resolution names no gap and preserves its saved hold for the known gap.
@@ -749,6 +780,7 @@ This Mac waits for a welcome on its own version before saying that the updated c
 When Remote Login or administrator approval is unavailable, the address form gives local update and restart instructions.
 Other computers not added by address are updated over the connection (below, "Another version, and updating").
 A Windows PC that runs work for another computer takes no update yet, and its window there installs none (`docs/windows.md`); this Mac sends it no copy: its row says it has another version and "Install the newer Infinitary on that computer.", with no Match button, and asking to update it says the same (`installedThere`, `installItThereWords`, `src/shared/devices.ts`).
+A computer this Mac has no build for reads the same way with its own words (above, "A computer this one has no build for").
 
 ### Removing it there
 
@@ -1508,6 +1540,7 @@ A computer that runs work says in its hello the contract it speaks and, from `WO
 The connection tells the home's `WorkDevices` both at each welcome, whether or not the computer takes work, and that it went once its last connection did (`onWorkVersion`).
 Settings -> Devices' list (`Computers.list`) measures them against this Mac's own: the versions of Infinitary when both are known, otherwise the contracts.
 A computer connected on another version carries `otherVersion` on its entry - the version it said, `older` or `newer` when both read as versions (`compareSemver`), whether it still takes work, how this Mac would update it, and `downloads` when it would download this Mac's published version itself over the connection - and one out of reach carries none, because the home cannot tell (design skill `components/devices/DevicesTab`, "Another version").
+One this Mac has no build to update carries `noBuild` beside it ("A computer this one has no build for").
 One that takes no work is still connected, so it reads "seen just now" and "no new work", never out of reach, and a task waiting for it says so too ("It takes no new work until it is updated.", `docs/helper.md`, "Runs on"), recalls its update by itself or its Update card ("Updating by itself"), and Automatic's compared computers name it "has an older Infinitary".
 
 ### Updating

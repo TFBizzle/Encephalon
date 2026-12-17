@@ -1861,6 +1861,11 @@
     <string name="devicesNearbyPortPlaceholder">ポート 22</string>
     <string name="devicesNearbyRemoteLoginOn">そのコンピューターで「リモートログイン」をオンにする必要があります。</string>
     <string name="devicesNearbySshOn">SSH サーバー（Mac では「リモートログイン」）がオンになっている必要があります。</string>
+    <string name="devicesNoBuild">このコンピューターからは %1$s の Infinitary をアップデートできません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。</string>
+    <string name="devicesNoBuildAdd">このコンピューターからは %1$s に Infinitary を準備できません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。</string>
+    <string name="devicesNoBuildAddNext">このコンピューターと同じバージョンの Infinitary を %1$s に手動でインストールしてから、「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。</string>
+    <string name="devicesNoBuildInstall">このコンピューターと同じバージョンの Infinitary を %1$s に手動でインストールしてから、設定 → デバイスのその行で「Infinitary を再起動」を選んでください。</string>
+    <string name="devicesNoBuildRow">このコンピューターには、そのシステム用の Infinitary がないため、アップデートできません。このコンピューターと同じバージョンをそこで手動でインストールしてから、「Infinitary を再起動」を選んでください。</string>
     <string name="devicesPackageAdminLine">そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、次の行を実行してもらってください: %1$s</string>
     <string name="devicesPackageAdminUpdate">そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、Infinitary をアップデートしてもらってください。</string>
     <string name="devicesPackageByAddress">Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。</string>

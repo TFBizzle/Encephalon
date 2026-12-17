@@ -746,7 +746,8 @@ const actionLines = {
         throw new Error(
           [m.devicesSourceNotMac({ device: label }), m.devicesSourceKeepsVersion()].join(" "),
         );
-      if (installedThere(device)) throw new Error(installItThereWords(label));
+      if (installedThere(device))
+        throw new Error(installItThereWords(label, device.noBuild === true));
       const cardId = `app-device-update-${cardSlug(device.id)}`;
       const title = `Update Infinitary on ${label}`;
       const stops = "Its running work stops for a moment and goes on after.";

@@ -1643,6 +1643,11 @@
 "devicesNearbyPortPlaceholder" = "端口 22";
 "devicesNearbyRemoteLoginOn" = "那台电脑必须打开“远程登录”。";
 "devicesNearbySshOn" = "它的 SSH 服务器（在 Mac 上为“远程登录”）必须打开。";
+"devicesNoBuild" = "这台电脑无法更新 %1$@ 上的 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。";
+"devicesNoBuildAdd" = "这台电脑无法在 %1$@ 上设置 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。";
+"devicesNoBuildAddNext" = "请在 %1$@ 上手动安装这台电脑所用版本的 Infinitary，然后用“在那里运行命令”添加它。那里没有任何改动。";
+"devicesNoBuildInstall" = "请在 %1$@ 上手动安装这台电脑所用版本的 Infinitary，然后在“设置 → 设备”中它那一行选择“重启 Infinitary”。";
+"devicesNoBuildRow" = "这台电脑没有适合其系统的 Infinitary，无法更新它。请在那里手动安装这台电脑所用的版本，然后选择“重启 Infinitary”。";
 "devicesPackageAdminLine" = "那边没有任何变化。请能在那边安装软件的人运行这一行： %1$@";
 "devicesPackageAdminUpdate" = "那边没有任何变化。请能在那边安装软件的人更新 Infinitary。";
 "devicesPackageByAddress" = "在 Ubuntu 上，安装它的软件包时可能会要求输入它那边账户的密码。";

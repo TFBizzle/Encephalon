@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "no-build-install-by-hand",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A computer this one cannot update says to install the new version there",
+      "body": "When this computer has no version of Infinitary to send to one of your other computers, such as a Linux computer where none is published for it, it no longer tries an update that cannot work or tells you to check your connection. The card and that computer's row in Settings → Devices now say to install this computer's version there by hand, then choose Restart Infinitary. Adding such a computer by its address says the same at once, before any password is asked.",
+      "picture": {
+        "dark": "no-build-install-by-hand-dark.webp",
+        "light": "no-build-install-by-hand-light.webp",
+        "alt": "A card titled Update Infinitary on Build server that says this computer has no Infinitary for that computer's system and to install it there by hand, with one button, Got it"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

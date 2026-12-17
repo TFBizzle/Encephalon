@@ -5,11 +5,13 @@ import {
   type DeviceSystem,
   type DeviceView,
   deviceLabel,
+  installItThereWords,
   parsePairingLink,
 } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { remoteLoginWords } from "@shared/remoteLogin";
 import { WORK_REACH_GRACE_MS, WORK_SETUP_LIVE } from "@shared/workSetup";
 import { UPDATE_SAVE_LIMIT_MS, WORK_PROGRESS_ORDER, WORK_SOURCE_ORDER } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1182,5 +1184,98 @@ describe("a feedback report's other computers", () => {
     const cleared = computers.list().find((device) => device.id === deviceId);
     expect(cleared?.updateWork).toBeUndefined();
     expect(reads).toBe(readsAfterJoin + 2);
+  });
+});
+
+/**
+ * A computer this one has no build for (docs/devices.md, "A computer this
+ * one has no build for"): none of its own suits that computer's system, and
+ * its release source publishes none.
+ */
+describe("a computer this one has no build for", () => {
+  it("says so on the list while it is connected on another version, and refuses an update before anything is asked there", async () => {
+    const prepare = vi.fn(async () => "no-build" as const);
+    const updateOverRemoteLogin = vi.fn(async () => {
+      throw new RemoteLoginRefusedError("unreachable", ["Could not reach it.", "Choose another."]);
+    });
+    const pauseTasks = vi.fn(async () => "saved" as const);
+    const { pairing, connection, computers, deviceId, lines } = homeAt(
+      "192.168.65.2",
+      { app: "0.8.4", contract: PROTOCOL_VERSION },
+      {
+        prepare,
+        updateOverRemoteLogin,
+        pauseTasks,
+        noBuildFor: (device) => device.system === "linux",
+      },
+    );
+    pairing.noteSystem(deviceId, { system: "linux", chip: "arm64" });
+    const asked: string[] = [];
+    connection.link.ask = async (_deviceId, channel) => {
+      asked.push(channel);
+      return {};
+    };
+    const row = () => computers.list().find((device) => device.id === deviceId);
+    const hello = (app: string): WorkDeviceVersion => ({
+      contract: PROTOCOL_VERSION,
+      app,
+      takesWork: true,
+      changes: [...CONTRACT_CHANGES.names],
+    });
+    const label = deviceLabel(row() as DeviceView);
+    const words = installItThereWords(label, true);
+    expect(words).toBe(
+      `This computer cannot update Infinitary on ${label}: it has no Infinitary for that computer's system, and none is published. Install this computer's version of Infinitary on ${label} by hand, then choose Restart Infinitary on its row in Settings → Devices.`,
+    );
+
+    // Out of reach, its version is unknown and the list says nothing; a connection would bring no build.
+    expect(row()?.noBuild).toBeUndefined();
+    await expect(computers.update(deviceId)).rejects.toThrow(words);
+
+    connection.tell({ deviceId, contact: "in-reach" });
+    connection.tellVersion(deviceId, hello("0.8.3"));
+    expect(row()).toMatchObject({
+      noBuild: true,
+      otherVersion: { than: "older", updateBy: "connection" },
+    });
+    await expect(computers.update(deviceId)).rejects.toThrow(words);
+    await expect(computers.update(deviceId, { packageFallback: true })).rejects.toThrow(words);
+    await expect(computers.update(deviceId, { address: "builder@192.168.1.42" })).rejects.toThrow(
+      words,
+    );
+    expect(prepare).not.toHaveBeenCalled();
+    expect(updateOverRemoteLogin).not.toHaveBeenCalled();
+    expect(pauseTasks).not.toHaveBeenCalled();
+    expect(asked).toEqual([]);
+    expect(lines).toEqual([]);
+    expect(row()).toMatchObject({ inReach: true });
+    expect(row()?.updating).toBeUndefined();
+
+    // Installed there by hand on this computer's version, nothing is left to say.
+    connection.tellVersion(deviceId, hello("0.8.4"));
+    expect(row()?.noBuild).toBeUndefined();
+    expect(row()?.otherVersion).toBeUndefined();
+    await expect(computers.update(deviceId)).rejects.toThrow(
+      remoteLoginWords
+        .refused("current", { address: label, name: label, doing: "update" })
+        .join(" "),
+    );
+  });
+
+  it("keeps a Windows PC's own words, and says nothing of a computer a build is at hand for", () => {
+    const { pairing, connection, computers, deviceId } = homeAt(
+      "192.168.65.2",
+      { app: "0.8.4", contract: PROTOCOL_VERSION },
+      { noBuildFor: (device) => device.system !== "macos" },
+    );
+    const row = () => computers.list().find((device) => device.id === deviceId);
+    connection.tell({ deviceId, contact: "in-reach" });
+    connection.tellVersion(deviceId, { contract: PROTOCOL_VERSION, app: "0.8.3", takesWork: true });
+    pairing.noteSystem(deviceId, { system: "macos", chip: "arm64" });
+    expect(row()?.otherVersion).toMatchObject({ than: "older" });
+    expect(row()?.noBuild).toBeUndefined();
+    pairing.noteSystem(deviceId, { system: "windows", chip: "x64" });
+    expect(row()?.otherVersion).toMatchObject({ than: "older" });
+    expect(row()?.noBuild).toBeUndefined();
   });
 });

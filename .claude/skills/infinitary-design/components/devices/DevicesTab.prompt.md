@@ -456,6 +456,9 @@ Otherwise, update Infinitary on that computer."
 Any other joined Linux worker tries the connection update first, then that package route if it needs a package update.
 The app never updates either of the first two by itself: their card goes up at once, with nothing paused there.
 A strip whose Match makes the command adds neither sentence: the command is its route.
+A computer this one has no Infinitary for, on a build that publishes none, has no Match: after its version its strip reads "This computer has no Infinitary for its system to update it with.
+Install this computer's version there by hand, then choose Restart Infinitary."
+It names the row's own Restart Infinitary, which starts the version installed there, and no route's sentence stands beside it.
 Show any address, confirmation or approval question in an inset directly under that worker’s row.
 Keep that worker selected while the request is in progress or has an unanswered question, including when Match came from a card.
 Answering the last question or canceling the update question releases selection.

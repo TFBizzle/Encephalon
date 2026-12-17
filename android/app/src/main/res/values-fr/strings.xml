@@ -2005,6 +2005,11 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">La Session à distance doit y être activée.</string>
     <string name="devicesNearbySshOn">Son serveur SSH, ou la Session à distance sur un Mac, doit être activé.</string>
+    <string name="devicesNoBuild">Cet ordinateur ne peut pas mettre à jour Infinitary sur %1$s : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.</string>
+    <string name="devicesNoBuildAdd">Cet ordinateur ne peut pas installer Infinitary sur %1$s : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.</string>
+    <string name="devicesNoBuildAddNext">Installez à la main sur %1$s la version d’Infinitary de cet ordinateur, puis ajoutez-le avec « Exécuter une commande là-bas ». Rien n’a changé là-bas.</string>
+    <string name="devicesNoBuildInstall">Installez à la main sur %1$s la version d’Infinitary de cet ordinateur, puis choisissez « Redémarrer Infinitary » sur sa ligne dans Réglages → Appareils.</string>
+    <string name="devicesNoBuildRow">Cet ordinateur n’a pas d’Infinitary pour son système et ne peut donc pas le mettre à jour. Installez-y à la main la version de cet ordinateur, puis choisissez « Redémarrer Infinitary ».</string>
     <string name="devicesPackageAdminLine">Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels d’exécuter cette ligne : %1$s</string>
     <string name="devicesPackageAdminUpdate">Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels de mettre à jour Infinitary.</string>
     <string name="devicesPackageByAddress">Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.</string>

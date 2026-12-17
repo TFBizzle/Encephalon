@@ -1,6 +1,11 @@
 import type { AppFollowReport } from "@shared/appFollow";
-import { type DeviceView, deviceViewSchema } from "@shared/devices";
-import { appUpdateCardId, deviceUpdateCardId } from "@shared/deviceUpdateNudge";
+import { type DeviceView, deviceViewSchema, installItThereWords } from "@shared/devices";
+import {
+  appUpdateCardId,
+  DEVICE_UPDATE_ACTIONS,
+  deviceUpdateActionId,
+  deviceUpdateCardId,
+} from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it } from "vitest";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
@@ -213,5 +218,76 @@ describe("matching a computer to this computer's source", () => {
       }),
       expect.objectContaining({ id: `not-now@source:${COMMIT}` }),
     ]);
+  });
+});
+
+// docs/devices.md, "A computer this one has no build for": nothing here can
+// update it, so nothing is tried and its card only says to install it there.
+describe("a computer on an older version that this computer has no build for", () => {
+  const server = deviceViewSchema.parse({
+    id: "build-server",
+    kind: "work",
+    name: "Build server",
+    pairedAt: 0,
+    system: "linux",
+    inReach: true,
+    otherVersion: { app: "0.8.3", than: "older", takesWork: true, updateBy: "connection" },
+  });
+
+  function homeOf(device: DeviceView) {
+    const raised: { id: string; title: string; body: string; actions: unknown[] }[] = [];
+    const updates: string[] = [];
+    const nudge = new DeviceUpdateNudge({
+      devices: () => [device],
+      homeApp: () => "0.8.4",
+      update: async (deviceId) => {
+        updates.push(deviceId);
+        return device;
+      },
+      broadcastEvent: () => {},
+      cards: {
+        raise: (card) => {
+          raised.push(card as never);
+        },
+        withdraw: () => {},
+        has: (id) => raised.some((card) => card.id === id),
+        chosenAction: () => undefined,
+      },
+    });
+    return { nudge, raised, updates };
+  }
+
+  it("is updated by itself where a build is at hand", async () => {
+    const h = homeOf(server);
+    h.nudge.refresh("build-server");
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(h.updates).toEqual(["build-server"]);
+  });
+
+  it("gets the card that says to install it there, with Got it alone, and no update is tried", async () => {
+    const h = homeOf({ ...server, noBuild: true });
+    h.nudge.refresh("build-server");
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(h.updates).toEqual([]);
+    expect(h.raised).toHaveLength(1);
+    const [card] = h.raised;
+    expect(card?.id).toBe(deviceUpdateCardId("build-server"));
+    expect(card?.title).toBe("Update Infinitary on Build server");
+    // The body marks each catalog sentence for its reader's language; its English reads through.
+    expect(card?.body.replace(/<[^>]+>/g, "")).toContain(installItThereWords("Build server", true));
+    expect(card?.body).not.toContain("online");
+    expect(card?.actions).toEqual([
+      {
+        id: deviceUpdateActionId(DEVICE_UPDATE_ACTIONS.notNow, "0.8.4>0.8.3"),
+        label: "Got it",
+        default: true,
+      },
+    ]);
+
+    // A reconnect that says the same tries nothing and raises nothing new.
+    h.nudge.refresh("build-server");
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(h.updates).toEqual([]);
+    expect(h.raised).toHaveLength(1);
   });
 });

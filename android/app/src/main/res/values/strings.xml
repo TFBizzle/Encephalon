@@ -1933,6 +1933,11 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">Remote Login must be on there.</string>
     <string name="devicesNearbySshOn">Its SSH server, or Remote Login on a Mac, must be on.</string>
+    <string name="devicesNoBuild">This computer cannot update Infinitary on %1$s: it has no Infinitary for that computer\'s system, and none is published.</string>
+    <string name="devicesNoBuildAdd">This computer cannot set up Infinitary on %1$s: it has no Infinitary for that computer\'s system, and none is published.</string>
+    <string name="devicesNoBuildAddNext">Install this computer\'s version of Infinitary on %1$s by hand, then add it with Run a command there. Nothing changed there.</string>
+    <string name="devicesNoBuildInstall">Install this computer\'s version of Infinitary on %1$s by hand, then choose Restart Infinitary on its row in Settings → Devices.</string>
+    <string name="devicesNoBuildRow">This computer has no Infinitary for its system to update it with. Install this computer\'s version there by hand, then choose Restart Infinitary.</string>
     <string name="devicesPackageAdminLine">Nothing changed there. Ask someone who can install software there to run this line: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nothing changed there. Ask someone who can install software there to update Infinitary.</string>
     <string name="devicesPackageByAddress">On Ubuntu, installing its package may ask for the password of its account there.</string>
