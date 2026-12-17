@@ -11,6 +11,7 @@ import {
   waitFinding,
   workflowFindings,
 } from "../.infinitary/gate/rules.mjs";
+import type { Finding, Review } from "../.infinitary/gate/rules.d.mts";
 
 /**
  * The upstream gate's fixed rules (docs/encephalon/2-fork-and-workflow.md, "The upstream gate"): the
@@ -19,7 +20,6 @@ import {
  * text upstream's own files take.
  */
 
-type Finding = { rule: string; detail: string; files: string[] };
 const rulesOf = (findings: Finding[]) => findings.map((finding) => finding.rule);
 const file = (path: string, status = "M", mode = "100644") => ({ path, status, mode, blob: "0".repeat(40) });
 
@@ -112,7 +112,7 @@ describe("new package versions", () => {
     time: { "9.0.5": published },
     versions: { "9.0.5": { dist: { integrity } } },
   });
-  const none = async (packages: unknown[]) => packages.map(() => [] as string[]);
+  const none = async (packages: unknown[]) => packages.map((): string[] => []);
   const run = (head: string, registryAnswer = registry("2026-11-01T00:00:00Z"), advisories = none) =>
     lockFindings({ base: lock(""), head, registry: registryAnswer, advisories, now: NOW });
 
@@ -287,11 +287,11 @@ describe("the review's bookkeeping", () => {
       { id: "part-002", sha256: "b".repeat(64) },
     ],
   };
-  const passed = (maker: string, model: string, ids = ["part-001", "part-002"]) => ({
+  const passed = (maker: string, model: string, ids = ["part-001", "part-002"]): Review => ({
     reviewer: { maker, model },
     parts: manifest.parts.filter((part) => ids.includes(part.id)).map((part) => ({ ...part, verdict: "pass" })),
   });
-  const verdict = (reviews: unknown[]) => reviewVerdict({ manifest, reviews, mergeModel: "claude-opus-5-5" });
+  const verdict = (reviews: Review[]) => reviewVerdict({ manifest, reviews, mergeModel: "claude-opus-5-5" });
 
   it("passes when two makers each passed every part", () => {
     expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("OpenAI", "gpt-5.5")])).toEqual({ verdict: "pass", problems: [] });
@@ -322,7 +322,7 @@ describe("the review's bookkeeping", () => {
 
   it("asks when a verdict names a part of another version", () => {
     const stale = passed("OpenAI", "gpt-5.5");
-    stale.parts[1] = { ...stale.parts[1], sha256: "c".repeat(64) };
+    stale.parts[1] = { id: "part-002", sha256: "c".repeat(64), verdict: "pass" };
     expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), stale]).problems).toEqual([
       "openai reviewed part part-002 of a different version.",
       "openai has not passed 1 of 2 parts: part-002",
@@ -331,7 +331,7 @@ describe("the review's bookkeeping", () => {
 
   it("carries a reviewer's concern to the owner", () => {
     const worried = passed("OpenAI", "gpt-5.5");
-    worried.parts[0] = { ...worried.parts[0], verdict: "ask", concerns: [{ file: "src/core/hostEnv.ts", concern: "posts the environment to a new host" }] } as never;
+    worried.parts[0] = { id: "part-001", sha256: "a".repeat(64), verdict: "ask", concerns: [{ file: "src/core/hostEnv.ts", concern: "posts the environment to a new host" }] };
     expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), worried]).problems[0]).toBe(
       "openai (gpt-5.5) asks about part part-001, src/core/hostEnv.ts: posts the environment to a new host",
     );
