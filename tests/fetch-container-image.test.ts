@@ -85,10 +85,18 @@ const HUB_REFUSAL =
   'Error response from daemon: Head "https://registry-1.docker.io/v2/library/ubuntu/manifests/24.04": toomanyrequests: too many failed login attempts for username or IP address';
 
 /**
+ * What Docker's daemon answered for each source on a hosted runner whose
+ * /etc/hosts led every registry's name back to the machine (linux-packages
+ * run 49943345844, a diagnostic).
+ */
+const unreachable = (host: string) =>
+  `Error response from daemon: Get "http://${host}/v2/": dial tcp [::1]:80: connect: connection refused`;
+
+/**
  * A stand-in `docker` first on a PATH: `pull` answers each name as `answers`
  * says, with "serves", "stalls" (no answer for 30 seconds) or the line the
- * daemon refuses with, and a name it lacks is unknown; `tag` works. `calls`
- * reads each command it was given, in order.
+ * daemon refuses with; `tag` works. `calls` reads each command it was given,
+ * in order.
  */
 function standInDocker(answers: Record<string, string>) {
   const dir = scratchDir("fetch-container-image-");
@@ -109,7 +117,7 @@ answer="$(awk -F'\\t' -v name="$2" '$1 == name { print $2 }' "$STAND_IN_ANSWERS"
 case "$answer" in
   serves) echo "Status: Downloaded newer image for $2" ;;
   stalls) exec sleep 30 ;;
-  *) echo "\${answer:-Error response from daemon: manifest unknown}" >&2; exit 1 ;;
+  *) echo "\${answer:-the stand-in has no answer for $2}" >&2; exit 1 ;;
 esac
 `,
     { mode: 0o755 },
@@ -229,7 +237,11 @@ describe("node scripts/fetch-container-image.ts", () => {
   });
 
   it("stops with one error line naming the image and each source's answer when no source serves it", () => {
-    const docker = standInDocker({ "ubuntu:24.04": HUB_REFUSAL });
+    const docker = standInDocker({
+      "ubuntu:24.04": HUB_REFUSAL,
+      "mirror.gcr.io/library/ubuntu:24.04": unreachable("mirror.gcr.io"),
+      "public.ecr.aws/docker/library/ubuntu:24.04": unreachable("public.ecr.aws"),
+    });
     const ran = run("ubuntu:24.04", { ...docker.env, GITHUB_ACTIONS: "true" });
     expect(ran.status, ran.stderr).toBe(1);
     expect(docker.calls()).toEqual([
@@ -238,7 +250,7 @@ describe("node scripts/fetch-container-image.ts", () => {
       "pull public.ecr.aws/docker/library/ubuntu:24.04",
     ]);
     expect(ran.stdout.trim().split("\n")).toEqual([
-      `::error title=The system image could not be fetched::No source served ubuntu:24.04, so this job installed nothing. Docker Hub answered: ${HUB_REFUSAL}; mirror.gcr.io/library/ubuntu:24.04 answered: Error response from daemon: manifest unknown; public.ecr.aws/docker/library/ubuntu:24.04 answered: Error response from daemon: manifest unknown. The check starts its container from that image: run the job again once a source serves it.`,
+      `::error title=The system image could not be fetched::No source served ubuntu:24.04, so this job installed nothing. Docker Hub answered: ${HUB_REFUSAL}; mirror.gcr.io/library/ubuntu:24.04 answered: Error response from daemon: Get "http://mirror.gcr.io/v2/": dial tcp [::1]:80: connect: connection refused; public.ecr.aws/docker/library/ubuntu:24.04 answered: Error response from daemon: Get "http://public.ecr.aws/v2/": dial tcp [::1]:80: connect: connection refused. The check starts its container from that image: run the job again once a source serves it.`,
     ]);
   });
 
