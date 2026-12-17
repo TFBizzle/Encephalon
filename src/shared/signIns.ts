@@ -1,4 +1,3 @@
-import { OWN_APP_NAME } from "./codeNames.ts";
 import { z } from "zod";
 import {
   ACCOUNT_LABEL_MAX,
@@ -8,6 +7,7 @@ import {
 } from "./accounts";
 import { useOnSchema } from "./accountUseOn";
 import { allowanceReaderCheckSchema, allowanceReaderCommandSchema } from "./allowanceReader";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { crewSpeedSchema } from "./crewSpeed";
 import {
   customApiAddressSchema,

@@ -1,6 +1,6 @@
-import { OWN_APP_NAME } from "./codeNames.ts";
 import { z } from "zod";
 import { CARD_REPLY_MAX_CHARS } from "./cards";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { CONNECTION_MAX_FRAME_BYTES } from "./connection";
 import { HERE } from "./deviceNames";
 import * as m from "./i18n/messages.generated.ts";

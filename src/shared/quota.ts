@@ -1,6 +1,6 @@
-import { OWN_APP_NAME } from "./codeNames.ts";
 import { z } from "zod";
 import { quotaBudgetSchema } from "./budget";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { panelSignInNameSchema } from "./panelSignIns";
 import type {
   PanelQuotaProvider,

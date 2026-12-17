@@ -1,5 +1,5 @@
-import { OWN_APP_NAME } from "./codeNames.ts";
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { CONNECTION_MAX_FRAME_BYTES } from "./connection";
 import { updateStatusSchema } from "./update";
 

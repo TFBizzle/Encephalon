@@ -1,5 +1,5 @@
-import { OWN_APP_NAME } from "./codeNames.ts";
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import * as m from "./i18n/messages.generated.ts";
 import {
   type AnyCommandId,
