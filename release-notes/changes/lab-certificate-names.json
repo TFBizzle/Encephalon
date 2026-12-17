@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "lab-certificate-names",
+      "reason": "Test fixture only: the script that makes certificate files for the organization certificate tests now names and signs them the same way under OpenSSL and macOS's LibreSSL. Nothing in the app changes."
+    }
+  ]
+}
