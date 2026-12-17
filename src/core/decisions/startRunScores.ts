@@ -22,10 +22,10 @@ function peerWorkingTimes(db: AppDatabase, record: TaskRecord): number[] {
   const kind = record.shape?.kind;
   if (!kind || !record.projectId) return [];
   try {
-    // i18n-exempt: SQL, never shown to a person
     return (
       db
         .prepare(
+          // i18n-exempt: SQL, never shown to a person
           `SELECT w.total_ms AS ms FROM tasks t JOIN task_time_totals w ON w.task_id = t.id AND w.lane = 'working'
            WHERE t.id <> ? AND t.project_id = ? AND json_extract(t.shape_json, '$.kind') = ?
              AND t.status IN ('done', 'dropped')`,
@@ -39,8 +39,8 @@ function peerWorkingTimes(db: AppDatabase, record: TaskRecord): number[] {
 
 function keptWorkingMs(db: AppDatabase, id: string): number | null {
   try {
-    // i18n-exempt: SQL, never shown to a person
     const row = db
+      // i18n-exempt: SQL, never shown to a person
       .prepare("SELECT total_ms AS ms FROM task_time_totals WHERE task_id = ? AND lane = 'working'")
       .get(id) as { ms: number } | undefined;
     return row?.ms ?? null;
@@ -64,8 +64,8 @@ export function runScoreFacts(
   );
   // The reply check's receipt answers review only for a reply that corrects how the agents work.
   const corrections = db
-    // i18n-exempt: SQL, never shown to a person
     .prepare(
+      // i18n-exempt: SQL, never shown to a person
       "SELECT COUNT(*) AS n FROM decisions WHERE kind = 'correction' AND verdict = 'review' AND task_id = ?",
     )
     .get(record.id) as { n: number };
