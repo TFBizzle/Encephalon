@@ -64,6 +64,7 @@ export const MAC_UNIT_FILES = [
   "tests/starve-check.test.ts",
   // Signing stand-ins, bundle tools and real Homebrew (where installed).
   "tests/local-codesign.test.ts",
+  "tests/encephalon-release-keychain.test.ts",
   "tests/release-contract.test.ts",
   "tests/cask-consumers.test.ts",
   // LaunchServices and Apple's compiler: the app's own executables.

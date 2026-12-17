@@ -231,7 +231,9 @@ describe.skipIf(!onMacOS)("the release keychain", () => {
 
     await expect(
       moveReleaseIdentity({ password: PASSWORD, from: installedIn(), identity: IDENTITY }),
-    ).rejects.toThrow('holds "Developer ID Application: MAXIMILIAN COOK (5LX3D99YFX)", "Apple Development: max@example.com (7HQ2K9WX3D)"');
+    ).rejects.toThrow(
+      'holds "Developer ID Application: MAXIMILIAN COOK (5LX3D99YFX)", "Apple Development: max@example.com (7HQ2K9WX3D)"',
+    );
     expect(holdsIdentity(installedIn())).toBe(true);
     expect(existsSync(join(root, "signed"))).toBe(false);
   });

@@ -726,6 +726,7 @@
         "!tests/encephalon-backup-image.test.ts",
         "!tests/mac-app-launcher.test.ts",
         "!tests/local-codesign.test.ts",
+        "!tests/encephalon-release-keychain.test.ts",
         "!tests/mac-check-lock.test.ts",
         "!tests/journey-timing-workflow.test.ts",
         "!tests/heavy-run-place.test.ts",

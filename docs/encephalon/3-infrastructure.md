@@ -204,8 +204,7 @@ The rules it keeps:
   A run killed outright leaves it to the idle lock; `close` puts it right at once.
 - **Lookups stay inside it.**
   `CSC_KEYCHAIN` names the keychain to electron-builder, so its identity lookup never reads the captain's other certificates (`docs/local-code-signing.md`, "In a crewmate's working copy").
-- **Notarization holds no key file.**
-  notarytool reads the profile from the keychain (`--keychain-profile encephalon-notary --keychain <file>`), so a release sets no `APPLE_*` variable and writes no `.p8` file.
+- **Notarization holds no key file.** notarytool reads the profile from the keychain (`--keychain-profile encephalon-notary --keychain <file>`), so a release sets no `APPLE_*` variable and writes no `.p8` file.
 - **Search-list edits share the lock** of local signing (`scripts/local-codesign.mjs`), so a release beside a `pnpm dev` loses neither edit.
 
 The password is kept in the app's Secrets on the Mac Mini as "Encephalon release keychain password", made there by `openssl rand -base64 32` so that nobody has seen it.
