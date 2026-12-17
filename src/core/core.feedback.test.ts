@@ -109,6 +109,8 @@ describe("a /feedback message reaches the first mate from every message box", ()
     mkdirSync(join(userDataDir, "auth"), { recursive: true, mode: 0o700 });
     writeFileSync(join(userDataDir, "auth", "models.json"), mockModelsJson(mock.port));
     core = await startCore(fakeHost(userDataDir).host);
+    // Encephalon ships the Feedback runbook off; these are a home that turned it on (docs/runbooks.md).
+    await core.dispatch("inf:settings:runbooks:set", ["feedback", true]);
     ({ connection, at } = await serveConnection(core));
   }, 120_000);
 
