@@ -24,9 +24,11 @@ vi.setConfig({ testTimeout: 35_000 });
 // Fixture: real native wrappers, task channel, command processes and supervisor; this
 // computer's real process table read every 250 milliseconds while a program holds about
 // 300 MiB; the recorded ordinary-use Mac reading (loadLine.integration.test.ts) for capacity.
+// A cancelled run is measured or not by the test's choice, never by whether the loop's next
+// pass beats the cancel on a loaded computer.
 // Failure: no end line, a figure other than the release entry's, the line on standard output
-// or before the program's output, a changed exit status, or a made-up figure for a run no
-// reading measured.
+// or before the program's output or the ended line, a changed exit status, or a made-up figure
+// for a run no reading measured.
 
 const busy: ResourceObservation = {
   epoch: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
@@ -57,9 +59,13 @@ afterEach(async () => {
 /** A program that says it is ready and runs until its input ends. */
 const LONG =
   "console.log('ready');process.stdin.resume();process.stdin.on('end',()=>process.exit(0))";
-/** Holds about 300 MiB of touched memory for 3 seconds, then prints and exits 3. */
+/**
+ * Holds about 300 MiB for 3 seconds, writing it again every 50 milliseconds, then prints and
+ * exits 3. A buffer written once goes idle, and macOS moves idle pages out of resident memory
+ * when other programs need room, so a reading could list less than the buffer holds.
+ */
 const HOLDS =
-  "const b=Buffer.alloc(300*1024*1024,7);console.log('holding');setTimeout(()=>{console.log('done',b[0]);process.exit(3)},3000)";
+  "const b=Buffer.alloc(300*1024*1024,7);console.log('holding');setInterval(()=>b.fill(7),50);setTimeout(()=>{console.log('done',b[0]);process.exit(3)},3000)";
 
 async function setup(readings: boolean) {
   const dir = scratchDir("infinitary-load-peak-");
@@ -101,8 +107,46 @@ async function setup(readings: boolean) {
       .forTask("INF-10498")
       .groups()
       .map((group) => group.id);
-  return { dir, shell, journal, groups };
+  /** Hands the line readings of the process table until one lists the task's running group. */
+  const measure = async () => {
+    const [held] = line.forTask("INF-10498").groups();
+    expect(held?.state).toBe("running");
+    await expect
+      .poll(
+        async () => {
+          const rows = await readProcesses();
+          line.observe(busy, rows);
+          return rows?.some((row) => row.group === held?.pid);
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
+  };
+  return { dir, shell, journal, groups, measure };
 }
+
+/** Starts LONG, cancels it from its task once it runs, and returns what its wrapper printed. */
+async function cancelled(f: Awaited<ReturnType<typeof setup>>, before?: () => Promise<void>) {
+  const program = run(f.shell, f.dir, [process.execPath, "-e", LONG]);
+  try {
+    await expect.poll(program.output).toBe("ready\n");
+    await expect.poll(() => f.groups()).toHaveLength(1);
+    await before?.();
+    const [id] = f.groups();
+    await exec(launcher, ["cancel", id ?? ""], { cwd: f.dir, env: hostEnv(f.shell.env) });
+    expect(await program.ended).toBe(143);
+    return {
+      errors: program.errors(),
+      release: f.journal().find((each) => each.event === "release"),
+    };
+  } finally {
+    program.child.stdin.end();
+    await program.ended;
+  }
+}
+
+const ENDED =
+  "ended: signal TERM from outside the program ended this run after its program started\n";
 
 function run(
   shell: TaskShell,
@@ -150,7 +194,7 @@ describe("a declared run's end line", () => {
     const release = f.journal().find((each) => each.event === "release");
     expect(release?.readings).toBeGreaterThan(0);
     const peakMiB = Math.ceil((release?.peakBytes ?? 0) / MIB);
-    // The 300 MiB buffer is touched, so every reading after it lists at least that much.
+    // The program keeps writing its 300 MiB buffer, so each later reading lists at least that.
     expect(peakMiB).toBeGreaterThanOrEqual(300);
     expect(program.errors()).toMatch(
       new RegExp(
@@ -161,23 +205,24 @@ describe("a declared run's end line", () => {
 
   it("prints the peak after the ended line when its task cancels the run", async () => {
     const f = await setup(true);
-    const program = run(f.shell, f.dir, [process.execPath, "-e", LONG]);
-    try {
-      await expect.poll(program.output).toBe("ready\n");
-      await expect.poll(() => f.groups()).toHaveLength(1);
-      const [id] = f.groups();
-      await exec(launcher, ["cancel", id ?? ""], { cwd: f.dir, env: hostEnv(f.shell.env) });
-      expect(await program.ended).toBe(143);
-      const release = f.journal().find((each) => each.event === "release");
-      expect(program.errors()).toMatch(
-        new RegExp(
-          `^ended: signal TERM from outside the program ended this run after its program started\\npeak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
-        ),
-      );
-    } finally {
-      program.child.stdin.end();
-      await program.ended;
-    }
+    // The loop's first reading of the run can land after the cancel (the next test's case).
+    const { errors, release } = await cancelled(f, f.measure);
+    expect(release?.readings).toBeGreaterThan(0);
+    expect(errors).toMatch(
+      new RegExp(
+        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
+      ),
+    );
+  });
+
+  it("says a run its task cancelled before any reading was not measured, after the ended line", async () => {
+    const f = await setup(false);
+    const { errors, release } = await cancelled(f);
+    expect(errors).toBe(
+      `${ENDED}peak memory not measured: the run ended before the line's first reading of it (one every 2 seconds); 1024 MiB declared\n`,
+    );
+    expect(release).toMatchObject({ readings: 0 });
+    expect(release).not.toHaveProperty("peakBytes");
   });
 
   it("says a run no reading measured was not measured", async () => {

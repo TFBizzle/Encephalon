@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "load-peak-held-buffer-test",
+      "reason": "Test-only: the measured-peak test's program keeps writing its 300 MiB buffer, so macOS no longer moves it out of resident memory before the load line reads it; no app behavior changes."
+    }
+  ]
+}
