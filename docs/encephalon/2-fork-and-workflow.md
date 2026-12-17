@@ -186,6 +186,8 @@ On the captain's yes it pushes and adds the label `gate-ok-` plus the first 12 c
 
 The gate's own files are Encephalon's alone: `scripts/encephalon/gate/`, `.infinitary/rules/upstream-sync.md` and `.github/workflows/upstream-gate.yml`, with `tests/upstream-gate.test.ts` and `tests/upstream-gate-rules.test.ts`.
 The sync runs the gate from `main`'s copy, and the GitHub check starts on `pull_request_target`, so both use `main`'s version however a release changed its own.
+The check reads the script at `main`'s current commit, never at the base commit GitHub records for the pull request, which stays where it was when `main` moves and so can predate the gate or its newest rules.
+It compares the pull request from the commit it shares with `main`, so what `main` gained since, a merged release included, is never read as the pull request's own.
 
 **What the gate does not do.**
 
