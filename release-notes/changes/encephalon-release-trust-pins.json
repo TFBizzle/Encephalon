@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-release-trust-pins",
+      "reason": "Add a test that pins the team whose updates an installed copy takes and the place it reads updates from; only how the project is checked changes."
+    }
+  ]
+}
