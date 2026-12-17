@@ -209,7 +209,7 @@ export type SharingPreview = z.infer<typeof sharingPreviewSchema>;
 
 /**
  * What Diagnostics sends, in one sentence: the same words the first-launch
- * notice and the alpha notice use (`docs/sharing.md`).
+ * notice uses (`docs/sharing.md`).
  */
 export const DIAGNOSTICS_SUMMARY =
   "Anonymous events - the app opening, your first mate finishing or failing a turn, how far first-time setup has come, and on an iPhone, iPad or Android phone you pair the app opening, being set up, a message sent and a card answered - with the app version and a random install ID that resets when Diagnostics is turned off and back on.";
