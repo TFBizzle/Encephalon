@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 /**
  * Where a Claude account's access comes from when it is not a Claude
  * subscription sign-in: a token command Claude Code runs, named in the
@@ -45,9 +46,8 @@ export const CLAUDE_ACCESS_IN_USE_TEXT: Record<ClaudeAccessSource, string> = {
  * limits, and Infinitary reads none of them. Never a zero.
  */
 export const CLAUDE_ACCESS_ALLOWANCE_TEXT: Record<ClaudeAccessSource, string> = {
-  organization: "Your organization sets this allowance, so Infinitary doesn't measure it.",
-  "claude-settings":
-    "The address in your Claude Code settings sets this allowance, so Infinitary doesn't measure it.",
+  organization: `Your organization sets this allowance, so ${OWN_APP_NAME} doesn't measure it.`,
+  "claude-settings": `The address in your Claude Code settings sets this allowance, so ${OWN_APP_NAME} doesn't measure it.`,
 };
 
 /** Why a Claude account on such access is not measured, as its allowance row's reason. */

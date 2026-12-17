@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   CONTRIBUTION_WORDS,
   type ContributionProject,
@@ -215,8 +216,8 @@ export class ProjectContributions {
       body: choice
         ? `<p>${name} is your fork of <span class="inf-mono">${escapeCardText(route.upstream.fullName)}</span>.</p><p>Contribute to the original project, or keep changes in your fork.</p><p>You can change Target project in Settings → Projects later.</p>`
         : route.creationAttempted
-          ? `<p>The host has not confirmed your fork of ${name} yet.</p><p>Infinitary will read the result before sending anything else. It will not repeat an uncertain request.</p>`
-          : `<p>Your sign-in cannot push to ${name}. Making your fork lets Infinitary contribute changes to its maintainers.</p><p>Infinitary asks once for this project, reuses your fork, and leaves merging to the maintainers.</p>`,
+          ? `<p>The host has not confirmed your fork of ${name} yet.</p><p>${OWN_APP_NAME} will read the result before sending anything else. It will not repeat an uncertain request.</p>`
+          : `<p>Your sign-in cannot push to ${name}. Making your fork lets ${OWN_APP_NAME} contribute changes to its maintainers.</p><p>${OWN_APP_NAME} asks once for this project, reuses your fork, and leaves merging to the maintainers.</p>`,
       actions: choice
         ? [
             action("contribute-upstream", CONTRIBUTION_WORDS.contribute, "upstream", true),

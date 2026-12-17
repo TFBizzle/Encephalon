@@ -57,7 +57,7 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   bitbucket: "Bitbucket",
   google: "Google",
   mcp: "MCP server",
-  inbox: "Infinitary Inbox",
+  inbox: `${OWN_APP_NAME} Inbox`,
   "stand-in": "Stand-in",
 };
 
@@ -741,7 +741,7 @@ export const INBOX_WORDS = {
   /** No rule on the inbox is left. */
   noRule: "No rule listens to the notes, so your first mate is not told of one.",
   offKeeps: "Off keeps the notes and stops the command until you turn it on.",
-  ruleName: "Infinitary Inbox events",
+  ruleName: `${OWN_APP_NAME} Inbox events`,
   rulePrompt:
     "New events arrived in your Infinitary Inbox from programs on this computer. Read each one, decide what it needs, and act with your usual judgment: answer on a card, start a task, or do nothing.\n\n{{events}}",
   deleteTitle: `Delete ${OWN_APP_NAME} Inbox notes`,

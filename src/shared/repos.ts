@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { batchRecordSchema } from "./batches";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
@@ -250,8 +251,7 @@ export const repoHostSchema = z
   .nullable();
 export type RepoHost = z.infer<typeof repoHostSchema>;
 
-export const BATCH_HOST_REFUSAL =
-  "Batched pull requests need a host where Infinitary can open and merge a batch pull request, and this project's host has none it can use yet. Choose pull requests or a local merge.";
+export const BATCH_HOST_REFUSAL = `Batched pull requests need a host where ${OWN_APP_NAME} can open and merge a batch pull request, and this project's host has none it can use yet. Choose pull requests or a local merge.`;
 
 /**
  * Whether a project's host takes a batch pull request, so it may choose

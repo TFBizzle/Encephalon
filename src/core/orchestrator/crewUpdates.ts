@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { UPDATE_SAVE_LIMIT_MS } from "@shared/workUpdate";
 import type { ComputerBehindError } from "../connection/contractChanges";
 import { LOCAL_MACHINE_ID } from "../session/session";
@@ -85,14 +86,14 @@ type LocalUpdate = {
 };
 
 /** A paused task's timeline line while this computer is updated. */
-const UPDATE_PAUSE_NOTE = "paused while Infinitary is updated";
+const UPDATE_PAUSE_NOTE = `paused while ${OWN_APP_NAME} is updated`;
 
 /** Why a task this computer's own update stopped has not carried on (`stopForUpdate`). */
-const LOCAL_UPDATE_WAIT = "Infinitary is being updated";
+const LOCAL_UPDATE_WAIT = `${OWN_APP_NAME} is being updated`;
 
 /** Why a task its computer's update paused has not carried on (`notePaused`). */
 function remoteUpdateWait({ computer, restart }: RemoteUpdate): string {
-  return `Infinitary on ${computer} is being ${restart ? "restarted" : "updated"}`;
+  return `${OWN_APP_NAME} on ${computer} is being ${restart ? "restarted" : "updated"}`;
 }
 
 /**
@@ -109,10 +110,10 @@ export function updatePauseLine(
   restart?: boolean,
 ): string {
   if (computer === undefined)
-    return `${title} paused while Infinitary is updated. It carries on after the update.`;
+    return `${title} paused while ${OWN_APP_NAME} is updated. It carries on after the update.`;
   if (behind)
-    return `${title} waits for Infinitary on ${computer} to be updated. It carries on once ${computer} is.`;
-  return `${title} paused while Infinitary on ${computer} is ${restart ? "restarted" : "updated"}. It carries on once ${computer} is back.`;
+    return `${title} waits for ${OWN_APP_NAME} on ${computer} to be updated. It carries on once ${computer} is.`;
+  return `${title} paused while ${OWN_APP_NAME} on ${computer} is ${restart ? "restarted" : "updated"}. It carries on once ${computer} is back.`;
 }
 
 /** What the crew's updates reach of the supervisor beyond its options. */
@@ -308,10 +309,10 @@ export class CrewUpdates {
     this.host.restarts.recordRestartOutcome(
       taskId,
       "waiting",
-      `Infinitary on ${computer} must be updated first`,
+      `${OWN_APP_NAME} on ${computer} must be updated first`,
     );
     if (waiting) return;
-    this.options.tasks.note(taskId, `waits for Infinitary on ${computer} to be updated`, {
+    this.options.tasks.note(taskId, `waits for ${OWN_APP_NAME} on ${computer} to be updated`, {
       news: true,
     });
     const title = this.options.tasks.get(taskId)?.title;
@@ -655,9 +656,13 @@ export class CrewUpdates {
     const done = update.restart ? "restarted" : "updated";
     this.host.restarts.observe(task.id);
     this.host.restarts.recordRestartOutcome(task.id, "waiting", remoteUpdateWait(update));
-    this.options.tasks.note(task.id, `paused while Infinitary on ${update.computer} is ${done}`, {
-      news: true,
-    });
+    this.options.tasks.note(
+      task.id,
+      `paused while ${OWN_APP_NAME} on ${update.computer} is ${done}`,
+      {
+        news: true,
+      },
+    );
   }
 
   /**

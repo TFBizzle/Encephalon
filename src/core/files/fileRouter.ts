@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, open, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HOME } from "@shared/deviceNames";
 import {
   FILES_COMMAND,
@@ -147,7 +148,7 @@ export class FileRouter {
       );
     if (!computer.answers)
       throw new Refused(
-        `Infinitary on ${computer.name} must be updated before this file can be saved.`,
+        `${OWN_APP_NAME} on ${computer.name} must be updated before this file can be saved.`,
       );
     return fileSnapshotSchema.parse(
       await this.options.ask(machine, "inf:files:snapshot", [{ path }]),
@@ -194,7 +195,7 @@ export class FileRouter {
           ? "out of reach"
           : computer.answers
             ? "in reach"
-            : "needs Infinitary updated",
+            : `needs ${OWN_APP_NAME} updated`,
         thisTask: runsOn === computer.id,
       })),
     ];
@@ -384,7 +385,7 @@ export class FileRouter {
       throw new Refused(`${computer.name} is out of reach now; ask again once it is back.`);
     if (computer && !computer.answers)
       throw new Refused(
-        `Infinitary on ${computer.name} must be updated before its files can be read.`,
+        `${OWN_APP_NAME} on ${computer.name} must be updated before its files can be read.`,
       );
     return match;
   }

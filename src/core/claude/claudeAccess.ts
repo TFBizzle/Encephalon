@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { ResolvedSettings, ResolveSettingsOptions } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { loginPathCapture } from "../hostEnv";
 import { type ClaudeModePolicy, claudeModePolicy } from "./claudePermissionMode";
 
@@ -107,7 +108,7 @@ export type BedrockClaudeSetup = {
  */
 export const CLAUDE_BYPASS_WITHHELD_TEXT =
   // i18n-exempt: served to the first mate, which words it for the captain.
-  "A Claude Code policy on this computer or in its Claude organization turns permission bypass off, and the client would not run in its auto mode either, so each of this crewmate's commands and edits would wait for a yes Infinitary cannot give. Its turn stopped. It can go on once an administrator of that policy allows permission bypass or auto mode, or on a model that is not Claude";
+  `A Claude Code policy on this computer or in its Claude organization turns permission bypass off, and the client would not run in its auto mode either, so each of this crewmate's commands and edits would wait for a yes ${OWN_APP_NAME} cannot give. Its turn stopped. It can go on once an administrator of that policy allows permission bypass or auto mode, or on a model that is not Claude`;
 
 /** The shared admission check for home and placed Claude work. A failed read is not a safe setting. */
 export async function assertClaudeWorkSettings(
@@ -127,14 +128,14 @@ export async function readClaudeWorkSettings(
   const settings = await resolve({ settingSources: [] }).catch(() => undefined);
   if (!settings || !Array.isArray(settings.sources) || settings.effective.policyHelper)
     throw new Error(
-      "Infinitary could not confirm this computer’s Claude settings. Claude work did not start.",
+      `${OWN_APP_NAME} could not confirm this computer’s Claude settings. Claude work did not start.`,
     );
   for (const source of settings.sources) {
     if (source.source !== "managed") continue;
     const enabled = source.settings?.env?.CLAUDE_CODE_USE_BEDROCK;
     if (BEDROCK_ON.test(String(enabled).trim()))
       throw new Error(
-        "This computer’s Claude settings send work to Amazon Bedrock. Connect Amazon Bedrock in Infinitary to use it here.",
+        `This computer’s Claude settings send work to Amazon Bedrock. Connect Amazon Bedrock in ${OWN_APP_NAME} to use it here.`,
       );
   }
   return claudeModePolicy(settings.effective);

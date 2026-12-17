@@ -11,7 +11,7 @@ import { hostname } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import type { Writable } from "node:stream";
-import { type Spelling, spellingOfMacApp, workLabelOf } from "@shared/codeNames";
+import { OWN_APP_NAME, type Spelling, spellingOfMacApp, workLabelOf } from "@shared/codeNames";
 import { FETCH_APP_TYPES } from "@shared/connection";
 import { readsFetchAppSystem } from "@shared/contractFeatures";
 import { COMPUTER } from "@shared/deviceNames";
@@ -570,7 +570,7 @@ async function keepRenamed(
     rmSync(kept, { recursive: true, force: true });
     rmSync(previous, { recursive: true, force: true });
     throw new Error(
-      `Infinitary could not start in the background from the home's copy, so nothing changed: ${(error as Error).message}`,
+      `${OWN_APP_NAME} could not start in the background from the home's copy, so nothing changed: ${(error as Error).message}`,
     );
   }
   const before = installed.service;
@@ -672,7 +672,7 @@ async function getFirstmate(
   want: Parameters<typeof fetchFirstmate>[3],
 ): Promise<string> {
   const notWhole = () =>
-    new Error(`Infinitary did not arrive whole from the ${COMPUTER.one} that sent it.`);
+    new Error(`${OWN_APP_NAME} did not arrive whole from the ${COMPUTER.one} that sent it.`);
   let form = "tar" as "tar" | "zip" | "appimage";
   let tar: ChildProcess | null = null;
   let unpacked: Promise<number | null> = Promise.resolve(0);

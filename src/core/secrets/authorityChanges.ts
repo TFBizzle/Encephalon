@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import { secretName as nameOf } from "@shared/secretNames";
 import { SAVED_DECISION_WORDS, type SecretsView } from "@shared/secrets";
@@ -124,7 +125,7 @@ export class SecretAuthorityChanges {
         owner,
         next,
         authority.devices,
-        "Confirm the exact change to your saved Secrets decisions shown in Infinitary.",
+        `Confirm the exact change to your saved Secrets decisions shown in ${OWN_APP_NAME}.`,
         authority.revision,
       ),
     );

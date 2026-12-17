@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { DeviceChip, DeviceSystem } from "./devices";
 import { type Said, saidPart } from "./i18n/said.ts";
 
@@ -126,7 +127,7 @@ export function anotherUserHere(platform: string): {
       thatUserReads:
         "Windows keeps your user folder from that user, unless it is an administrator, who can open it.",
       readsHere: "Windows keeps your user folder from it, unless it is an administrator.",
-      makeUser: "Make the user in Windows Settings first, and install Infinitary as that user.",
+      makeUser: `Make the user in Windows Settings first, and install ${OWN_APP_NAME} as that user.`,
     };
   return platform === "darwin"
     ? {

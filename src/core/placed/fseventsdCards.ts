@@ -1,5 +1,6 @@
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import type { Card } from "@shared/cards";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_RESTART_OP } from "@shared/hostOps";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -311,7 +312,7 @@ export class FseventsdCards {
     this.options.raise(
       {
         id,
-        meta: "Infinitary",
+        meta: `${OWN_APP_NAME}`,
         title,
         body,
         actions:
@@ -365,7 +366,7 @@ export class FseventsdCards {
     // Keep the incident ID so choices after recovery still belong to the affected Mac.
     const card: CardInput = {
       id,
-      meta: "Infinitary",
+      meta: `${OWN_APP_NAME}`,
       title,
       body: `<p class="inf-panel">${escapeHtml(result)}</p>${turnedOn}`,
       actions: [],
@@ -397,7 +398,7 @@ export class FseventsdCards {
     this.options.raise(
       {
         id: `file-events-auto:${computerId ?? "home"}:${last.at}`,
-        meta: "Infinitary",
+        meta: `${OWN_APP_NAME}`,
         title,
         body: `<p class="inf-panel">${escapeHtml(result)}</p>${offLine(name)}`,
         actions: [],

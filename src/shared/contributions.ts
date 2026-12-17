@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { forgeOf } from "./forge";
 import { changeRequestHost } from "./forgeKinds";
@@ -47,8 +48,7 @@ export function contributionTransport(
     : project.origin;
 }
 
-export const CONTRIBUTION_MERGE_REFUSAL =
-  "This contribution waits for the project's maintainers. Infinitary cannot merge it or mark their queue.";
+export const CONTRIBUTION_MERGE_REFUSAL = `This contribution waits for the project's maintainers. ${OWN_APP_NAME} cannot merge it or mark their queue.`;
 
 export const contributionDestinationSchema = z.enum(["upstream", "fork"]);
 export const contributionRouteSchema = z.strictObject({

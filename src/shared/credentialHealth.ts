@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 /**
  * Terminal credential health (CD-3=A): the one user-visible state, reached
  * only from proof, sticky until a sign-in, and one-step recoverable.
@@ -54,5 +55,4 @@ export function needsReauthCopy(
   return `${providerName} (${accountLabel})${where ? ` ${where}` : ""} needs you to sign in again.`;
 }
 
-export const NEEDS_REAUTH_CONSEQUENCE =
-  "Infinitary cannot use this subscription until you sign in again.";
+export const NEEDS_REAUTH_CONSEQUENCE = `${OWN_APP_NAME} cannot use this subscription until you sign in again.`;

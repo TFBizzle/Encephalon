@@ -395,11 +395,11 @@ export async function removeRunTask(
       );
   if (record === "there")
     throw new Error(
-      `Task Scheduler did not take Infinitary's task away, so it is still registered: ${out.output}`,
+      `Task Scheduler did not take ${OWN_APP_NAME}'s task away, so it is still registered: ${out.output}`,
     );
   if (record === "unknown")
     throw new Error(
-      `Task Scheduler did not take Infinitary's task away, and could not say whether it is still registered: ${out.output}`,
+      `Task Scheduler did not take ${OWN_APP_NAME}'s task away, and could not say whether it is still registered: ${out.output}`,
     );
   rmSync(options.file, { force: true });
   return was;

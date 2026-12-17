@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { CustomNetworkMode } from "../../../pi/customApiPolicy";
 import type { IntegrationEventItem, IntegrationEventSpec, IntegrationLook } from "../../binding";
 import {
@@ -219,7 +220,7 @@ export function slackApiFetch(
   return (input, init) => {
     const url = new URL(typeof input === "string" ? input : input.href);
     if (!url.href.startsWith(base) || url.username || url.password)
-      throw new McpAddressError(`Infinitary reaches only ${base} for Slack's events.`);
+      throw new McpAddressError(`${OWN_APP_NAME} reaches only ${base} for Slack's events.`);
     return guarded(url, init);
   };
 }

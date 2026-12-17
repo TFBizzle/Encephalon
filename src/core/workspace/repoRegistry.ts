@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { type BatchRecord, batchRecordSchema, normalizeBatchRecord } from "@shared/batches";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   type ContributionRoute,
   contributionOriginMatches,
@@ -424,7 +425,8 @@ export class RepoRegistry {
    */
   setProjectsFolder(raw: string | null): ProjectsFolderView {
     const settings = this.options.settings;
-    if (!settings) throw new Error("New projects can only go in Infinitary's own folder here.");
+    if (!settings)
+      throw new Error(`New projects can only go in ${OWN_APP_NAME}'s own folder here.`);
     if (raw === null) {
       settings.setProjectsFolder(null);
       return this.projectsFolder();
@@ -449,7 +451,7 @@ export class RepoRegistry {
     }
     const appData = this.options.appDataDir ? realPath(this.options.appDataDir) : null;
     if (sameOrInside(real, fleetRoot) || (appData && sameOrInside(real, appData))) {
-      throw new Error(`${path} is inside Infinitary's own data. Choose a folder outside it.`);
+      throw new Error(`${path} is inside ${OWN_APP_NAME}'s own data. Choose a folder outside it.`);
     }
     const project = this.list().find((repo) => sameOrInside(real, realPath(repo.path)));
     if (project) {
@@ -461,7 +463,7 @@ export class RepoRegistry {
       accessSync(path, constants.W_OK);
     } catch {
       throw new Error(
-        `Infinitary cannot add anything to ${path}. Choose a folder it can write to.`,
+        `${OWN_APP_NAME} cannot add anything to ${path}. Choose a folder it can write to.`,
       );
     }
     settings.setProjectsFolder(path);

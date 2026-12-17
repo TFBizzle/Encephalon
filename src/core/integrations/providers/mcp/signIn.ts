@@ -290,7 +290,7 @@ function resourceOf(server: string, named: string | undefined, name: string): UR
     })
   )
     throw new McpSignInError(
-      `${name}'s documents say its sign-in is for another address (${clipAddress(named)}), so Infinitary does not sign in.`,
+      `${name}'s documents say its sign-in is for another address (${clipAddress(named)}), so ${OWN_APP_NAME} does not sign in.`,
     );
   return new URL(named);
 }

@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { COMPUTER } from "./deviceNames";
 import { type DeviceView, deviceNameSchema } from "./devices";
@@ -94,7 +95,7 @@ export const nearbyMacsWords = {
   lookingSsh: `Looking for ${COMPUTER.many} on this network that announce SSH…`,
   onList: "on your list",
   notAllowed: [
-    `macOS has not let Infinitary look for ${COMPUTER.many} on this network.`,
+    `macOS has not let ${OWN_APP_NAME} look for ${COMPUTER.many} on this network.`,
     "Allow it in System Settings, under Privacy & Security, Local Network. You can still type an address.",
   ] as const,
   failed: `Could not look for ${COMPUTER.many} on this network. You can still type an address.`,

@@ -16,6 +16,7 @@ import {
 import { join } from "node:path";
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { formatDateTime } from "@shared/i18n/format";
 import { INBOX_WORDS, type IntegrationDoorView } from "@shared/integrations";
 import { RELEASE_USER_DATA_FOLDER } from "@shared/userDataFolders";
@@ -311,7 +312,7 @@ export class Inbox {
     if (view.link.state === "linked") return;
     if (view.link.state === "taken")
       throw new Error(
-        `${view.link.path} is already something else, so Infinitary left it as it is.`,
+        `${view.link.path} is already something else, so ${OWN_APP_NAME} left it as it is.`,
       );
     if (view.link.state === "unwritable")
       throw new Error(
