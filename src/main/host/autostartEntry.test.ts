@@ -170,20 +170,26 @@ describe("the Linux autostart entry's label", () => {
     expect(readdirSync(join(configDir, "autostart"))).toEqual(["encephalon.desktop"]);
   });
 
+  const turnedOff = earlier().replace("enabled=true", "enabled=false");
+  const edited = earlier().replace("Name=Infinitary", "Name=Mine");
   it.each([
-    ["turned off by the desktop", () => write(earlier().replace("enabled=true", "enabled=false"))],
-    ["rewritten by the person", () => write(earlier().replace("Name=Infinitary", "Name=Mine"))],
-    ["removed", () => rmSync(autostartPath(entry()))],
-  ])("leaves an entry %s after the rewrite was staged as that change left it", (_, change) => {
-    write(earlier());
-    fault.afterStaged = change;
-    const left = () => (existsSync(autostartPath(entry())) ? read() : undefined);
-    expect(refreshAutostartName(entry())).toBe(false);
-    fault.afterStaged = undefined;
-    const after = left();
-    expect(after === undefined || !after.includes("Name=Encephalon")).toBe(true);
-    expect(readdirSync(join(configDir, "autostart")).filter((f) => f.endsWith(".tmp"))).toEqual([]);
-  });
+    ["turned off by the desktop", () => write(turnedOff), turnedOff],
+    ["rewritten by the person", () => write(edited), edited],
+    ["removed", () => rmSync(autostartPath(entry())), undefined],
+  ])(
+    "leaves an entry %s after the rewrite was staged exactly as that change left it",
+    (_, change, left) => {
+      write(earlier());
+      fault.afterStaged = change;
+      expect(refreshAutostartName(entry())).toBe(false);
+      fault.afterStaged = undefined;
+      expect(existsSync(autostartPath(entry()))).toBe(left !== undefined);
+      if (left !== undefined) expect(read()).toBe(left);
+      expect(readdirSync(join(configDir, "autostart")).filter((f) => f.endsWith(".tmp"))).toEqual(
+        [],
+      );
+    },
+  );
 });
 
 // A launch refreshes the entry only on the person's own data folder: a normal window or command,
