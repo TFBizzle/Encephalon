@@ -157,7 +157,7 @@ Before the gate, a release was fetched by tag name, installed and tested on the 
 | Check | What it does | Where it runs |
 | --- | --- | --- |
 | 1. The wait | The release must have been published upstream at least 3 days ago, counted from GitHub's own published time or the tag's commit, whichever is later. A younger release is left for a later daily run, with no card. | The sync task, and GitHub |
-| 2. The fixed rules | `.infinitary/gate/gate.mjs rules` compares the merge with `main` and asks on any rule in the list below. It reads commits through git and runs nothing from the release. | The sync task before its first push, and GitHub's check "Pull request · Upstream gate" on the pull request |
+| 2. The fixed rules | `scripts/encephalon/gate/gate.mjs rules` compares the merge with `main` and asks on any rule in the list below. It reads commits through git and runs nothing from the release. | The sync task before its first push, and GitHub's check "Pull request · Upstream gate" on the pull request |
 | 3. The review | Two models from different makers, neither the one that merged, each read every changed line as text against a checklist. `gate.mjs packet` cuts the diff into hashed parts and `gate.mjs review` passes only when both makers passed every part of that exact commit. | Reviewer tasks the sync starts |
 | 4. The tests | The pull request's checks, the three the rule set requires among them. | GitHub's own machines |
 
@@ -168,9 +168,9 @@ The release keychain's password comes from the app's Secrets, and the captain's 
 The fixed rules, each one an ask:
 
 - **What the app trusts or how it is signed** changes: `packaging/`, `electron-builder*.yml`, `src/shared/releaseRequirement.ts`, `src/core/update/`, `src/main/compileCache.ts`, the signing and notarizing scripts, and the fork's own `scripts/encephalon*`.
-- **The gate, the project's settings or the crew's instructions** change: `.infinitary/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, the gate's workflow and the event policy file.
+- **The gate, the project's settings or the crew's instructions** change: `.infinitary/`, `scripts/encephalon/gate/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, the gate's workflow and the event policy file.
   This rule also reads what upstream changed since the last release merged, so an edit the sync left out of the merge still asks.
-  The sync always keeps `main`'s copy of `.infinitary/`; an upstream edit there never arrives with a release.
+  The sync always keeps `main`'s copy of `.infinitary/` and `scripts/encephalon/gate/`; an upstream edit there never arrives with a release.
 - **A `.gitattributes` file** changes at any depth, or `main`'s own already names a merge driver, a filter or a hidden diff.
   One line there can turn the next conflict into a clean merge or keep a file out of a diff.
 - **An install script** changes: a lifecycle script of any `package.json`, a file the root install scripts run, the packages allowed to run their own (`allowBuilds`), or the package manager's version.
@@ -184,7 +184,7 @@ The fixed rules, each one an ask:
 When a rule trips, the sync asks before it pushes anything.
 On the captain's yes it pushes and adds the label `gate-ok-` plus the first 12 characters of the commit to the pull request; GitHub's check accepts that label only for that commit and only when the repository's owner added it.
 
-The gate's own files are Encephalon's alone: `.infinitary/gate/`, `.infinitary/rules/upstream-sync.md` and `.github/workflows/upstream-gate.yml`, with `tests/upstream-gate.test.ts` and `tests/upstream-gate-rules.test.ts`.
+The gate's own files are Encephalon's alone: `scripts/encephalon/gate/`, `.infinitary/rules/upstream-sync.md` and `.github/workflows/upstream-gate.yml`, with `tests/upstream-gate.test.ts` and `tests/upstream-gate-rules.test.ts`.
 The sync runs the gate from `main`'s copy, and the GitHub check starts on `pull_request_target`, so both use `main`'s version however a release changed its own.
 
 **What the gate does not do.**

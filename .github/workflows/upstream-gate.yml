@@ -40,7 +40,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
-          sparse-checkout: .infinitary/gate
+          sparse-checkout: scripts/encephalon/gate
           persist-credentials: false
       - name: Fetch the pull request's commits as data
         env:
@@ -54,4 +54,4 @@ jobs:
           PULL: ${{ github.event.pull_request.number }}
         run: |
           test "$(git rev-parse refs/gate/pull-head)" = "$HEAD"
-          node .infinitary/gate/gate.mjs rules --base "$BASE" --head "$HEAD" --pull "$PULL" --repo "$GITHUB_REPOSITORY"
+          node scripts/encephalon/gate/gate.mjs rules --base "$BASE" --head "$HEAD" --pull "$PULL" --repo "$GITHUB_REPOSITORY"

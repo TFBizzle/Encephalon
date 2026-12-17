@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // The upstream gate (docs/encephalon/2-fork-and-workflow.md, "The upstream gate").
 //
-//   node .infinitary/gate/gate.mjs rules  --base <commit> --head <commit> [--pull <n> --repo <owner/name>] [--json <file>]
-//   node .infinitary/gate/gate.mjs packet --base <commit> --head <commit> --out <folder>
-//   node .infinitary/gate/gate.mjs review --manifest <file> --merge-model <id> <review.json>...
+//   node scripts/encephalon/gate/gate.mjs rules  --base <commit> --head <commit> [--pull <n> --repo <owner/name>] [--json <file>]
+//   node scripts/encephalon/gate/gate.mjs packet --base <commit> --head <commit> --out <folder>
+//   node scripts/encephalon/gate/gate.mjs review --manifest <file> --merge-model <id> <review.json>...
 //
 // It reads commits as data through git and never checks out, installs or runs
 // what it reads, so run the copy on the default branch, never a release's own.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "upstream-gate-folder",
+      "reason": "Repository rule only: moves the upstream gate's scripts from .infinitary/gate to scripts/encephalon/gate and updates the workflow, the sync rule, tests and docs that name them; nothing in the app's code changes."
+    }
+  ]
+}

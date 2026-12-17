@@ -7,12 +7,12 @@ import { scratchDir } from "./helpers/scratchDirs";
 /**
  * The upstream gate as it is run (docs/encephalon/2-fork-and-workflow.md, "The upstream gate"): the
  * owner's choice that an upstream release is judged before any of it runs. These build an upstream
- * and a fork in scratch repositories and run `.infinitary/gate/gate.mjs` against them as the sync
+ * and a fork in scratch repositories and run `scripts/encephalon/gate/gate.mjs` against them as the sync
  * task and the GitHub check do. A case with exactly one release also asks GitHub when it was
  * published, so those are left to the rule tests and none here reaches the network.
  */
 
-const gate = join(__dirname, "..", ".infinitary", "gate", "gate.mjs");
+const gate = join(__dirname, "..", "scripts", "encephalon", "gate", "gate.mjs");
 const IDENTITY = [
   "-c",
   "user.name=Gate test",
