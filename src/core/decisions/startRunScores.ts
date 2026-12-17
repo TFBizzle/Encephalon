@@ -1,6 +1,7 @@
 import type { QuestionTurnsOptions } from "../session/questionTurns";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
+import { taskReadTable } from "../storage/taskRecordFields";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskSessionStore } from "../storage/taskSessionStore";
 import { closedIn } from "../tasks/taskCloses";
@@ -20,17 +21,17 @@ type Rubrics = {
 /** The working times finished tasks of the same project and kind kept at their close. */
 function peerWorkingTimes(db: AppDatabase, record: TaskRecord): number[] {
   const kind = record.shape?.kind;
-  if (!kind || !record.projectId) return [];
+  if (!kind) return [];
   try {
     return (
       db
         .prepare(
           // i18n-exempt: SQL, never shown to a person
-          `SELECT w.total_ms AS ms FROM tasks t JOIN task_time_totals w ON w.task_id = t.id AND w.lane = 'working'
-           WHERE t.id <> ? AND t.project_id = ? AND json_extract(t.shape_json, '$.kind') = ?
+          `SELECT w.total_ms AS ms FROM ${taskReadTable(db)} t JOIN task_time_totals w ON w.task_id = t.id AND w.lane = 'working'
+           WHERE t.id <> ? AND t.project_id IS ? AND json_extract(t.shape_json, '$.kind') = ?
              AND t.status IN ('done', 'dropped')`,
         )
-        .all(record.id, record.projectId, kind) as { ms: number }[]
+        .all(record.id, record.projectId ?? null, kind) as { ms: number }[]
     ).map((row) => row.ms);
   } catch {
     return [];
