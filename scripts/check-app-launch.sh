@@ -108,13 +108,15 @@ sleep 8
 kill -0 "$APP_PID" 2>/dev/null \
   || fail "app exited within 8 seconds of launch"
 
-# Whether the launched app opened its record and runs a page: a renderer of
-# this launch, which Chromium starts with the profile's path.
+# Whether the launched app opened its record and runs a page: a renderer in
+# this launch's own process group, or one that names the profile's folder.
+# Only that folder's name is matched, since Chromium writes the path its own
+# way (a temporary folder's doubled slash made single).
 opened() {
   [[ -f "$LAUNCH_PROFILE/firstmate.db" ]] || return 1
-  [[ -n "$(ps -axwwo pid=,command= \
-    | PROFILE="$LAUNCH_PROFILE" \
-      awk 'index($0, "--type=renderer") && index($0, ENVIRON["PROFILE"]) { print $1 }')" ]]
+  [[ -n "$(ps -axwwo pid=,pgid=,command= \
+    | GROUP="$APP_PID" PROFILE="${LAUNCH_PROFILE##*/}" \
+      awk 'index($0, "--type=renderer") && ($2 == ENVIRON["GROUP"] || index($0, ENVIRON["PROFILE"])) { print $1 }')" ]]
 }
 for _ in $(seq 1 45); do
   opened && break
