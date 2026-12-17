@@ -31,6 +31,10 @@
 # OLD_TAP_REPO, with OLD_TAP_TAG_PREFIX's tags, the only ones an installed
 # Firstmate 3000 accepts.
 #
+# The Homebrew tap (docs/alpha.md "Casks and update targets"): only when the
+# workflow commit's packaging/tap-channels.json lists this channel does the
+# release publish on TAP_REPO. The tap's names are written out either way.
+#
 # Environment: CHANNEL (stable or alpha), DRY_RUN (true or false), REF (the
 # dispatched ref), RUN_NUMBER, CANDIDATE, PROMOTE, HIGHLIGHTS, TAP_REPO,
 # TAP_TAG_PREFIX, OLD_TAP_REPO and OLD_TAP_TAG_PREFIX.
@@ -54,6 +58,7 @@ HIGHLIGHTS="$(tr -d '[:space:]' <<<"${HIGHLIGHTS:-}")"
 NOTES_DIR=release-notes
 ARCHIVE="$NOTES_DIR/archive.json"
 SWITCH=packaging/old-cask-switch.json
+TAP_CHANNELS=packaging/tap-channels.json
 
 # Bare v tags only: a component tag slipping through can ship an empty
 # release.
@@ -269,6 +274,19 @@ if [[ -f "$SWITCH" ]] && node -e '
   [[ -n "${OLD_TAP_REPO:-}" && -n "${OLD_TAP_TAG_PREFIX:-}" ]] \
     || fail "$SWITCH switches the $CHANNEL cask, but OLD_TAP_REPO or OLD_TAP_TAG_PREFIX is not set"
 fi
+
+# Whether this channel's release publishes on the Homebrew tap: the file
+# lists the channels that do, and none while no tap is published. A missing
+# or unreadable file publishes on none: a release writes to a tap only where
+# the workflow's commit says so.
+TAP=false
+if [[ -f "$TAP_CHANNELS" ]] && node -e '
+  const [file, channel] = process.argv.slice(1);
+  const { schemaVersion, channels } = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
+  process.exit(schemaVersion === 1 && Array.isArray(channels) && channels.includes(channel) ? 0 : 1);
+' "$TAP_CHANNELS" "$CHANNEL"; then
+  TAP=true
+fi
 {
   echo "channel=$CHANNEL"
   echo "dry_run=$DRY_RUN"
@@ -281,9 +299,10 @@ fi
   echo "release_url=https://github.com/$TAP_REPO/releases/tag/$PUBLIC_TAG"
   echo "download_url=https://github.com/$TAP_REPO/releases/download/$PUBLIC_TAG/$ZIP_NAME"
   echo "cask_token=$CASK_TOKEN"
+  echo "tap=$TAP"
   echo "old_cask=$OLD_CASK"
-  # What the switch publishes, named whether or not it is on: a rehearsal
-  # writes Firstmate 3000's casks it would switch, for the step that turns it on.
+  # What the switch publishes, named whether or not it is on; a rehearsal
+  # writes Firstmate 3000's casks only for a channel the switch lists.
   if [[ -n "${OLD_TAP_REPO:-}" && -n "${OLD_TAP_TAG_PREFIX:-}" ]]; then
     echo "old_public_tag=$OLD_PUBLIC_TAG"
     echo "old_download_url=https://github.com/$OLD_TAP_REPO/releases/download/$OLD_PUBLIC_TAG/$ZIP_NAME"
@@ -297,4 +316,5 @@ if [[ "$DRY_RUN" == true ]]; then
 else
   echo "Releasing infinitary $VERSION ($CHANNEL) from $SOURCE_COMMIT"
 fi
+[[ "$TAP" == true ]] || echo "The $CHANNEL release publishes on no Homebrew tap: $TAP_CHANNELS does not list $CHANNEL"
 [[ "$OLD_CASK" != true ]] || echo "The $CHANNEL release also switches Firstmate 3000's cask on $OLD_TAP_REPO ($OLD_PUBLIC_TAG)"

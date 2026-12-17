@@ -418,15 +418,21 @@ describe("the signed channel workflow", () => {
    * each starts after them.
    */
   /** The places the publication job's fetch-back reads, in a release with these choices. */
-  const fetchedPlaces = (oldCask: boolean, direct: boolean) =>
+  const fetchedPlaces = (oldCask: boolean, direct: boolean, tap = true) =>
     workflowString(step("fetch-back").env?.PLACES ?? "", {
       needs: {
-        resolve: { outputs: { old_cask: String(oldCask) } },
+        resolve: { outputs: { old_cask: String(oldCask), tap: String(tap) } },
         release: { outputs: { direct: String(direct) } },
       },
     });
 
-  const ranSteps = (channel: string, dryRun: boolean, oldCask = false, direct = true) => {
+  const ranSteps = (
+    channel: string,
+    dryRun: boolean,
+    oldCask = false,
+    direct = true,
+    tap = true,
+  ) => {
     const needs = {
       resolve: {
         result: "success",
@@ -434,6 +440,7 @@ describe("the signed channel workflow", () => {
           channel,
           dry_run: String(dryRun),
           old_cask: String(oldCask),
+          tap: String(tap),
           release_repository: releaseSource.repository,
           verify_required: "true",
         },
@@ -447,22 +454,26 @@ describe("the signed channel workflow", () => {
       release: { result: "success", outputs: { direct: String(dryRun ? false : direct) } },
       update: { result: "success" },
     };
-    const ran = (jobSteps: Step[]) =>
-      jobSteps.filter(
-        (candidate) =>
+    // A step reads the steps before it as each ended: one that did not run
+    // is skipped, never a success a later condition could count on.
+    const ran = (jobSteps: Step[]) => {
+      const ended: Record<string, { outcome: string; outputs: { direct: string } }> = {};
+      return jobSteps.filter((candidate) => {
+        const runs =
           candidate.if === undefined ||
           workflowValue(candidate.if, {
             needs,
             github: { repository: releaseSource.repository },
-            steps: Object.fromEntries(
-              jobSteps.flatMap((each) =>
-                each.id
-                  ? [[each.id, { outcome: "success", outputs: { direct: String(direct) } }]]
-                  : [],
-              ),
-            ),
-          }) === true,
-      );
+            steps: ended,
+          }) === true;
+        if (candidate.id)
+          ended[candidate.id] = {
+            outcome: runs ? "success" : "skipped",
+            outputs: { direct: String(direct) },
+          };
+        return runs;
+      });
+    };
     const uploads = workflowValue(jobOf(release, "upload").if ?? "", { needs }) === true;
     const publishes =
       uploads &&
@@ -477,7 +488,9 @@ describe("the signed channel workflow", () => {
   };
 
   it.each(["stable", "alpha"])("rehearses %s's whole profile and publishes nothing", (channel) => {
-    const ran = ranSteps(channel, true);
+    // ENCE-82: the old-cask switch is rehearsed only for a channel it lists,
+    // so the whole profile is a rehearsal of a channel both tap files list.
+    const ran = ranSteps(channel, true, true);
     for (const candidate of ran) {
       expect(candidate.run ?? "", candidate.name).not.toMatch(PUBLISHES);
       if (candidate.id !== "feed-rehearsal")
@@ -647,6 +660,74 @@ describe("the signed channel workflow", () => {
       );
     },
   );
+
+  // ENCE-82: a release or a rehearsal runs no Homebrew tap step that cannot
+  // succeed. A channel packaging/tap-channels.json does not list has no tap
+  // to fetch back from, commit to or rehearse, and the old-cask switch is
+  // rehearsed, like it is made, only for a channel
+  // packaging/old-cask-switch.json lists. Every run there is: each channel,
+  // live and rehearsed, each file listing it or not, with and without
+  // download storage. What the upload job and the fetch-back then do with
+  // each choice, tests/release-workflows-handoff.test.ts runs.
+  it("starts the tap writer, and fetches back from a tap, only for a channel that tap's file lists, in every kind of run", () => {
+    const either = [false, true];
+    const runs = ["stable", "alpha"].flatMap((channel) =>
+      either.flatMap((dryRun) =>
+        either.flatMap((tap) =>
+          either.flatMap((oldCask) =>
+            either.map((direct) => ({ channel, dryRun, tap, oldCask, direct })),
+          ),
+        ),
+      ),
+    );
+    expect(runs).toHaveLength(32);
+    for (const run of runs) {
+      const { channel, dryRun, tap, oldCask, direct } = run;
+      const label = JSON.stringify(run);
+      const ran = ranSteps(channel, dryRun, oldCask, direct, tap);
+      const ids = ran.map((candidate) => candidate.id ?? candidate.name);
+      // The tap writer's every start in this run, as its mode and the tap it clones.
+      const writers = ran
+        .filter((candidate) => /publish-tap\.sh/.test(candidate.run ?? ""))
+        .map((candidate) => {
+          const start =
+            /TAP_URL="https:\/\/github\.com\/\$(\w+)\.git"[^|]*publish-tap\.sh (live|rehearsal)/.exec(
+              candidate.run ?? "",
+            );
+          return start ? `${start[2]} ${release.env[start[1] ?? ""]}` : `unread: ${candidate.name}`;
+        });
+      const mode = dryRun ? "rehearsal" : "live";
+      expect(writers, label).toEqual([
+        ...(tap ? [`${mode} ${release.env.TAP_REPO}`] : []),
+        ...(oldCask ? [`${mode} ${release.env.OLD_TAP_REPO}`] : []),
+      ]);
+      // A rehearsal's tap files are kept whenever either tap was rehearsed.
+      expect(ids.includes("Keep the rehearsed tap files"), label).toBe(dryRun && (tap || oldCask));
+      // Only a live release fetches copies back, from each listed tap alone.
+      expect(ids.includes("fetch-back"), label).toBe(!dryRun);
+      expect(fetchedPlaces(oldCask, direct, tap).split(" "), label).toEqual([
+        "record",
+        ...(direct ? ["cloudflare"] : []),
+        ...(tap ? ["tap"] : []),
+        ...(oldCask ? ["old-tap"] : []),
+      ]);
+      // The Linux recipes name the tap's downloads only in a live release
+      // that publishes on the tap and has no download storage.
+      const needs = {
+        resolve: { outputs: { dry_run: String(dryRun), tap: String(tap) } },
+        release: { outputs: { direct: String(dryRun ? false : direct) } },
+      };
+      const hosts = ran.flatMap((candidate) =>
+        candidate.env?.RECIPE_HOST === undefined
+          ? []
+          : [workflowString(candidate.env.RECIPE_HOST, { needs })],
+      );
+      expect(hosts.length, label).toBeGreaterThan(0);
+      expect(new Set(hosts), label).toEqual(
+        new Set([tap && !direct && !dryRun ? "tap" : "downloads"]),
+      );
+    }
+  });
 
   it("packages the logical version as the app's metadata and its numeric core as both bundle fields", () => {
     const packaging = step("package").run ?? "";
