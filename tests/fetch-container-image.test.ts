@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { type Docker, dockerOn, main, sourcesOf } from "../scripts/fetch-container-image.ts";
-import { type Job, runJob, type Step } from "./helpers/releaseLocalActions";
+import { runJob, type Step } from "./helpers/releaseLocalActions";
 import { loadYamlFile, root, workflowString, workflowValue } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -21,7 +21,7 @@ vi.setConfig({ testTimeout: 15_000 });
 
 type Leg = { system: string; label: string; image?: string };
 type FetchStep = Step & { env?: Record<string, string>; "continue-on-error"?: boolean };
-type CheckJob = Job & { steps: FetchStep[]; strategy: { matrix: { include: Leg[] } } };
+type CheckJob = { steps: FetchStep[]; strategy: { matrix: { include: Leg[] } } };
 
 const { jobs } = loadYamlFile(".github/workflows/linux-packages.yml") as {
   jobs: Record<string, CheckJob>;
