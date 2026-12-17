@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "apt-install-test-old-bash",
+      "reason": "Test and docs only: the three list refresh cases of the Linux runner's package install helper test skip off Linux where the first bash on the search path is older than 4.4, as on a Mac with only its own bash 3.2, so a Mac's local test rounds no longer fail on them. Linux runs all four cases as before, and the app is unchanged."
+    }
+  ]
+}

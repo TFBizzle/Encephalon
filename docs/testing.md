@@ -2248,6 +2248,10 @@ Ninety seconds is longer than apt's own longest silence, about a minute while it
 The pause after a failure is shorter than the 90 seconds a stall takes to notice, so three refreshes of either kind still end inside an install step's ten minutes, or end at all where a step has no limit of its own.
 None of this helps while a hosted machine's own mirror, the first its list names, stops answering: apt then falls back to Ubuntu's main archive, which can stall each of the three refreshes, so a step downloads nothing it can do without.
 An install inside a container needs none of this: the container's apt is its own, and nothing in it updates automatically; the Linux package checks' Ubuntu containers fetch from the runner's own mirror and Azure's before the image's archive (`docs/linux-packages.md`, "The checks").
+The helper's list refresh needs bash 4.4 or newer: it opens a descriptor by name, tells a stalled refresh by `read`'s status and waits for a process substitution.
+Every Ubuntu runner has one, while macOS's own bash is 3.2 and ends the helper at the refresh with status 127.
+So `tests/apt-install.test.ts` runs its three cases that reach the refresh on Linux always, and on another system only where the first `bash` on the search path is 4.4 or newer.
+A Mac without one skips those three in its local rounds and still runs the case that installs nothing; a skipped case is no proof, and the pull request's Linux check of the tests a change reaches runs all four.
 
 ## The Linux source desktop
 
