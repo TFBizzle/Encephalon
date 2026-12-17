@@ -225,6 +225,9 @@ export function workShape(
     const inFolder = ask?.in_folder || isFolderWork(inherited?.in_place);
     // A stronger-model retry of an unsafe data reader reads the same strangers' words.
     const unsafeDataReader = ask?.unsafe_data_reader || inherited?.unsafe_data_reader;
+    // The crew is the work's, like its posture; its preferred model is not carried,
+    // so a retry never prefers a model below the stronger tier it climbs to.
+    const crew = ask?.crew ?? inherited?.crew;
     return {
       ...(inherited?.deliverable === "operation" ? { deliverable: "operation" as const } : {}),
       ...((ask?.ongoing ?? inherited?.ongoing) !== undefined
@@ -244,6 +247,7 @@ export function workShape(
       ...(deliveryAsk ? { delivery_ask: deliveryAsk } : {}),
       ...(autonomyAsk !== undefined ? { autonomy_ask: autonomyAsk } : {}),
       ...(runsOnAsk ? { runs_on_ask: runsOnAsk } : {}),
+      ...(crew ? { crew } : {}),
       ...((ask?.placement_requirements ?? inherited?.placement_requirements)
         ? {
             placement_requirements:

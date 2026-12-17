@@ -369,7 +369,8 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
               ? {
                   crew: {
                     id: input.crew,
-                    crews: host.options.runbooks?.crewsFor(record.repoId ?? undefined) ?? [],
+                    crewsFor: (repoId: string | undefined) =>
+                      host.options.runbooks?.crewsFor(repoId) ?? [],
                   },
                 }
               : {}),

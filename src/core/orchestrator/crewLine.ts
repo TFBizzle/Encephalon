@@ -1,4 +1,4 @@
-import type { Runbooks } from "../runbooks/runbooks";
+import type { CrewServing, Runbooks } from "../runbooks/runbooks";
 import type { TaskRecord } from "../storage/taskRecords";
 
 /**
@@ -10,11 +10,12 @@ import type { TaskRecord } from "../storage/taskRecords";
 export function crewBriefLine(
   runbooks: Pick<Runbooks, "crewsFor"> | undefined,
   record: Pick<TaskRecord, "shape" | "repoId"> | undefined,
+  serving: CrewServing,
 ): string | undefined {
   const id = record?.shape?.crew;
   if (!id) return undefined;
   const crew = runbooks
-    ?.crewsFor(record.repoId ?? undefined)
+    ?.crewsFor(record.repoId ?? undefined, serving)
     .find((candidate) => candidate.id === id);
   if (!crew) return undefined;
   // i18n-exempt: served to the crewmate, never shown to a person

@@ -61,7 +61,7 @@ describe("the crew parameter", () => {
     );
   });
 
-  it("update_task moves work to a crew, and an empty crew takes it off", async () => {
+  it("update_task hands the crew id, or an empty one, to its delegate", async () => {
     const update = vi.fn((_input: { crew?: string }) => ({ text: "Updated", ok: true }));
     const run = taskTool("update_task", { update });
     await run("t1", { task: "T-1", crew: "test-and-ci-fix" });

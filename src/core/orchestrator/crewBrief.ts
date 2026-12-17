@@ -478,7 +478,7 @@ export class CrewBrief {
         ? inheritedOverride(this.options.tasks, record)
         : undefined;
     if (inherited) sections.push([inheritedOverrideWords(inherited.override, inherited.from)]);
-    const crewLine = crewBriefLine(this.options.runbooks, record);
+    const crewLine = crewBriefLine(this.options.runbooks, record, this.runbookServing(taskId));
     if (crewLine) sections.push([crewLine]);
     const deliverable = deliverableOf(record);
     // A brief another task's turn filed for this one is read in this one's words.

@@ -43,6 +43,10 @@ The description tells a crewmate when to open the skill.
 A skills folder is available on demand to every crewmate in the runbook's reach, independently of the crew section's selectors.
 Project skills win a shared skill name, then opted-in personal skills, then runbook skills; choose a distinct name when needed.
 
+A runbook may declare special crews, specialist teams the first mate starts work with, in a JSON file named by the manifest's `crews`, such as `"crews": "crews.json"`.
+The file holds `{ "crews": [...] }`; each crew has an `id` (lowercase words joined by hyphens), a `name`, `when` (words telling the first mate when the crew fits), `level` (`Hard`, `Normal` or `Simple`) and `playbook` (the name of a skill in the runbook's skills folder), and may add `reasoning`, a preferred `model` as `provider/model`, a `kind` of work and a repository id as `project` to limit it.
+A `crew` array in a section's `crew.when` serves the section only to work started with one of those crew ids.
+
 An optional `crew.when` narrows the crew section using arrays of known facts: `kind`, `place` (`project` or `personal`), `delivery`, `care`, `backend`, `project` (project ids), or `sideEffect` (`[true]` for a task whose only job is an outside action that waits on work).
 Each provided selector must match; omit selectors for unrestricted reach.
 An empty array matches nothing.

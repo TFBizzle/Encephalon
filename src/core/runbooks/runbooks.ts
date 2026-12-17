@@ -860,8 +860,8 @@ export class Runbooks {
    * (docs/special-crews.md), read now so an edited `crews.json` serves the
    * next start; a runbook whose file cannot be read declares none.
    */
-  crewsFor(project?: string): DeclaredCrew[] {
-    return this.active(project).flatMap((entry) => {
+  crewsFor(project?: string, serving: CrewServing = {}): DeclaredCrew[] {
+    return this.active(project, false, serving).flatMap((entry) => {
       if (!entry.manifest.crews) return [];
       try {
         return readCrews(entry.dir, entry.manifest)

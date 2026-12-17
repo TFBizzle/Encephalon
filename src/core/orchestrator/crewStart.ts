@@ -5,45 +5,28 @@ import { NOTHING_SPAWNED } from "../pi/crewTools";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 
 /**
- * A start's or a filing's shape ask with its crew applied, where the crews
- * are the on runbooks' for the project the work lands in. A crew no runbook
- * declares for it throws the refusal, words led by `prefix`, before anything
- * exists.
+ * `input` with its shape ask's crew applied (the one hook a start or a
+ * filing calls), where the crews are the on runbooks' for `repoId`, the
+ * repository the work lands in as placement resolved it. A crew no runbook
+ * declares for it is refused before anything exists: a start throws a plain
+ * error, a filing the task graph's refusal.
  */
-export function crewedShape(
-  host: {
-    runbooks?: { crewsFor(project?: string): readonly Crew[] };
-    tasks: { resolve(ref: string): { repoId?: string | null } | undefined };
-  },
-  input: { repoId?: string; parent?: string; shape?: WorkShapeAsk },
-  prefix: string,
-  refuse: (words: string) => Error,
-): WorkShapeAsk | undefined {
-  if (!input.shape?.crew) return input.shape;
-  const project =
-    input.repoId ??
-    (input.parent ? host.tasks.resolve(input.parent)?.repoId : undefined) ??
-    undefined;
-  const applied = askWithCrew(input.shape, project, (id) => host.runbooks?.crewsFor(id) ?? []);
-  if ("refused" in applied) throw refuse(`${prefix} ${applied.refused}`);
-  return applied.ask;
-}
-
-/**
- * `input` with its shape's crew applied (the one hook a start or a filing
- * calls), refusing as `kind` does: a start throws a plain error, a filing the
- * task graph's refusal.
- */
-export function crewedInput<T extends { repoId?: string; parent?: string; shape?: WorkShapeAsk }>(
-  host: Parameters<typeof crewedShape>[0],
+export function crewedInput<T extends { shape?: WorkShapeAsk }>(
+  host: { runbooks?: { crewsFor(project?: string): readonly Crew[] } },
   input: T,
   kind: "start" | "filing",
+  repoId: string | null,
 ): T {
   if (!input.shape?.crew) return input;
-  // i18n-exempt: served to the first mate's tool, never shown to a person
-  const prefix = kind === "start" ? NOTHING_SPAWNED : "Nothing was filed.";
-  const shape = crewedShape(host, input, prefix, (words) =>
-    kind === "start" ? new Error(words) : new TaskGraphRefusal(words),
+  const applied = askWithCrew(
+    input.shape,
+    repoId ?? undefined,
+    (id) => host.runbooks?.crewsFor(id) ?? [],
   );
-  return { ...input, shape };
+  if ("refused" in applied) {
+    // i18n-exempt: served to the first mate's tool, never shown to a person
+    const words = `${kind === "start" ? NOTHING_SPAWNED : "Nothing was filed."} ${applied.refused}`;
+    throw kind === "start" ? new Error(words) : new TaskGraphRefusal(words);
+  }
+  return { ...input, shape: applied.ask };
 }

@@ -515,7 +515,7 @@ export function updateTaskFields(
         current,
         patch.crew.id,
         record.repoId ?? undefined,
-        () => patch.crew?.crews ?? [],
+        patch.crew.crewsFor,
       );
       if ("refused" in moved) throw new TaskGraphRefusal(moved.refused);
       if (moved.shape.crew !== current.crew) {

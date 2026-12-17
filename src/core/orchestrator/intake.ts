@@ -281,7 +281,6 @@ export class TaskIntake {
     review?: ReviewAssigned;
   }> {
     assertDeliverableConstraints(input.intent, input.shape?.in_folder === true);
-    input = crewedInput(this.options, input, "start");
     // An independent review (delivery rigor phase 2) is its own commission:
     // the host briefs it from the record and holds nothing on the builder
     // (INF-1876).
@@ -371,6 +370,7 @@ export class TaskIntake {
           : input,
     );
     const boundRepoId = placement.repoId;
+    input = crewedInput(this.options, input, "start", boundRepoId);
     // The fixed template is host-rendered from the intent (contract v1):
     // no model authors the crewmate's first message. An escalation adds
     // one host-written section about the attempt it replaces.
@@ -1039,8 +1039,8 @@ export class TaskIntake {
     // crewmate's start_program: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new TaskGraphRefusal(`Nothing was filed. ${titleRefused}`);
-    input = crewedInput(this.options, input, "filing");
     const placement = this.resolveGraphPlacement(input);
+    input = crewedInput(this.options, input, "filing", placement.repoId);
     const brief = renderIntentBrief(
       input.intent,
       placement.folder ? undefined : placement.delivery,

@@ -229,10 +229,10 @@ export type UpdateTaskPatch = {
   reasoning?: ReasoningChoice | null;
   /**
    * The special crew open work moves to, or off with an empty id: its crews
-   * are the ones on for the task's project, which the first mate's tool reads
-   * from the runbooks (`shapeWithCrew`, docs/special-crews.md).
+   * are the ones `crewsFor` reads for the repository the task is in once the
+   * same update's move has landed (`shapeWithCrew`, docs/special-crews.md).
    */
-  crew?: { id: string; crews: readonly Crew[] };
+  crew?: { id: string; crewsFor: (repoId: string | undefined) => readonly Crew[] };
   /**
    * Where the task runs, on the captain's words before it starts
    * (docs/helper.md, "A task's own Runs on"): stored as the shape's

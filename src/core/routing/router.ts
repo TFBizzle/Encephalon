@@ -68,7 +68,7 @@ export type RouteResult = {
   useOnOnly?: true;
   /** The policy row that asked for this tier (S2), for the record. */
   rule: RuleId;
-  /** Why a review's preferred model did not take the turn (`RoutingDecision.preferPassed`). */
+  /** Why a preferred model (a review's or a crew's) did not take the turn (`RoutingDecision.preferPassed`). */
   preferPassed?: string;
   /**
    * Set when the task named a model (rule R0): whether this choice is the
@@ -512,7 +512,7 @@ export class Router {
         ...(options.images ? { images: true } : {}),
       },
     };
-    // A review's preferred model, never written back as a pin.
+    // A review's or a crew's preferred model, never written back as a pin.
     const prefer = shape.review_model
       ? available.find((model) => `${model.provider}/${model.id}` === shape.review_model)
       : undefined;

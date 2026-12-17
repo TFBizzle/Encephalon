@@ -15,6 +15,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { crewRunbooks } from "../../../tests/helpers/crewRunbook";
+import { crewBriefLine } from "./crewLine";
 
 fakeCrewTimersEachTest();
 
@@ -91,6 +92,45 @@ describe("spawning with a crew", () => {
   });
 });
 
+describe("a stronger-model retry of crew work", () => {
+  it("keeps the crew and its brief line, and prefers no model below the stronger level", async () => {
+    const retry = fakeCrewmate();
+    const { books } = crewRunbooks();
+    const first = fakeCrewmate();
+    const h = setup(first, { runbooks: books, crewmates: [retry] });
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Fix the red check",
+      intent: intentOf("fix the red check on the meter branch"),
+      shape: { crew: "test-and-ci-fix", kind: "fix" },
+    });
+    await vi.waitFor(() => expect(first.promptCalls).toHaveLength(1));
+    first.finishPrompt();
+    await tick();
+    const key = h.tasks.get(taskId)?.key ?? taskId;
+    const again = await h.supervisor.intake.commission({
+      title: "Fix the red check again",
+      intent: intentOf("fix the red check on the meter branch"),
+      shape: { escalate_from: key, intelligence: "high" },
+    });
+    expect(h.tasks.get(again.taskId)?.shape).toMatchObject({
+      crew: "test-and-ci-fix",
+      intelligence: "high",
+    });
+    expect(h.tasks.get(again.taskId)?.shape?.review_model).toBeUndefined();
+    await vi.waitFor(() => expect(retry.promptCalls.length).toBeGreaterThan(0));
+    expect(retry.promptCalls[0]).toContain("Special crew: Test and CI fix");
+  });
+});
+
+describe("the brief line under a task's serving", () => {
+  it("names a crew only where its runbook is served to the task", () => {
+    const { books } = crewRunbooks();
+    const record = { shape: { crew: "test-and-ci-fix" }, repoId: null } as never;
+    expect(crewBriefLine(books, record, {})).toContain("the skill ci-fixing");
+    expect(crewBriefLine(books, record, { personal: false })).toBeUndefined();
+  });
+});
+
 describe("filing with a crew", () => {
   it("stamps the crew on a queued row, and a crew of another project is not on for this one", () => {
     const { books } = crewRunbooks();
@@ -117,18 +157,18 @@ describe("filing with a crew", () => {
       title: "Fix the red check",
       intent: intentOf("fix the red check"),
     });
-    const crews = books.crewsFor(undefined);
-    h.tasks.updateFields(planned.id, { crew: { id: "test-and-ci-fix", crews } }, "firstmate");
+    const crew = (id: string) => ({ id, crewsFor: (repoId?: string) => books.crewsFor(repoId) });
+    h.tasks.updateFields(planned.id, { crew: crew("test-and-ci-fix") }, "firstmate");
     expect(h.tasks.get(planned.id)?.shape).toMatchObject({
       crew: "test-and-ci-fix",
       intelligence: "medium",
     });
-    h.tasks.updateFields(planned.id, { crew: { id: "", crews } }, "firstmate");
+    h.tasks.updateFields(planned.id, { crew: crew("") }, "firstmate");
     expect(h.tasks.get(planned.id)?.shape?.crew).toBeUndefined();
     expect(h.tasks.get(planned.id)?.shape?.intelligence).toBeUndefined();
-    expect(() =>
-      h.tasks.updateFields(planned.id, { crew: { id: "ghost", crews } }, "firstmate"),
-    ).toThrow('No crew "ghost" is on for this project. Crews: test-and-ci-fix.');
+    expect(() => h.tasks.updateFields(planned.id, { crew: crew("ghost") }, "firstmate")).toThrow(
+      'No crew "ghost" is on for this project. Crews: test-and-ci-fix.',
+    );
     await tick();
   });
 });

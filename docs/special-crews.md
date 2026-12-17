@@ -21,7 +21,7 @@ The file is `{ "crews": [ ... ] }`, and each crew has:
 | `playbook` | The name of a skill in the same runbook's `skills` folder. |
 
 `readCrews` (`src/core/runbooks/crews.ts`) checks the file when the runbook is read: it must be JSON of that shape, each id must be its own, and each playbook must be a skill the runbook serves.
-A problem makes the runbook invalid, and its reason names the crew and the file.
+A problem makes the runbook invalid, and its reason names the file; a duplicate id or a missing playbook also names the crew, and a shape problem names the path inside the file.
 A crew belongs to a runbook that is on, so turning the runbook off turns its crews off.
 
 ## Starting work with a crew
