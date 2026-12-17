@@ -131,16 +131,33 @@ export function systemRunsWork(system: DeviceSystem | undefined): boolean {
 /**
  * Whether a computer that runs work gets a newer Infinitary only by an
  * install there (docs/devices.md, "Updating"): a Windows PC, which no home
- * sends a build and which has no updater of its own yet. Its home says to
- * install the newer Infinitary on that PC rather than offer Update.
+ * sends a build and which has no updater of its own yet, and one its home
+ * has no build for (`DeviceView.noBuild`). Its home says to install
+ * Infinitary on that computer rather than offer Update.
  */
-export function installedThere(device: { system?: DeviceSystem | undefined }): boolean {
-  return device.system === "windows";
+export function installedThere(device: {
+  system?: DeviceSystem | undefined;
+  noBuild?: true | undefined;
+}): boolean {
+  return device.system === "windows" || device.noBuild === true;
 }
 
-/** What a home says of a computer it cannot update, on another version. */
-export function installItThereWords(label: string): string {
+/**
+ * What a home says of a computer it cannot update, on another version: a
+ * Windows PC, or with `noBuild` one this home has no build for.
+ */
+export function installItThereWords(label: string, noBuild = false): string {
+  if (noBuild) return noBuildWords(label).join(" ");
   return `Infinitary cannot update ${label} from here yet. Install the newer Infinitary on ${label}, and it carries on with the new version.`;
+}
+
+/**
+ * The two lines for a computer this home has no build for (docs/devices.md,
+ * "A computer this one has no build for"): why nothing here updates it,
+ * then the install there and the restart that starts its new version.
+ */
+export function noBuildWords(label: string): [string, string] {
+  return [m.devicesNoBuild({ device: label }), m.devicesNoBuildInstall({ device: label })];
 }
 
 /**
@@ -814,6 +831,16 @@ export const deviceViewSchema = z.strictObject({
    */
   packageLineUbuntu: z.literal(true).optional(),
   /**
+   * On another version, and this computer has no build to bring it to its
+   * own: none of its own suits that computer's system, and its release
+   * source publishes none (`no-build-to-send`; docs/devices.md, "A computer
+   * this one has no build for"). Nothing here updates it, so its row and
+   * its card say to install this computer's version there and offer no
+   * update. A view that does not list the change is sent the list without
+   * it, and its Match is refused in the same words.
+   */
+  noBuild: z.literal(true).optional(),
+  /**
    * Out of reach, and this Mac's address changed since it was last in
    * reach: it still looks for this Mac where it found it then, until it
    * hears where this Mac is now (docs/devices.md, "Finding the home again").
@@ -1227,6 +1254,7 @@ export const deviceWords = {
     itself = false,
     systemPackage?: DeviceView["systemPackage"],
     packageOrder?: DeviceView["packageOrder"],
+    noBuild?: DeviceView["noBuild"],
   ): string {
     if (other.source) {
       const has = m.devicesSourceOtherBuild({ commit: shortCommit(other.source.commit) });
@@ -1241,6 +1269,8 @@ export const deviceWords = {
             ? `Has ${other.than === "older" ? "an older" : "a newer"} Infinitary than ${HERE.this}.`
             : `Has another version of Infinitary than ${HERE.this}.`;
     const said = other.takesWork ? has : `${has} It takes no new work until it is updated.`;
+    // One this computer has no build for is installed there, then started again from its row.
+    if (noBuild) return `${said} ${m.devicesNoBuildRow()}`;
     // One no home can update is updated by an install there.
     if (itself) return `${said} Install the newer Infinitary on that computer.`;
     // Match on one too old for the update order makes the command to run

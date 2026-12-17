@@ -13,9 +13,12 @@ import {
   deviceRunsWork,
   deviceSystemSchema,
   deviceWords,
+  installedThere,
+  installItThereWords,
   isPhone,
   linkDialingFirst,
   namesInWords,
+  noBuildWords,
   type PairingLink,
   parsePairingLink,
   reachAfterStart,
@@ -27,6 +30,7 @@ import {
 } from "./devices";
 import { currentLanguage, inLanguage, setCurrentLanguage } from "./i18n/current.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { CATALOG_LANGUAGES } from "./i18n/messages.generated.ts";
 import { englishOf, said, wordSaid } from "./i18n/said";
 
 const link: PairingLink = {
@@ -207,6 +211,43 @@ describe("the words for a device", () => {
       "Mac mini joined your devices. It has git and Claude Code, and no sign-ins yet.",
     );
   });
+
+  it("says a computer this one has no Infinitary for is installed there by hand, and started again from its row", () => {
+    const other = { app: "0.1.1", than: "older", takesWork: true, updateBy: "connection" } as const;
+    expect(installedThere({ system: "linux" })).toBe(false);
+    expect(installedThere({ system: "linux", noBuild: true })).toBe(true);
+    expect(installedThere({ system: "windows" })).toBe(true);
+    expect(deviceWords.otherVersion(other, false, undefined, undefined, true)).toBe(
+      "Has Infinitary 0.1.1, older than this computer's. This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.",
+    );
+    // No route's words stand beside it: none of them can run.
+    expect(deviceWords.otherVersion(other, false, "maybe", true, true)).toBe(
+      deviceWords.otherVersion(other, false, undefined, undefined, true),
+    );
+    expect(deviceWords.otherVersion(other)).toBe(
+      "Has Infinitary 0.1.1, older than this computer's.",
+    );
+    expect(installItThereWords("Build server", true)).toBe(noBuildWords("Build server").join(" "));
+    expect(noBuildWords("Build server")).toEqual([
+      m.devicesNoBuild({ device: "Build server" }),
+      m.devicesNoBuildInstall({ device: "Build server" }),
+    ]);
+    // A Windows PC, which no home updates, keeps its own words.
+    expect(installItThereWords("Desk PC")).not.toBe(installItThereWords("Desk PC", true));
+  });
+
+  it.each(CATALOG_LANGUAGES.filter((tag) => !/-X[AB]$/.test(tag)))(
+    "names the row's own button and the add form's own way in %s",
+    (tag) => {
+      inLanguage(tag, () => {
+        expect(m.devicesNoBuildRow()).toContain(m.devicesRestart());
+        expect(m.devicesNoBuildInstall({ device: "Build server" })).toContain(m.devicesRestart());
+        expect(m.devicesNoBuildAddNext({ device: "Build server" })).toContain(
+          m.settingsDevicesAddByCommand(),
+        );
+      });
+    },
+  );
 
   it("lets a Mac control and run work, a Mac saved before only what it did, and another user only run work", () => {
     expect([deviceControls("mac"), deviceRunsWork("mac")]).toEqual([true, true]);

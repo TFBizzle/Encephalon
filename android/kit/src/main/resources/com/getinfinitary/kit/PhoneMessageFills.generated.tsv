@@ -1714,6 +1714,11 @@ devicesNearbyPort
 devicesNearbyPortPlaceholder		
 devicesNearbyRemoteLoginOn		
 devicesNearbySshOn		
+devicesNoBuild	device	
+devicesNoBuildAdd	device	
+devicesNoBuildAddNext	device	
+devicesNoBuildInstall	device	
+devicesNoBuildRow		
 devicesPackageAdminLine	line	
 devicesPackageAdminUpdate		
 devicesPackageByAddress		

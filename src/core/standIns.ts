@@ -89,6 +89,12 @@ export type StandIns = {
   ownSshPort?: number;
   /** The tap a computer of another system gets its Infinitary from. */
   publishedTap?: string;
+  /**
+   * Reads published builds as an installed release whose source keeps no
+   * update feed does (docs/devices.md, "A computer this one has no build
+   * for"), for a journey of a computer this one can never send a build.
+   */
+  noUpdateFeed?: boolean;
   /** The program that stands in for the captain's own SSH. */
   ssh?: string;
   /** The program that stands in for macOS's dns-sd. */
@@ -179,6 +185,7 @@ export function readStandIns(
     user: text(env, "STAND_IN_USER"),
     ...(ownSshPort > 0 && ownSshPort < 65_536 ? { ownSshPort } : {}),
     publishedTap: text(env, "PUBLISHED_TAP"),
+    ...(settingFrom(env, "NO_UPDATE_FEED") === "1" ? { noUpdateFeed: true } : {}),
     terminalOpener: text(env, "TERMINAL_OPENER"),
     ssh: text(env, "SSH"),
     dnsSd: text(env, "DNS_SD"),

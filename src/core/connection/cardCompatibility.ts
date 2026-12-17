@@ -101,6 +101,8 @@ export const WORK_UPDATE_SAVE_PAST_LET_GO = contractChange("work-update-save-pas
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A computer's package install order, and its line by hand, on the device list (`package-install-order.md`). */
 export const PACKAGE_INSTALL_ORDER = contractChange("package-install-order");
+/** A computer its home has no build for says so on the device list (`no-build-to-send.md`). */
+export const NO_BUILD_TO_SEND = contractChange("no-build-to-send");
 /** A computer's update its save's limit let go, from an older home (`update-save-limit.md`). */
 export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
@@ -132,6 +134,7 @@ const DEVICE_FIELDS = [
   "packageOrder",
   "packageLine",
   "packageLineUbuntu",
+  "noBuild",
   "updateLetGo",
   "ownName",
   "homeWork",
@@ -334,7 +337,7 @@ export function threadLinesFor(
  * (`computer-updating`), `restarting` (`computer-restarting`) and
  * `systemPackage` (`system-package-hello`), `ownName` (`device-saved-names`), `phoneTailscale`
  * (`phone-tailscale`), `packageOrder`, `packageLine`
- * and `packageLineUbuntu` (`package-install-order`) on the device list, and an update question's
+ * and `packageLineUbuntu` (`package-install-order`) and `noBuild` (`no-build-to-send`) on the device list, and an update question's
  * `line` (`package-install-order`) and a password question's `continues` (`update-save-limit`),
  * whose answer then saves as Update does.
  */

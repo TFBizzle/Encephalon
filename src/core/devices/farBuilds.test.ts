@@ -5,6 +5,7 @@ import { BUILDS_URL } from "../update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES } from "../update/releaseSource";
 import { buildDownloadUrl, buildUpdateTarget } from "../update/updateChannels";
 import { FarBuilds } from "./farBuilds";
+import { LINUX, MACOS } from "./farSystems";
 import { PublishedBuilds } from "./publishedBuilds";
 
 // The review of the package install order: a computer that runs Infinitary
@@ -60,4 +61,58 @@ it("finds an rpm where the builds file publishes this version's, and none for a 
   expect(await builds.linuxPackageDownload("arm64", "rpm")).toBeNull();
   // A kind with no file of its own on the release is read from the builds file alone.
   expect(requests.every((url) => url === BUILDS_URL)).toBe(true);
+});
+
+// A release source with no update feed publishes nothing: no request leaves
+// this computer, and the answer is the one a missing build gets.
+function buildsOf(options: { hasFeed?: boolean; own?: string | null }) {
+  const requests: string[] = [];
+  const published = new PublishedBuilds({
+    version,
+    dir: join(scratchDir("infinitary-far-no-feed-"), "builds"),
+    ...(options.hasFeed === undefined ? {} : { hasFeed: options.hasFeed }),
+    fetchImpl: async (input) => {
+      requests.push(String(input));
+      return new Response(null, { status: 404 });
+    },
+  });
+  const builds = new FarBuilds({ own: () => options.own ?? null, published, chip: "arm64" });
+  return { requests, published, builds };
+}
+
+it("asks nowhere for a build its release source cannot publish", async () => {
+  const { requests, published, builds } = buildsOf({ hasFeed: false });
+  expect(published.publishes()).toBe(false);
+  expect(builds.hasNone(LINUX, "arm64")).toBe(true);
+  expect(builds.hasNone(MACOS, "arm64")).toBe(true);
+  expect(await builds.for(LINUX, "arm64")).toEqual({ refusal: "no-build" });
+  expect(await builds.for(LINUX, "x64", "deb")).toEqual({ refusal: "no-build" });
+  expect(await builds.linuxPackageDownload("arm64", "deb")).toBeNull();
+  expect(await builds.downloadFor(MACOS, "arm64")).toBeNull();
+  expect(requests).toEqual([]);
+});
+
+it("still has its own app for a computer of its own system where nothing is published", () => {
+  const mac = buildsOf({ hasFeed: false, own: "/Applications/Infinitary.app" }).builds;
+  expect(mac.hasNone(MACOS, "x64")).toBe(false);
+  expect(mac.hasNone(LINUX, "arm64")).toBe(true);
+  const linux = buildsOf({ hasFeed: false, own: "/opt/Infinitary.AppImage" }).builds;
+  expect(linux.hasNone(LINUX, "arm64")).toBe(false);
+  // An AppImage runs on its own chip only.
+  expect(linux.hasNone(LINUX, "x64")).toBe(true);
+  // Its own app changes nothing about what its release source publishes.
+  expect(mac.publishesNone()).toBe(true);
+  expect(linux.publishesNone()).toBe(true);
+});
+
+it("counts a source that publishes, and a run that reads no published build, as having one to look for", async () => {
+  const { requests, published, builds } = buildsOf({});
+  expect(published.publishes()).toBe(true);
+  expect(builds.hasNone(LINUX, "arm64")).toBe(false);
+  expect(await builds.for(LINUX, "arm64")).toEqual({ refusal: "no-build" });
+  expect(requests.length).toBeGreaterThan(0);
+  expect(builds.publishesNone()).toBe(false);
+  const none = new FarBuilds({ own: () => null, published: null, chip: "arm64" });
+  expect(none.hasNone(LINUX, "arm64")).toBe(false);
+  expect(none.publishesNone()).toBe(false);
 });

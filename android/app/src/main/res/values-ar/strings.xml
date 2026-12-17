@@ -2221,6 +2221,11 @@
     <string name="devicesNearbyPortPlaceholder">المنفذ 22</string>
     <string name="devicesNearbyRemoteLoginOn">يجب أن يكون «تسجيل الدخول عن بُعد» مفعّلًا هناك.</string>
     <string name="devicesNearbySshOn">يجب أن يكون خادم SSH فيه مفعّلًا، أو «تسجيل الدخول عن بُعد» على Mac.</string>
+    <string name="devicesNoBuild">لا يستطيع هذا الحاسوب تحديث Infinitary على %1$s: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.</string>
+    <string name="devicesNoBuildAdd">لا يستطيع هذا الحاسوب إعداد Infinitary على %1$s: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.</string>
+    <string name="devicesNoBuildAddNext">ثبِّت يدويًا على %1$s إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم أضفه عبر «تشغيل أمر هناك». لم يتغيّر شيء هناك.</string>
+    <string name="devicesNoBuildInstall">ثبِّت يدويًا على %1$s إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary» في صفّه ضمن الإعدادات ← الأجهزة.</string>
+    <string name="devicesNoBuildRow">ليس لدى هذا الحاسوب Infinitary مناسب لنظامه، لذا لا يستطيع تحديثه. ثبِّت هناك يدويًا الإصدار الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary».</string>
     <string name="devicesPackageAdminLine">لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يشغّل هذا السطر: %1$s</string>
     <string name="devicesPackageAdminUpdate">لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يحدّث Infinitary.</string>
     <string name="devicesPackageByAddress">على Ubuntu، قد يطلب تثبيت حزمته كلمة مرور حسابه هناك.</string>

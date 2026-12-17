@@ -153,17 +153,20 @@ const SAYS_NOTHING_CHANGED: ReadonlySet<HomeAtRefusal> = new Set<HomeAtRefusal>(
  * Remote Login's own words for adding a computer, with this screen's ending
  * where they send the person to add it with a command, or this setup's own.
  * `address` is the address as typed; `changed`, that something there
- * changed on the way, which the window keeps for that address.
+ * changed on the way, which the window keeps for that address; `publishes`,
+ * false in a build whose release source has no update feed, which the window
+ * names since these words reach bundles that hold no release source.
  */
 export function homeAtRefusalLines(
   refused: HomeAtRefused,
   address: string,
   changed = refused.changed === true,
+  publishes = true,
 ): [string, string] {
   const name = refused.name ?? address;
   // Once something there changed, a stop whose words say nothing changed ends with this screen's ways instead.
   if (changed && SAYS_NOTHING_CHANGED.has(refused.refused))
-    return [homeAtRefusalLines(refused, address, false)[0], m.devicesHomeOrCommands()];
+    return [homeAtRefusalLines(refused, address, false, publishes)[0], m.devicesHomeOrCommands()];
   switch (refused.refused) {
     case "not-an-address":
     case "no-curl":
@@ -192,6 +195,16 @@ export function homeAtRefusalLines(
         remoteLoginWords.refused("cannot-install", { address, name })[0],
         m.devicesHomeInstallWay(),
       ];
+    case "no-build": {
+      const lines = remoteLoginWords.refused("no-build", {
+        address,
+        name,
+        doing: "add",
+        publishes,
+      });
+      // With no update feed, asking again gets nothing: the commands install it there.
+      return publishes ? lines : [lines[0], m.devicesHomeCommandsInstead()];
+    }
     default:
       return remoteLoginWords.refused(refused.refused, {
         address,

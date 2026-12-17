@@ -53,6 +53,48 @@ describe("a device list sent to a view that may not know android", () => {
   });
 });
 
+// A view reads the device list strictly, so one whose hello does not list
+// `no-build-to-send` hears each computer without that fact, on the list and
+// on each push, and reads the row as it did before.
+describe("a device list sent to a view that may not know a computer its home has no build for", () => {
+  const server = {
+    id: "d-server",
+    name: "Build server",
+    kind: "work",
+    system: "linux",
+    pairedAt: 1,
+    otherVersion: { app: "0.1.1", than: "older", takesWork: true, updateBy: "connection" },
+  };
+  const older = {
+    protocolVersion: "16.0.0",
+    system: "macos",
+    changes: ["card-files", "android-system"],
+  };
+  const newer = { ...older, changes: [...older.changes, "no-build-to-send"] };
+
+  it("leaves the fact out for a view that does not list no-build-to-send, which then reads the list", () => {
+    const unread = unreadLook(older);
+    expect(unread).toContain("noBuild");
+    const listed = lookFor("inf:devices", [{ ...server, noBuild: true }], unread);
+    expect(listed).toEqual([server]);
+    expect(lookFor("inf:devices:push", { ...server, noBuild: true }, unread)).toEqual(server);
+    // What it would have refused whole: one key its strict row does not name.
+    const before = deviceViewSchema.omit({ noBuild: true }).strict();
+    expect(z.array(before).safeParse(listed).success).toBe(true);
+    expect(z.array(before).safeParse([{ ...server, noBuild: true }]).success).toBe(false);
+  });
+
+  it("sends the fact to a view that lists no-build-to-send", () => {
+    const unread = unreadLook(newer);
+    expect(unread).not.toContain("noBuild");
+    expect(lookFor("inf:devices", [{ ...server, noBuild: true }], unread)).toEqual([
+      { ...server, noBuild: true },
+    ]);
+    expect(deviceViewSchema.safeParse({ ...server, noBuild: true }).success).toBe(true);
+    expect(deviceViewSchema.safeParse({ ...server, noBuild: false }).success).toBe(false);
+  });
+});
+
 // #430's approved plan: Size gains 80% and 90%, and a view whose hello does
 // not list `smaller-sizes` reads the look's size strictly, so it hears 100 in
 // their place and every other size and choice as it was. Bounded check over

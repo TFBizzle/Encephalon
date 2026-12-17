@@ -21723,6 +21723,16 @@ ${events}` : prompt;
      */
     packageLineUbuntu: literal(true).optional(),
     /**
+     * On another version, and this computer has no build to bring it to its
+     * own: none of its own suits that computer's system, and its release
+     * source publishes none (`no-build-to-send`; docs/devices.md, "A computer
+     * this one has no build for"). Nothing here updates it, so its row and
+     * its card say to install this computer's version there and offer no
+     * update. A view that does not list the change is sent the list without
+     * it, and its Match is refused in the same words.
+     */
+    noBuild: literal(true).optional(),
+    /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
      * hears where this Mac is now (docs/devices.md, "Finding the home again").

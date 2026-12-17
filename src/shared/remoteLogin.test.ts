@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { noBuildWords } from "./devices";
 import * as m from "./i18n/messages.generated.ts";
 import {
   addressAtPort,
@@ -102,6 +103,43 @@ describe("a refusal that could not reach the computer", () => {
     const bare = remoteLoginWords.refused("unreachable", { address });
     expect(bare[1]).toContain("Tailscale");
     expect(bare[1]).not.toContain(command);
+  });
+});
+
+describe("a refusal for a build this computer could not get", () => {
+  const at = { address: "kun@100.94.48.29", name: "Build server" };
+
+  it("says to install it there by hand where this build publishes none, and never to check the connection", () => {
+    const update = remoteLoginWords.refused("no-build", {
+      ...at,
+      doing: "update",
+      publishes: false,
+    });
+    expect(update).toEqual([
+      "This computer cannot update Infinitary on Build server: it has no Infinitary for that computer's system, and none is published.",
+      "Install this computer's version of Infinitary on Build server by hand, then choose Restart Infinitary on its row in Settings → Devices.",
+    ]);
+    expect(update).toEqual(noBuildWords("Build server"));
+    const add = remoteLoginWords.refused("no-build", { ...at, doing: "add", publishes: false });
+    expect(add).toEqual([
+      "This computer cannot set up Infinitary on Build server: it has no Infinitary for that computer's system, and none is published.",
+      `Install this computer's version of Infinitary on Build server by hand, then add it with ${m.settingsDevicesAddByCommand()}. Nothing changed there.`,
+    ]);
+    for (const line of [...update, ...add]) expect(line).not.toMatch(/online|ask again/);
+  });
+
+  it("keeps asking again where a published build could not be got", () => {
+    for (const doing of ["add", "update"] as const)
+      expect(remoteLoginWords.refused("no-build", { ...at, doing, publishes: true })).toEqual([
+        "Could not get Infinitary for Build server's system from its published release.",
+        "Check that this computer is online, then ask again. Nothing changed there.",
+      ]);
+  });
+
+  it("keeps asking again when nothing names what the release source publishes", () => {
+    expect(remoteLoginWords.refused("no-build", { ...at, doing: "update" })).toEqual(
+      remoteLoginWords.refused("no-build", { ...at, doing: "update", publishes: true }),
+    );
   });
 });
 

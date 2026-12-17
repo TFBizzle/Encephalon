@@ -1861,6 +1861,11 @@
     <string name="devicesNearbyPortPlaceholder">Cổng 22</string>
     <string name="devicesNearbyRemoteLoginOn">Đăng nhập từ xa phải được bật ở đó.</string>
     <string name="devicesNearbySshOn">Máy chủ SSH của máy, hoặc Đăng nhập từ xa trên máy Mac, phải được bật.</string>
+    <string name="devicesNoBuild">Máy tính này không thể cập nhật Infinitary trên %1$s: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.</string>
+    <string name="devicesNoBuildAdd">Máy tính này không thể thiết lập Infinitary trên %1$s: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.</string>
+    <string name="devicesNoBuildAddNext">Hãy tự cài đặt phiên bản Infinitary của máy tính này trên %1$s, sau đó thêm máy bằng “Chạy một lệnh ở máy đó”. Chưa có gì thay đổi ở đó.</string>
+    <string name="devicesNoBuildInstall">Hãy tự cài đặt phiên bản Infinitary của máy tính này trên %1$s, sau đó chọn “Khởi động lại Infinitary” ở dòng của máy trong Cài đặt → Thiết bị.</string>
+    <string name="devicesNoBuildRow">Máy tính này không có Infinitary dành cho hệ điều hành của máy đó nên không thể cập nhật máy. Hãy tự cài đặt phiên bản của máy tính này ở đó, sau đó chọn “Khởi động lại Infinitary”.</string>
     <string name="devicesPackageAdminLine">Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó chạy dòng lệnh này: %1$s</string>
     <string name="devicesPackageAdminUpdate">Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó cập nhật Infinitary.</string>
     <string name="devicesPackageByAddress">Trên Ubuntu, việc cài đặt gói của ứng dụng có thể yêu cầu mật khẩu của tài khoản ở đó.</string>

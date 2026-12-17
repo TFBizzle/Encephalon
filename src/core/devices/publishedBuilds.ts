@@ -18,7 +18,7 @@ import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import type { DeviceChip } from "@shared/devices";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
-import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../update/releaseSource";
+import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "../update/releaseSource";
 import { buildDownloadUrl, publicTagFor, TAP_REPO } from "../update/updateChannels";
 import { LINUX_APP_FILE } from "./farSystems";
 
@@ -36,6 +36,10 @@ import { LINUX_APP_FILE } from "./farSystems";
  *
  * Only an installed release reads the tap. A development run reads a stand-in
  * tap a test names (`standInTapFetch`), or nothing, so it keeps link pairing.
+ *
+ * A release source that keeps no update feed publishes nothing (`publishes`):
+ * every build is answered as not published, with no request sent, so nothing
+ * waits on an address that cannot answer.
  */
 
 export type PublishedKind = "zip" | "appimage" | "deb";
@@ -76,6 +80,11 @@ export type PublishedBuildsOptions = {
   fetchImpl?: typeof fetch;
   /** The builds file; the tap's own unless a test stands one in. */
   buildsUrl?: string;
+  /**
+   * Whether the release source keeps an update feed (`releaseSource.hasFeed`);
+   * a test's own fetch or builds file stands in for one unless this says none.
+   */
+  hasFeed?: boolean;
   maxBytes?: number;
 };
 
@@ -128,6 +137,15 @@ export class PublishedBuilds {
     this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   }
 
+  /**
+   * Whether anything is published where this reads. False for a release
+   * source with no update feed: no request can find a build there.
+   */
+  publishes(): boolean {
+    const { hasFeed, fetchImpl, buildsUrl } = this.options;
+    return hasFeed ?? (releaseSource.hasFeed || fetchImpl !== undefined || buildsUrl !== undefined);
+  }
+
   /** The build for `want`, checked; rejects with a `PublishedBuildError`. */
   get(want: PublishedWant): Promise<PublishedBuild> {
     const key = `${want.system}-${want.chip}-${want.kind}`;
@@ -140,7 +158,7 @@ export class PublishedBuilds {
 
   /** Looks up the published address and checksum without fetching the app here. */
   async downloadFor(want: PublishedWant): Promise<{ url: string; sha256: string } | null> {
-    if (!publicTagFor(this.options.version)) return null;
+    if (!this.publishes() || !publicTagFor(this.options.version)) return null;
     const asset = publishedAssetName(this.options.version, want);
     return this.publishedDownload(want, asset, AbortSignal.timeout(5_000));
   }
@@ -148,7 +166,7 @@ export class PublishedBuilds {
   private async fetchChecked(want: PublishedWant): Promise<PublishedBuild> {
     const { version } = this.options;
     const asset = publishedAssetName(version, want);
-    if (!asset || !publicTagFor(version))
+    if (!asset || !publicTagFor(version) || !this.publishes())
       throw new PublishedBuildError(
         "none",
         `No ${OWN_APP_NAME} ${version} is published for that system.`,

@@ -457,11 +457,12 @@ export async function startHomeDevices(options: {
   const farBuilds = new FarBuilds({
     own: () => appBundle,
     published:
-      (packaged && flavor === "release") || tapStandIn
+      (packaged && flavor === "release") || tapStandIn || standIns.noUpdateFeed
         ? new PublishedBuilds({
             version: host.app.version,
             dir: join(paths.devicesDir, "builds"),
             ...(tapStandIn ? { fetchImpl: standInTapFetch(tapStandIn) } : {}),
+            ...(standIns.noUpdateFeed ? { hasFeed: false } : {}),
           })
         : null,
     chip: thisDeviceSystem().chip ?? null,
@@ -848,6 +849,18 @@ export async function startHomeDevices(options: {
           const chip = far ? (device.chip ?? Object.values(far.chips)[0]) : undefined;
           return far !== null && chip !== undefined && farBuilds.canSend(far, chip);
         },
+        noBuildFor: (device) => {
+          const far = farSystemNamed(device.system);
+          const chip = far ? (device.chip ?? Object.values(far.chips)[0]) : undefined;
+          // Another user on this computer runs this computer's own app.
+          return (
+            device.onThisMac !== true &&
+            far !== null &&
+            chip !== undefined &&
+            farBuilds.hasNone(far, chip)
+          );
+        },
+        publishesNone: () => farBuilds.publishesNone(),
         prepare: async (device) => {
           const far = farSystemNamed(device.system);
           const chip = far ? (device.chip ?? Object.values(far.chips)[0]) : undefined;

@@ -221,6 +221,7 @@ Buy a Windows code-signing certificate before any release.
 
 **Decided:** no automatic update feed until a release.
 The Mac Mini builds and signs each version, and it is installed by hand on the captain's machines.
+With no feed, a home has no build for a work computer of another system, such as a Linux computer under a Mac home: it tries no update, and its card and its Devices row say to install the version there by hand (`docs/devices.md`, "A computer this one has no build for").
 Set up Encephalon's own feed before any release.
 
 Still required now: `packaging/release-source.json` must not point at Kun's feed, or Kun's updater could replace Encephalon with Infinitary (see 11, B1).

@@ -1643,6 +1643,11 @@
 "devicesNearbyPortPlaceholder" = "ポート 22";
 "devicesNearbyRemoteLoginOn" = "そのコンピューターで「リモートログイン」をオンにする必要があります。";
 "devicesNearbySshOn" = "SSH サーバー（Mac では「リモートログイン」）がオンになっている必要があります。";
+"devicesNoBuild" = "このコンピューターからは %1$@ の Infinitary をアップデートできません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。";
+"devicesNoBuildAdd" = "このコンピューターからは %1$@ に Infinitary を準備できません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。";
+"devicesNoBuildAddNext" = "このコンピューターと同じバージョンの Infinitary を %1$@ に手動でインストールしてから、「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。";
+"devicesNoBuildInstall" = "このコンピューターと同じバージョンの Infinitary を %1$@ に手動でインストールしてから、設定 → デバイスのその行で「Infinitary を再起動」を選んでください。";
+"devicesNoBuildRow" = "このコンピューターには、そのシステム用の Infinitary がないため、アップデートできません。このコンピューターと同じバージョンをそこで手動でインストールしてから、「Infinitary を再起動」を選んでください。";
 "devicesPackageAdminLine" = "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、次の行を実行してもらってください: %1$@";
 "devicesPackageAdminUpdate" = "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、Infinitary をアップデートしてもらってください。";
 "devicesPackageByAddress" = "Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。";

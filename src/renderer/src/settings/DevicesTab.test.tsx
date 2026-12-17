@@ -1364,6 +1364,28 @@ describe("Settings -> Devices", () => {
     expect(acts(html)).toContain("remove");
   });
 
+  it("says to install by hand on a computer this one has no Infinitary for, with Restart Infinitary and no Match", () => {
+    const server: DeviceView = {
+      ...MINI,
+      id: "server",
+      name: "Build server",
+      system: "linux",
+      inReach: true,
+      otherVersion: { app: "0.1.1", than: "older", takesWork: true, updateBy: "connection" },
+    };
+    const html = render({ devices: [{ ...server, noBuild: true }], onRestart: noop });
+    expect(words(html)).toContain(
+      "Has Infinitary 0.1.1, older than this computer&#x27;s. This computer has no Infinitary for its system to update it with. Install this computer&#x27;s version there by hand, then choose Restart Infinitary.",
+    );
+    expect(html).not.toContain(`>${m.settingsDevicesMatch()}<`);
+    // The button its words name is on the row.
+    expect(html).toMatch(new RegExp(`data-device-restart="server"[^>]*>${m.devicesRestart()}<`));
+    // With a build to send, the same computer keeps Match and says nothing of installing.
+    const sendable = render({ devices: [server], onRestart: noop });
+    expect(sendable).toContain(`>${m.settingsDevicesMatch()}<`);
+    expect(words(sendable)).not.toContain("by hand");
+  });
+
   it("says a Mac added by its address runs work for another Firstmate now, and asks only to remove it here now", () => {
     const left: DeviceView = {
       ...MINI,

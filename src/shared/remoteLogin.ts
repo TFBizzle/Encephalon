@@ -2,7 +2,13 @@ import { z } from "zod";
 import { fileSizeWords } from "./attachments";
 import { abilityGrantSchema } from "./deviceAbilities";
 import { COMPUTER, HERE } from "./deviceNames";
-import { type DeviceView, deviceLabel, deviceViewSchema, userDisplayName } from "./devices";
+import {
+  type DeviceView,
+  deviceLabel,
+  deviceViewSchema,
+  noBuildWords,
+  userDisplayName,
+} from "./devices";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said } from "./i18n/said";
 
@@ -932,6 +938,12 @@ export const remoteLoginWords = {
       reach?: RemoteLoginReach | undefined;
       /** What an `unreachable` refusal ends with, in place of an add's or another step's own. */
       ending?: string | undefined;
+      /**
+       * False where this computer's release source publishes no build, for `no-build`
+       * (`FarBuilds.publishesNone`). The caller names it: these words reach the phone's
+       * bundles, which hold no release source to read.
+       */
+      publishes?: boolean | undefined;
     },
   ): [string, string] {
     const { address } = at;
@@ -1012,6 +1024,11 @@ export const remoteLoginWords = {
           "Use an account that can, or install Infinitary there and add it with Run a command there. Nothing changed there.",
         ];
       case "no-build":
+        // A build with no update feed publishes nothing: no connection brings one.
+        if (at.publishes === false)
+          return at.doing === "update"
+            ? noBuildWords(name)
+            : [m.devicesNoBuildAdd({ device: name }), m.devicesNoBuildAddNext({ device: name })];
         return [
           `Could not get Infinitary for ${name}'s system from its published release.`,
           `Check that ${HERE.this} is online, then ask again. Nothing changed there.`,

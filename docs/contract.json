@@ -16195,6 +16195,10 @@
               "type": "boolean",
               "const": true
             },
+            "noBuild": {
+              "type": "boolean",
+              "const": true
+            },
             "addressChanged": {
               "type": "boolean"
             },
@@ -16872,6 +16876,10 @@
                 "maxLength": 2048
               },
               "packageLineUbuntu": {
+                "type": "boolean",
+                "const": true
+              },
+              "noBuild": {
                 "type": "boolean",
                 "const": true
               },
@@ -18021,6 +18029,10 @@
                 "maxLength": 2048
               },
               "packageLineUbuntu": {
+                "type": "boolean",
+                "const": true
+              },
+              "noBuild": {
                 "type": "boolean",
                 "const": true
               },
@@ -21059,6 +21071,10 @@
             "type": "boolean",
             "const": true
           },
+          "noBuild": {
+            "type": "boolean",
+            "const": true
+          },
           "addressChanged": {
             "type": "boolean"
           },
@@ -21716,6 +21732,10 @@
             "type": "boolean",
             "const": true
           },
+          "noBuild": {
+            "type": "boolean",
+            "const": true
+          },
           "addressChanged": {
             "type": "boolean"
           },
@@ -22284,6 +22304,10 @@
             "maxLength": 2048
           },
           "packageLineUbuntu": {
+            "type": "boolean",
+            "const": true
+          },
+          "noBuild": {
             "type": "boolean",
             "const": true
           },
@@ -23209,6 +23233,10 @@
                 "maxLength": 2048
               },
               "packageLineUbuntu": {
+                "type": "boolean",
+                "const": true
+              },
+              "noBuild": {
                 "type": "boolean",
                 "const": true
               },
@@ -169182,6 +169210,10 @@
               "maxLength": 2048
             },
             "packageLineUbuntu": {
+              "type": "boolean",
+              "const": true
+            },
+            "noBuild": {
               "type": "boolean",
               "const": true
             },

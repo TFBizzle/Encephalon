@@ -225,6 +225,7 @@ export class DeviceUpdateNudge {
       packageOrder: device.packageOrder,
       packageLine: device.packageLine,
       packageLineUbuntu: device.packageLineUbuntu,
+      noBuild: device.noBuild,
       refusal: this.refusals.get(deviceId),
     };
     const gap = deviceUpdateGap(facts);
@@ -251,6 +252,7 @@ export class DeviceUpdateNudge {
       facts.packageLine,
       facts.packageLineUbuntu,
       facts.refusal ?? [],
+      facts.noBuild ?? false,
     ]);
     if (!forced && (this.raised.get(deviceId) === signature || this.remembered(id, gap, deviceId)))
       return;

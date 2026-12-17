@@ -47,6 +47,8 @@ export type PackageRouteHost = {
   deb: (
     chip: DeviceChip,
   ) => Promise<{ size: number; sha256: string } | { refusal: RemoteLoginRefusal }>;
+  /** False where this computer's release source publishes no build (`ComputersOptions.publishesNone`). */
+  publishes: boolean;
   /** The lines that update the package there by hand, for an administrator. */
   lines: PackageLines;
   countEveryMs: number;
@@ -117,7 +119,12 @@ export async function installPackageOverConnection(
   const refuse = (refusal: RemoteLoginRefusal, uncertain = false): never =>
     host.refused(
       refusal,
-      remoteLoginWords.refused(refusal, { address: label, name: label, doing: "update" }),
+      remoteLoginWords.refused(refusal, {
+        address: label,
+        name: label,
+        doing: "update",
+        publishes: host.publishes,
+      }),
       undefined,
       uncertain,
     );

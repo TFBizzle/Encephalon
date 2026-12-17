@@ -42,6 +42,8 @@ export type DeviceUpdateNudgeFacts = {
   packageLine?: DeviceView["packageLine"] | undefined;
   /** That line is a guess at Infinitary's Ubuntu package (`DeviceView.packageLineUbuntu`). */
   packageLineUbuntu?: DeviceView["packageLineUbuntu"] | undefined;
+  /** This computer has no build to send it (`DeviceView.noBuild`). */
+  noBuild?: DeviceView["noBuild"] | undefined;
   other: DeviceOtherVersion;
   /** This computer's Firstmate version. */
   homeApp?: string | undefined;
@@ -106,15 +108,16 @@ export function deviceUpdateActionId(action: string, gap: string): string {
 /**
  * Whether this computer updates that one by itself once it connects on an
  * older version, with no card to click (docs/devices.md, "Updating by
- * itself"): every computer but a Windows PC, which a newer Infinitary
- * installed there updates, and one too old to take the update order, which
- * a new command run there updates, and one whose connection may meet its
- * system package, which waits for a click before its crew's work is saved.
+ * itself"): every computer but a Windows PC and one this computer has no
+ * build for, which an Infinitary installed there updates, and one too old
+ * to take the update order, which a new command run there updates, and one
+ * whose connection may meet its system package, which waits for a click
+ * before its crew's work is saved.
  * A password asked there, or an update that did not go through, puts the
  * card up instead.
  */
 export function deviceUpdatesItself(
-  facts: Pick<DeviceUpdateNudgeFacts, "system" | "systemPackage" | "other">,
+  facts: Pick<DeviceUpdateNudgeFacts, "system" | "systemPackage" | "other" | "noBuild">,
 ): boolean {
   return !installedThere(facts) && facts.other.updateBy !== "command" && !facts.systemPackage;
 }
@@ -191,6 +194,10 @@ export function offerParts(
  */
 export function deviceUpdateHow(facts: DeviceUpdateNudgeFacts): readonly BodyWords[] {
   const stops = "Its running work stops for a moment and goes on after.";
+  if (facts.noBuild) {
+    const device = deviceLabel(facts);
+    return [said("devicesNoBuild", { device }), said("devicesNoBuildInstall", { device })];
+  }
   if (installedThere(facts)) return [installItThereWords(deviceLabel(facts))];
   if (facts.other.updateBy === "command")
     return [
