@@ -4795,6 +4795,9 @@
     <string name="refuseNothingIsBeingFound">No se está buscando nada en esta tarjeta</string>
     <string name="refuseOnlyOneFirstMate">Aquí solo hay un primer oficial</string>
     <string name="refuseRunbooksFolderOn">Tu carpeta de manuales está en %1$s</string>
+    <string name="refuseSavedDataMessage">Una versión más reciente de Infinitary abrió tu trabajo guardado. Conserva o reinstala una versión alfa compatible, o espera una versión estable compatible. Tu trabajo guardado no se ha modificado.</string>
+    <string name="refuseSavedDataNext">Puedes cerrar esta ventana y usar una versión compatible.</string>
+    <string name="refuseSavedDataTitle">Esta versión no puede abrir tu trabajo guardado</string>
     <string name="refuseSecretsIsNotInThisBuild">Secretos no está en esta compilación</string>
     <string name="refuseSecretsTab">Secretos</string>
     <string name="refuseSettingsIsAlreadyOpen">Configuración ya está abierta</string>

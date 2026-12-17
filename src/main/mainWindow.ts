@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { checksUpdates } from "@shared/update";
@@ -75,7 +76,9 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     hidden: hideWindow,
   });
   const { additionalArguments, ...material } = windowMaterialOptions(windowMaterial);
+  const title = APP_IDENTITIES[OWN_IDENTITY].app[isDev ? "dev" : "release"];
   const win = new BrowserWindow({
+    title,
     width: 1200,
     height: 800,
     minWidth: SMALLEST_WINDOW.width,
@@ -104,6 +107,7 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     },
   });
 
+  win.on("page-title-updated", (event) => event.preventDefault());
   launchMarks.mark("windowCreated");
   followRendererRecovery(win.webContents);
   followWindowSize(win, shell.preferences);

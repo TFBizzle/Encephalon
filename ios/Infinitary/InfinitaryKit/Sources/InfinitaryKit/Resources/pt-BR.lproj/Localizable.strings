@@ -3928,6 +3928,9 @@
 "refuseNothingIsBeingFound" = "Nada está sendo buscado neste cartão";
 "refuseOnlyOneFirstMate" = "Só há um imediato aqui";
 "refuseRunbooksFolderOn" = "Sua pasta de manuais está em %1$@";
+"refuseSavedDataMessage" = "Uma versão mais recente do Infinitary abriu seu trabalho salvo. Mantenha ou reinstale uma versão alfa compatível, ou aguarde uma versão estável compatível. Seu trabalho salvo não foi alterado.";
+"refuseSavedDataNext" = "Você pode fechar esta janela e usar uma versão compatível.";
+"refuseSavedDataTitle" = "Esta versão não pode abrir seu trabalho salvo";
 "refuseSecretsIsNotInThisBuild" = "Segredos não está nesta versão";
 "refuseSecretsTab" = "Segredos";
 "refuseSettingsIsAlreadyOpen" = "Ajustes já está aberto";

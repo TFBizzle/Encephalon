@@ -10,7 +10,7 @@ import { RUN_RECORD_FILE, requestRunStop, windowsLockHeld } from "@core/helper/w
 import { captureLoginPath, hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";
-import { APP_IDENTITIES } from "@shared/codeNames";
+import { APP_IDENTITIES, OWN_APP_NAME } from "@shared/codeNames";
 import { COMPUTER } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
@@ -92,7 +92,7 @@ export const RUN_WORDS = {
   stopAsked: "Infinitary stopped when asked.",
   usage: [
     "Usage: infinitary run [--settings <file>]",
-    "Starts Infinitary here with no window, until it is stopped.",
+    `Starts ${OWN_APP_NAME} here with no window, until it is stopped.`,
     "With --settings, programs are found in the folders the file lists, and no login shell is asked:",
     '  { "path": ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"] }',
   ],

@@ -3928,6 +3928,9 @@
 "refuseNothingIsBeingFound" = "このカードでは何も検索していません";
 "refuseOnlyOneFirstMate" = "ここにある一等航海士は1人だけです";
 "refuseRunbooksFolderOn" = "ランブックのフォルダは %1$@ にあります";
+"refuseSavedDataMessage" = "保存した作業は、より新しいバージョンの Infinitary で開かれました。互換性のあるアルファ版を使い続けるか再インストールするか、互換性のある安定版をお待ちください。保存した作業は変更されていません。";
+"refuseSavedDataNext" = "このウィンドウを閉じて、互換性のあるバージョンを使えます。";
+"refuseSavedDataTitle" = "このバージョンでは保存した作業を開けません";
 "refuseSecretsIsNotInThisBuild" = "このビルドにはシークレットがありません";
 "refuseSecretsTab" = "シークレット";
 "refuseSettingsIsAlreadyOpen" = "設定はすでに開いています";

@@ -21,6 +21,7 @@ import {
   startRunTask,
 } from "@core/helper/windowsTask";
 import { lingerStays } from "@core/helper/words";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { StartEntry } from "./besideRun";
@@ -56,7 +57,7 @@ import { commandWords } from "./workCommand";
 export const BOOT_WORDS = {
   usage: [
     "Usage: infinitary start-at-boot [--settings <file>] | --off",
-    "Starts Infinitary with no window whenever this computer starts, as this user.",
+    `Starts ${OWN_APP_NAME} with no window whenever this computer starts, as this user.`,
     "With --settings, that run reads the file (infinitary help run). --off undoes it.",
   ],
   set: (user: string, lingers: boolean) =>
@@ -545,7 +546,7 @@ export function helpWords(
     };
   const usage = [
     "Usage: infinitary <command>",
-    "  run              Starts Infinitary here with no window, until it is stopped.",
+    `  run              Starts ${OWN_APP_NAME} here with no window, until it is stopped.`,
     "  status           Says whether it runs, and why it last stopped.",
     "  link             Prints a link for another computer, or a code for a phone.",
     "  start-at-boot    Starts it with no window whenever this computer starts.",

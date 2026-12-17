@@ -3928,6 +3928,9 @@
 "refuseNothingIsBeingFound" = "Aucune recherche n’est en cours dans cette carte";
 "refuseOnlyOneFirstMate" = "Un seul second est gardé ici";
 "refuseRunbooksFolderOn" = "Votre dossier de procédures est sur %1$@";
+"refuseSavedDataMessage" = "Une version plus récente d’Infinitary a ouvert votre travail enregistré. Conservez ou réinstallez une version alpha compatible, ou attendez une version stable compatible. Votre travail enregistré n’a pas été modifié.";
+"refuseSavedDataNext" = "Vous pouvez fermer cette fenêtre et utiliser une version compatible.";
+"refuseSavedDataTitle" = "Cette version ne peut pas ouvrir votre travail enregistré";
 "refuseSecretsIsNotInThisBuild" = "Secrets n’est pas inclus dans cette version";
 "refuseSecretsTab" = "Secrets";
 "refuseSettingsIsAlreadyOpen" = "Les Réglages sont déjà ouverts";

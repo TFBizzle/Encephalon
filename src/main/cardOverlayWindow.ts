@@ -11,6 +11,7 @@ import {
   overlayShape,
   type SavedCardOverlay,
 } from "@shared/cardOverlay";
+import { APP_IDENTITIES, OWN_IDENTITY } from "@shared/codeNames";
 import {
   COMMAND_IDS,
   isWindowCommand,
@@ -116,6 +117,7 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
     const displayNow = () => screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
     const display = displayNow();
     const win = new BrowserWindow({
+      title: APP_IDENTITIES[OWN_IDENTITY].app[options.isDev ? "dev" : "release"],
       // On a Mac, a nonactivating panel on every Space, full-screen ones
       // included: it takes the keys while the game stays the front app
       // (INF-7063's plan). On Windows a tool window, with no taskbar button
@@ -142,6 +144,7 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
         devTools: options.devTools,
       },
     });
+    win.on("page-title-updated", (event) => event.preventDefault());
     markOverlayWindow(win);
     // Set on purpose, not left to Chromium's zoom per page address, which the window happens to share.
     followWindowSize(win, options.preferences);

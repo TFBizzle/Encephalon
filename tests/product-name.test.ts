@@ -1,6 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { runInNewContext } from "node:vm";
+import { transpileModule, ModuleKind } from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 import { ENCEPHALON_WORDS, encephalonWords } from "../scripts/encephalon-words";
 import {
@@ -16,6 +18,9 @@ import {
   type ProductName,
   readProductName,
 } from "../scripts/product-name";
+import { inLanguage } from "../src/shared/i18n/current";
+import { loadLanguage } from "../src/shared/i18n/load";
+import { INBOX_WORDS } from "../src/shared/integrations";
 
 // Source: docs/encephalon/4-conversion-and-interface.md, section D, decided 2026-12-09 (option 2): Kun's catalogs
 // stay untouched and the compiler swaps the product name for the desktop only. Its open fact was that the swap
@@ -119,13 +124,45 @@ describe("the product name rule on the compiled messages", () => {
     expect(named.inline).toContain("refuseInfinitaryCouldNotConfirmHowThisCopy");
   });
 
-  it("keeps the Infinitary command's title, which names the command the system reads, in every language", () => {
-    expect(namedFunctions.get("settingsIntegrationsCommandTitle")).toBe(
-      plainFunctions.get("settingsIntegrationsCommandTitle"),
-    );
-    expect(
-      namedFunctions.get("settingsIntegrationsCommandTitle")?.match(/Infinitary/g)?.length,
-    ).toBe(13);
+  it("brands the Settings command heading and switch in every language while ordinary catalogs keep their words (ENCE-129)", async () => {
+    const expected: Record<string, string> = {
+      ar: "أمر Infinitary",
+      de: "Infinitary-Befehl",
+      en: "Infinitary command",
+      es: "Comando de Infinitary",
+      fr: "Commande Infinitary",
+      ja: "Infinitary コマンド",
+      ko: "Infinitary 명령",
+      "pt-BR": "Comando do Infinitary",
+      ru: "Команда Infinitary",
+      vi: "Lệnh Infinitary",
+      "zh-Hans": "Infinitary 命令",
+      "zh-Hant": "Infinitary 指令",
+    };
+    const invoke = (functions: Map<string, string>, language: string): string => {
+      const source = `export function ${functions.get("settingsIntegrationsCommandTitle")}`;
+      const js = transpileModule(source, {
+        compilerOptions: { module: ModuleKind.CommonJS },
+      }).outputText;
+      const exports: { settingsIntegrationsCommandTitle?: () => string } = {};
+      runInNewContext(js, { exports, currentLanguage: () => language });
+      return exports.settingsIntegrationsCommandTitle?.() ?? "";
+    };
+    for (const [language, words] of Object.entries(expected)) {
+      expect(invoke(plainFunctions, language), language).toBe(words);
+      expect(invoke(namedFunctions, language), language).toBe(
+        words.replace("Infinitary", "Encephalon"),
+      );
+      await loadLanguage(language);
+      expect(
+        inLanguage(language, () => INBOX_WORDS.title),
+        language,
+      ).toBe(words);
+      expect(
+        inLanguage(language, () => INBOX_WORDS.toggle),
+        language,
+      ).toBe(words);
+    }
   });
 
   it("puts the particle after the name that Encephalon's ending takes in Korean", () => {
@@ -249,6 +286,15 @@ describe("the product name rule on the compiled messages", () => {
     expect(served(root, { [ENCEPHALON_WORDS]: "1" }, german)).toBe(named.translations.de);
     const bare = tempFolder();
     expect(served(bare, { [ENCEPHALON_WORDS]: "1" }, id)).toBeUndefined();
+  });
+
+  it("supplies the initial page title only to branded builds (ENCE-129)", () => {
+    const html = readFileSync("src/renderer/index.html", "utf8");
+    const transform = (env: Record<string, string>) =>
+      (encephalonWords(resolve("."), { env }).transformIndexHtml as (html: string) => string)(html);
+    expect(transform({})).toBe(html);
+    expect(transform({ [ENCEPHALON_WORDS]: "1" })).toContain("<title>Encephalon</title>");
+    expect(transform({ [ENCEPHALON_WORDS]: "1" })).not.toContain("<title>Infinitary</title>");
   });
 
   it("fails a required build that never loaded the module, and one that did load it passes", () => {

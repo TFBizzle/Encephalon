@@ -121,7 +121,7 @@ if [ -n "$person" ]; then
   case $port in '' | *[!0-9]*) address= ;; esac
   case $pin in '' | *[!A-Za-z0-9_-]*) address= ;; esac
   if [ -z "$address" ] || [ ! -r "$door/key" ]; then
-    printf 'error: Infinitary is not open, so %s cannot reach it\ncode: NO_CHANNEL\nhelp[1]: Open Infinitary, then run %s again\n' "$tool" "$tool"
+    printf 'error: Encephalon is not open, so %s cannot reach it\ncode: NO_CHANNEL\nhelp[1]: Open Encephalon, then run %s again\n' "$tool" "$tool"
     exit 1
   fi
   # The pin is base64url; curl reads standard base64 with its padding.
@@ -156,7 +156,7 @@ if [ -n "$person" ]; then
   case $status:$code in
     0:[0-9] | 0:[0-9][0-9]) ;;
     *)
-      printf 'error: %s could not reach Infinitary: %s\ncode: NO_CHANNEL\n' "$tool" "$code"
+      printf 'error: %s could not reach Encephalon: %s\ncode: NO_CHANNEL\n' "$tool" "$code"
       exit 1
       ;;
   esac

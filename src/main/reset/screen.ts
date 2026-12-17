@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { ResetAnswer } from "@shared/reset";
 import type { BrowserWindow } from "electron";
@@ -98,7 +99,7 @@ const SCREEN_CSS = `${HAND_OVER_CSS}
 `;
 
 export function screenDocument(view: ScreenView): string {
-  return standaloneDocument({ title: "Infinitary", body: screenBody(view), css: SCREEN_CSS });
+  return standaloneDocument({ title: OWN_APP_NAME, body: screenBody(view), css: SCREEN_CSS });
 }
 
 /**

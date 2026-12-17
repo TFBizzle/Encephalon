@@ -3928,6 +3928,9 @@
 "refuseNothingIsBeingFound" = "لا يجري البحث عن شيء في هذه البطاقة";
 "refuseOnlyOneFirstMate" = "لا يوجد هنا سوى نائب قبطان واحد";
 "refuseRunbooksFolderOn" = "مجلد أدلة التشغيل على %1$@";
+"refuseSavedDataMessage" = "فُتح عملك المحفوظ بإصدار أحدث من Infinitary. احتفظ بإصدار ألفا متوافق أو أعد تثبيته، أو انتظر إصدارًا مستقرًا متوافقًا. لم يتغير عملك المحفوظ.";
+"refuseSavedDataNext" = "يمكنك إغلاق هذه النافذة واستخدام إصدار متوافق.";
+"refuseSavedDataTitle" = "لا يمكن لهذا الإصدار فتح عملك المحفوظ";
 "refuseSecretsIsNotInThisBuild" = "الأسرار غير موجودة في هذا الإصدار";
 "refuseSecretsTab" = "الأسرار";
 "refuseSettingsIsAlreadyOpen" = "الإعدادات مفتوحة بالفعل";

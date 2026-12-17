@@ -39,6 +39,10 @@ export function encephalonWords(
   return {
     name: "encephalon-words",
     enforce: "pre",
+    transformIndexHtml(html) {
+      if (!rule) return html;
+      return html.replace(`<title>${rule.from}</title>`, `<title>${rule.to}</title>`);
+    },
     load(id) {
       if (text === undefined) return undefined;
       const file = normalizePath(id.split("?")[0] ?? id);

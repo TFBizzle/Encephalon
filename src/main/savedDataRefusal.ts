@@ -1,10 +1,8 @@
 /// <reference types="vite/client" />
 import { readFileSync } from "node:fs";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";
-import {
-  SAVED_DATA_REFUSAL_MESSAGE,
-  SAVED_DATA_REFUSAL_TITLE,
-} from "@core/storage/savedDataCompatibility";
+import { OWN_APP_NAME } from "@shared/codeNames";
+import * as m from "@shared/i18n/messages.generated";
 import type { ResetAnswer } from "@shared/reset";
 import { app, BrowserWindow } from "electron";
 import colors from "../renderer/src/design/tokens/colors.css?raw";
@@ -17,9 +15,15 @@ import { REQUIRED_WEB_PREFERENCES } from "./security/baseline";
 import { markRefusalWindow } from "./windows";
 
 const SAVED_DATA_REFUSAL: DataRefusal = {
-  title: SAVED_DATA_REFUSAL_TITLE,
-  message: SAVED_DATA_REFUSAL_MESSAGE,
-  next: "You can close this window and use a compatible version.",
+  get title() {
+    return m.refuseSavedDataTitle();
+  },
+  get message() {
+    return m.refuseSavedDataMessage();
+  },
+  get next() {
+    return m.refuseSavedDataNext();
+  },
   offersReset: true,
 };
 
@@ -43,7 +47,7 @@ export async function showDataRefusal(
 ): Promise<void> {
   const reset = refusal.offersReset ? resetAsked : undefined;
   const win = standaloneWindow({
-    title: "Infinitary",
+    title: OWN_APP_NAME,
     width: 640,
     height: reset ? 420 : 360,
   });
@@ -57,7 +61,7 @@ export async function showDataRefusal(
   }
   win.webContents.on("will-navigate", (event) => event.preventDefault());
   const html = standaloneDocument({
-    title: "Infinitary",
+    title: OWN_APP_NAME,
     body: `<main aria-label="Saved work protection">
     <h1>${refusal.title}</h1><p>${refusal.message}</p>
     <p>${refusal.next}</p></main>`,
