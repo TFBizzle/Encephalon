@@ -109,4 +109,26 @@ describe("the approved bounded run-score question", () => {
       expect(result).toBeUndefined();
     }
   });
+
+  it("refuses parts answered by two different scorers", async () => {
+    const result = await askRunScore({
+      rubric,
+      rubricHash: "a".repeat(64),
+      builder: { provider: "openai-codex", model: "gpt" },
+      facts,
+      ask: async () =>
+        Object.fromEntries(
+          Object.entries(values).map(([id, value]) => [
+            id,
+            {
+              value,
+              outcome: "answered",
+              source: id === "lessons" ? "xai/grok" : "anthropic-claude/claude",
+              version: "test",
+            },
+          ]),
+        ),
+    });
+    expect(result).toBeUndefined();
+  });
 });

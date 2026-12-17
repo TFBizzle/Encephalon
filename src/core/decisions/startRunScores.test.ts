@@ -1,8 +1,11 @@
 import { scoringRubricSchema } from "@shared/encephalonScoring";
 import { describe, expect, it } from "vitest";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { openInMemoryDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
+import { TaskEventStore } from "../storage/taskEventStore";
 import { TaskSessionStore } from "../storage/taskSessionStore";
+import { TaskTimeStore } from "../storage/taskTimeStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { runScoreFacts, startRunScores } from "./startRunScores";
@@ -172,6 +175,73 @@ describe("scoring a task as it closes", () => {
       const facts = runScoreFacts(db, tasks, tasks.get("built") as never);
       expect(Object.keys(facts).join(" ")).not.toMatch(/cost|token/iu);
       expect(facts).toMatchObject({ closeReason: "finished", freshTries: 0, reviewRounds: 0 });
+    } finally {
+      scores.stop();
+      db.close();
+    }
+  });
+
+  it("hands over each fact from the record that owns it", () => {
+    const { db, tasks, scores } = setup("fix");
+    try {
+      const shape = { kind: "fix", kind_source: "classifier:xai/grok" } as const;
+      // Finished peers: two of the same kind kept 100 and 300 ms of work, one of another kind 900 ms.
+      for (const [id, kind, ms] of [
+        ["peer-a", "fix", 100],
+        ["peer-b", "fix", 300],
+        ["peer-c", "chore", 900],
+      ] as const) {
+        seedTask(tasks, {
+          id,
+          title: id,
+          status: "failed",
+          shape: { ...shape, kind },
+        });
+        new TaskTimeStore(db).keep(id, {
+          from: 0,
+          to: ms,
+          open: false,
+          lanes: [{ lane: "working", spans: [{ from: 0, to: ms }], totalMs: ms }],
+        });
+      }
+      new TaskTimeStore(db).keep("built", {
+        from: 0,
+        to: 250,
+        open: false,
+        lanes: [{ lane: "working", spans: [{ from: 0, to: 250 }], totalMs: 250 }],
+      });
+      const ledger = new DecisionStore(db);
+      const answer = (value: string) => ({ value, outcome: "answered" as const, version: "v" });
+      for (const [key, value] of [
+        ["a", "review"],
+        ["b", "ordinary"],
+      ] as const)
+        ledger.recordCorrection({
+          sourceKey: key,
+          taskId: "built",
+          at: 1,
+          questionId: "q",
+          stateSha: "s",
+          answer: answer(value),
+        });
+      const events = new TaskEventStore(db);
+      for (const [text, data] of [
+        ["Review opened", { reviewOpened: true }],
+        ["Review verdict", { reviewVerdict: "pass" }],
+      ] as const)
+        events.insert({ taskId: "built", at: 2, actor: "host", kind: "review", text, data });
+      seedDelivery(tasks, "built", {
+        ciRepair: { failures: [], diagnoses: [], repairs: [{ id: "r" } as never] },
+      });
+      tasks.close("built", { status: "done", reason: "finished", actor: "host" });
+      expect(runScoreFacts(db, tasks, tasks.get("built") as never)).toMatchObject({
+        corrections: 1,
+        reviewRounds: 1,
+        reviewVerdicts: "pass",
+        checkRepairRounds: 1,
+        workingMs: 250,
+        medianWorkingMs: 200,
+      });
     } finally {
       scores.stop();
       db.close();
