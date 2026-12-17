@@ -30,7 +30,7 @@ concurrency:
 jobs:
   rules:
     # The rule set on the default branch requires this check by this name.
-    name: Upstream gate · Fixed rules
+    name: Pull request · Upstream gate
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

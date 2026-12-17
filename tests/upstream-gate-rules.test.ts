@@ -318,7 +318,7 @@ describe("workflows", () => {
 
   it("asks about a job that takes the gate's own check name", () => {
     expect(
-      reasons(BASE.replace("  fill:", "  fill:\n    name: Upstream gate · Fixed rules")),
+      reasons(BASE.replace("  fill:", "  fill:\n    name: Pull request · Upstream gate")),
     ).toEqual(["names a job after this gate's own check."]);
   });
 });

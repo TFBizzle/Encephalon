@@ -157,7 +157,7 @@ Before the gate, a release was fetched by tag name, installed and tested on the 
 | Check | What it does | Where it runs |
 | --- | --- | --- |
 | 1. The wait | The release must have been published upstream at least 3 days ago, counted from GitHub's own published time or the tag's commit, whichever is later. A younger release is left for a later daily run, with no card. | The sync task, and GitHub |
-| 2. The fixed rules | `.infinitary/gate/gate.mjs rules` compares the merge with `main` and asks on any rule in the list below. It reads commits through git and runs nothing from the release. | The sync task before its first push, and GitHub's check "Upstream gate · Fixed rules" on the pull request |
+| 2. The fixed rules | `.infinitary/gate/gate.mjs rules` compares the merge with `main` and asks on any rule in the list below. It reads commits through git and runs nothing from the release. | The sync task before its first push, and GitHub's check "Pull request · Upstream gate" on the pull request |
 | 3. The review | Two models from different makers, neither the one that merged, each read every changed line as text against a checklist. `gate.mjs packet` cuts the diff into hashed parts and `gate.mjs review` passes only when both makers passed every part of that exact commit. | Reviewer tasks the sync starts |
 | 4. The tests | The pull request's checks, the three the rule set requires among them. | GitHub's own machines |
 
@@ -270,7 +270,7 @@ The repository has one rule set, "Guard main", on the default branch, with no by
 - A change reaches `main` only through a pull request, by a merge commit.
   No approving review is required, because the sole maintainer cannot approve their own pull request.
   The extra approval GitHub offers for commits it cannot attribute to an account is off: the crew's commits carry a placeholder address, so it would ask for an approval nobody can give.
-- Four checks must pass on the pull request, each accepted only from GitHub Actions, never as a commit status an outside token posts: "Pull request · Code checks (Linux)", "Pull request · Tests a change reaches (Linux)", "Pull request · Build and critical path (Linux)" and "Upstream gate · Fixed rules" (04, "The upstream gate").
+- Four checks must pass on the pull request, each accepted only from GitHub Actions, never as a commit status an outside token posts: "Pull request · Code checks (Linux)", "Pull request · Tests a change reaches (Linux)", "Pull request · Build and critical path (Linux)" and "Pull request · Upstream gate" (04, "The upstream gate").
   A change that renames one of these jobs in `ci.yml` or `upstream-gate.yml` changes the rule set's list in the same piece of work, or no pull request can merge.
 - The gate's check starts on `pull_request_target`, which GitHub runs in a public repository only under an Actions event policy: the repository keeps the policy "From-main pull request checks", whose body is `.github/actions-event-policy.json` (`docs/public-ci.md`, "The pull request event policy").
 

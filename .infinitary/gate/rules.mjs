@@ -8,7 +8,7 @@ export const WAIT_DAYS = 3;
 export const UPSTREAM_REPO = "infinitary-labs/infinitary-apps";
 export const UPSTREAM_URL = `https://github.com/${UPSTREAM_REPO}.git`;
 export const STABLE_TAG = /^v\d+\.\d+\.\d+$/;
-export const CHECK_NAME = "Upstream gate · Fixed rules";
+export const CHECK_NAME = "Pull request · Upstream gate";
 export const APPROVAL_LABEL_PREFIX = "gate-ok-";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

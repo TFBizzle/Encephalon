@@ -720,6 +720,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The Careful review check, which holds a write token for an outside
     // pull request (docs/public-ci.md, "The Careful review check").
     "careful-review-check.yml:check",
+    // The upstream gate, which judges a release's commits before any of
+    // them is trusted (docs/encephalon/2-fork-and-workflow.md, "The upstream gate").
+    "upstream-gate.yml:rules",
     // The feedback labels, which hold a write token on any new issue
     // (docs/feedback.md, "Triage").
     "feedback-labels.yml:label",
