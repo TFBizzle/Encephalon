@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "managed-policy-address-user-agent",
+      "reason": "The policy address journey now expects the User-Agent the app actually sends, its own name and version, instead of a fixed product name; only a test changes, not the app."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { OWN_APP_NAME } from "../../src/shared/codeNames";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { NO_POLICY } from "../../src/shared/managedPolicy";
 import { collectorTlsFixture } from "../helpers/collectorTlsFixture";
@@ -76,7 +77,8 @@ test("Policy address: a signed policy applies as a source Settings names, and a 
       );
       const effective = (await page.evaluate(() => window.infinitary.policy.get())).effective;
       expect(effective).toEqual({ ...NO_POLICY, disableBrowser: true });
-      expect(server.seen[0]?.headers["user-agent"]).toMatch(/^Infinitary\/\S+$/);
+      const version = await app.app.evaluate(({ app: electron }) => electron.getVersion());
+      expect(server.seen[0]?.headers["user-agent"]).toBe(`${OWN_APP_NAME}/${version}`);
       expect(server.seen[0]?.headers.cookie).toBeUndefined();
       const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
       if (evidence) {
