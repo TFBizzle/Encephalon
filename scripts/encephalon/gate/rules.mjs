@@ -26,6 +26,8 @@ const TRUST_PATHS = [
   // the file that decides where it lives and whether it is on decides what
   // the signed app runs.
   /^src\/main\/compileCache\.ts$/,
+  /^scripts\/mac-app-launcher\.m$/,
+  /^src\/main\/host\/nativeSecrets\.ts$/,
   /^scripts\/[^/]*(codesign|notariz|notarize|signing)[^/]*$/,
   /^scripts\/sign-[^/]*$/,
   // The fork's own release and backup scripts, which upstream has no reason to touch.
