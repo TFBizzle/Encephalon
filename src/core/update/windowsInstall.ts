@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { mkdir, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import { WINDOWS_HAND_OVER_WORDS } from "@shared/updateWords";
@@ -221,7 +222,7 @@ export function windowsHandOverScript(values: {
     "function Recover {",
     "  try {",
     "    Add-Type -AssemblyName System.Windows.Forms",
-    `    [void][System.Windows.Forms.MessageBox]::Show(${literal(WINDOWS_HAND_OVER_WORDS.noCopy(values.page))}, 'Infinitary')`,
+    `    [void][System.Windows.Forms.MessageBox]::Show(${literal(WINDOWS_HAND_OVER_WORDS.noCopy(values.page))}, '${OWN_APP_NAME}')`,
     "  } catch {}",
     "  Start-Process $page",
     "}",

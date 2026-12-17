@@ -1,5 +1,6 @@
 import { closeSync, openSync, readFileSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { holderAlive, predatesBoot, processAlive } from "../helper/lock";
 
@@ -22,9 +23,8 @@ export const moveLockSchema = z.strictObject({
 });
 export type MoveLock = z.infer<typeof moveLockSchema>;
 
-export const MOVE_LOCK_TITLE = "Infinitary is moving your saved work";
-export const MOVE_LOCK_MESSAGE =
-  "Open Infinitary again when the move finishes. Nothing here has been changed.";
+export const MOVE_LOCK_TITLE = `${OWN_APP_NAME} is moving your saved work`;
+export const MOVE_LOCK_MESSAGE = `Open ${OWN_APP_NAME} again when the move finishes. Nothing here has been changed.`;
 
 export function moveLockPathFor(dataRoot: string): string {
   return join(dirname(dataRoot), `${basename(dataRoot)}${MOVE_LOCK_SUFFIX}`);

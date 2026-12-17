@@ -131,7 +131,7 @@ describe("a refusal for a build this computer could not get", () => {
   it("keeps asking again where a published build could not be got", () => {
     for (const doing of ["add", "update"] as const)
       expect(remoteLoginWords.refused("no-build", { ...at, doing, publishes: true })).toEqual([
-        "Could not get Infinitary for Build server's system from its published release.",
+        "Could not get Encephalon for Build server's system from its published release.",
         "Check that this computer is online, then ask again. Nothing changed there.",
       ]);
   });
@@ -188,11 +188,11 @@ describe("what the home says when a removal there could not finish", () => {
   const mini = { name: "Mac mini", user: "sam" };
   it("says it could not remove all of it yet, and that the Mac tries again at its user's next login", () => {
     expect(remoteLoginWords.notAllRemovedThere(mini, 0)).toEqual([
-      "Could not remove all that Infinitary set up on Mac mini yet.",
+      "Could not remove all that Encephalon set up on Mac mini yet.",
       "Mac mini tries again the next time sam logs in there.",
     ]);
     expect(remoteLoginWords.notAllRemovedThere(mini, 1)[0]).toBe(
-      "Could not remove all that Infinitary set up on Mac mini yet. Its unmerged work stays there.",
+      "Could not remove all that Encephalon set up on Mac mini yet. Its unmerged work stays there.",
     );
   });
 });
@@ -220,7 +220,7 @@ describe("what the home says when it adds a Mac that runs work already", () => {
   it("asks once about another Firstmate's Mac, and says what leaving it did", () => {
     expect(remoteLoginWords.leaveQuestion({ address, name: "Mac mini" })).toEqual([
       "sam@mini.local runs work for another first mate.",
-      "If that first mate is gone for good, adding Mac mini leaves it: Infinitary removes what it set up there for that one, with its sign-ins.",
+      "If that first mate is gone for good, adding Mac mini leaves it: Encephalon removes what it set up there for that one, with its sign-ins.",
       "Work that never merged stays there. If that first mate still answers, nothing changes.",
     ]);
     expect(remoteLoginWords.leaveQuestion({ address })[1]).toContain("adding it leaves it");
@@ -229,7 +229,7 @@ describe("what the home says when it adds a Mac that runs work already", () => {
     ]);
     expect(remoteLoginWords.leftOther(mini, { kept: 2, unremoved: 1 })).toEqual([
       "Mac mini left the other first mate it ran work for. Its unmerged work stays there.",
-      "Infinitary could not remove all it set up on Mac mini for the other one.",
+      "Encephalon could not remove all it set up on Mac mini for the other one.",
     ]);
     expect(remoteLoginWords.refused("still-answers", { address })).toEqual([
       "sam@mini.local runs work for another first mate, which still answers.",

@@ -272,7 +272,7 @@ describe("a computer on an older version that this computer has no build for", (
     expect(h.raised).toHaveLength(1);
     const [card] = h.raised;
     expect(card?.id).toBe(deviceUpdateCardId("build-server"));
-    expect(card?.title).toBe("Update Infinitary on Build server");
+    expect(card?.title).toBe("Update Encephalon on Build server");
     // The body marks each catalog sentence for its reader's language; its English reads through.
     expect(card?.body.replace(/<[^>]+>/g, "")).toContain(installItThereWords("Build server", true));
     expect(card?.body).not.toContain("online");

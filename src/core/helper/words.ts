@@ -43,7 +43,7 @@ const NOTHING_CHANGED = `Nothing changed on ${HERE.this}.`;
 const NOTHING_CHANGED_HERE = "Nothing changed.";
 
 /** A Mac that runs its home's work may also control it, from Firstmate opened there. */
-const OPEN_HERE = `Open Infinitary here any time to control it from ${HERE.this}, with no new link.`;
+const OPEN_HERE = `Open ${OWN_APP_NAME} here any time to control it from ${HERE.this}, with no new link.`;
 
 const RUNS_GIVEN = "It runs only the projects you give it, with sign-ins of its own.";
 
@@ -103,26 +103,29 @@ export const helperWords = {
   localYesUpdateAllowed: (device: string, versions: { from: string; to: string }) =>
     m.localYesCliUpdateAllowed({ device, from: versions.from, to: versions.to }),
 
-  notALink: ["This is not a link to join Infinitary.", NOTHING_CHANGED],
+  notALink: [`This is not a link to join ${OWN_APP_NAME}.`, NOTHING_CHANGED],
 
   viewLink: [
-    `This link is for the app on another ${COMPUTER.one}. Paste it into Infinitary there.`,
+    `This link is for the app on another ${COMPUTER.one}. Paste it into ${OWN_APP_NAME} there.`,
     NOTHING_CHANGED,
   ],
 
   alreadyJoined: (home: string) => [`This user already runs work for ${home}.`, NOTHING_CHANGED],
 
-  busy: ["Infinitary is already running work as this user.", NOTHING_CHANGED_HERE],
+  busy: [`${OWN_APP_NAME} is already running work as this user.`, NOTHING_CHANGED_HERE],
 
   /** Linux with no screen and no Xvfb: the work mode has nowhere to draw its hidden windows. */
   needsDisplay: [
-    `Infinitary needs Xvfb to run work on a ${COMPUTER.one} with no screen.`,
+    `${OWN_APP_NAME} needs Xvfb to run work on a ${COMPUTER.one} with no screen.`,
     "Install Xvfb with your system's software, then run this again.",
   ],
 
   unreachable: (place: HomePlace) =>
     place.thisMac
-      ? [`Could not reach Infinitary on ${HERE.this}.`, "Open Infinitary, then run this again."]
+      ? [
+          `Could not reach ${OWN_APP_NAME} on ${HERE.this}.`,
+          `Open ${OWN_APP_NAME}, then run this again.`,
+        ]
       : place.overSsh
         ? [`Could not reach ${OVER_SSH}.`, NOTHING_CHANGED]
         : [
@@ -145,7 +148,7 @@ export const helperWords = {
   ask: (place: HomePlace, user: string, platform = "darwin", can?: DeviceAbility) =>
     place.thisMac
       ? [
-          `Infinitary on ${HERE.this} asks the user ${user} to run its work.`,
+          `${OWN_APP_NAME} on ${HERE.this} asks the user ${user} to run its work.`,
           `${userDisplayName(user)} only runs work and cannot control your first mate.`,
           anotherUserHere(platform).reads,
         ]
@@ -161,15 +164,15 @@ export const helperWords = {
 
   closedLink: (place: HomePlace) => commandClosed(there(place)),
 
-  notKept: [`Could not keep Infinitary on ${HERE.this}.`, NOTHING_CHANGED],
+  notKept: [`Could not keep ${OWN_APP_NAME} on ${HERE.this}.`, NOTHING_CHANGED],
 
   sameUser: [
-    `This is the user Infinitary already runs as. Log in as another user on ${HERE.this}, and run it there.`,
+    `This is the user ${OWN_APP_NAME} already runs as. Log in as another user on ${HERE.this}, and run it there.`,
     NOTHING_CHANGED_HERE,
   ],
 
   refused: (place: HomePlace) => [
-    `Infinitary on ${there(place)} did not let ${HERE.this} join.`,
+    `${OWN_APP_NAME} on ${there(place)} did not let ${HERE.this} join.`,
     NOTHING_CHANGED,
   ],
 
@@ -191,7 +194,7 @@ export const helperWords = {
       return ["Joined.", ...startupGuidance(background)];
     if (place.thisMac)
       return [
-        `Joined. ${userDisplayName(user)} runs work for Infinitary on ${HERE.this} now.`,
+        `Joined. ${userDisplayName(user)} runs work for ${OWN_APP_NAME} on ${HERE.this} now.`,
         ...userInBackground(user, background),
       ];
     const named = home ?? there(place);
@@ -228,12 +231,12 @@ export const helperWords = {
   foundAgain: (place: HomePlace, home: string | null, user: string, background: InBackground) => {
     if (background === "unavailable" || background === "unknown")
       return [
-        "Found Infinitary again. This computer stays joined.",
+        `Found ${OWN_APP_NAME} again. This computer stays joined.`,
         ...startupGuidance(background),
       ];
     if (place.thisMac)
       return [
-        `Found Infinitary on ${HERE.this} again. ${userDisplayName(user)} runs its work as before.`,
+        `Found ${OWN_APP_NAME} on ${HERE.this} again. ${userDisplayName(user)} runs its work as before.`,
         ...userInBackground(user, background),
       ];
     const found = place.overSsh
@@ -263,7 +266,7 @@ export const helperWords = {
    */
   removedEarlier: (place: HomePlace, name: string | null) => [
     place.thisMac
-      ? `Infinitary on ${HERE.this} removed this user earlier.`
+      ? `${OWN_APP_NAME} on ${HERE.this} removed this user earlier.`
       : `${homeLabel(place, name)} removed ${HERE.this} earlier.`,
   ],
 
@@ -275,7 +278,7 @@ export const helperWords = {
    */
   askLeave: (from: string) => [
     `This user runs work for ${from}, which does not answer.`,
-    `Joining leaves it: Infinitary removes what it set up here for ${from}, with its sign-ins.`,
+    `Joining leaves it: ${OWN_APP_NAME} removes what it set up here for ${from}, with its sign-ins.`,
     `Work that never merged stays on ${HERE.this}.`,
   ],
 
@@ -288,10 +291,10 @@ export const helperWords = {
    */
   earlierHome: (place: HomePlace) =>
     place.thisMac
-      ? `an earlier Infinitary on ${HERE.this}`
-      : `an earlier Infinitary at ${place.host}`,
+      ? `an earlier ${OWN_APP_NAME} on ${HERE.this}`
+      : `an earlier ${OWN_APP_NAME} at ${place.host}`,
 
-  notJoined: ["This user has not joined Infinitary yet."],
+  notJoined: [`This user has not joined ${OWN_APP_NAME} yet.`],
 
   inReach: (place: HomePlace, name: string | null) => [`${homeLabel(place, name)} is in reach.`],
 
@@ -300,12 +303,12 @@ export const helperWords = {
   ],
 
   quit: (place: HomePlace, name: string | null) => [
-    `Infinitary on ${place.thisMac ? HERE.this : (name ?? there(place))} quit. ${self(place)} keeps trying.`,
+    `${OWN_APP_NAME} on ${place.thisMac ? HERE.this : (name ?? there(place))} quit. ${self(place)} keeps trying.`,
   ],
 
   noNewWork: (place: HomePlace, name: string | null) => [
-    `${homeLabel(place, name)} has another version of Infinitary, so ${self(place).toLowerCase()} takes no new work.`,
-    `It takes work again once it is updated from ${place.thisMac ? `Infinitary on ${HERE.this}` : homeLabel(place, name)}.`,
+    `${homeLabel(place, name)} has another version of ${OWN_APP_NAME}, so ${self(place).toLowerCase()} takes no new work.`,
+    `It takes work again once it is updated from ${place.thisMac ? `${OWN_APP_NAME} on ${HERE.this}` : homeLabel(place, name)}.`,
   ],
 
   /**
@@ -314,14 +317,17 @@ export const helperWords = {
    */
   updated: (place: HomePlace, name: string | null, restarts: boolean) => [
     place.thisMac
-      ? `Infinitary on ${HERE.this} updated this user to its version.`
-      : `${homeLabel(place, name)} updated Infinitary on ${HERE.this} to its version.`,
+      ? `${OWN_APP_NAME} on ${HERE.this} updated this user to its version.`
+      : `${homeLabel(place, name)} updated ${OWN_APP_NAME} on ${HERE.this} to its version.`,
     restarts ? "It starts again now." : "Start it again to run its work.",
   ],
 
   removed: (place: HomePlace, name: string | null) =>
     place.thisMac
-      ? [`Infinitary on ${HERE.this} removed this user.`, "A new command from it joins it again."]
+      ? [
+          `${OWN_APP_NAME} on ${HERE.this} removed this user.`,
+          "A new command from it joins it again.",
+        ]
       : [
           `${homeLabel(place, name)} removed ${HERE.this}.`,
           `A new command from ${homeLabel(place, name)} joins it again.`,
@@ -341,9 +347,9 @@ export const helperWords = {
     options: { triesAgain?: boolean; claude?: MachineLoginOutcome | "later" } = {},
   ) => [
     ...(unremoved.length === 0
-      ? ["Infinitary removed what it set up here, with its sign-ins."]
+      ? [`${OWN_APP_NAME} removed what it set up here, with its sign-ins.`]
       : options.triesAgain === false
-        ? [`Infinitary could not remove all it set up here, in ${unremoved.join(", ")}.`]
+        ? [`${OWN_APP_NAME} could not remove all it set up here, in ${unremoved.join(", ")}.`]
         : notFinished(unremoved)),
     ...(options.claude ? claudeLogin(options.claude) : []),
     ...(kept.some((dir) => !unreadable.includes(dir))
@@ -353,7 +359,7 @@ export const helperWords = {
       : []),
     ...unreadable.map(
       (dir) =>
-        `Infinitary could not read the work history in ${dir}, so it kept that folder and the projects it needs here.`,
+        `${OWN_APP_NAME} could not read the work history in ${dir}, so it kept that folder and the projects it needs here.`,
     ),
   ],
 
@@ -361,7 +367,7 @@ export const helperWords = {
   claudeLogin: (outcome: MachineLoginOutcome | "later") => claudeLogin(outcome),
 
   status: (place: HomePlace, name: string | null, at: string, since: string, running: boolean) => [
-    `This user runs work for ${place.thisMac ? `Infinitary on ${HERE.this}` : homeLabel(place, name)}, at ${at}, since ${since}.`,
+    `This user runs work for ${place.thisMac ? `${OWN_APP_NAME} on ${HERE.this}` : homeLabel(place, name)}, at ${at}, since ${since}.`,
     running ? "It is running now." : "It is not running now.",
   ],
 
@@ -389,7 +395,7 @@ export const helperWords = {
     claudeLater = false,
   ) => [
     reason === "left" ? `This user left ${name}.` : `${name} removed this user.`,
-    "This user has not joined Infinitary since.",
+    `This user has not joined ${OWN_APP_NAME} since.`,
     ...(unfinished && (unfinished.length > 0 || !claudeLater) ? notFinished(unfinished) : []),
     ...(claudeLater ? claudeLogin("later") : []),
   ],
@@ -403,17 +409,17 @@ export const helperWords = {
 function claudeLogin(outcome: MachineLoginOutcome | "later"): string[] {
   switch (outcome) {
     case "signed-out":
-      return ["Infinitary signed this user out of the Claude login it made."];
+      return [`${OWN_APP_NAME} signed this user out of the Claude login it made.`];
     case "kept":
-      return ["This user's own Claude login stays, since Infinitary did not make it."];
+      return [`This user's own Claude login stays, since ${OWN_APP_NAME} did not make it.`];
     case "not-signed-out":
       return [
-        "Infinitary could not sign this user out of the Claude login it made.",
+        `${OWN_APP_NAME} could not sign this user out of the Claude login it made.`,
         "To end it, sign out in Claude Code.",
       ];
     case "later":
       return [
-        "Infinitary signs this user out of the Claude login it made the next time it runs as this user.",
+        `${OWN_APP_NAME} signs this user out of the Claude login it made the next time it runs as this user.`,
       ];
   }
 }
@@ -425,15 +431,15 @@ function claudeLogin(outcome: MachineLoginOutcome | "later"): string[] {
 function notFinished(paths: readonly string[]): string[] {
   return [
     paths.length > 0
-      ? `Infinitary could not remove all it set up here yet, in ${paths.join(", ")}.`
-      : "Infinitary has not finished removing what it set up here.",
+      ? `${OWN_APP_NAME} could not remove all it set up here yet, in ${paths.join(", ")}.`
+      : `${OWN_APP_NAME} has not finished removing what it set up here.`,
     "It tries again the next time this user logs in.",
   ];
 }
 
 /** The question a command asks before it gets Firstmate onto another Mac, or joins with it. */
 export function macAsk(home: string, user: string, can?: DeviceAbility): string[] {
-  const asks = `Infinitary on ${home} asks to add ${HERE.this}, as the user ${user}.`;
+  const asks = `${OWN_APP_NAME} on ${home} asks to add ${HERE.this}, as the user ${user}.`;
   // What the link's add form allowed (docs/devices.md, "Choosing what it can do").
   if (can === "control") return [asks, m.devicesTerminalControlOnly({ here: HERE.this })];
   if (can === "work") return [asks, m.devicesTerminalWorkOnly(), RUNS_GIVEN];
@@ -446,7 +452,7 @@ export function macAsk(home: string, user: string, can?: DeviceAbility): string[
  */
 export function otherSystem(): string[] {
   return [
-    `Infinitary does not run on ${HERE.this}'s system.`,
+    `${OWN_APP_NAME} does not run on ${HERE.this}'s system.`,
     "It runs on Macs, and on Linux computers with an x64 or ARM64 chip.",
     NOTHING_CHANGED,
   ];
@@ -454,7 +460,7 @@ export function otherSystem(): string[] {
 
 export function needsCurl(home: string): string[] {
   return [
-    `This command needs curl to get Infinitary from ${home}.`,
+    `This command needs curl to get ${OWN_APP_NAME} from ${home}.`,
     "Install curl, then run it again.",
     NOTHING_CHANGED,
   ];
@@ -467,8 +473,8 @@ export function needsCurl(home: string): string[] {
  */
 export function sandboxOff(): string[] {
   return [
-    `Infinitary would run on ${HERE.this} without its sandbox: its system keeps apps from making one.`,
-    "Install the Infinitary package for this system, then run this command again.",
+    `${OWN_APP_NAME} would run on ${HERE.this} without its sandbox: its system keeps apps from making one.`,
+    `Install the ${OWN_APP_NAME} package for this system, then run this command again.`,
     NOTHING_CHANGED,
   ];
 }
@@ -481,7 +487,7 @@ export function sandboxOff(): string[] {
  */
 export function otherVersion(home: string, version: string, update: string | null): string[] {
   return [
-    `The Infinitary installed on ${HERE.this} is not version ${version}, which ${home} runs.`,
+    `The ${OWN_APP_NAME} installed on ${HERE.this} is not version ${version}, which ${home} runs.`,
     ...(update
       ? ["Update it with this line, then run this command again:", update]
       : [`Update it to version ${version}, then run this command again.`]),
@@ -498,13 +504,13 @@ export function otherVersion(home: string, version: string, update: string | nul
 export function commandNeeds(home: string, names: string, install: string | null): string[] {
   return install
     ? [
-        `Infinitary needs more on ${HERE.this} before it can run work for ${home}.`,
+        `${OWN_APP_NAME} needs more on ${HERE.this} before it can run work for ${home}.`,
         "Install it with this line, then run this command again:",
         install,
         NOTHING_CHANGED,
       ]
     : [
-        `Infinitary needs ${names} on ${HERE.this} before it can run work for ${home}.`,
+        `${OWN_APP_NAME} needs ${names} on ${HERE.this} before it can run work for ${home}.`,
         "Install them with its software app or package manager, then run this command again.",
         NOTHING_CHANGED,
       ];
@@ -513,15 +519,14 @@ export function commandNeeds(home: string, names: string, install: string | null
 /** The command on Ubuntu 24.04 or 26.04 with no Infinitary, for an account that may not install it. */
 export function commandCannotInstall(): string[] {
   return [
-    `Infinitary is not installed on ${HERE.this}, and this account cannot install software.`,
-    "Use an account that can, or install the Infinitary package for this system, then run this command again.",
+    `${OWN_APP_NAME} is not installed on ${HERE.this}, and this account cannot install software.`,
+    `Use an account that can, or install the ${OWN_APP_NAME} package for this system, then run this command again.`,
     NOTHING_CHANGED,
   ];
 }
 
 /** Before the command installs the Ubuntu package, which sudo may ask this account's password for. */
-export const COMMAND_INSTALLING =
-  "Installing Infinitary, which may ask for this account's password.";
+export const COMMAND_INSTALLING = `Installing ${OWN_APP_NAME}, which may ask for this account's password.`;
 
 /**
  * The install did not finish: a wrong password, a package that did not match,
@@ -529,15 +534,15 @@ export const COMMAND_INSTALLING =
  * package, or only packages it needs.
  */
 export function commandInstallFailed(left?: "part" | "needs"): string[] {
-  if (!left) return [`Could not install Infinitary on ${HERE.this}.`, NOTHING_CHANGED];
+  if (!left) return [`Could not install ${OWN_APP_NAME} on ${HERE.this}.`, NOTHING_CHANGED];
   return left === "part"
     ? [
-        `Could not finish installing Infinitary on ${HERE.this}.`,
+        `Could not finish installing ${OWN_APP_NAME} on ${HERE.this}.`,
         "Part of it stays installed, and this line removes it:",
         `sudo apt-get remove -y ${OWN_COMMAND}`,
       ]
     : [
-        `Could not finish installing Infinitary on ${HERE.this}.`,
+        `Could not finish installing ${OWN_APP_NAME} on ${HERE.this}.`,
         "Packages it needs that apt installed stay installed.",
       ];
 }
@@ -552,7 +557,7 @@ export function afterInstall(lines: readonly string[]): string[] {
 }
 
 /** The last words of a join that stopped after the command installed the package it runs from. */
-export const INSTALLED_STAYS = `Infinitary stays installed on ${HERE.this}.`;
+export const INSTALLED_STAYS = `${OWN_APP_NAME} stays installed on ${HERE.this}.`;
 
 /** That install turned on `user`'s linger, and the join then stopped: how to turn it off. */
 export function lingerStays(user: string): string[] {
@@ -565,8 +570,8 @@ export function lingerStays(user: string): string[] {
 
 export function commandNothingToSend(home: string): string[] {
   return [
-    `${home} cannot send Infinitary for ${HERE.this}.`,
-    "Install Infinitary here, then run this command again.",
+    `${home} cannot send ${OWN_APP_NAME} for ${HERE.this}.`,
+    `Install ${OWN_APP_NAME} here, then run this command again.`,
     NOTHING_CHANGED,
   ];
 }
@@ -590,12 +595,12 @@ export function afterLogout(user: string, on: boolean): string[] {
  * The command's own download (docs/devices.md, "Joining by a command"):
  * what its count stands after, rewritten in place as it moves.
  */
-export const COMMAND_DOWNLOADING = "Downloading Infinitary…";
+export const COMMAND_DOWNLOADING = `Downloading ${OWN_APP_NAME}…`;
 
 export function commandDownloadFallback(home: string, mismatch: boolean): string {
   return mismatch
-    ? `The download did not match, so getting Infinitary from ${home} instead.`
-    : `Could not download Infinitary, so getting it from ${home} instead.`;
+    ? `The download did not match, so getting ${OWN_APP_NAME} from ${home} instead.`
+    : `Could not download ${OWN_APP_NAME}, so getting it from ${home} instead.`;
 }
 
 export function commandUsed(home: string): string[] {
@@ -633,7 +638,7 @@ function userInBackground(user: string, background: InBackground): string[] {
     case "unknown":
       return startupGuidance(background);
     case "failed":
-      return notInBackground(`in Infinitary on ${HERE.this}`);
+      return notInBackground(`in ${OWN_APP_NAME} on ${HERE.this}`);
     case "none":
       return [];
   }
@@ -648,7 +653,7 @@ function notInBackground(where: string): string[] {
 
 /** The Mac where Firstmate lives, named once it has said its name. */
 export function homeLabel(place: HomePlace, name: string | null): string {
-  if (place.thisMac) return `Infinitary on ${HERE.this}`;
+  if (place.thisMac) return `${OWN_APP_NAME} on ${HERE.this}`;
   if (name) return name;
   return place.overSsh
     ? `The ${COMPUTER.one} that set this one up over SSH`
@@ -664,8 +669,8 @@ function self(place: HomePlace): string {
 export function startupGuidance(state: "unavailable" | "unknown"): string[] {
   return [
     state === "unavailable"
-      ? "Infinitary could not set up automatic startup here. This setup does not start work at login."
-      : "Infinitary could not check automatic startup here.",
+      ? `${OWN_APP_NAME} could not set up automatic startup here. This setup does not start work at login.`
+      : `${OWN_APP_NAME} could not check automatic startup here.`,
     "The join remains. Start this app with work run as the joined user and keep it running; stopping it or restarting this environment needs another start.",
   ];
 }

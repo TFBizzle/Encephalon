@@ -10,7 +10,7 @@ import { ownWindowsBirth } from "@core/placed/windowsProcesses";
 import { restClock } from "@core/restClock";
 import { clearPrivateTemp, type DataFolderPrivacy } from "@core/storage/ownerOnly";
 import { computerTrustSettled } from "@core/trustedRoots";
-import { runLabelOf } from "@shared/codeNames";
+import { OWN_APP_NAME, runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
@@ -218,7 +218,7 @@ export class RunLife {
       this.end = {
         reason: "signal",
         exitCode: 0,
-        lines: [`Infinitary stopped after ${signal}.`],
+        lines: [`${OWN_APP_NAME} stopped after ${signal}.`],
       };
       this.stop();
     });

@@ -731,7 +731,7 @@ export const remoteLoginWords = {
     doing: RemoteLoginDoing,
     why: "inactive" | "timeout",
   ): readonly [string, string] => [
-    `${doing === "update" ? `Updating Infinitary on` : `Preparing Infinitary for`} ${name} ${
+    `${doing === "update" ? `Updating ${OWN_APP_NAME} on` : `Preparing ${OWN_APP_NAME} for`} ${name} ${
       why === "inactive"
         ? "stopped after two minutes with nothing moving"
         : `stopped at its ${REMOTE_LOGIN_TIME_LIMIT_MS / 60_000}-minute time limit`
@@ -760,35 +760,35 @@ export const remoteLoginWords = {
 
   /** Settings -> Devices' row while it works. */
   reachingRow: (address: string) => `Reaching ${address} with your SSH key…`,
-  lettingInRow: (address: string) => `Letting Infinitary's own key in on ${address}…`,
-  settingUpRow: (name: string) => `Preparing Infinitary for ${name}…`,
+  lettingInRow: (address: string) => `Letting ${OWN_APP_NAME}'s own key in on ${address}…`,
+  settingUpRow: (name: string) => `Preparing ${OWN_APP_NAME} for ${name}…`,
   sendingRow: (name: string, sent: number) =>
-    `Sending Infinitary to ${name}… ${fileSizeWords(sent)} sent`,
-  startingRow: (name: string) => `Starting Infinitary on ${name}…`,
+    `Sending ${OWN_APP_NAME} to ${name}… ${fileSizeWords(sent)} sent`,
+  startingRow: (name: string) => `Starting ${OWN_APP_NAME} on ${name}…`,
   findingRow: (device: Named) => `Telling ${deviceLabel(device)} where ${HERE.this} is now…`,
-  updatingRow: (device: Named) => `Updating Infinitary on ${deviceLabel(device)}…`,
+  updatingRow: (device: Named) => `Updating ${OWN_APP_NAME} on ${deviceLabel(device)}…`,
 
   startup: (device: Named, state: "unavailable" | "unknown") =>
     state === "unavailable"
-      ? `Infinitary could not set up automatic startup on ${deviceLabel(device)}.`
-      : `Infinitary could not check automatic startup on ${deviceLabel(device)}.`,
+      ? `${OWN_APP_NAME} could not set up automatic startup on ${deviceLabel(device)}.`
+      : `${OWN_APP_NAME} could not check automatic startup on ${deviceLabel(device)}.`,
 
   /** Said after the joined line when nobody is logged in there as that user. */
   atLogin: (device: Named) => `${deviceLabel(device)} starts running work ${nextLogin(device)}.`,
 
   updated: (device: Named, background: BackgroundState) =>
     background === "at-login"
-      ? `${deviceLabel(device)} has ${HERE.this}'s version of Infinitary now, and starts it ${nextLogin(device)}.`
+      ? `${deviceLabel(device)} has ${HERE.this}'s version of ${OWN_APP_NAME} now, and starts it ${nextLogin(device)}.`
       : background === "failed" || background === "unavailable" || background === "unknown"
-        ? `${deviceLabel(device)} has ${HERE.this}'s version of Infinitary now.`
-        : `${deviceLabel(device)} runs ${HERE.this}'s version of Infinitary now.`,
+        ? `${deviceLabel(device)} has ${HERE.this}'s version of ${OWN_APP_NAME} now.`
+        : `${deviceLabel(device)} runs ${HERE.this}'s version of ${OWN_APP_NAME} now.`,
 
   /**
    * Updated over the connection, a computer with no background set up to
    * start it again runs this Mac's version only once it is started there.
    */
   updatedByHand: (device: Named) =>
-    `${deviceLabel(device)} has ${HERE.this}'s version of Infinitary now, and runs it once it is started there again.`,
+    `${deviceLabel(device)} has ${HERE.this}'s version of ${OWN_APP_NAME} now, and runs it once it is started there again.`,
 
   /**
    * The copy an update brought did not reach this computer, so that
@@ -796,13 +796,13 @@ export const remoteLoginWords = {
    * does not start"); said once.
    */
   wentBack: (device: Named, version: string): [string, string] => [
-    `${deviceLabel(device)} could not start Infinitary ${version}, so it went back to the version it ran before.`,
-    `${HERE.This} does not send Infinitary ${version} there again.`,
+    `${deviceLabel(device)} could not start ${OWN_APP_NAME} ${version}, so it went back to the version it ran before.`,
+    `${HERE.This} does not send ${OWN_APP_NAME} ${version} there again.`,
   ],
 
   /** Update asked for the version that did not start there before. */
   failedHere: (device: Named, version: string): [string, string] => [
-    `${deviceLabel(device)} could not start Infinitary ${version} before, so ${HERE.this} does not send it there again.`,
+    `${deviceLabel(device)} could not start ${OWN_APP_NAME} ${version} before, so ${HERE.this} does not send it there again.`,
     "It can be updated once a newer version is here.",
   ],
 
@@ -822,12 +822,12 @@ export const remoteLoginWords = {
   ],
   packageAddressRefused: (name: string): [string, string] => [
     `That address does not reach the Ubuntu package for ${name}.`,
-    "Check the address and account, or update Infinitary on that computer.",
+    `Check the address and account, or update ${OWN_APP_NAME} on that computer.`,
   ],
   packageUpdateAddress: (device: Named) =>
     `To install the Ubuntu package on ${deviceLabel(device)}, enter the address you use for Remote Login there.`,
   packageUpdateThere: (device: Named) =>
-    `If Remote Login is not available, update Infinitary on ${deviceLabel(device)} and restart it there. You do not need to add it again.`,
+    `If Remote Login is not available, update ${OWN_APP_NAME} on ${deviceLabel(device)} and restart it there. You do not need to add it again.`,
   /**
    * A Linux computer with no copy of its own for the update order to
    * replace: the package route where the package is Ubuntu's, with its
@@ -845,8 +845,8 @@ export const remoteLoginWords = {
 
   stillOnVersion: (device: Named, app?: string) =>
     app
-      ? `${deviceLabel(device)} still runs Infinitary ${app} after the update.`
-      : `${deviceLabel(device)} is back, but does not run ${HERE.this}'s version of Infinitary.`,
+      ? `${deviceLabel(device)} still runs ${OWN_APP_NAME} ${app} after the update.`
+      : `${deviceLabel(device)} is back, but does not run ${HERE.this}'s version of ${OWN_APP_NAME}.`,
 
   /** Asked to update, it has not come back within the wait. */
   notBack: (device: Named): [string, string] => [
@@ -885,7 +885,7 @@ export const remoteLoginWords = {
     name?: string | undefined;
   }): [string, string, string] => [
     `${asked.address} runs work for another first mate.`,
-    `If that first mate is gone for good, adding ${asked.name ?? "it"} leaves it: Infinitary removes what it set up there for that one, with its sign-ins.`,
+    `If that first mate is gone for good, adding ${asked.name ?? "it"} leaves it: ${OWN_APP_NAME} removes what it set up there for that one, with its sign-ins.`,
     "Work that never merged stays there. If that first mate still answers, nothing changes.",
   ],
 
@@ -895,14 +895,16 @@ export const remoteLoginWords = {
       ? `${deviceLabel(device)} left the other first mate it ran work for.`
       : `${deviceLabel(device)} left the other first mate it ran work for. Its unmerged work stays there.`,
     ...(left.unremoved > 0
-      ? [`Infinitary could not remove all it set up on ${deviceLabel(device)} for the other one.`]
+      ? [
+          `${OWN_APP_NAME} could not remove all it set up on ${deviceLabel(device)} for the other one.`,
+        ]
       : []),
   ],
 
   removedThere: (device: Named, kept: number) =>
     kept === 0
-      ? `Removed what Infinitary set up on ${deviceLabel(device)}.`
-      : `Removed what Infinitary set up on ${deviceLabel(device)}. Its unmerged work stays there.`,
+      ? `Removed what ${OWN_APP_NAME} set up on ${deviceLabel(device)}.`
+      : `Removed what ${OWN_APP_NAME} set up on ${deviceLabel(device)}. Its unmerged work stays there.`,
 
   /**
    * Said in place of `removedThere` when what is there is another
@@ -917,8 +919,8 @@ export const remoteLoginWords = {
    */
   notAllRemovedThere: (device: Named, kept: number): [string, string] => [
     kept === 0
-      ? `Could not remove all that Infinitary set up on ${deviceLabel(device)} yet.`
-      : `Could not remove all that Infinitary set up on ${deviceLabel(device)} yet. Its unmerged work stays there.`,
+      ? `Could not remove all that ${OWN_APP_NAME} set up on ${deviceLabel(device)} yet.`
+      : `Could not remove all that ${OWN_APP_NAME} set up on ${deviceLabel(device)} yet. Its unmerged work stays there.`,
     `${deviceLabel(device)} tries again ${nextLogin(device)}.`,
   ],
 
@@ -983,7 +985,7 @@ export const remoteLoginWords = {
         ];
       case "key-not-taken":
         return [
-          `${address} did not let Infinitary's own key in, after it was placed there.`,
+          `${address} did not let ${OWN_APP_NAME}'s own key in, after it was placed there.`,
           "Its Remote Login may read keys from another file. Add it with a command instead.",
         ];
       case "remote-login-off":
@@ -1005,7 +1007,7 @@ export const remoteLoginWords = {
         ];
       case "other-system":
         return [
-          `Infinitary cannot run on ${address}'s system.`,
+          `${OWN_APP_NAME} cannot run on ${address}'s system.`,
           "It runs work on Macs, and on Linux computers with an x64 or ARM64 chip. Nothing changed there.",
         ];
       case "needs-tools": {
@@ -1017,13 +1019,13 @@ export const remoteLoginWords = {
       }
       case "sandbox-off":
         return [
-          `${name} would run Infinitary without its sandbox: its system keeps apps from making one.`,
-          "Install the Infinitary package for its system there, then add it with Run a command there instead. Nothing changed there.",
+          `${name} would run ${OWN_APP_NAME} without its sandbox: its system keeps apps from making one.`,
+          `Install the ${OWN_APP_NAME} package for its system there, then add it with Run a command there instead. Nothing changed there.`,
         ];
       case "cannot-install":
         return [
           `${name} cannot install software there.`,
-          "Use an account that can, or install Infinitary there and add it with Run a command there. Nothing changed there.",
+          `Use an account that can, or install ${OWN_APP_NAME} there and add it with Run a command there. Nothing changed there.`,
         ];
       case "no-build":
         // A build with no update feed publishes nothing: no connection brings one.
@@ -1032,12 +1034,12 @@ export const remoteLoginWords = {
             ? noBuildWords(name)
             : [m.devicesNoBuildAdd({ device: name }), m.devicesNoBuildAddNext({ device: name })];
         return [
-          `Could not get Infinitary for ${name}'s system from its published release.`,
+          `Could not get ${OWN_APP_NAME} for ${name}'s system from its published release.`,
           `Check that ${HERE.this} is online, then ask again. Nothing changed there.`,
         ];
       case "build-unverified":
         return [
-          `The copy of Infinitary published for ${name}'s system did not match its checksum, so nothing was sent.`,
+          `The copy of ${OWN_APP_NAME} published for ${name}'s system did not match its checksum, so nothing was sent.`,
           "Ask again later. Nothing changed there.",
         ];
       case "already-joined":
@@ -1057,26 +1059,26 @@ export const remoteLoginWords = {
         ];
       case "same-user":
         return [
-          `${address} is the user Infinitary already runs as, on ${HERE.this}.`,
+          `${address} is the user ${OWN_APP_NAME} already runs as, on ${HERE.this}.`,
           `Add another user on ${HERE.this}, or another ${COMPUTER.one}.`,
         ];
       case "cannot-send":
         return [
-          `This copy of Infinitary cannot send itself to another ${COMPUTER.one}.`,
+          `This copy of ${OWN_APP_NAME} cannot send itself to another ${COMPUTER.one}.`,
           at.doing === "update"
-            ? `Only an installed Infinitary can update another ${COMPUTER.one}.`
-            : `Only an installed Infinitary can add a ${COMPUTER.one}.`,
+            ? `Only an installed ${OWN_APP_NAME} can update another ${COMPUTER.one}.`
+            : `Only an installed ${OWN_APP_NAME} can add a ${COMPUTER.one}.`,
         ];
       case "not-set-up":
-        return [`Infinitary is not set up on ${name} any more.`, "Nothing changed there."];
+        return [`${OWN_APP_NAME} is not set up on ${name} any more.`, "Nothing changed there."];
       case "busy":
         return [
-          `Someone is running Infinitary's work by hand on ${name}.`,
+          `Someone is running ${OWN_APP_NAME}'s work by hand on ${name}.`,
           "Stop it there, then ask again.",
         ];
       case "forwarding-refused":
         return [
-          `Remote Login on ${address} does not let Infinitary's connection through.`,
+          `Remote Login on ${address} does not let ${OWN_APP_NAME}'s connection through.`,
           "Allow forwarding in its SSH settings, then ask again.",
         ];
       case "another-computer":
@@ -1091,12 +1093,12 @@ export const remoteLoginWords = {
         ];
       case "not-updatable":
         return [
-          `${name} has a version of Infinitary too old to update from here.`,
+          `${name} has a version of ${OWN_APP_NAME} too old to update from here.`,
           "Make a new command for it in Devices, and run it there once.",
         ];
       case "current":
         return [
-          `${name} already runs ${HERE.this}'s version of Infinitary.`,
+          `${name} already runs ${HERE.this}'s version of ${OWN_APP_NAME}.`,
           "Nothing changed there.",
         ];
       case "failed":
@@ -1104,11 +1106,11 @@ export const remoteLoginWords = {
           return [`Could not reach ${name} at ${address}.`, "Nothing changed. Ask again."];
         return at.doing === "remove"
           ? [
-              `Could not remove what Infinitary set up on ${name}, over Remote Login.`,
+              `Could not remove what ${OWN_APP_NAME} set up on ${name}, over Remote Login.`,
               "It removes it itself the next time it is back.",
             ]
           : [
-              `Could not ${at.doing === "update" ? "update" : "set up"} Infinitary on ${name}.`,
+              `Could not ${at.doing === "update" ? "update" : "set up"} ${OWN_APP_NAME} on ${name}.`,
               "Nothing changed there. Ask again.",
             ];
     }

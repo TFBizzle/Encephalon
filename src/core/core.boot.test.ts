@@ -374,11 +374,11 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
       // first, so it is not asked here, where it would reach the network.
       if (!packaged) {
         await expect(booted.dispatch("inf:devices:add", ["sam@mini.local"])).rejects.toThrow(
-          "This copy of Infinitary cannot send itself to another computer.",
+          "This copy of Encephalon cannot send itself to another computer.",
         );
         await expect(
           booted.dispatch("inf:devices:add", ["sam@mini.local", { leave: true }]),
-        ).rejects.toThrow("This copy of Infinitary cannot send itself to another computer.");
+        ).rejects.toThrow("This copy of Encephalon cannot send itself to another computer.");
       }
       await expect(booted.dispatch("inf:devices:update", ["mini"])).rejects.toThrow(
         "No device with that id",
@@ -885,7 +885,7 @@ describe("the knowledge browser's reads, gated at the protocol", () => {
 });
 
 /**
- * Directions saved before Infinitary recorded where it heard the captain
+ * Directions saved before Encephalon recorded where it heard the captain
  * (INF-6987's approved plan, piece P, and the captain's pick to confirm
  * them once on one card): the first start that finds them asks the first
  * mate once, through the real boot, and a later start does not ask again.
