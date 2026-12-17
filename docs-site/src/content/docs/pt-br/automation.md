@@ -177,3 +177,7 @@ Quando você tem uma automação, o painel **Automação** aparece na lateral da
 Ele lista o estado e a próxima execução de cada automação.
 Clique em uma para abri-la em Ajustes.
 Veja [Painéis](/pt-br/panels/).
+
+## Uma tarefa da tripulação é encerrada
+
+**Uma tarefa da tripulação é encerrada** inicia uma automação quando uma tarefa que teve uma sessão de tripulante é encerrada. Você pode filtrar pela chave do projeto ou por tipos de tarefa separados por vírgulas. Encerramentos posteriores se juntam a uma entrega pendente.

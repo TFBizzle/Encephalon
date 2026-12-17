@@ -1772,6 +1772,9 @@
 "displayXvfbSaid" = "Xvfb said: %1$@";
 "displayXvfbSilent" = "Xvfb stopped without saying why.";
 "displayXvfbSlow" = "Xvfb was still starting when Infinitary stopped waiting for it.";
+"encephalonCrewClosedEvent" = "A crew task closes";
+"encephalonCrewClosedKind" = "Kind";
+"encephalonCrewClosedProject" = "Project";
 "feedAmbientMusicOff" = "%3$@ambient music off, volume %2$@%%, style %1$@";
 "feedAmbientMusicOffThere" = "%4$@ambient music off, volume %3$@%%, style %2$@ on %1$@";
 "feedAmbientMusicOn" = "%3$@ambient music on, volume %2$@%%, style %1$@";

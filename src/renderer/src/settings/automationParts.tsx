@@ -140,6 +140,7 @@ export function integrationEventLabel(
  */
 const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
   "tasks/task_closed": m.settingsAutomationEventTaskClosed,
+  "tasks/crew_task_closed": m.encephalonCrewClosedEvent,
   "github/release_published": m.settingsAutomationEventReleasePublished,
   "tasks/task_tagged": m.settingsAutomationEventTaskTagged,
   "mcp/thread_replied": m.settingsAutomationEventSlackThreadReplied,
@@ -155,6 +156,8 @@ const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "google/message_received/search": m.settingsAutomationFilterGmailSearch,
   "github/release_published/repository": m.settingsAutomationFilterReleaseRepository,
   "github/release_published/at_least": m.settingsAutomationFilterReleaseAtLeast,
+  "tasks/crew_task_closed/project": m.encephalonCrewClosedProject,
+  "tasks/crew_task_closed/kind": m.encephalonCrewClosedKind,
   "tasks/task_tagged/tasks": m.settingsAutomationFilterTaggedTasks,
   "tasks/task_tagged/tag": m.settingsAutomationFilterTaggedTag,
   "mcp/thread_replied/thread": m.settingsAutomationFilterSlackThread,

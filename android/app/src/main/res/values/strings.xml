@@ -2062,6 +2062,9 @@
     <string name="displayXvfbSaid">Xvfb said: %1$s</string>
     <string name="displayXvfbSilent">Xvfb stopped without saying why.</string>
     <string name="displayXvfbSlow">Xvfb was still starting when Infinitary stopped waiting for it.</string>
+    <string name="encephalonCrewClosedEvent">A crew task closes</string>
+    <string name="encephalonCrewClosedKind">Kind</string>
+    <string name="encephalonCrewClosedProject">Project</string>
     <string name="feedAmbientMusicOff">%3$sambient music off, volume %2$s%%, style %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sambient music off, volume %3$s%%, style %2$s on %1$s</string>
     <string name="feedAmbientMusicOn">%3$sambient music on, volume %2$s%%, style %1$s</string>

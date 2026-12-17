@@ -1843,6 +1843,9 @@ displayXvfbFix
 displayXvfbSaid	said	
 displayXvfbSilent		
 displayXvfbSlow		
+encephalonCrewClosedEvent		
+encephalonCrewClosedKind		
+encephalonCrewClosedProject		
 feedAmbientMusicOff	style,volume,who	
 feedAmbientMusicOffThere	computer,style,volume,who	
 feedAmbientMusicOn	style,volume,who	

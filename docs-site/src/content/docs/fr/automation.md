@@ -177,3 +177,7 @@ Dès que vous avez une automatisation, le panneau **Automatisation** s’affiche
 Il liste l’état et la prochaine exécution de chaque automatisation.
 Cliquez sur l’une d’elles pour l’ouvrir dans les Réglages.
 Voir [Panneaux](/fr/panels/).
+
+## Une tâche de membre d’équipage se termine
+
+**Une tâche de membre d’équipage se termine** lance une automatisation à la clôture d’une tâche ayant eu une session de membre d’équipage. Vous pouvez filtrer par clé de projet ou types de tâches séparés par des virgules. Les autres clôtures rejoignent une livraison en attente.

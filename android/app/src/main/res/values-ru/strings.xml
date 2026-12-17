@@ -2206,6 +2206,9 @@
     <string name="displayXvfbSaid">Xvfb сообщил: %1$s</string>
     <string name="displayXvfbSilent">Xvfb остановился, не сообщив причину.</string>
     <string name="displayXvfbSlow">Xvfb ещё запускался, когда Infinitary перестал его ждать.</string>
+    <string name="encephalonCrewClosedEvent">Задача участника экипажа закрыта</string>
+    <string name="encephalonCrewClosedKind">Тип</string>
+    <string name="encephalonCrewClosedProject">Проект</string>
     <string name="feedAmbientMusicOff">%3$sфоновая музыка выключена, громкость %2$s %%, стиль %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sфоновая музыка выключена, громкость %3$s %%, стиль %2$s на компьютере %1$s</string>
     <string name="feedAmbientMusicOn">%3$sфоновая музыка включена, громкость %2$s %%, стиль %1$s</string>

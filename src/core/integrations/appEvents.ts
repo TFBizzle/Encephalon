@@ -1,5 +1,6 @@
 import { TAG_LOOK_MINUTES } from "@shared/tagExpression";
 import type { IntegrationEventSpec } from "./binding";
+import { CREW_CLOSED_SPEC } from "./crewClosedEvent";
 
 /**
  * Events the app itself tells, listed beside the integrations' events so
@@ -52,7 +53,7 @@ export const APP_EVENTS: readonly AppEventSource[] = [
   {
     id: TASK_EVENTS_ID,
     name: "Tasks",
-    events: [TASK_CLOSED_EVENT, TASK_TAGGED_EVENT],
+    events: [TASK_CLOSED_EVENT, CREW_CLOSED_SPEC, TASK_TAGGED_EVENT],
   },
 ];
 

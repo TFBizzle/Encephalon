@@ -177,3 +177,7 @@ Cuando tienes una automatización, el panel **Automatización** aparece en el co
 Enumera el estado y la próxima ejecución de cada automatización.
 Haz clic en una para abrirla en Configuración.
 Consulta [Paneles](/es/panels/).
+
+## Se cierra una tarea de la tripulación
+
+**Se cierra una tarea de la tripulación** inicia una automatización al cerrar una tarea que tuvo una sesión de un miembro de la tripulación. Puedes filtrar por clave de proyecto o tipos de tarea separados por comas. Los cierres posteriores se suman a una entrega pendiente.

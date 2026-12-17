@@ -7,6 +7,7 @@ import type {
   TaskStatus,
 } from "../storage/taskRecords";
 import { CLOSE_EVENT_KIND } from "./taskCloses";
+import { crewCloseFacts } from "./crewCloseFacts";
 import { TaskGraphRefusal } from "./taskGraph";
 import type { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
@@ -254,6 +255,7 @@ export class RecordCloses {
           reason: input.reason,
           ...(input.error ? { error: input.error } : {}),
           ...(input.data ?? {}),
+          crewClose: crewCloseFacts(this.tasks, record),
         },
         ...(input.feed === false ? { feed: false } : {}),
       });

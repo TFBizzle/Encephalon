@@ -2134,6 +2134,9 @@
     <string name="displayXvfbSaid">Xvfb a dit : %1$s</string>
     <string name="displayXvfbSilent">Xvfb s’est arrêté sans dire pourquoi.</string>
     <string name="displayXvfbSlow">Xvfb démarrait encore quand Infinitary a cessé de l’attendre.</string>
+    <string name="encephalonCrewClosedEvent">Une tâche de membre d’équipage se termine</string>
+    <string name="encephalonCrewClosedKind">Type</string>
+    <string name="encephalonCrewClosedProject">Projet</string>
     <string name="feedAmbientMusicOff">%3$smusique d’ambiance désactivée, volume %2$s %%, style %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$smusique d’ambiance désactivée, volume %3$s %%, style %2$s sur %1$s</string>
     <string name="feedAmbientMusicOn">%3$smusique d’ambiance activée, volume %2$s %%, style %1$s</string>

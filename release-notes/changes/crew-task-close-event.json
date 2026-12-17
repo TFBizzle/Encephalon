@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "crew-task-close-event",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Run an automation when a crew task closes",
+      "body": "Choose A crew task closes in Automation to react when a task that had a crewmate session closes. Optional project and kind filters narrow the tasks, and closes that arrive while a delivery waits are grouped together.",
+      "picture": {
+        "dark": "crew-task-close-event-dark.webp",
+        "light": "crew-task-close-event-light.webp",
+        "alt": "Automation setup with A crew task closes selected and Project and Kind filters"
+      },
+      "docsSite": ["automation"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

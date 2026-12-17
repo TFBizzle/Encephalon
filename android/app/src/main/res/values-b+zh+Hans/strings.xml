@@ -1990,6 +1990,9 @@
     <string name="displayXvfbSaid">Xvfb 提示：%1$s</string>
     <string name="displayXvfbSilent">Xvfb 停止了，没有说明原因。</string>
     <string name="displayXvfbSlow">Infinitary 停止等待时，Xvfb 仍在启动。</string>
+    <string name="encephalonCrewClosedEvent">船员任务关闭</string>
+    <string name="encephalonCrewClosedKind">类型</string>
+    <string name="encephalonCrewClosedProject">项目</string>
     <string name="feedAmbientMusicOff">%3$s环境音乐已关闭，音量 %2$s%%，风格 %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s 上的环境音乐已关闭，音量 %3$s%%，风格 %2$s</string>
     <string name="feedAmbientMusicOn">%3$s环境音乐已开启，音量 %2$s%%，风格 %1$s</string>

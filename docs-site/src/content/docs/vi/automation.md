@@ -177,3 +177,7 @@ Khi bạn có một tự động hóa, bảng **Tự động hóa** hiện ở b
 Bảng liệt kê trạng thái và lần chạy tiếp theo của từng tự động hóa.
 Nhấn vào một tự động hóa để mở nó trong Cài đặt.
 Xem [Bảng](/vi/panels/).
+
+## Một tác vụ của thành viên đội ngũ đóng lại
+
+**Một tác vụ của thành viên đội ngũ đóng lại** bắt đầu tự động hóa khi một tác vụ từng có phiên của thành viên đội ngũ đóng lại. Bạn có thể lọc theo khóa dự án hoặc các loại tác vụ cách nhau bằng dấu phẩy. Các tác vụ đóng trong khi chờ gửi được gộp vào cùng lượt gửi.

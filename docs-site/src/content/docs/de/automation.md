@@ -177,3 +177,7 @@ Sobald du eine Automatisierung hast, erscheint das Panel **Automatisierung** am 
 Es listet den Zustand und den nächsten Lauf jeder Automatisierung auf.
 Klick auf eine, um sie in den Einstellungen zu öffnen.
 Siehe [Panels](/de/panels/).
+
+## Eine Crew-Aufgabe wird geschlossen
+
+**Eine Crew-Aufgabe wird geschlossen** startet eine Automation beim Abschluss einer Aufgabe mit Crew-Sitzung. Optional filterst du nach Projektschlüssel oder kommagetrennten Aufgabenarten. Weitere Abschlüsse werden einer wartenden Zustellung hinzugefügt.

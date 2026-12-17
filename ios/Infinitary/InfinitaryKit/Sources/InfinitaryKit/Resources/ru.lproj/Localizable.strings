@@ -1772,6 +1772,9 @@
 "displayXvfbSaid" = "Xvfb сообщил: %1$@";
 "displayXvfbSilent" = "Xvfb остановился, не сообщив причину.";
 "displayXvfbSlow" = "Xvfb ещё запускался, когда Infinitary перестал его ждать.";
+"encephalonCrewClosedEvent" = "Задача участника экипажа закрыта";
+"encephalonCrewClosedKind" = "Тип";
+"encephalonCrewClosedProject" = "Проект";
 "feedAmbientMusicOff" = "%3$@фоновая музыка выключена, громкость %2$@ %%, стиль %1$@";
 "feedAmbientMusicOffThere" = "%4$@фоновая музыка выключена, громкость %3$@ %%, стиль %2$@ на компьютере %1$@";
 "feedAmbientMusicOn" = "%3$@фоновая музыка включена, громкость %2$@ %%, стиль %1$@";
