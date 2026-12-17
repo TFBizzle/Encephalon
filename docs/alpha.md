@@ -947,6 +947,16 @@ Naming an update feed in `packaging/release-source.json`, or a Diagnostics desti
 `tests/release-notice.test.ts` holds the maker, home and contact the notice names and holds its words against the feed; no test can read the repository variables, so the Diagnostics sentence is held by review.
 A reviewed wording change reaches new releases; historical releases are never silently rewritten.
 
+## The lines beside the notice
+
+After the notice, `release.yml` writes fixed lines of its own into a release's notes and titles each release: the record `Encephalon <version>`, and the tap's release `Encephalon <version> (private alpha)`, with `, alpha channel` inside the brackets for an alpha.
+They name Encephalon and promise only the update a copy can get.
+While `packaging/release-source.json` names no update feed, a copy on any system offers no update of its own, so the notes say that a later version is downloaded from the repository's releases and installed over the copy at hand, keeping saved work.
+The record's notes name no Homebrew, since no tap is published (`docs/encephalon/4-conversion-and-interface.md`, B8).
+Naming an update feed moves these lines in the same change: they then say how a copy updates from it.
+`tests/release-workflows-handoff.test.ts` runs the upload job's own steps and holds the titles and the lines against the feed.
+The release the old-cask switch puts on Firstmate 3000's tap keeps the title and the line Infinitary gave it ("The old-cask switch").
+
 ## Versions
 
 The alpha ships as 0.x and the public beta stays 0.x (captain decision 2026-09-21); there is no 1.0.0 at the beta gate.

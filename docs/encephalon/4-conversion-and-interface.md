@@ -63,7 +63,7 @@ Must be done **before Encephalon first runs on a Mac that also has Infinitary**.
 
 | # | Item | Where | Today | Action |
 | --- | --- | --- | --- | --- |
-| B1 | Release repository, update and download addresses | `packaging/release-source.json` | `infinitary-labs/infinitary-apps`, `downloads.getinfinitary.com` | Point at Encephalon's private repo. **Also redirects in-app feedback and the freeze recorder, which read the same file.** No update feed for now (07) |
+| B1 | Release repository, update and download addresses | `packaging/release-source.json` | `infinitary-labs/infinitary-apps`, `downloads.getinfinitary.com` | Point at Encephalon's private repo. **Also redirects in-app feedback and the freeze recorder, which read the same file.** No update feed for now (07). Naming one rewords the lines `release.yml` writes beside the notice in the same change (`docs/alpha.md`, "The lines beside the notice") |
 | B2 | Updater's trusted signer | `packaging/release-identity.json` | Kun's company team `Y44V95NP6K` | Captain's team (07) |
 | B3 | Release signing teams | `scripts/release-signing-team.ts` | `Y44V95NP6K` and Kun's personal team `9T2J7MNUP9` | Captain's team |
 | B4 | Phone push relay | `src/shared/phonePush.ts` (`PHONE_PUSH_RELAY`), generated phone contracts | `push.encephalon.invalid`, a host that never resolves, so nothing reaches Kun's relay | Switched off: phones parked (12). Name Encephalon's own relay when the phone apps return; the parked `ios/` tests still type Kun's relay and move with that work |

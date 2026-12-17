@@ -16,6 +16,7 @@ import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
+import { releaseSource } from "../src/core/update/releaseSource";
 import {
   loadYamlFile,
   PUBLICATION_TOKEN,
@@ -961,6 +962,46 @@ describe("the signed channel workflow", () => {
         .map((call) => `${call[call.indexOf("--repo") + 1]} ${call.at(-1)?.split("/").pop()}`);
       expect(uploads[0]).toBe(`${recordRepository} ${zipName}`);
       expect(outputs.upload?.places).toBe("record, tap, cloudflare, old_tap");
+    });
+
+    // ENCE-80, the maintainer's ask: beside the notice, a release's title and
+    // the fixed lines of its notes name Encephalon and promise only the update
+    // a build can get. A copy is offered an update only from the feed
+    // packaging/release-source.json names (src/core/update/updateChecker.ts),
+    // and no tap is published (docs/encephalon/4-conversion-and-interface.md,
+    // B8), so the record, where a person downloads the files, names no Homebrew.
+    it("titles the record and the tap Encephalon's, and says a later version is installed by hand while the build has no update feed", () => {
+      const places = standInGh(source);
+      const produced = produce({ record: places });
+      succeeded(uploadAfterChecks(produced, consume(produced), places, { until: "upload" }));
+      const notice = read("packaging/alpha-notice.txt");
+      // A release as its place was asked to create it: its title, and the
+      // lines the workflow wrote after the notice, which leads its notes whole.
+      const createdAs = (repository: string, at: string) => {
+        const args = places.created(repository, at);
+        const flag = (name: string) => args[args.indexOf(name) + 1] ?? "";
+        const notes = readFileSync(flag("--notes-file"), "utf8");
+        expect(notes.slice(0, notice.length), repository).toBe(notice);
+        return { title: flag("--title"), lines: notes.slice(notice.length) };
+      };
+      const record = createdAs(recordRepository, tag);
+      const tap = createdAs(tapRepository, tapTag);
+      expect(record.title).toBe(`Encephalon ${version}`);
+      expect(tap.title).toBe(`Encephalon ${version} (private alpha, alpha channel)`);
+      expect(record.lines).toContain("drag Encephalon into Applications");
+      expect(record.lines).not.toMatch(/Homebrew|brew /);
+      const feedHost = new URL(releaseSource.downloadBase).hostname;
+      const passes = releaseSource.hasFeed
+        ? `packaging/release-source.json names the update feed ${feedHost}: the lines .github/workflows/release.yml writes after the notice must say how a copy updates from it, and must stop saying that Encephalon has no update feed`
+        : "packaging/release-source.json names no update feed: the lines .github/workflows/release.yml writes after the notice must say that Encephalon has no update feed yet and offers no update of its own, and must promise no Update and restart, in-app update or self-update";
+      for (const [place, { lines }] of Object.entries({ record, tap })) {
+        // The app's name as a person reads it; a cask's token is lower case.
+        expect(lines, place).not.toContain("Infinitary");
+        for (const words of ["Encephalon has no update feed yet", "offers no update of its own"])
+          expect(lines.includes(words), `${place}: ${passes}`).toBe(!releaseSource.hasFeed);
+        const promised = /Update and restart|in-app update|updates itself/.test(lines);
+        expect(promised && !releaseSource.hasFeed, `${place}: ${passes}`).toBe(false);
+      }
     });
 
     // The virtual Mac uploads nothing: it writes down the upload job's list,
