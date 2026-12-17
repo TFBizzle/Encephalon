@@ -47,7 +47,9 @@ try {
   if (!(Test-Path -LiteralPath $exe)) { throw 'The installed executable was not found.' }
   '{"on":true,"key":{"key":"o","ctrl":true,"shift":true}}' | Set-Content -Encoding utf8 -LiteralPath (Join-Path $profile 'card-overlay.json')
   $env:PI_OFFLINE = '1'
-  $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$profile`"" -PassThru
+  $env:INFINITARY_OVERLAY_MARKS = '1'
+  $appLog = Join-Path $evidence 'app-output.txt'
+  $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$profile`"" -PassThru -RedirectStandardOutput $appLog -RedirectStandardError (Join-Path $evidence 'app-error.txt')
   $deadline = (Get-Date).AddSeconds(90)
   $main = $null
   while ((Get-Date) -lt $deadline -and !$main) {
@@ -57,20 +59,27 @@ try {
   }
   if (!$main) { throw 'No visible main window appeared.' }
   $records.Add(@{ window = 'main'; title = $main.title; handle = $main.handle })
-  [CaptionProbe]::Summon($main.handle)
-  $deadline = (Get-Date).AddSeconds(30)
   $overlay = $null
-  while ((Get-Date) -lt $deadline -and !$overlay) {
-    $overlay = @([CaptionProbe]::Windows($app.Id) | Where-Object { $_.tool -and $_.title }) | Select-Object -First 1
-    if (!$overlay) { Start-Sleep -Milliseconds 250 }
+  # A press can land before the app's global shortcut is registered or while another window holds the front, so press again every 8 seconds.
+  for ($press = 0; $press -lt 4 -and !$overlay; $press++) {
+    [CaptionProbe]::Summon($main.handle)
+    $deadline = (Get-Date).AddSeconds(8)
+    while ((Get-Date) -lt $deadline -and !$overlay) {
+      $overlay = @([CaptionProbe]::Windows($app.Id) | Where-Object { $_.tool -and $_.title }) | Select-Object -First 1
+      if (!$overlay) { Start-Sleep -Milliseconds 250 }
+    }
   }
-  if (!$overlay) { throw 'No visible overlay window appeared.' }
+  if (!$overlay) {
+    # Why it did not show: every visible window of the app and whether the app's own timing lines saw the press.
+    $records.Add(@{ window = 'none-found'; visible = @([CaptionProbe]::Windows($app.Id) | ForEach-Object { @{ title = $_.title; tool = $_.tool } }) })
+    throw 'No visible overlay window appeared.'
+  }
   $records.Add(@{ window = 'overlay'; title = $overlay.title; handle = $overlay.handle })
   if ($main.title -ne $env:EXPECTED_CAPTION -or $overlay.title -ne $env:EXPECTED_CAPTION) {
     throw 'The observed window titles differ from the requested caption.'
   }
 } finally {
-  @{ expected = $env:EXPECTED_CAPTION; observations = @($records); limits = 'Visible window titles sampled after launch; taskbar, task switcher and first paint are not observed.' } |
+  @{ expected = $env:EXPECTED_CAPTION; observations = @($records); limits = 'Visible window titles sampled after launch; taskbar, task switcher and first paint are not observed. app-output.txt holds the overlay timing lines.' } |
     ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'captions.json')
   if ($app -and !$app.HasExited) { & taskkill.exe /PID $app.Id /T /F | Out-Null }
   Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
