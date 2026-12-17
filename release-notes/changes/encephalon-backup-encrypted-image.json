@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-backup-encrypted-image",
+      "reason": "Makes the maintainers' record backup script write its snapshots only inside an encrypted disk image; a maintenance script outside the app, nothing a person using the app notices."
+    }
+  ]
+}
