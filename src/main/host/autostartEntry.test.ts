@@ -11,8 +11,40 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { autostartPath, desktopEntry, readAutostart, refreshAutostartName } from "./autostartEntry";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  autostartPath,
+  desktopEntry,
+  readAutostart,
+  refreshAutostartName,
+  refreshesAutostart,
+} from "./autostartEntry";
+
+// Faults the real filesystem cannot be told to make at one exact step: a write that takes fewer
+// bytes than asked, an entry changed after the rewrite is staged, and a rename that fails.
+const fault = vi.hoisted(() => ({
+  shortWrites: false,
+  afterStaged: undefined as (() => void) | undefined,
+  renameFails: false,
+}));
+vi.mock("node:fs", async (importActual) => {
+  const actual = await importActual<typeof import("node:fs")>();
+  return {
+    ...actual,
+    writeSync: ((fd: number, buffer: Buffer, offset: number, ...rest: unknown[]) =>
+      fault.shortWrites
+        ? actual.writeSync(fd, buffer, offset, Math.min(7, buffer.length - offset))
+        : (actual.writeSync as (...a: unknown[]) => number)(fd, buffer, offset, ...rest)) as never,
+    closeSync: (fd: number) => {
+      actual.closeSync(fd);
+      fault.afterStaged?.();
+    },
+    renameSync: (from: string, to: string) => {
+      if (fault.renameFails) throw new Error("rename refused");
+      actual.renameSync(from, to);
+    },
+  };
+});
 
 // ENCE-129 part 2: a Linux startup entry says Encephalon, and only an entry
 // an earlier version of this writer made is relabelled, changing nothing else.
@@ -40,7 +72,12 @@ describe("the Linux autostart entry's label", () => {
   beforeEach(() => {
     configDir = mkdtempSync(join(tmpdir(), "autostart-"));
   });
-  afterEach(() => rmSync(configDir, { recursive: true, force: true }));
+  afterEach(() => {
+    fault.shortWrites = false;
+    fault.afterStaged = undefined;
+    fault.renameFails = false;
+    rmSync(configDir, { recursive: true, force: true });
+  });
 
   it("writes Name=Encephalon and keeps the file name", () => {
     expect(desktopEntry(exec)).toContain("\nName=Encephalon\n");
@@ -117,19 +154,77 @@ describe("the Linux autostart entry's label", () => {
     }
     expect(readdirSync(join(configDir, "autostart"))).toEqual(["encephalon.desktop"]);
   });
+
+  it("writes every byte when one write takes fewer than it was given", () => {
+    write(earlier());
+    fault.shortWrites = true;
+    expect(refreshAutostartName(entry())).toBe(true);
+    expect(read()).toBe(earlier().replace("Name=Infinitary", "Name=Encephalon"));
+  });
+
+  it("keeps the entry whole and removes its staging file when the rename fails", () => {
+    write(earlier());
+    fault.renameFails = true;
+    expect(refreshAutostartName(entry())).toBe(false);
+    expect(read()).toBe(earlier());
+    expect(readdirSync(join(configDir, "autostart"))).toEqual(["encephalon.desktop"]);
+  });
+
+  it.each([
+    ["turned off by the desktop", () => write(earlier().replace("enabled=true", "enabled=false"))],
+    ["rewritten by the person", () => write(earlier().replace("Name=Infinitary", "Name=Mine"))],
+    ["removed", () => rmSync(autostartPath(entry()))],
+  ])("leaves an entry %s after the rewrite was staged as that change left it", (_, change) => {
+    write(earlier());
+    fault.afterStaged = change;
+    const left = () => (existsSync(autostartPath(entry())) ? read() : undefined);
+    expect(refreshAutostartName(entry())).toBe(false);
+    fault.afterStaged = undefined;
+    const after = left();
+    expect(after === undefined || !after.includes("Name=Encephalon")).toBe(true);
+    expect(readdirSync(join(configDir, "autostart")).filter((f) => f.endsWith(".tmp"))).toEqual([]);
+  });
+});
+
+// A launch refreshes the entry only on the person's own data folder: a normal window or command,
+// including a window beside a running command (the app names the entry for the folder's kind,
+// not for the window's profile), and never a disposable profile, named by a switch or a setting.
+describe("which launches refresh the startup entry", () => {
+  it.each([
+    ["a normal launch", { autostartName: "encephalon" }, true],
+    ["a normal window beside a running command", { autostartName: "encephalon" }, true],
+    ["a launch isolated by a setting", { isolatedUserDataDir: "/tmp/throwaway" }, false],
+    ["a launch on a --user-data-dir switch", {}, false],
+    [
+      "an isolated launch that also names an entry",
+      { autostartName: "encephalon", isolatedUserDataDir: "/tmp/throwaway" },
+      false,
+    ],
+  ])("%s", (_, launch, refreshes) => {
+    expect(refreshesAutostart(launch)).toBe(refreshes);
+  });
 });
 
 // The programs the real Linux builds start, read from the published 0.1.2 files: the Ubuntu and
 // Fedora packages' launcher in the install folder, an AppImage under its published name, and
 // an AppImage kept in a folder whose name holds a space, which Exec must quote.
 describe.each([
-  ["the deb and rpm launcher", ["/opt/encephalon/resources/launcher/encephalon"]],
-  ["an AppImage", ["/home/person/Applications/encephalon-0.1.2-linux-x86_64.AppImage"]],
+  [
+    "the deb and rpm launcher",
+    ["/opt/encephalon/resources/launcher/encephalon"],
+    "/opt/encephalon/resources/launcher/encephalon",
+  ],
+  [
+    "an AppImage",
+    ["/home/person/Applications/encephalon-0.1.2-linux-x86_64.AppImage"],
+    "/home/person/Applications/encephalon-0.1.2-linux-x86_64.AppImage",
+  ],
   [
     "an AppImage in a folder with a space",
     ["/home/person/My Apps/encephalon-0.1.2-linux-x86_64.AppImage"],
+    '"/home/person/My Apps/encephalon-0.1.2-linux-x86_64.AppImage"',
   ],
-] as const)("the entry for %s", (_, program) => {
+] as const)("the entry for %s", (_, program, historicalExec) => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), "autostart-real-"));
@@ -146,7 +241,7 @@ describe.each([
       "[Desktop Entry]",
       "Type=Application",
       "Name=Infinitary",
-      `Exec=${desktopEntry(program).split("\n")[3]?.slice(5)}`,
+      `Exec=${historicalExec}`,
       "Terminal=false",
     ];
     const forms = [

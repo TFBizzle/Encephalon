@@ -14,6 +14,7 @@ import {
   type AutostartEntry,
   readAutostart,
   refreshAutostartName,
+  refreshesAutostart,
   writeAutostart,
 } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
@@ -210,9 +211,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
   } = options;
   const autostartName = options.autostartName ?? ownAutostartName();
   const startAtLogin = startAtLoginFor(autostartName);
-  // The app passes a name only for a run on its own data folder, whatever window or command it shares;
-  // a launch isolated by a switch or a setting passes none and keeps out of the person's own config.
-  if (options.autostartName !== undefined && options.isolatedUserDataDir === undefined) {
+  if (refreshesAutostart(options)) {
     try {
       startAtLogin.refresh();
     } catch {

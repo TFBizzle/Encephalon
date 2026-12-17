@@ -89,22 +89,52 @@ export function refreshAutostartName(
   try {
     const stat = lstatSync(path);
     if (!stat.isFile()) return false;
-    const lines = readFileSync(path, "utf8").split("\n");
+    const original = readFileSync(path, "utf8");
+    const lines = original.split("\n");
     if (!isEarlierEntry(lines, entry.exec)) return false;
     lines[lines.indexOf(`Name=${EARLIER_NAME}`)] = `Name=${OWN_APP_NAME}`;
+    const bytes = Buffer.from(lines.join("\n"));
     const fd = openSync(temp, "wx", stat.mode & 0o777);
     created = true;
     try {
-      writeSync(fd, lines.join("\n"));
+      // One write may take fewer bytes than asked.
+      for (let done = 0; done < bytes.length; ) done += writeSync(fd, bytes, done);
     } finally {
       closeSync(fd);
+    }
+    // A desktop or the person may have changed, turned off or removed the entry since the first
+    // read; the rename would otherwise put the older text back over that change.
+    if (!lstatSync(path).isFile() || readFileSync(path, "utf8") !== original) {
+      discard(temp);
+      return false;
     }
     renameSync(temp, path);
     return true;
   } catch {
-    if (created) rmSync(temp, { force: true });
+    if (created) discard(temp);
     return false;
   }
+}
+
+/** Removes a staging file this call made; a failure to remove it never stops the app from opening. */
+function discard(temp: string): void {
+  try {
+    rmSync(temp, { force: true });
+  } catch {
+    // The entry itself is intact; only a stray staging file remains.
+  }
+}
+
+/**
+ * Whether a launch refreshes its startup entry: the app names an entry only for a run on its
+ * own data folder (a window beside a running command included), and a disposable profile, set
+ * by a switch or a setting, never reaches the person's config.
+ */
+export function refreshesAutostart(launch: {
+  autostartName?: string | undefined;
+  isolatedUserDataDir?: string | undefined;
+}): boolean {
+  return launch.autostartName !== undefined && launch.isolatedUserDataDir === undefined;
 }
 
 /** Whether `lines` are the earlier writer's entry for `exec`, with at most the desktop's own disable flags. */
