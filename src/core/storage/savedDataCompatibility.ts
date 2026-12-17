@@ -1,16 +1,14 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 
 /** Advance this boundary before any incompatible non-database format is written. */
 export const PERSISTED_FORMAT_REVISION = 1;
-export const SAVED_DATA_REFUSAL_TITLE = "This version cannot open your saved work";
-export const SAVED_DATA_REFUSAL_MESSAGE =
-  "Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.";
 
 export class UnsupportedSavedDataError extends Error {
   readonly code = "unsupported-saved-data";
   constructor(readonly reason: "database" | "persisted-format") {
-    super(SAVED_DATA_REFUSAL_MESSAGE);
+    super(m.refuseSavedDataMessage());
     this.name = "UnsupportedSavedDataError";
   }
 }

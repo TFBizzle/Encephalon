@@ -16,7 +16,7 @@ const electronApp = vi.hoisted(() => {
     disableHardwareAcceleration: vi.fn(),
     commandLine: { appendSwitch: vi.fn(), getSwitchValue: vi.fn(() => "x11") },
     setPath: vi.fn(),
-    getAppPath: vi.fn(() => "/Applications/Infinitary.app/Contents/Resources/app.asar"),
+    getAppPath: vi.fn(() => "/Applications/Encephalon.app/Contents/Resources/app.asar"),
     getVersion: vi.fn(() => "0.0.0"),
     exit: vi.fn(),
   };
@@ -116,14 +116,14 @@ afterEach(() => {
 it.each([
   {
     runs: "the installed app",
-    execPath: "/Applications/Infinitary.app/Contents/MacOS/Infinitary",
-    bundle: "/Applications/Infinitary.app",
+    execPath: "/Applications/Encephalon.app/Contents/MacOS/Encephalon",
+    bundle: "/Applications/Encephalon.app",
   },
   {
     runs: "the copy its home keeps in the work folder",
     execPath:
-      "/Users/person/Library/Application Support/infinitary/work/app/Infinitary.app/Contents/MacOS/Infinitary",
-    bundle: "/Users/person/Library/Application Support/infinitary/work/app/Infinitary.app",
+      "/Users/person/Library/Application Support/infinitary/work/app/Encephalon.app/Contents/MacOS/Encephalon",
+    bundle: "/Users/person/Library/Application Support/infinitary/work/app/Encephalon.app",
   },
 ])(
   "a click that reaches the work on a Mac, running $runs, opens the app's window beside it",
@@ -150,7 +150,7 @@ it.each([
 );
 
 /**
- * A Ubuntu computer's work service stopped at each start saying "Infinitary
+ * A Ubuntu computer's work service stopped at each start saying "Encephalon
  * needs Xvfb", though its package had installed Xvfb, which would not start
  * there (INF-8200, from INF-8182's WSLg computer). Where Xvfb would not
  * start, the words now say so and give Xvfb's own reason; where there is no
@@ -174,7 +174,7 @@ it.each([
   {
     start: { kind: "no-xvfb" } as const,
     says: [
-      "Infinitary needs Xvfb to run work on a computer with no screen.",
+      "Encephalon needs Xvfb to run work on a computer with no screen.",
       "Install Xvfb with your system's software, then run this again.",
     ],
   },

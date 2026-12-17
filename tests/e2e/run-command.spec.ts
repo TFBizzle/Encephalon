@@ -7,10 +7,6 @@ import { describeCapture } from "../../src/core/hostEnv";
 import { writeLoginShellStub } from "../../src/core/loginShellStub";
 import { openDatabase } from "../../src/core/storage/db";
 import {
-  SAVED_DATA_REFUSAL_MESSAGE,
-  SAVED_DATA_REFUSAL_TITLE,
-} from "../../src/core/storage/savedDataCompatibility";
-import {
   RUN_LAST_STOP,
   RUN_MARKER,
   RUN_SETTINGS_EXIT,
@@ -20,6 +16,7 @@ import {
 } from "../../src/main/runCommand";
 import { readRunSettings } from "../../src/main/runSettings";
 import { runLabelOf } from "../../src/shared/codeNames";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { recordNewerMigration } from "../helpers/database";
 import { scratchDir } from "../helpers/scratchDirs";
 import { endCommands, run, runEnv } from "./commandRun";
@@ -190,7 +187,7 @@ test("a run on saved data from a newer version ends with its refusal and recover
   const ran = run(await runEnv(userDataDir, manager.env), ["--agent", runLabelOf("dev")]);
   expect(await ran.exited, ran.error()).toBe(1);
   expect(said(ran.error())).toEqual(
-    RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: SAVED_DATA_REFUSAL_MESSAGE }),
+    RUN_WORDS.refusal({ title: m.refuseSavedDataTitle(), message: m.refuseSavedDataMessage() }),
   );
   for (const [file, asked] of stops) expect(readFileSync(file, "utf8")).toBe(asked);
   expect(existsSync(join(userDataDir, RUN_FORCE_DIR))).toBe(false);

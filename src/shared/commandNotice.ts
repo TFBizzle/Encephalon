@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import * as m from "./i18n/messages.generated";
 
@@ -100,12 +101,12 @@ function byWindowLine(notice: CommandNotice): string {
 export const COMMAND_NOTICE_WORDS = {
   title: (notice: CommandNotice): string =>
     notice.ending === "not-answering"
-      ? "Infinitary is not answering"
+      ? `${OWN_APP_NAME} is not answering`
       : notice.ending === "updated"
         ? notice.state === "waiting"
-          ? "Infinitary is updating"
-          : "Infinitary was updated"
-        : "Infinitary stopped",
+          ? `${OWN_APP_NAME} is updating`
+          : `${OWN_APP_NAME} was updated`
+        : `${OWN_APP_NAME} stopped`,
   line: (notice: CommandNotice): string => {
     // Start it here waiting for a run that does not answer to stop: it still runs until then.
     if (notice.ending === "not-answering" && notice.state === "waiting")
@@ -115,19 +116,19 @@ export const COMMAND_NOTICE_WORDS = {
     if (notice.byWindow) return byWindowLine(notice);
     if (notice.state === "waiting")
       return notice.ending === "updated"
-        ? "Infinitary started by a command is starting again on its new version. This window waits for it."
-        : "Infinitary started by a command stopped and is starting again. This window waits for it.";
+        ? `${OWN_APP_NAME} started by a command is starting again on its new version. This window waits for it.`
+        : `${OWN_APP_NAME} started by a command stopped and is starting again. This window waits for it.`;
     switch (notice.ending) {
       case "updated":
-        return "Infinitary started by a command ended for its update and has not started again. Start it here to carry on in this window.";
+        return `${OWN_APP_NAME} started by a command ended for its update and has not started again. Start it here to carry on in this window.`;
       case "crashed":
-        return "Infinitary started by a command stopped without saying why and has not started again. Start it here to carry on in this window.";
+        return `${OWN_APP_NAME} started by a command stopped without saying why and has not started again. Start it here to carry on in this window.`;
       case "not-answering":
-        return "Infinitary started by a command is running but not answering. Wait for it, or start it here to stop it and carry on in this window.";
+        return `${OWN_APP_NAME} started by a command is running but not answering. Wait for it, or start it here to stop it and carry on in this window.`;
       case "start-failed":
-        return "Infinitary started by a command could not start. Start it here to carry on in this window.";
+        return `${OWN_APP_NAME} started by a command could not start. Start it here to carry on in this window.`;
       default:
-        return "Infinitary started by a command was stopped, so your first mate is not running. Start it here to carry on in this window.";
+        return `${OWN_APP_NAME} started by a command was stopped, so your first mate is not running. Start it here to carry on in this window.`;
     }
   },
   startHere: "Start it here",

@@ -4454,6 +4454,9 @@
     <string name="refuseNothingIsBeingFound">這張卡片中沒有正在尋找的內容</string>
     <string name="refuseOnlyOneFirstMate">這裡只有一位大副</string>
     <string name="refuseRunbooksFolderOn">你的作業手冊資料夾在 %1$s 上</string>
+    <string name="refuseSavedDataMessage">你儲存的工作已由較新版本的 Infinitary 開啟。請保留或重新安裝相容的 alpha 版本，或等待相容的穩定版本。你儲存的工作未被更改。</string>
+    <string name="refuseSavedDataNext">你可以關閉此視窗並使用相容的版本。</string>
+    <string name="refuseSavedDataTitle">此版本無法開啟你儲存的工作</string>
     <string name="refuseSecretsIsNotInThisBuild">這個版本沒有機密功能</string>
     <string name="refuseSecretsTab">機密</string>
     <string name="refuseSettingsIsAlreadyOpen">設定已經開啟</string>

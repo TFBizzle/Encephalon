@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { FEEDBACK_LINK_MAX, type FeedbackKind, feedbackMark } from "@shared/feedback";
 import type { MacStartFacts } from "../helper/serviceLifecycle";
 
@@ -57,7 +58,7 @@ export function diagnosticsLines(
 ): string[] {
   // i18n-exempt: the diagnostics block goes in a public issue for Infinitary's maker, in English
   const lines = [
-    `- App (this computer): Infinitary ${fact(facts.app.version)} · ${fact(facts.app.channel)} · ${fact(facts.app.install)} · ${fact(facts.app.language)}`,
+    `- App (this computer): ${OWN_APP_NAME} ${fact(facts.app.version)} · ${fact(facts.app.channel)} · ${fact(facts.app.install)} · ${fact(facts.app.language)}`,
     `- System (this computer): ${fact(facts.system.name)} ${fact(facts.system.release)} · ${fact(facts.system.chip)}`,
     `- Other computers: ${counted(facts.computers.map((computer) => `${computer.system} ${computer.version}`))}`,
     `- Phones: ${counted(facts.phones.map((phone) => phone.version))}`,

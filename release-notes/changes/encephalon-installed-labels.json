@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "encephalon-installed-labels",
+      "kind": "fix",
+      "area": "other",
+      "title": "Start-up entries, the disk image, recovery files and new workspaces say Encephalon",
+      "body": "A Linux start-at-login entry that an earlier version wrote is relabelled Encephalon, and the background services describe themselves as Encephalon. The Mac disk image tells you to open Encephalon, and the save dialogs suggest Secrets.encephalon-recovery and Secrets.encephalon-recovery-key; recovery files saved under the earlier names still restore. A new default workspace's README says Encephalon, and the source-run instructions and issue forms are corrected. Entries you made or edited yourself, file and service IDs, commands and whether an entry is turned on are unchanged.",
+      "noPicture": "Labels in a startup list, a disk image and file names: the disk image's before and after pictures are kept with the change's evidence.",
+      "noDocsSite": "No docs site page quotes these labels.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

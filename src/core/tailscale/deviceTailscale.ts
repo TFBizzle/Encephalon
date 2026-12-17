@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { type DeviceView, isPhone } from "@shared/devices";
 import {
   COMPUTER_TAILNET_CHANGE,
@@ -219,7 +220,7 @@ export class DeviceTailscaleHub {
 
     if (this.options.hasView(deviceId) || this.options.work.inReach(deviceId)) {
       throw new Error(
-        `${device.name} needs an Infinitary update to manage built-in Tailscale from here.`,
+        `${device.name} needs an ${OWN_APP_NAME} update to manage built-in Tailscale from here.`,
       );
     }
 

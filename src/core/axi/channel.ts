@@ -11,6 +11,7 @@ import {
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { isAbsolute, join, resolve } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
@@ -500,7 +501,7 @@ export class AxiChannel {
     };
     if (this.closed) {
       request.resume();
-      answer(failed("Infinitary is quitting.", "NO_CHANNEL"));
+      answer(failed(`${OWN_APP_NAME} is quitting.`, "NO_CHANNEL"));
       return;
     }
     if (request.headers[KEY_HEADER] !== undefined) {

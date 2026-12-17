@@ -4,6 +4,7 @@ import { request as httpsRequest } from "node:https";
 import { BlockList, isIP } from "node:net";
 import { Readable } from "node:stream";
 import { rootCertificates } from "node:tls";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import {
   assertCustomApiAddresses,
@@ -109,7 +110,7 @@ export async function readMcpDestination(
   try {
     mode = classifyCustomApiAddresses(addresses);
   } catch {
-    throw new McpAddressError(`${hostname} points somewhere Infinitary does not connect to.`);
+    throw new McpAddressError(`${hostname} points somewhere ${OWN_APP_NAME} does not connect to.`);
   }
   return holdMcpDestination(address, mode, restrictLoopback);
 }
@@ -212,7 +213,7 @@ export function guardedSignInFetch(
       addresses,
       () =>
         new McpAddressError(
-          `The sign-in at ${url.hostname} answered with a redirect, which Infinitary does not follow.`,
+          `The sign-in at ${url.hostname} answered with a redirect, which ${OWN_APP_NAME} does not follow.`,
         ),
     );
   };
@@ -235,7 +236,7 @@ export async function checkSignInAddress(
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   if (url.protocol !== "https:" && !(url.protocol === "http:" && server === "local"))
     throw new McpAddressError(
-      `The server's sign-in is at ${url.hostname} over plain http, which Infinitary does not use. It needs https.`,
+      `The server's sign-in is at ${url.hostname} over plain http, which ${OWN_APP_NAME} does not use. It needs https.`,
     );
   let addresses: readonly string[];
   try {
@@ -250,16 +251,16 @@ export async function checkSignInAddress(
     mode = classifyCustomApiAddresses(addresses);
   } catch {
     throw new McpAddressError(
-      `The server's sign-in at ${url.hostname} points somewhere Infinitary does not connect to.`,
+      `The server's sign-in at ${url.hostname} points somewhere ${OWN_APP_NAME} does not connect to.`,
     );
   }
   if (mode !== "public" && mode !== server)
     throw new McpAddressError(
-      `The server's sign-in at ${url.hostname} is in a private network, but the server is not, so Infinitary does not reach it.`,
+      `The server's sign-in at ${url.hostname} is in a private network, but the server is not, so ${OWN_APP_NAME} does not reach it.`,
     );
   if (url.protocol === "http:" && mode !== "local")
     throw new McpAddressError(
-      `The server's sign-in is at ${url.hostname} over plain http, which Infinitary does not use. It needs https.`,
+      `The server's sign-in is at ${url.hostname} over plain http, which ${OWN_APP_NAME} does not use. It needs https.`,
     );
   return addresses;
 }

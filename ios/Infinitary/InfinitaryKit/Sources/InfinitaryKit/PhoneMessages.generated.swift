@@ -4111,6 +4111,9 @@ public enum PhoneMessages {
     public static func `refuseNothingIsBeingFound`() -> String { PhoneWords.format("refuseNothingIsBeingFound", []) }
     public static func `refuseOnlyOneFirstMate`() -> String { PhoneWords.format("refuseOnlyOneFirstMate", []) }
     public static func `refuseRunbooksFolderOn`(`computer`: String) -> String { PhoneWords.format("refuseRunbooksFolderOn", [`computer`]) }
+    public static func `refuseSavedDataMessage`() -> String { PhoneWords.format("refuseSavedDataMessage", []) }
+    public static func `refuseSavedDataNext`() -> String { PhoneWords.format("refuseSavedDataNext", []) }
+    public static func `refuseSavedDataTitle`() -> String { PhoneWords.format("refuseSavedDataTitle", []) }
     public static func `refuseSecretsIsNotInThisBuild`() -> String { PhoneWords.format("refuseSecretsIsNotInThisBuild", []) }
     public static func `refuseSecretsTab`() -> String { PhoneWords.format("refuseSecretsTab", []) }
     public static func `refuseSettingsIsAlreadyOpen`() -> String { PhoneWords.format("refuseSettingsIsAlreadyOpen", []) }
@@ -11479,6 +11482,9 @@ extension PhoneWords {
         "refuseNothingIsBeingFound": [],
         "refuseOnlyOneFirstMate": [],
         "refuseRunbooksFolderOn": ["computer"],
+        "refuseSavedDataMessage": [],
+        "refuseSavedDataNext": [],
+        "refuseSavedDataTitle": [],
         "refuseSecretsIsNotInThisBuild": [],
         "refuseSecretsTab": [],
         "refuseSettingsIsAlreadyOpen": [],

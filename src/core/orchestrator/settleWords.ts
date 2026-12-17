@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { CONTRIBUTION_WORDS } from "@shared/contributions";
 import {
   type FolderNoticed,
@@ -94,7 +95,7 @@ export function folderNotUpdatedText(
   const why = `Merged, but your project's folder was not brought up to date: ${folderRefreshWords(cause)}.`;
   if (!repair) return why;
   return repair.filed
-    ? `${why} Infinitary started ${repair.key} "${FOLDER_REPAIR_TITLE}" to do it.`
+    ? `${why} ${OWN_APP_NAME} started ${repair.key} "${FOLDER_REPAIR_TITLE}" to do it.`
     : `${why} ${repair.key} "${FOLDER_REPAIR_TITLE}" is already doing it.`;
 }
 
@@ -117,7 +118,7 @@ export function folderMissingText(
   const why = `Your project's folder ${folder} is missing, so ${what}.`;
   if (!repair) return why;
   return repair.filed
-    ? `${why} Infinitary started ${repair.key} "${FOLDER_REPAIR_TITLE}" to bring it back.`
+    ? `${why} ${OWN_APP_NAME} started ${repair.key} "${FOLDER_REPAIR_TITLE}" to bring it back.`
     : `${why} ${repair.key} "${FOLDER_REPAIR_TITLE}" is already bringing it back.`;
 }
 
@@ -128,7 +129,7 @@ export function folderMissingText(
  */
 export function pullLeftOpenText(repair: { key: string; filed: boolean }): string {
   return repair.filed
-    ? `Infinitary started ${repair.key} "${PULL_REPAIR_TITLE}" to close it.`
+    ? `${OWN_APP_NAME} started ${repair.key} "${PULL_REPAIR_TITLE}" to close it.`
     : `${repair.key} "${PULL_REPAIR_TITLE}" is already closing it.`;
 }
 

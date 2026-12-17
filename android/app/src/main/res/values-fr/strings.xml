@@ -4800,6 +4800,9 @@
     <string name="refuseNothingIsBeingFound">Aucune recherche n’est en cours dans cette carte</string>
     <string name="refuseOnlyOneFirstMate">Un seul second est gardé ici</string>
     <string name="refuseRunbooksFolderOn">Votre dossier de procédures est sur %1$s</string>
+    <string name="refuseSavedDataMessage">Une version plus récente d’Infinitary a ouvert votre travail enregistré. Conservez ou réinstallez une version alpha compatible, ou attendez une version stable compatible. Votre travail enregistré n’a pas été modifié.</string>
+    <string name="refuseSavedDataNext">Vous pouvez fermer cette fenêtre et utiliser une version compatible.</string>
+    <string name="refuseSavedDataTitle">Cette version ne peut pas ouvrir votre travail enregistré</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets n’est pas inclus dans cette version</string>
     <string name="refuseSecretsTab">Secrets</string>
     <string name="refuseSettingsIsAlreadyOpen">Les Réglages sont déjà ouverts</string>

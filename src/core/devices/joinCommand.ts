@@ -4,7 +4,7 @@ import { shellWord } from "./shellWord";
 export { shellWord } from "./shellWord";
 
 import { dirname } from "node:path";
-import { OWN_COMMAND } from "@shared/codeNames";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import { FETCH_APP_PATH, FETCH_APP_SHA256_HEADER } from "@shared/connection";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
@@ -406,13 +406,13 @@ const MAC_SCRIPT = [
   // Stopped part way, as by Control-C, it leaves nothing it fetched.
   `trap 'rm -rf "$T"; exit 1' HUP INT TERM`,
   // What the home answered for a code it would not take, said as words, with nothing kept.
-  `refused() { if grep -q "\\"used\\"" "$T/f" 2>/dev/null; then ${say(commandUsed(NAME))}; elif grep -q "\\"expired\\"" "$T/f" 2>/dev/null; then if [ -n "$D" ]; then ${say(commandExpired(NAME, DOWNLOAD_COMMAND_LINK_TTL_MS))}; else ${say(commandExpired(NAME))}; fi; elif [ "$1" = 404 ]; then ${say(commandNothingToSend(NAME))}; elif [ "$1" = 401 ]; then ${say(commandClosed(NAME))}; else ${say([`Could not get Infinitary from ${NAME}.`, NOTHING_CHANGED])}; fi; rm -rf "$T"; exit 1; }`,
+  `refused() { if grep -q "\\"used\\"" "$T/f" 2>/dev/null; then ${say(commandUsed(NAME))}; elif grep -q "\\"expired\\"" "$T/f" 2>/dev/null; then if [ -n "$D" ]; then ${say(commandExpired(NAME, DOWNLOAD_COMMAND_LINK_TTL_MS))}; else ${say(commandExpired(NAME))}; fi; elif [ "$1" = 404 ]; then ${say(commandNothingToSend(NAME))}; elif [ "$1" = 401 ]; then ${say(commandClosed(NAME))}; else ${say([`Could not get ${OWN_APP_NAME} from ${NAME}.`, NOTHING_CHANGED])}; fi; rm -rf "$T"; exit 1; }`,
   // A size in the words a file's chip uses, as fileSizeWords says it.
   `z() { awk -v n="$1" 'BEGIN { if (n < 1024) printf "%d B", n; else if (n < 1048576) { k = int(n / 1024 + 0.5); if (k < 1) k = 1; printf "%d KB", k } else if (n < 1073741824) printf "%.1f MB", n / 1048576; else printf "%.1f GB", n / 1073741824 }'; }`,
   // Ubuntu gets the package from this computer, checks it again as root,
   // installs it, which turns linger on too, and joins with its program,
   // which asks nothing: the person said yes above.
-  `if [ -n "$Y" ]; then printf "%s" ${line(`Getting Infinitary from ${NAME}… `)}`,
+  `if [ -n "$Y" ]; then printf "%s" ${line(`Getting ${OWN_APP_NAME} from ${NAME}… `)}`,
   `s="$(printf "{\\"code\\":\\"%s\\",\\"system\\":\\"linux\\",\\"chip\\":\\"%s\\",\\"package\\":\\"deb\\"}" "$C" "$M" | k -o "$T/f" -w "%{http_code} %header{${FETCH_APP_SHA256_HEADER}}" -H "Content-Type: application/json" --data-binary @- "https://$A${FETCH_APP_PATH}")"; h="\${s#* }"; s="\${s%% *}"`,
   'if [ "$s" != 200 ]; then echo; refused "$s"; fi',
   'F="$T/infinitary.deb"; mv "$T/f" "$F" || { echo; rm -rf "$T"; exit 1; }',
@@ -434,11 +434,11 @@ const MAC_SCRIPT = [
   'e="$(cat "$T/e" 2>/dev/null)"',
   `if [ "$e" = 0 ]; then echo ", done."; B="$(ls -d "$T"/*.app | head -n 1)"; elif [ "$e" = 7 ]; then echo; ${say([commandDownloadFallback(NAME, true)])}; else echo; ${say([commandDownloadFallback(NAME, false)])}; fi`,
   "fi",
-  `if [ -z "$B" ]; then printf "%s" ${line(`Getting Infinitary from ${NAME}… `)}`,
+  `if [ -z "$B" ]; then printf "%s" ${line(`Getting ${OWN_APP_NAME} from ${NAME}… `)}`,
   `s="$(printf "{\\"code\\":\\"%s\\",\\"system\\":\\"%s\\",\\"chip\\":\\"%s\\"}" "$C" "$W" "$M" | k -o "$T/f" -w "%{http_code}" -H "Content-Type: application/json" --data-binary @- "https://$A${FETCH_APP_PATH}")"`,
   'if [ "$s" != 200 ]; then echo; refused "$s"; fi',
-  `if [ "$W" = linux ]; then B="$T/${LINUX_APP_FILE}"; mv "$T/f" "$B" && chmod 0700 "$B" || { echo; ${say([`Could not get Infinitary from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }; echo "done."`,
-  `else if [ "$(head -c 2 "$T/f")" = PK ]; then /usr/bin/ditto -x -k "$T/f" "$T"; else tar -xzf "$T/f" -C "$T"; fi || { echo; ${say([`Could not get Infinitary from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }`,
+  `if [ "$W" = linux ]; then B="$T/${LINUX_APP_FILE}"; mv "$T/f" "$B" && chmod 0700 "$B" || { echo; ${say([`Could not get ${OWN_APP_NAME} from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }; echo "done."`,
+  `else if [ "$(head -c 2 "$T/f")" = PK ]; then /usr/bin/ditto -x -k "$T/f" "$T"; else tar -xzf "$T/f" -C "$T"; fi || { echo; ${say([`Could not get ${OWN_APP_NAME} from ${NAME}.`, NOTHING_CHANGED])}; rm -rf "$T"; exit 1; }`,
   'rm -f "$T/f"; echo "done."',
   'B="$(ls -d "$T"/*.app | head -n 1)"; fi',
   "fi",

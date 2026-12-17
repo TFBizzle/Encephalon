@@ -301,12 +301,12 @@ describe("an MCP server that asks for a sign-in", () => {
     [
       "in a private network",
       "http://10.0.0.5/token",
-      "The server's sign-in at 10.0.0.5 is in a private network, but the server is not, so Infinitary does not reach it.",
+      "The server's sign-in at 10.0.0.5 is in a private network, but the server is not, so Encephalon does not reach it.",
     ],
     [
       "over plain http",
       "http://93.184.215.14/token",
-      "The server's sign-in is at 93.184.215.14 over plain http, which Infinitary does not use. It needs https.",
+      "The server's sign-in is at 93.184.215.14 over plain http, which Encephalon does not use. It needs https.",
     ],
   ])(
     "refuses a sign-in whose document names an address %s, before the browser opens",
@@ -396,7 +396,7 @@ describe("a sign-in's addresses", () => {
     await expect(
       checkSignInAddress(new URL("https://intranet.example.com/token"), "public", resolve),
     ).rejects.toThrow(
-      "The server's sign-in at intranet.example.com is in a private network, but the server is not, so Infinitary does not reach it.",
+      "The server's sign-in at intranet.example.com is in a private network, but the server is not, so Encephalon does not reach it.",
     );
     await expect(
       checkSignInAddress(new URL("https://intranet.example.com/token"), "private", resolve),
@@ -404,7 +404,7 @@ describe("a sign-in's addresses", () => {
     await expect(
       checkSignInAddress(new URL("http://auth.example.com/token"), "public", resolve),
     ).rejects.toThrow(
-      "The server's sign-in is at auth.example.com over plain http, which Infinitary does not use. It needs https.",
+      "The server's sign-in is at auth.example.com over plain http, which Encephalon does not use. It needs https.",
     );
   });
 
@@ -421,7 +421,7 @@ describe("a sign-in's addresses", () => {
           `http://127.0.0.1:${port}/.well-known/oauth-authorization-server`,
         ),
       ).rejects.toThrow(
-        "The sign-in at 127.0.0.1 answered with a redirect, which Infinitary does not follow.",
+        "The sign-in at 127.0.0.1 answered with a redirect, which Encephalon does not follow.",
       );
     } finally {
       await new Promise<void>((done) => redirecting.close(() => done()));

@@ -72,11 +72,11 @@ describe("the pairing link", () => {
   it("refuses a link in the Firstmate 3000 scheme, which only the other app's computers wrote", () => {
     const old = buildPairingLink(link).replace("encephalon://", "firstmate3000://");
     expect(() => parsePairingLink(old)).toThrow(
-      "This is not a link to join Infinitary on another computer.",
+      "This is not a link to join Encephalon on another computer.",
     );
   });
 
-  it("refuses a link in the official Infinitary's scheme (docs/encephalon A10)", () => {
+  it("refuses a link in the official Encephalon's scheme (docs/encephalon A10)", () => {
     const official = buildPairingLink(link).replace("encephalon://", "infinitary://");
     expect(() => parsePairingLink(official)).toThrow();
   });
@@ -105,7 +105,7 @@ describe("the pairing link", () => {
         reason = (error as Error).message;
       }
       expect(reason, text).toMatch(
-        /^This (is not a link|link to join Infinitary on another computer is damaged)/,
+        /^This (is not a link|link to join Encephalon on another computer is damaged)/,
       );
       expect(reason).not.toContain("c".repeat(43));
     }
@@ -212,20 +212,20 @@ describe("the words for a device", () => {
     );
   });
 
-  it("says a computer this one has no Infinitary for is installed there by hand, and started again from its row", () => {
+  it("says a computer this one has no Encephalon for is installed there by hand, and started again from its row", () => {
     const other = { app: "0.1.1", than: "older", takesWork: true, updateBy: "connection" } as const;
     expect(installedThere({ system: "linux" })).toBe(false);
     expect(installedThere({ system: "linux", noBuild: true })).toBe(true);
     expect(installedThere({ system: "windows" })).toBe(true);
     expect(deviceWords.otherVersion(other, false, undefined, undefined, true)).toBe(
-      "Has Infinitary 0.1.1, older than this computer's. This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.",
+      "Has Encephalon 0.1.1, older than this computer's. This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.",
     );
     // No route's words stand beside it: none of them can run.
     expect(deviceWords.otherVersion(other, false, "maybe", true, true)).toBe(
       deviceWords.otherVersion(other, false, undefined, undefined, true),
     );
     expect(deviceWords.otherVersion(other)).toBe(
-      "Has Infinitary 0.1.1, older than this computer's.",
+      "Has Encephalon 0.1.1, older than this computer's.",
     );
     expect(installItThereWords("Build server", true)).toBe(noBuildWords("Build server").join(" "));
     expect(noBuildWords("Build server")).toEqual([
@@ -276,7 +276,7 @@ describe("the words for a device", () => {
 });
 
 // The captain's choice B on the updating plan: for the first minute after
-// Infinitary starts on the home, a work computer not back yet reads
+// Encephalon starts on the home, a work computer not back yet reads
 // connecting, so an update round never flashes out of reach.
 describe("a computer's reach in the first minute after the home starts", () => {
   const startedAt = 1_000_000;

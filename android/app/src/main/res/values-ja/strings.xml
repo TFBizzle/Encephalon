@@ -4454,6 +4454,9 @@
     <string name="refuseNothingIsBeingFound">このカードでは何も検索していません</string>
     <string name="refuseOnlyOneFirstMate">ここにある一等航海士は1人だけです</string>
     <string name="refuseRunbooksFolderOn">ランブックのフォルダは %1$s にあります</string>
+    <string name="refuseSavedDataMessage">保存した作業は、より新しいバージョンの Infinitary で開かれました。互換性のあるアルファ版を使い続けるか再インストールするか、互換性のある安定版をお待ちください。保存した作業は変更されていません。</string>
+    <string name="refuseSavedDataNext">このウィンドウを閉じて、互換性のあるバージョンを使えます。</string>
+    <string name="refuseSavedDataTitle">このバージョンでは保存した作業を開けません</string>
     <string name="refuseSecretsIsNotInThisBuild">このビルドにはシークレットがありません</string>
     <string name="refuseSecretsTab">シークレット</string>
     <string name="refuseSettingsIsAlreadyOpen">設定はすでに開いています</string>

@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import {
   automaticStartupSchema,
@@ -304,8 +305,7 @@ export const CONNECTION_MAX_FRAME_BYTES = 64 * 1024 * 1024;
  * window shows its own words in their place for a message refused with them.
  */
 // i18n-exempt: a connection refusal, as every other refusal the link answers is English
-export const FRAME_REFUSAL =
-  "This message is too long to send to the other computer at once, so nothing was sent. Send fewer pictures or shorter files with it, or update Infinitary there.";
+export const FRAME_REFUSAL = `This message is too long to send to the other computer at once, so nothing was sent. Send fewer pictures or shorter files with it, or update ${OWN_APP_NAME} there.`;
 
 const versionSchema = z.string().regex(/^\d+\.\d+\.\d+$/);
 

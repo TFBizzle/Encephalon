@@ -2,7 +2,6 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { RESET_MARK_SUFFIX } from "../../src/core/reset/mark";
 import { openDatabase } from "../../src/core/storage/db";
-import { SAVED_DATA_REFUSAL_TITLE } from "../../src/core/storage/savedDataCompatibility";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { recordNewerMigration } from "../helpers/database";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -68,7 +67,7 @@ test("the saved-data refusal resets Infinitary once the person confirms", async 
   const launched = await launchSecrets({ userDataDir, homeDir, shell: false });
   try {
     const { page, app } = launched;
-    await expect(page.getByRole("heading", { name: SAVED_DATA_REFUSAL_TITLE })).toBeVisible();
+    await expect(page.getByRole("heading", { name: m.refuseSavedDataTitle() })).toBeVisible();
 
     await test.step("Keep everything has focus, so Enter resets nothing", async () => {
       await askAndKeep(page);
@@ -85,7 +84,7 @@ test("the saved-data refusal resets Infinitary once the person confirms", async 
         .getByRole("button", { name: m.settingsGeneralReset() })
         .click();
       await expect(page.getByRole("status")).toHaveText(m.resetScreenKept());
-      await expect(page.getByRole("heading", { name: SAVED_DATA_REFUSAL_TITLE })).toBeVisible();
+      await expect(page.getByRole("heading", { name: m.refuseSavedDataTitle() })).toBeVisible();
       expect(existsSync(mark)).toBe(false);
     });
 

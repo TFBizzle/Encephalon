@@ -4105,6 +4105,9 @@ refuseNoUpdateIsSavingWorkNow
 refuseNothingIsBeingFound		
 refuseOnlyOneFirstMate		
 refuseRunbooksFolderOn	computer	
+refuseSavedDataMessage		
+refuseSavedDataNext		
+refuseSavedDataTitle		
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
 refuseSettingsIsAlreadyOpen		

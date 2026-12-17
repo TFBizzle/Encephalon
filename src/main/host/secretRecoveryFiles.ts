@@ -5,6 +5,14 @@ import { dirname, resolve } from "node:path";
 import type { RecoverySave } from "../../core/secrets/protected";
 import type { RecoveryFiles } from "../../core/secrets/recoveryArchive";
 
+/**
+ * The names a save dialog suggests for new files. Restore opens whatever file
+ * the person picks, so files saved as `Secrets.infinitary-recovery*` earlier
+ * restore the same way.
+ */
+export const SUGGESTED_RECOVERY_ARCHIVE_NAME = "Secrets.encephalon-recovery";
+export const SUGGESTED_RECOVERY_KEY_NAME = "Secrets.encephalon-recovery-key";
+
 /** Paths chosen by native dialogs, never accepted from an agent or a renderer argument. */
 export type RecoveryDestinations = { archive: string; key: string };
 

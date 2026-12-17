@@ -14,6 +14,7 @@ import type {
   HostPageEvents,
   InstalledBrowser,
 } from "@core/host";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { AskGrants, cookieUrl, type PageClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
 import { type ChromePage, driveChromePage } from "./chromePage";
@@ -1231,7 +1232,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const forgetAll = async (): Promise<void> => {
     const state = current;
     if (state) {
-      ended(state, `Infinitary removed every sign-in kept in ${name}`);
+      ended(state, `${OWN_APP_NAME} removed every sign-in kept in ${name}`);
       stopChrome(state);
     }
     await Promise.all([...exiting]);
@@ -1244,7 +1245,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     stop: async () => {
       const state = current;
       if (state) {
-        ended(state, `Infinitary stopped ${name}`);
+        ended(state, `${OWN_APP_NAME} stopped ${name}`);
         stopChrome(state);
       }
       await Promise.all([...exiting]);

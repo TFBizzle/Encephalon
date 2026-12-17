@@ -4,6 +4,7 @@ import { basename, dirname, isAbsolute, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeChipInstallNote } from "@shared/claudeClient";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { desktopConventions } from "@shared/platform";
@@ -181,8 +182,7 @@ export function claudeLoginUnreadableText(platform: string = hostPlatform()): st
  * home under that computer's sign-in: the login is there, not on the Mac
  * the captain reads it on.
  */
-export const CLAUDE_LOGIN_UNREADABLE_THERE_TEXT =
-  "Infinitary couldn't read the Claude login there, so it didn't start a new sign-in over it. Try again.";
+export const CLAUDE_LOGIN_UNREADABLE_THERE_TEXT = `${OWN_APP_NAME} couldn't read the Claude login there, so it didn't start a new sign-in over it. Try again.`;
 
 /**
  * A sign-in that ended without Claude saying why, as its client's bare

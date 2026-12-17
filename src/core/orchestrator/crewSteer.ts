@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { type AttachmentRef, sentFilesOf } from "@shared/attachments";
 import type { CardNote } from "@shared/cardNotes";
 import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { AskedResponsePolicy, ResponsePolicy } from "@shared/crewResponses";
 import type { CrewSendResult } from "@shared/crewTranscript";
 import { said, saidLine } from "@shared/i18n/said";
@@ -331,7 +332,7 @@ export class CrewSteer {
       !this.core.options.machines?.takesResponses?.(record.deviceId)
     )
       throw new Error(
-        "Update Infinitary on the work computer before requesting a tracked response. Nothing was sent.",
+        `Update ${OWN_APP_NAME} on the work computer before requesting a tracked response. Nothing was sent.`,
       );
     for (const id of source.response?.cancel ?? []) {
       const request = this.core.options.inbox.responseRequest(id);
@@ -1391,7 +1392,7 @@ export class CrewSteer {
     return machines?.sourceFile && machines.takesHandover?.(machine)
       ? undefined
       : new Error(
-          "Update Infinitary on the work computer before it can receive this message’s attachments.",
+          `Update ${OWN_APP_NAME} on the work computer before it can receive this message’s attachments.`,
         );
   }
 

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
-import { OWN_COMMAND } from "@shared/codeNames";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
@@ -736,7 +736,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     // install() tracks only its first caller: a second call left installing
     // after the first ended is seen through `installing` alone.
     if (installing || inFlight)
-      throw new Error("The update is installing. Change channels after Infinitary restarts.");
+      throw new Error(`The update is installing. Change channels after ${OWN_APP_NAME} restarts.`);
     if (!saveChannel) throw new Error("This installation's channel belongs to its installer.");
     await options.policy?.ready;
     if (locked()) throw new PolicyLocked("updateChannel");

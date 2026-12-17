@@ -63,6 +63,11 @@ on:
         required: false
         type: string
         default: ''
+      caption_expected:
+        description: On a hosted disposable runner, install and record both window captions; enter the expected caption or leave empty
+        required: false
+        type: string
+        default: ''
   workflow_call:
     inputs:
       trigger:
@@ -138,7 +143,7 @@ jobs:
     # variable WINDOWS_RUNNER pins it back to a place of the project's own
     # (a fresh standard account on the PC, removed when the job ends); hosted
     # always takes the hosted machine.
-    runs-on: ${{ inputs.hosted && 'windows-2025' || vars.WINDOWS_RUNNER || 'windows-2025' }}
+    runs-on: ${{ (inputs.hosted || inputs.caption_expected != '') && 'windows-2025' || vars.WINDOWS_RUNNER || 'windows-2025' }}
     # The update check builds four installers and uploads about a gigabyte.
     timeout-minutes: ${{ inputs.update_check && 90 || 45 }}
     # Each job's own group, which a merge batch's stop enters to cancel it
@@ -305,6 +310,7 @@ jobs:
             .github/actions/electron-download/
             .github/actions/electron-builder-tools/
             scripts/fetch-without-credential.sh
+            scripts/windows-caption-probe.ps1
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -473,6 +479,21 @@ jobs:
             cat windows-installer/SHA256SUMS
             echo SUMS_END
           } >> "$GITHUB_OUTPUT"
+      - name: Record installed window captions on hosted Windows
+        if: ${{ inputs.caption_expected != '' && !inputs.update_check && !steps.reuse.outputs.run }}
+        shell: pwsh
+        env:
+          EXPECTED_CAPTION: ${{ inputs.caption_expected }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./.release-tooling/scripts/windows-caption-probe.ps1
+      - name: Keep the installed window captions
+        if: ${{ always() && inputs.caption_expected != '' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-caption-evidence
+          path: ${{ runner.temp }}/windows-caption-evidence
+          if-no-files-found: warn
+          retention-days: 7
       # The kept installer, checked against its own list here, which the
       # check job then holds its download to as it holds a built one.
       - name: Fetch the earlier run's installer

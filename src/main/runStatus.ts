@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runIdentity } from "@core/helper/runAgent";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { z } from "zod";
 import {
   lockHolder,
@@ -17,11 +18,11 @@ import { commandWords } from "./workCommand";
 export const STATUS_WORDS = {
   usage: [
     "Usage: infinitary status [--json]",
-    "Reads the command's status without starting Infinitary.",
+    `Reads the command's status without starting ${OWN_APP_NAME}.`,
   ],
-  running: "A command is running Infinitary here.",
-  stopped: "No command is running Infinitary here.",
-  unknown: "Infinitary could not read whether a command is running here.",
+  running: `A command is running ${OWN_APP_NAME} here.`,
+  stopped: `No command is running ${OWN_APP_NAME} here.`,
+  unknown: `${OWN_APP_NAME} could not read whether a command is running here.`,
   noStop: "No previous stop was recorded.",
   lastStop: "Last recorded stop:",
   interrupted:
@@ -31,7 +32,7 @@ export const STATUS_WORDS = {
   noEnvironment: "No environment reading was recorded.",
   environment: "Environment when the command started (not a live check):",
   display: {
-    own: "Hidden pages use Infinitary's own display.",
+    own: `Hidden pages use ${OWN_APP_NAME}'s own display.`,
     session: "A display was named by the login session.",
     none: "No display was available for hidden pages.",
     unknown: "Whether hidden pages can draw here is unknown.",
@@ -43,7 +44,7 @@ export const STATUS_WORDS = {
     unknown: "This account's login Keychain's lock state was not available.",
     "not-applicable": "The macOS Keychain is not used on this system.",
   },
-  voice: "Voice is not prepared when a command starts Infinitary.",
+  voice: `Voice is not prepared when a command starts ${OWN_APP_NAME}.`,
   notifications: "Delivery of notifications in this session has not been checked.",
 } as const;
 

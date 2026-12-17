@@ -8,7 +8,6 @@ import { STOPPED_RUN_WAIT_MS } from "../../src/core/helper/lock";
 import { HOST_CARD_PRIORITY } from "../../src/core/orchestrator/hostCards";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
-import { SAVED_DATA_REFUSAL_TITLE } from "../../src/core/storage/savedDataCompatibility";
 import { LET_GO_JOB_ARG, START_HERE_ARG } from "../../src/main/besideRun";
 import { RUN_MARKER, RunMarkerSchema, windowProfileDir } from "../../src/main/runCommand";
 import { TOLD_THE_PERSON } from "../../src/main/runReopen";
@@ -715,7 +714,7 @@ test("Start it here on saved data from a newer version asks the background job n
     });
     try {
       await expect(
-        opened.page.getByRole("heading", { name: SAVED_DATA_REFUSAL_TITLE }),
+        opened.page.getByRole("heading", { name: m.refuseSavedDataTitle() }),
       ).toBeVisible();
     } finally {
       await opened.close();

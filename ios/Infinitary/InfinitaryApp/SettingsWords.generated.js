@@ -20737,7 +20737,7 @@ ${events}` : prompt;
       holdsOnlyKnownHosts: false,
       addressExample: "github.example.com",
       // The same `repo workflow read:org` the code asks for on github.com.
-      keyPage: (host) => `https://${host}/settings/tokens/new?scopes=repo,workflow,read:org&description=Infinitary`,
+      keyPage: (host, label) => `https://${host}/settings/tokens/new?scopes=repo,workflow,read:org&description=${encodeURIComponent(label)}`,
       batches: true
     },
     gitlab: {
@@ -20757,7 +20757,7 @@ ${events}` : prompt;
       quickActions: true,
       holdsOnlyKnownHosts: true,
       addressExample: "gitlab.com",
-      keyPage: (host) => `https://${host}/-/user_settings/personal_access_tokens?name=Infinitary&scopes=api`,
+      keyPage: (host, label) => `https://${host}/-/user_settings/personal_access_tokens?name=${encodeURIComponent(label)}&scopes=api`,
       batches: true
     },
     /**

@@ -371,6 +371,8 @@ describe("WorkspaceService", () => {
     expect(repo).toBe(paths.defaultWorkspaceDir);
     expect(await git(repo, ["rev-parse", "--abbrev-ref", "HEAD"])).toBe("main");
     expect(await git(repo, ["log", "--oneline"])).toContain("initialize default workspace");
+    // ENCE-129 part 2: a new workspace's README names Encephalon.
+    expect(readFileSync(join(repo, "README.md"), "utf8")).toMatch(/^# Encephalon workspace\n/);
     await workspace.ensureDefaultRepo();
     expect((await git(repo, ["log", "--oneline"])).split("\n")).toHaveLength(1);
   });

@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { CARD_REPLY_MAX_CHARS } from "./cards";
 import { CONNECTION_MAX_FRAME_BYTES } from "./connection";
@@ -848,8 +849,7 @@ export const STALE_ATTACHMENT_LINE = m.taskBrowserStaleAttachment();
 export const STALE_ATTACHMENT_WORDS: Record<Exclude<AttachmentStanding, "same">, string> = {
   replaced:
     "This card's browser has stopped, so this is the task's newer one, which kept nothing from it.",
-  restarted:
-    "This card's browser stopped when Infinitary quit; only what you signed in to for a sign-in request stays.",
+  restarted: `This card's browser stopped when ${OWN_APP_NAME} quit; only what you signed in to for a sign-in request stays.`,
 };
 
 /** Whether Open again is offered: never once the task has closed. */

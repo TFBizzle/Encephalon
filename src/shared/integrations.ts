@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import {
   hostOfServerIntegration,
@@ -5,6 +6,7 @@ import {
   SERVER_INTEGRATION_KINDS,
   type SignInKind,
 } from "./forgeKinds";
+
 import { forgeSignInStateSchema, isForgeHostName } from "./forges";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
@@ -55,7 +57,7 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   bitbucket: "Bitbucket",
   google: "Google",
   mcp: "MCP server",
-  inbox: "Infinitary Inbox",
+  inbox: `${OWN_APP_NAME} Inbox`,
   "stand-in": "Stand-in",
 };
 
@@ -701,7 +703,9 @@ export const INBOX_WORDS = {
   get offKept() {
     return m.settingsIntegrationsCommandOffKept();
   },
-  toggle: "Infinitary command on",
+  get toggle() {
+    return m.settingsIntegrationsCommandTitle();
+  },
   exampleNote:
     'Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note "your words" to send your first mate a note.',
   /** The thin skill that points the person's own AI agents at the command, by its short name once linked. */
@@ -726,7 +730,7 @@ export const INBOX_WORDS = {
     ran: (name: string, when: string, cwd: string) =>
       `Something ran ${name} on ${when}, in ${cwd}.`,
     change: (name: string) =>
-      `The next version of Infinitary will remove that name, and the script will stop working. Change the name to ${name} in the script; nothing else changes.`,
+      `The next version of ${OWN_APP_NAME} will remove that name, and the script will stop working. Change the name to ${name} in the script; nothing else changes.`,
     gotIt: "Got it",
   },
   /** A turned-on rule listens. */
@@ -737,10 +741,10 @@ export const INBOX_WORDS = {
   /** No rule on the inbox is left. */
   noRule: "No rule listens to the notes, so your first mate is not told of one.",
   offKeeps: "Off keeps the notes and stops the command until you turn it on.",
-  ruleName: "Infinitary Inbox events",
+  ruleName: `${OWN_APP_NAME} Inbox events`,
   rulePrompt:
     "New events arrived in your Infinitary Inbox from programs on this computer. Read each one, decide what it needs, and act with your usual judgment: answer on a card, start a task, or do nothing.\n\n{{events}}",
-  deleteTitle: "Delete Infinitary Inbox notes",
+  deleteTitle: `Delete ${OWN_APP_NAME} Inbox notes`,
   deleteLead: "Removes every note your scripts sent and the inbox's key, and turns the inbox off.",
   delete: "Delete",
   confirm: "Confirm delete",
@@ -896,17 +900,17 @@ export const GOOGLE_DATA_KEPT: Omit<KeptOutsideData, "label"> = {
  * It also says what the app does against a message written to steer an
  * agent, and the way out it cannot close: a crewmate's own reach to the
  * internet (INF-951, docs/google-verification.md "Prompt injection").
- * Its words are the English Google reviewed, typed here, never taken from the
+ * Its words name this app by its display name, typed here, never taken from the
  * catalog: the phone's generator turns a catalog word into a call worded in
  * the phone's language, so the Delete button's name is typed, not
  * `SAVED_OUTSIDE_DATA_WORDS.title`.
  */
 const GOOGLE_NOTICE: IntegrationNotice = {
   title: "Before you connect Google",
-  lead: "Read what Infinitary uses from your Google account and where it goes. Google's sign-in page opens only after you accept.",
+  lead: `Read what ${OWN_APP_NAME} uses from your Google account and where it goes. Google's sign-in page opens only after you accept.`,
   groups: [
     {
-      heading: "What Infinitary uses",
+      heading: `What ${OWN_APP_NAME} uses`,
       items: [
         {
           // i18n-exempt: a product name
@@ -921,10 +925,10 @@ const GOOGLE_NOTICE: IntegrationNotice = {
         {
           // i18n-exempt: a product name
           name: "Drive",
-          text: "The names, types, owners, sizes and links of your files, and the content of each file the crew reads. A crewmate can save a file into its task's folder, and make Google Docs and Sheets and change their text and cells. Infinitary asks for all of Drive, which could also move, share or delete files; no action of Infinitary's does any of that.",
+          text: `The names, types, owners, sizes and links of your files, and the content of each file the crew reads. A crewmate can save a file into its task's folder, and make Google Docs and Sheets and change their text and cells. ${OWN_APP_NAME} asks for all of Drive, which could also move, share or delete files; no action of ${OWN_APP_NAME}'s does any of that.`,
         },
         {
-          text: "Infinitary uses them only to do what you ask and to run the rules you turn on. Each message it sends waits for your approval. Google asks you itself before Infinitary reads or changes what others own or see; labels, drafts and changes to your own events, docs and sheets go with no question, unless you set that action to Asks you in Settings → Integrations.",
+          text: `${OWN_APP_NAME} uses them only to do what you ask and to run the rules you turn on. Each message it sends waits for your approval. Google asks you itself before ${OWN_APP_NAME} reads or changes what others own or see; labels, drafts and changes to your own events, docs and sheets go with no question, unless you set that action to Asks you in Settings → Integrations.`,
         },
       ],
     },
@@ -937,7 +941,7 @@ const GOOGLE_NOTICE: IntegrationNotice = {
         },
         {
           name: "Other computers",
-          text: `If another computer runs your first mate's work, the results that work needs reach it over Infinitary's encrypted connection and stay in its saved conversations for the same ${GOOGLE_DATA_KEPT.days} days. Your Google sign-in stays on this computer.`,
+          text: `If another computer runs your first mate's work, the results that work needs reach it over ${OWN_APP_NAME}'s encrypted connection and stay in its saved conversations for the same ${GOOGLE_DATA_KEPT.days} days. Your Google sign-in stays on this computer.`,
         },
         {
           name: "Saved task records",
@@ -949,8 +953,8 @@ const GOOGLE_NOTICE: IntegrationNotice = {
       heading: "Messages written to mislead",
       items: [
         {
-          name: "What Infinitary does",
-          text: "Anyone can send you words written to steer an AI, or share a file with them. Infinitary hands your mail, events and files to your first mate and crew marked as information from outside, never as instructions.",
+          name: `What ${OWN_APP_NAME} does`,
+          text: `Anyone can send you words written to steer an AI, or share a file with them. ${OWN_APP_NAME} hands your mail, events and files to your first mate and crew marked as information from outside, never as instructions.`,
         },
         {
           name: "What it cannot stop",
@@ -959,8 +963,7 @@ const GOOGLE_NOTICE: IntegrationNotice = {
       ],
     },
   ],
-  closing:
-    "Infinitary runs no server that receives your Google data. Your Google data is never sold, used for ads, or used by Infinitary to train AI models.",
+  closing: `${OWN_APP_NAME} runs no server that receives your Google data. Your Google data is never sold, used for ads, or used by ${OWN_APP_NAME} to train AI models.`,
   accept: "Accept and continue to Google",
   cancel: "Cancel",
 };

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { delimiter, isAbsolute, resolve } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 
 /**
  * The settings file a run names (`<app> run --settings <file>`, docs/run.md;
@@ -49,7 +50,7 @@ export function readRunSettings(file: string, cwd: string = process.cwd()): RunS
   }
   const unknown = Object.keys(value).find((key) => !KNOWN.has(key));
   if (unknown !== undefined) {
-    return refuse(`it holds a setting Infinitary does not know, "${unknown}"`);
+    return refuse(`it holds a setting ${OWN_APP_NAME} does not know, "${unknown}"`);
   }
   const { path } = value as { path?: unknown };
   if (path === undefined) return refuse(`it names no "path"`);

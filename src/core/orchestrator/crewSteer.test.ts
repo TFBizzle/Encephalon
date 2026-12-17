@@ -132,7 +132,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
         response: { mode: "expected" },
       }),
     ).rejects.toThrow(
-      "Update Infinitary on the work computer before requesting a tracked response. Nothing was sent.",
+      "Update Encephalon on the work computer before requesting a tracked response. Nothing was sent.",
     );
 
     // The two requests written above are the only rows: no refused steer reached the lane.
@@ -1282,7 +1282,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
       const h = await placed();
       const line = { files: [{ name: "notes.md", text: notes }] };
       const update =
-        "Update Infinitary on the work computer before it can receive this message’s attachments.";
+        "Update Encephalon on the work computer before it can receive this message’s attachments.";
       expect(await h.supervisor.steer.steerFromCrewmateTab(h.taskId, "", line)).toEqual({
         ok: false,
         text: update,
@@ -1343,10 +1343,10 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
           undefined,
           files,
         ),
-      ).toThrow("Update Infinitary on the work computer");
+      ).toThrow("Update Encephalon on the work computer");
       // Got it with the same files is refused before it closes the note, which stays up.
       expect(() => h.supervisor.pressNote(cardId, undefined, { answers: [], files })).toThrow(
-        "Update Infinitary on the work computer",
+        "Update Encephalon on the work computer",
       );
       expect(h.supervisor.cards.shown(cardId)?.id).toBe(cardId);
       expect(captainLines()).toEqual([]);

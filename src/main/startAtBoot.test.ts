@@ -225,7 +225,7 @@ describe("starting at boot on Linux", () => {
     writeFileSync(join(fresh.root, "bad.json"), '{ "paths": [] }');
     const refused = await runStartAtBoot({ off: false, settings: "bad.json" }, fresh.context);
     expect(refused.code).toBe(RUN_SETTINGS_EXIT);
-    expect(lines(refused.error)[0]).toMatch(/^Infinitary could not use the settings file /);
+    expect(lines(refused.error)[0]).toMatch(/^Encephalon could not use the settings file /);
     expect(existsSync(fresh.unit)).toBe(false);
   });
 
@@ -534,7 +534,7 @@ describe("starting at boot on a Mac", () => {
     writeFileSync(join(fresh.root, "bad.json"), '{ "paths": [] }');
     const refused = await runStartAtBoot({ off: false, settings: "bad.json" }, fresh.context);
     expect(refused.code).toBe(RUN_SETTINGS_EXIT);
-    expect(lines(refused.error)[0]).toMatch(/^Infinitary could not use the settings file /);
+    expect(lines(refused.error)[0]).toMatch(/^Encephalon could not use the settings file /);
     expect(existsSync(fresh.agent)).toBe(false);
     expect(fresh.launchd).toEqual([]);
   });
@@ -703,7 +703,7 @@ describe("starting at sign-in on Windows", () => {
     const { context: c, file } = windows({ creates: false });
     const result = await runStartAtBoot({ off: false }, c);
     expect(result.code).toBe(1);
-    expect(lines(result.error)[0]).toMatch(/^Infinitary could not set up its start at boot: /);
+    expect(lines(result.error)[0]).toMatch(/^Encephalon could not set up its start at boot: /);
     expect(existsSync(file)).toBe(false);
   });
 
@@ -725,7 +725,7 @@ describe("starting at sign-in on Windows", () => {
     const off = await runStartAtBoot({ off: true }, c);
     expect(off.code).toBe(1);
     expect(lines(off.error)).toEqual([
-      "Task Scheduler did not take Infinitary's task away, so it is still registered: ERROR: Access is denied.",
+      "Task Scheduler did not take Encephalon's task away, so it is still registered: ERROR: Access is denied.",
     ]);
     expect(existsSync(file)).toBe(true);
   });

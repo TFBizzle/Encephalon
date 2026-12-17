@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { ResetAnswer } from "@shared/reset";
 import { app } from "electron";
@@ -64,7 +65,7 @@ export async function showCouldNotStart(input: {
   restart: () => Promise<void>;
 }): Promise<void> {
   await app.whenReady();
-  const win = standaloneWindow({ title: "Infinitary", width: 640, height: 420 });
+  const win = standaloneWindow({ title: OWN_APP_NAME, width: 640, height: 420 });
   if (!input.hidden) markRefusalWindow(win);
   win.on("closed", () => app.quit());
   await followResetScreen({

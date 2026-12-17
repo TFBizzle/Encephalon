@@ -122,7 +122,7 @@ describe("controlling another Mac", () => {
       "Changes are off until MacBook Pro is back. It may be asleep, or on another network.",
     );
     expect(pillWords({ ...AWAY, contact: "closed" })).toBe(
-      "Infinitary is closed on MacBook Pro. Changes are off until it opens again.",
+      "Encephalon is closed on MacBook Pro. Changes are off until it opens again.",
     );
     expect(pillWords({ ...PRO, readOnly: "newer-there" })).toBe(
       "MacBook Pro has a newer Infinitary. Update Infinitary on this computer to make changes.",
@@ -157,7 +157,7 @@ describe("controlling another Mac", () => {
   // words before anything is asked of it, and a card that would need it is never sent.
   it("says the other computer needs an update when its first mate is too old", () => {
     const older: ViewMac = { ...PRO, needsUpdateThere: true };
-    const words = "Update Infinitary on MacBook Pro to do this from here.";
+    const words = "Update Encephalon on MacBook Pro to do this from here.";
     for (const target of ["subscriptions", "projects", "settings"] as const)
       expect(doneThereWords(older, { effect: { kind: "open", target } })).toBe(words);
     expect(
@@ -204,12 +204,12 @@ describe("controlling another Mac", () => {
     expect(doneThereWords(PRO, browser)).toBeNull();
     const older: ViewMac = { ...PRO, browserNeedsUpdateThere: true };
     expect(doneThereWords(older, browser)).toBe(
-      "Update Infinitary on MacBook Pro to show this task's browser here.",
+      "Update Encephalon on MacBook Pro to show this task's browser here.",
     );
     expect(browserWaitsForUpdate(PRO)).toBe(false);
     expect(browserWaitsForUpdate(older)).toBe(true);
     expect(browserShownThereWords(older)).toEqual({
-      lead: "Update Infinitary on MacBook Pro to show this task's browser here.",
+      lead: "Update Encephalon on MacBook Pro to show this task's browser here.",
       detail: "Until then, only a window on MacBook Pro can show it.",
     });
     expect(firstMatePlace(PRO)).toEqual({ this: "MacBook Pro", This: "MacBook Pro" });
@@ -327,7 +327,7 @@ describe("joining another Mac at first launch", () => {
     expect(paste).toContain('placeholder="encephalon://join?…"');
     expect(paste).toMatch(/<button[^>]*disabled=""[^>]*>Continue/);
     expect(render({ step: "paste", notALink: true }, "hello")).toContain(
-      "That is not a link from Infinitary. Copy it again on your other computer.",
+      "That is not a link from Encephalon. Copy it again on your other computer.",
     );
   });
 

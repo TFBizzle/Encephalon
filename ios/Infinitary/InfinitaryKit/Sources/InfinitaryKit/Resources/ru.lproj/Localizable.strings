@@ -3933,6 +3933,9 @@
 "refuseNothingIsBeingFound" = "Поиск в этой карточке не идёт";
 "refuseOnlyOneFirstMate" = "Здесь хранится только один старпом";
 "refuseRunbooksFolderOn" = "Папка ваших руководств находится на компьютере %1$@";
+"refuseSavedDataMessage" = "Сохранённая работа была открыта в более новой версии Infinitary. Сохраните или переустановите совместимую альфа-версию либо дождитесь совместимой стабильной версии. Сохранённая работа не изменена.";
+"refuseSavedDataNext" = "Вы можете закрыть это окно и использовать совместимую версию.";
+"refuseSavedDataTitle" = "Эта версия не может открыть сохранённую работу";
 "refuseSecretsIsNotInThisBuild" = "Раздела «Секреты» нет в этой сборке";
 "refuseSecretsTab" = "Секреты";
 "refuseSettingsIsAlreadyOpen" = "Настройки уже открыты";

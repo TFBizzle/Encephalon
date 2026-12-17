@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 
 /**
@@ -9,7 +10,7 @@ import { COMPUTER, HERE } from "@shared/deviceNames";
  * of its own and never asks this (docs/helper.md, "No screen needed").
  */
 export const NO_SCREEN_WORDS = [
-  `Infinitary's window needs a screen, and ${HERE.this} has none.`,
+  `${OWN_APP_NAME}'s window needs a screen, and ${HERE.this} has none.`,
   `To run your first mate's work here, use Run a command there in Devices on your other ${COMPUTER.one}, then run that command here.`,
 ] as const;
 

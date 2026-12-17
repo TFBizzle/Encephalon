@@ -1,4 +1,5 @@
 import { contractChange, listsChange } from "@core/connection/contractChanges";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HOME } from "@shared/deviceNames";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { DeviceSignIns } from "@shared/signIns";
@@ -86,7 +87,7 @@ export async function signInRequestForHome(
       if (!target) return { channel, args };
       if (opts?.enterpriseHost)
         throw new Error(
-          `Update Infinitary on ${HOME.the} before signing in with GitHub Enterprise there.`,
+          `Update ${OWN_APP_NAME} on ${HOME.the} before signing in with GitHub Enterprise there.`,
         );
       return { channel: "inf:devices:sign-in", args: [target, args[0], args[1]] };
     }
@@ -149,7 +150,7 @@ export async function signInRequestForHome(
         : { channel, args };
     }
     case "inf:forges:cancel": {
-      if (asTarget(args[0])) throw new Error(`Update Infinitary on ${HOME.the} first.`);
+      if (asTarget(args[0])) throw new Error(`Update ${OWN_APP_NAME} on ${HOME.the} first.`);
       return { channel, args };
     }
     default:

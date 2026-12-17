@@ -122,7 +122,7 @@ test("the command for another Mac gets Firstmate from the home, and the copy it 
   expect(await ran.exited).toBe(0);
   expect(ran.lines()).toEqual([
     ...macAsk("MacBook Pro", ME.name),
-    "Type yes to agree: Getting Infinitary from MacBook Pro… done.",
+    "Type yes to agree: Getting Encephalon from MacBook Pro… done.",
     ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
   ]);
   expect(at.pairing.list()).toEqual([
@@ -266,7 +266,7 @@ test("the command for another Mac downloads the published version, and the copy 
     const shown = ran.lines().map((line) => line.split("\r").at(-1)?.replace("\x1b[K", "") ?? "");
     expect(shown).toEqual([
       ...macAsk("MacBook Pro", ME.name),
-      expect.stringMatching(/^Downloading Infinitary… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
+      expect.stringMatching(/^Downloading Encephalon… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
       ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
     ]);
     expect(at.pairing.list()).toEqual([

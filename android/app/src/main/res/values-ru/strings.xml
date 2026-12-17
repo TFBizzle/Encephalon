@@ -4973,6 +4973,9 @@
     <string name="refuseNothingIsBeingFound">Поиск в этой карточке не идёт</string>
     <string name="refuseOnlyOneFirstMate">Здесь хранится только один старпом</string>
     <string name="refuseRunbooksFolderOn">Папка ваших руководств находится на компьютере %1$s</string>
+    <string name="refuseSavedDataMessage">Сохранённая работа была открыта в более новой версии Infinitary. Сохраните или переустановите совместимую альфа-версию либо дождитесь совместимой стабильной версии. Сохранённая работа не изменена.</string>
+    <string name="refuseSavedDataNext">Вы можете закрыть это окно и использовать совместимую версию.</string>
+    <string name="refuseSavedDataTitle">Эта версия не может открыть сохранённую работу</string>
     <string name="refuseSecretsIsNotInThisBuild">Раздела «Секреты» нет в этой сборке</string>
     <string name="refuseSecretsTab">Секреты</string>
     <string name="refuseSettingsIsAlreadyOpen">Настройки уже открыты</string>

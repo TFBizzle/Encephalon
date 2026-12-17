@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import type { ActionLine, HandoverOffer } from "./actions";
 import { deviceAbilityLines } from "./deviceAbilityActions";
@@ -146,7 +147,7 @@ export const handoverLines = {
       if (device.inReach !== true)
         throw new Error(`${label} is out of reach, so the first mate cannot move there now.`);
       if (device.otherVersion)
-        throw new Error(`${label} runs another version of Infinitary. Update it first.`);
+        throw new Error(`${label} runs another version of ${OWN_APP_NAME}. Update it first.`);
       if (!offersHomeMove(device)) throw new Error(`${label} cannot take the first mate now.`);
       return deviceCard(
         "app-home-move",

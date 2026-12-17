@@ -1200,7 +1200,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
       },
     });
     await updates.getStatus();
-    const refusal = "The update is installing. Change channels after Infinitary restarts.";
+    const refusal = "The update is installing. Change channels after Encephalon restarts.";
     const installing = updates.install();
     // Before the installer starts, while the install still reads the builds file.
     await expect(updates.setChannel?.("stable")).rejects.toThrow(refusal);
@@ -1264,7 +1264,7 @@ describe("choosing Stable or Alpha outside a Mac", () => {
     releaseSecondRead();
     await vi.waitFor(() => expect(finishSecond).toBeDefined());
     await expect(updates.setChannel?.("stable")).rejects.toThrow(
-      "The update is installing. Change channels after Infinitary restarts.",
+      "The update is installing. Change channels after Encephalon restarts.",
     );
     finishSecond();
     expect(await second).toEqual({ ok: true });

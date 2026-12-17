@@ -1297,7 +1297,7 @@ describe("a computer this one has no build for", () => {
       expect((refused as Error).message).toBe(
         publishesNone
           ? installItThereWords(label, true)
-          : `Could not get Infinitary for ${label}'s system from its published release. Check that this computer is online, then ask again. Nothing changed there.`,
+          : `Could not get Encephalon for ${label}'s system from its published release. Check that this computer is online, then ask again. Nothing changed there.`,
       );
     },
   );

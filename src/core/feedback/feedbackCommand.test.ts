@@ -90,7 +90,7 @@ describe("the feedback command's draft", () => {
     expect(sent.title).toBe("Reply box loses focus while checks run");
     expect(sent.body.startsWith(WORDS)).toBe(true);
     expect(sent.body).toContain(
-      "- App (this computer): Infinitary 0.8.6-alpha.23 · alpha · app · en",
+      "- App (this computer): Encephalon 0.8.6-alpha.23 · alpha · app · en",
     );
     expect(sent.body).toContain("- Model connections: anthropic, openai-codex");
     expect(sent.body).toContain("- Project hosts: github ×2, this computer");

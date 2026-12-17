@@ -4627,6 +4627,9 @@
     <string name="refuseNothingIsBeingFound">Nothing is being found in this card</string>
     <string name="refuseOnlyOneFirstMate">Only one first mate is kept here</string>
     <string name="refuseRunbooksFolderOn">Your runbooks folder is on %1$s</string>
+    <string name="refuseSavedDataMessage">Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.</string>
+    <string name="refuseSavedDataNext">You can close this window and use a compatible version.</string>
+    <string name="refuseSavedDataTitle">This version cannot open your saved work</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets is not in this build</string>
     <string name="refuseSecretsTab">Secrets</string>
     <string name="refuseSettingsIsAlreadyOpen">Settings is already open</string>

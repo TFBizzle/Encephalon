@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import type { AccountView } from "./accounts";
@@ -596,7 +597,7 @@ const actionLines = {
           title: name ? `Add your ${name} by a command` : `Add a ${COMPUTER.one} by a command`,
           paragraphs: [
             `Make the command here, then run it once in Terminal on ${name ? `your ${name}` : `that ${COMPUTER.one}`}.`,
-            "It works once, for ten minutes, or thirty when it downloads Infinitary there. Only your click can make it, so I never see it.",
+            `It works once, for ten minutes, or thirty when it downloads ${OWN_APP_NAME} there. Only your click can make it, so I never see it.`,
           ],
           label: "Make the command",
           decline: "Not now",
@@ -607,7 +608,7 @@ const actionLines = {
         title: name ? `Connect your ${name}` : `Connect a ${COMPUTER.one}`,
         paragraphs: [
           `Your first mate stays on ${HERE.this}. ${name ? `Your ${name}` : `Your other ${COMPUTER.one}`} will show it and can run work for it.`,
-          `Make a link here, then paste it into Infinitary on ${name ? `your ${name}` : `your other ${COMPUTER.one}`}.`,
+          `Make a link here, then paste it into ${OWN_APP_NAME} on ${name ? `your ${name}` : `your other ${COMPUTER.one}`}.`,
           "It works once, for ten minutes. Only your click can make it, so I never see it.",
         ],
         label: "Make a link",
@@ -749,7 +750,7 @@ const actionLines = {
       if (installedThere(device))
         throw new Error(installItThereWords(label, device.noBuild === true));
       const cardId = `app-device-update-${cardSlug(device.id)}`;
-      const title = `Update Infinitary on ${label}`;
+      const title = `Update ${OWN_APP_NAME} on ${label}`;
       const stops = "Its running work stops for a moment and goes on after.";
       // This computer's code, which the captain's yes lets that computer build and run from
       // now on: said as the card the app raises for it says it (docs/devices.md, "Matching the home's build").
@@ -779,7 +780,7 @@ const actionLines = {
               ? [remoteLoginWords.updateLocalCopyOffer()]
               : device.system === "linux" && route
                 ? [
-                    `I copy ${HERE.this}'s Infinitary there over Remote Login, with your own SSH key, and start it again.`,
+                    `I copy ${HERE.this}'s ${OWN_APP_NAME} there over Remote Login, with your own SSH key, and start it again.`,
                     route,
                   ]
                 : [remoteLoginWords.updateDownloadOffer()],
@@ -791,7 +792,7 @@ const actionLines = {
         };
       if (!other) {
         if (device.inReach)
-          throw new Error(`${label} already runs ${HERE.this}'s version of Infinitary.`);
+          throw new Error(`${label} already runs ${HERE.this}'s version of ${OWN_APP_NAME}.`);
         throw new Error(
           `${label} is out of reach, so ${HERE.this} cannot tell its version or update it now. Ask again once it is back.`,
         );
@@ -802,7 +803,7 @@ const actionLines = {
           cardId,
           title,
           paragraphs: [
-            "Its version of Infinitary is too old to update from here, so it needs a new command.",
+            `Its version of ${OWN_APP_NAME} is too old to update from here, so it needs a new command.`,
             hereAsUser
               ? `Make the command here, then run it once in Terminal as ${userDisplayName(device.user as string)}.`
               : `Make the command here, then run it once in Terminal on ${label}.`,
@@ -817,11 +818,11 @@ const actionLines = {
         ...offerParts([
           [
             hereAsUser
-              ? `I start it again on ${HERE.this}'s own Infinitary.`
+              ? `I start it again on ${HERE.this}'s own ${OWN_APP_NAME}.`
               : (route ??
                 (other.downloads
                   ? remoteLoginWords.updateConnectionDownloadOffer()
-                  : `I send ${HERE.this}'s Infinitary to it over your network, and it starts again.`)),
+                  : `I send ${HERE.this}'s ${OWN_APP_NAME} to it over your network, and it starts again.`)),
           ],
           [stops],
         ]),

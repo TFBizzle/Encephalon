@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   type FolderNoticed,
   type FolderRefreshRefusal,
@@ -144,7 +145,7 @@ export class InPlaceWork {
         if (reading.outcome === "refreshed") {
           this.options.broadcastEvent({
             type: "firstmate_note",
-            text: `The folder of ${repo.name} was behind where the project lives; Infinitary brought its ${reading.branch} up to date.`,
+            text: `The folder of ${repo.name} was behind where the project lives; ${OWN_APP_NAME} brought its ${reading.branch} up to date.`,
           });
           continue;
         }

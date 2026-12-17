@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { hasSince16, speaksCustomApi } from "@shared/contractFeatures";
 import type { CustomHomeDefinition } from "@shared/customApiFile";
 import { HERE } from "@shared/deviceNames";
@@ -316,7 +317,7 @@ export class DeviceSignIns {
         !listsChange(this.options.work.version(deviceId)?.changes, SIGN_IN_ENTERPRISE_HOST)
       )
         throw new Error(
-          `Update Infinitary on ${words.who} to sign in with GitHub Enterprise there.`,
+          `Update ${OWN_APP_NAME} on ${words.who} to sign in with GitHub Enterprise there.`,
         );
       // Antigravity on one account runs on the sign-in agy keeps there, on a
       // computer of any version (docs/antigravity-client.md, "One account on
@@ -419,7 +420,7 @@ export class DeviceSignIns {
         throw new Error(`${words.who} has not reported its sign-ins yet, so no sign-in started.`);
       if (!offered)
         throw new Error(
-          `${words.who} does not offer a sign-in there. It may need ${HERE.this}'s version of Infinitary.`,
+          `${words.who} does not offer a sign-in there. It may need ${HERE.this}'s version of ${OWN_APP_NAME}.`,
         );
       await this.options.work.ask(deviceId, "inf:sign-ins:forge", [{ signInId, host }]);
     } catch (error) {
@@ -527,7 +528,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!this.takesForgeServers(deviceId))
-      throw new Error(`Update Infinitary on ${who} to sign in to this host there.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to sign in to this host there.`);
     if (!this.said.get(deviceId)?.signIns?.forges?.servers?.some((server) => server.kind === kind))
       throw new Error(`${who} does not offer a sign-in to that kind of server.`);
     if (!this.options.work.inReach(deviceId))
@@ -549,7 +550,7 @@ export class DeviceSignIns {
     const who = this.who(deviceId);
     const version = this.options.work.version(deviceId);
     if (!speaksCustomApi(version?.contract ?? ""))
-      throw new Error(`Update Infinitary on ${who} first.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} first.`);
     // Sign-in orders cross majors, so an older computer has token commands only by their name.
     if (
       channel === "inf:sign-ins:custom-connect" &&
@@ -558,7 +559,7 @@ export class DeviceSignIns {
       "tokenCommand" in args[0] &&
       !hasSince16(version?.contract, version?.changes, "custom-token-command")
     )
-      throw new Error(`Update Infinitary on ${who} before saving a token command.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} before saving a token command.`);
     // An older computer would drop the reader and save the connection without it.
     if (
       channel === "inf:sign-ins:custom-connect" &&
@@ -567,7 +568,7 @@ export class DeviceSignIns {
       "allowanceReader" in args[0] &&
       !listsChange(version?.changes, CUSTOM_ALLOWANCE_READER)
     )
-      throw new Error(`Update Infinitary on ${who} before saving an allowance reader.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} before saving an allowance reader.`);
     // An older computer would drop the link and save a connection that never follows this one.
     if (
       channel === "inf:sign-ins:custom-connect" &&
@@ -576,7 +577,7 @@ export class DeviceSignIns {
       "home" in args[0] &&
       !this.takesCustomFromHome(deviceId)
     )
-      throw new Error(`Update Infinitary on ${who} to use this connection there.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to use this connection there.`);
     if (
       channel === "inf:sign-ins:custom-check" &&
       !listsChange(version?.changes, CUSTOM_CHECKS_AT_ONCE)
@@ -626,7 +627,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!this.takesKeepGoing(deviceId))
-      throw new Error(`Update Infinitary on ${who} to keep going on credits there.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to keep going on credits there.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
     if (!this.options.work.inReach(deviceId))
@@ -655,7 +656,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!this.takesAllowanceReader(deviceId))
-      throw new Error(`Update Infinitary on ${who} to read an allowance there.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to read an allowance there.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
     if (!this.options.work.inReach(deviceId))
@@ -685,7 +686,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!this.takesUseOn(deviceId))
-      throw new Error(`Update Infinitary on ${who} to limit its accounts to projects there.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to limit its accounts to projects there.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
     if (!this.options.work.inReach(deviceId))
@@ -717,7 +718,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!this.takesAllowanceReader(deviceId))
-      throw new Error(`Update Infinitary on ${who} to read an allowance there.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to read an allowance there.`);
     return this.send(deviceId, "inf:sign-ins:allowance-reader-check", [{ command }], who);
   }
 
@@ -758,7 +759,7 @@ export class DeviceSignIns {
       throw this.refusedUse(
         deviceId,
         account,
-        new Error(`Update Infinitary on ${who} to use a saved reset there.`),
+        new Error(`Update ${OWN_APP_NAME} on ${who} to use a saved reset there.`),
       );
     if (!this.options.work.inReach(deviceId))
       throw this.refusedUse(
@@ -857,7 +858,7 @@ export class DeviceSignIns {
       throw this.refusedUse(
         deviceId,
         account,
-        new Error(`Update Infinitary on ${who} to use saved resets on their own there.`),
+        new Error(`Update ${OWN_APP_NAME} on ${who} to use saved resets on their own there.`),
       );
     if (!this.options.work.inReach(deviceId))
       throw this.refusedUse(
@@ -979,7 +980,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!listsChange(this.options.work.version(deviceId)?.changes, COMPUTER_ACCOUNT_REFUSAL))
-      throw new Error(`Update Infinitary on ${who} to hold its accounts from here.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to hold its accounts from here.`);
     if (!this.said.get(deviceId)?.signIns?.accounts.some((account) => account.id === accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);
     if (!this.options.work.inReach(deviceId))
@@ -1009,7 +1010,8 @@ export class DeviceSignIns {
   async allowNewProject(deviceId: string, accountId: string, projectId: string): Promise<void> {
     this.computer(deviceId);
     const who = this.who(deviceId);
-    if (!this.takesNewProjectChoices(deviceId)) throw new Error("Update Infinitary there first.");
+    if (!this.takesNewProjectChoices(deviceId))
+      throw new Error(`Update ${OWN_APP_NAME} there first.`);
     if (!this.options.work.inReach(deviceId)) throw new Error(`${who} is out of reach.`);
     try {
       await this.options.work.ask(deviceId, "inf:sign-ins:allow-new-project", [
@@ -1045,7 +1047,7 @@ export class DeviceSignIns {
     this.computer(deviceId);
     const who = this.who(deviceId);
     if (!this.takesAccountSettings(deviceId))
-      throw new Error(`Update Infinitary on ${who} to change its accounts from here.`);
+      throw new Error(`Update ${OWN_APP_NAME} on ${who} to change its accounts from here.`);
     const accounts = this.said.get(deviceId)?.signIns?.accounts ?? [];
     if (order.accountId !== null && !accounts.some((account) => account.id === order.accountId))
       throw new Error(`${who} has no account with that id. Look in Settings → Intelligence.`);

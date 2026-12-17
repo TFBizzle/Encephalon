@@ -20,10 +20,7 @@ import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddre
 import { readStandIns } from "@core/standIns";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
-import {
-  SAVED_DATA_REFUSAL_TITLE,
-  UnsupportedSavedDataError,
-} from "@core/storage/savedDataCompatibility";
+import { UnsupportedSavedDataError } from "@core/storage/savedDataCompatibility";
 import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
@@ -50,6 +47,7 @@ import {
   textDirection,
 } from "@shared/i18n/languages";
 import { speakLanguage } from "@shared/i18n/load";
+import * as m from "@shared/i18n/messages.generated";
 import {
   chosenLanguage,
   defaultLanguage,
@@ -1252,7 +1250,7 @@ export async function startApp(
         if (windowless && life.stopping) return;
         if (!(error instanceof UnsupportedSavedDataError)) throw error;
         if (windowless) {
-          endRun(1, RUN_WORDS.refusal({ title: SAVED_DATA_REFUSAL_TITLE, message: error.message }));
+          endRun(1, RUN_WORDS.refusal({ title: m.refuseSavedDataTitle(), message: error.message }));
           return;
         }
         await showSavedDataRefusal(hideWindow, startOver);
@@ -1313,6 +1311,7 @@ export async function startApp(
         absent: cardOverlayAbsence(windowless),
         isDev,
         devTools: !isRelease,
+        isRelease,
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));

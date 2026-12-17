@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { contributionOriginMatches } from "@shared/contributions";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
@@ -714,7 +715,7 @@ export class WorkspaceService {
     await git(dir, ["config", "user.email", APP_GIT_EMAIL]);
     await writeFile(
       join(dir, "README.md"),
-      "# Infinitary workspace\n\nThe app-managed default workspace. Tasks not tied to a registered repo run here, one git worktree per task.\n",
+      `# ${OWN_APP_NAME} workspace\n\nThe app-managed default workspace. Tasks not tied to a registered repo run here, one git worktree per task.\n`,
     );
     await git(dir, ["add", "-A"]);
     await git(dir, ["commit", "-m", composedName("initialize default workspace", this.naming())]);

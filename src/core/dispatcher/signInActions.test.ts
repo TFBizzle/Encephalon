@@ -465,7 +465,7 @@ describe("unified sign-in channels", () => {
     try {
       await expect(
         older.signIns.start("mini", "github-copilot", "oauth", undefined, "acme.ghe.com"),
-      ).rejects.toThrow("Update Infinitary on Mac mini to sign in with GitHub Enterprise there.");
+      ).rejects.toThrow("Update Encephalon on Mac mini to sign in with GitHub Enterprise there.");
       expect(older.asked).toHaveLength(0);
 
       const started = await newer.signIns.start(

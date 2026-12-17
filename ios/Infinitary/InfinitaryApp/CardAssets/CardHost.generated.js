@@ -102327,6 +102327,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your runbooks folder is on ${computer}`;
   }
+  function refuseSavedDataMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فُتح عملك المحفوظ بإصدار أحدث من Infinitary. احتفظ بإصدار ألفا متوافق أو أعد تثبيته، أو انتظر إصدارًا مستقرًا متوافقًا. لم يتغير عملك المحفوظ.`;
+      case "de":
+        return `Deine gespeicherte Arbeit wurde mit einer neueren Version von Infinitary geöffnet. Behalte oder installiere eine kompatible Alpha-Version, oder warte auf eine kompatible stabile Version. Deine gespeicherte Arbeit wurde nicht verändert.`;
+      case "es":
+        return `Una versión más reciente de Infinitary abrió tu trabajo guardado. Conserva o reinstala una versión alfa compatible, o espera una versión estable compatible. Tu trabajo guardado no se ha modificado.`;
+      case "fr":
+        return `Une version plus récente d’Infinitary a ouvert votre travail enregistré. Conservez ou réinstallez une version alpha compatible, ou attendez une version stable compatible. Votre travail enregistré n’a pas été modifié.`;
+      case "ja":
+        return `保存した作業は、より新しいバージョンの Infinitary で開かれました。互換性のあるアルファ版を使い続けるか再インストールするか、互換性のある安定版をお待ちください。保存した作業は変更されていません。`;
+      case "ko":
+        return `저장된 작업을 더 최신 버전의 Infinitary에서 열었어요. 호환되는 알파 버전을 유지하거나 다시 설치하거나, 호환되는 안정 버전을 기다려 주세요. 저장된 작업은 변경되지 않았어요.`;
+      case "pt-BR":
+        return `Uma versão mais recente do Infinitary abriu seu trabalho salvo. Mantenha ou reinstale uma versão alfa compatível, ou aguarde uma versão estável compatível. Seu trabalho salvo não foi alterado.`;
+      case "ru":
+        return `Сохранённая работа была открыта в более новой версии Infinitary. Сохраните или переустановите совместимую альфа-версию либо дождитесь совместимой стабильной версии. Сохранённая работа не изменена.`;
+      case "vi":
+        return `Công việc đã lưu của bạn đã được mở bằng phiên bản Infinitary mới hơn. Hãy giữ hoặc cài đặt lại phiên bản alpha tương thích, hoặc đợi phiên bản ổn định tương thích. Công việc đã lưu của bạn không bị thay đổi.`;
+      case "zh-Hans":
+        return `你保存的工作已由较新版本的 Infinitary 打开。请保留或重新安装兼容的 alpha 版本，或等待兼容的稳定版本。你保存的工作未被更改。`;
+      case "zh-Hant":
+        return `你儲存的工作已由較新版本的 Infinitary 開啟。請保留或重新安裝相容的 alpha 版本，或等待相容的穩定版本。你儲存的工作未被更改。`;
+      case "en-XA":
+        return `[Ýöûŕ šáṽéð ŵöŕķ ŵáš öþéñéð ƀý á ñéŵéŕ ṽéŕšîöñ öƒ Îñƒîñîţáŕý. Ķééþ öŕ ŕéîñšţáļļ á çöɱþáţîƀļé áļþĥá ṽéŕšîöñ, öŕ ŵáîţ ƒöŕ á çöɱþáţîƀļé šţáƀļé ṽéŕšîöñ. Ýöûŕ šáṽéð ŵöŕķ ĥáš ñöţ ƀééñ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.‬`;
+    }
+    return `Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.`;
+  }
+  function refuseSavedDataNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكنك إغلاق هذه النافذة واستخدام إصدار متوافق.`;
+      case "de":
+        return `Du kannst dieses Fenster schließen und eine kompatible Version verwenden.`;
+      case "es":
+        return `Puedes cerrar esta ventana y usar una versión compatible.`;
+      case "fr":
+        return `Vous pouvez fermer cette fenêtre et utiliser une version compatible.`;
+      case "ja":
+        return `このウィンドウを閉じて、互換性のあるバージョンを使えます。`;
+      case "ko":
+        return `이 창을 닫고 호환되는 버전을 사용할 수 있어요.`;
+      case "pt-BR":
+        return `Você pode fechar esta janela e usar uma versão compatível.`;
+      case "ru":
+        return `Вы можете закрыть это окно и использовать совместимую версию.`;
+      case "vi":
+        return `Bạn có thể đóng cửa sổ này và dùng phiên bản tương thích.`;
+      case "zh-Hans":
+        return `你可以关闭此窗口并使用兼容的版本。`;
+      case "zh-Hant":
+        return `你可以關閉此視窗並使用相容的版本。`;
+      case "en-XA":
+        return `[Ýöû çáñ çļöšé ţĥîš ŵîñðöŵ áñð ûšé á çöɱþáţîƀļé ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You can close this window and use a compatible version.‬`;
+    }
+    return `You can close this window and use a compatible version.`;
+  }
+  function refuseSavedDataTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لهذا الإصدار فتح عملك المحفوظ`;
+      case "de":
+        return `Diese Version kann deine gespeicherte Arbeit nicht öffnen`;
+      case "es":
+        return `Esta versión no puede abrir tu trabajo guardado`;
+      case "fr":
+        return `Cette version ne peut pas ouvrir votre travail enregistré`;
+      case "ja":
+        return `このバージョンでは保存した作業を開けません`;
+      case "ko":
+        return `이 버전에서는 저장된 작업을 열 수 없어요`;
+      case "pt-BR":
+        return `Esta versão não pode abrir seu trabalho salvo`;
+      case "ru":
+        return `Эта версия не может открыть сохранённую работу`;
+      case "vi":
+        return `Phiên bản này không thể mở công việc đã lưu`;
+      case "zh-Hans":
+        return `此版本无法打开你保存的工作`;
+      case "zh-Hant":
+        return `此版本無法開啟你儲存的工作`;
+      case "en-XA":
+        return `[Ţĥîš ṽéŕšîöñ çáññöţ öþéñ ýöûŕ šáṽéð ŵöŕķ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This version cannot open your saved work‬`;
+    }
+    return `This version cannot open your saved work`;
+  }
   function refuseSecretsIsNotInThisBuild() {
     switch (currentLanguage()) {
       case "ar":
@@ -213042,6 +213135,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNothingIsBeingFound,
     refuseOnlyOneFirstMate,
     refuseRunbooksFolderOn,
+    refuseSavedDataMessage,
+    refuseSavedDataNext,
+    refuseSavedDataTitle,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
     refuseSettingsIsAlreadyOpen,
@@ -219098,6 +219194,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNothingIsBeingFound": [],
     "refuseOnlyOneFirstMate": [],
     "refuseRunbooksFolderOn": ["computer"],
+    "refuseSavedDataMessage": [],
+    "refuseSavedDataNext": [],
+    "refuseSavedDataTitle": [],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
     "refuseSettingsIsAlreadyOpen": [],

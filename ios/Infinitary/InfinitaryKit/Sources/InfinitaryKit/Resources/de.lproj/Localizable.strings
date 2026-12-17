@@ -3933,6 +3933,9 @@
 "refuseNothingIsBeingFound" = "In dieser Karte wird gerade nichts gesucht";
 "refuseOnlyOneFirstMate" = "Hier gibt es nur einen ersten Offizier";
 "refuseRunbooksFolderOn" = "Dein Leitfäden-Ordner ist auf %1$@";
+"refuseSavedDataMessage" = "Deine gespeicherte Arbeit wurde mit einer neueren Version von Infinitary geöffnet. Behalte oder installiere eine kompatible Alpha-Version, oder warte auf eine kompatible stabile Version. Deine gespeicherte Arbeit wurde nicht verändert.";
+"refuseSavedDataNext" = "Du kannst dieses Fenster schließen und eine kompatible Version verwenden.";
+"refuseSavedDataTitle" = "Diese Version kann deine gespeicherte Arbeit nicht öffnen";
 "refuseSecretsIsNotInThisBuild" = "Geheimnisse ist in diesem Build nicht enthalten";
 "refuseSecretsTab" = "Geheimnisse";
 "refuseSettingsIsAlreadyOpen" = "Die Einstellungen sind schon offen";

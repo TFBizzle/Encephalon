@@ -7,7 +7,8 @@ import { readProductName } from "./product-name.ts";
 export const ENCEPHALON_WORDS = "ENCEPHALON_WORDS";
 
 /**
- * A Vite plugin that serves the desktop's compiled messages with the product name swapped in (`product-name.json`).
+ * A Vite plugin that serves the desktop's compiled messages with the product name swapped in (`product-name.json`),
+ * and swaps the page's own title the same way.
  * The compiled modules on disk always carry Kun's words, so the unit tests, the journeys' build, the typecheck and
  * the phone's generated bundles read Kun's English; only a build run with ENCEPHALON_WORDS=1 says Encephalon.
  * `package:mac`, `dist:mac` and the build steps of linux-packages.yml and windows.yml set it; a release's Mac build
@@ -39,6 +40,10 @@ export function encephalonWords(
   return {
     name: "encephalon-words",
     enforce: "pre",
+    transformIndexHtml(html) {
+      if (!rule) return html;
+      return html.replace(`<title>${rule.from}</title>`, `<title>${rule.to}</title>`);
+    },
     load(id) {
       if (text === undefined) return undefined;
       const file = normalizePath(id.split("?")[0] ?? id);

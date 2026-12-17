@@ -2,6 +2,7 @@ import { stat } from "node:fs/promises";
 import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { BuildIdentity } from "@shared/buildIdentity";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { joinedWithOnly } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
@@ -513,7 +514,7 @@ export async function startHomeDevices(options: {
       !(packaged && host.app.platform !== "darwin")
     )
       throw new Error(
-        `This copy of Infinitary cannot send itself to another ${COMPUTER.one}; only an installed one can.`,
+        `This copy of ${OWN_APP_NAME} cannot send itself to another ${COMPUTER.one}; only an installed one can.`,
       );
     // A command for another Mac downloads this computer's published version
     // there first, looked up without downloading it here, and its link lasts

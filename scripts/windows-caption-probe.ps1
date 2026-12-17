@@ -1,0 +1,77 @@
+$ErrorActionPreference = 'Stop'
+$evidence = Join-Path $env:RUNNER_TEMP 'windows-caption-evidence'
+$profile = Join-Path $env:RUNNER_TEMP 'windows-caption-profile'
+New-Item -ItemType Directory -Force $evidence, $profile | Out-Null
+$records = [System.Collections.Generic.List[object]]::new()
+$app = $null
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+public class CaptionWindow {
+  public long handle; public string title; public bool tool;
+}
+public static class CaptionProbe {
+  delegate bool EnumProc(IntPtr h, IntPtr p);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", EntryPoint="GetWindowLongPtrW")] static extern IntPtr GetWindowLongPtr(IntPtr h, int index);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+  public static CaptionWindow[] Windows(uint wanted) {
+    var result = new List<CaptionWindow>();
+    EnumWindows((h, p) => {
+      uint pid; GetWindowThreadProcessId(h, out pid);
+      if (pid != wanted || !IsWindowVisible(h)) return true;
+      var text = new StringBuilder(1024); GetWindowTextW(h, text, text.Capacity);
+      result.Add(new CaptionWindow { handle = h.ToInt64(), title = text.ToString(), tool = (GetWindowLongPtr(h, -20).ToInt64() & 0x80) != 0 });
+      return true;
+    }, IntPtr.Zero);
+    return result.ToArray();
+  }
+  public static void Summon(long handle) {
+    SetForegroundWindow(new IntPtr(handle));
+    keybd_event(0x11, 0, 0, UIntPtr.Zero); keybd_event(0x10, 0, 0, UIntPtr.Zero); keybd_event(0x4f, 0, 0, UIntPtr.Zero);
+    keybd_event(0x4f, 0, 2, UIntPtr.Zero); keybd_event(0x10, 0, 2, UIntPtr.Zero); keybd_event(0x11, 0, 2, UIntPtr.Zero);
+  }
+}
+'@
+try {
+  $setup = Join-Path $PWD "dist/Encephalon-$($env:VERSION)-windows-x64-setup.exe"
+  $install = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
+  if ($install.ExitCode -ne 0) { throw "The unsigned installer ended with $($install.ExitCode)." }
+  $exe = Join-Path $env:LOCALAPPDATA 'Programs/encephalon/Encephalon.exe'
+  if (!(Test-Path -LiteralPath $exe)) { throw 'The installed executable was not found.' }
+  '{"on":true,"key":{"key":"o","ctrl":true,"shift":true}}' | Set-Content -Encoding utf8 -LiteralPath (Join-Path $profile 'card-overlay.json')
+  $env:PI_OFFLINE = '1'
+  $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$profile`"" -PassThru
+  $deadline = (Get-Date).AddSeconds(90)
+  $main = $null
+  while ((Get-Date) -lt $deadline -and !$main) {
+    if ($app.HasExited) { throw "The installed app ended with $($app.ExitCode)." }
+    $main = @([CaptionProbe]::Windows($app.Id) | Where-Object { !$_.tool -and $_.title }) | Select-Object -First 1
+    if (!$main) { Start-Sleep -Milliseconds 250 }
+  }
+  if (!$main) { throw 'No visible main window appeared.' }
+  $records.Add(@{ window = 'main'; title = $main.title; handle = $main.handle })
+  [CaptionProbe]::Summon($main.handle)
+  $deadline = (Get-Date).AddSeconds(30)
+  $overlay = $null
+  while ((Get-Date) -lt $deadline -and !$overlay) {
+    $overlay = @([CaptionProbe]::Windows($app.Id) | Where-Object { $_.tool -and $_.title }) | Select-Object -First 1
+    if (!$overlay) { Start-Sleep -Milliseconds 250 }
+  }
+  if (!$overlay) { throw 'No visible overlay window appeared.' }
+  $records.Add(@{ window = 'overlay'; title = $overlay.title; handle = $overlay.handle })
+  if ($main.title -ne $env:EXPECTED_CAPTION -or $overlay.title -ne $env:EXPECTED_CAPTION) {
+    throw 'The observed window titles differ from the requested caption.'
+  }
+} finally {
+  @{ expected = $env:EXPECTED_CAPTION; observations = @($records); limits = 'Visible window titles sampled after launch; taskbar, task switcher and first paint are not observed.' } |
+    ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'captions.json')
+  if ($app -and !$app.HasExited) { & taskkill.exe /PID $app.Id /T /F | Out-Null }
+  Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
+}

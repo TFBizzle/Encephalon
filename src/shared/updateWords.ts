@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "./i18n/messages.generated.ts";
 
 export const UPDATE_WORDS = {
@@ -60,7 +61,7 @@ export const WINDOWS_HAND_OVER_WORDS = {
 export const UPDATE_WORK_WORDS = {
   saving: "Saving work before the update. Running work finishes first, so nothing is lost.",
   waitingFor: (task: string) => `Waiting for “${task}” to finish what it is running.`,
-  updating: "Updating. Infinitary checks the new copy and restarts.",
+  updating: `Updating. ${OWN_APP_NAME} checks the new copy and restarts.`,
   resuming: (count: number) =>
     count === 1
       ? "Resuming work the update paused."
@@ -90,8 +91,8 @@ export const UPDATE_STEP_WORDS = {
   /** When the release source last answered: "Checked just now.", "Checked 5m ago." */
   checked: (age: string) => (age === "now" ? "Checked just now." : `Checked ${age} ago.`),
   restarts: "Update and restart saves running work first.",
-  asksPassword: "Install asks for your password, then Infinitary starts again.",
-  replaces: "Install replaces this copy, then Infinitary starts again.",
+  asksPassword: `Install asks for your password, then ${OWN_APP_NAME} starts again.`,
+  replaces: `Install replaces this copy, then ${OWN_APP_NAME} starts again.`,
   command: "Run this command to update:",
   downloading: (version: string) => `Downloading ${version}`,
   ready: "The update is ready. Restart to finish installing it.",
@@ -104,11 +105,8 @@ export const UPDATE_STEP_WORDS = {
 export const UPDATE_PROBLEMS = {
   installation:
     "In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.",
-  unknownInstallation:
-    "Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.",
-  unwritable:
-    "Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.",
-  staged:
-    "The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.",
+  unknownInstallation: `${OWN_APP_NAME} could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.`,
+  unwritable: `${OWN_APP_NAME} cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.`,
+  staged: `The update is ready, but ${OWN_APP_NAME} could not finish restarting. Try restarting again after your running work stops.`,
   checkFailed: "Updates could not be checked.",
 } as const;

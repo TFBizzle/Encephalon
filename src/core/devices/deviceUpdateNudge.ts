@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
 import {
   appBehind,
@@ -192,7 +193,7 @@ export class DeviceUpdateNudge {
         if (device.inReach)
           this.options.broadcastEvent({
             type: "firstmate_note",
-            text: `${deviceLabel(device)} runs ${HERE.this}'s version of Infinitary now.`,
+            text: `${deviceLabel(device)} runs ${HERE.this}'s version of ${OWN_APP_NAME} now.`,
           });
       }
       this.raised.delete(deviceId);

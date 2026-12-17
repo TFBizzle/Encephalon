@@ -99,7 +99,7 @@ describe("a reset asked by a controlling computer", () => {
     const handlers = resetHandlers(services, {});
     await expect(
       asAView(() => handlers["inf:home-reset:start"](), { view: "laptop" }),
-    ).rejects.toThrow("Infinitary cannot reset this computer from another one.");
+    ).rejects.toThrow("Encephalon cannot reset this computer from another one.");
   });
 });
 

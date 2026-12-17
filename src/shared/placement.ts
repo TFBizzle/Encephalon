@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { chipWords, HERE, SYSTEM_WORDS } from "./deviceNames";
 import {
@@ -438,7 +439,7 @@ export function placementFloorHold(
 const REJECTION_WORDS: Record<PlacementRejection, string> = {
   "requirements-invalid": "requirements could not be resolved",
   "out-of-reach": "out of reach",
-  "older-firstmate": "has an older Infinitary",
+  "older-firstmate": `has an older ${OWN_APP_NAME}`,
   "work-disabled": "not taking work",
   "bound-elsewhere": "the task stays on its chosen computer",
   "platform-unknown": "system or architecture unknown",

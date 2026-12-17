@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import type { CoreServices } from "../coreServices";
 import { renameProject } from "./projectRename";
@@ -22,7 +23,7 @@ export function projectHandlers(
     // Automatic tagging starts after the record opens; until then no check has counts.
     "inf:projects:tag-checks": (read) => services.tagging?.tagger.views(read) ?? [],
     "inf:projects:tag-check": (change) => {
-      if (!services.tagging) throw new Error("Infinitary is still starting.");
+      if (!services.tagging) throw new Error(`${OWN_APP_NAME} is still starting.`);
       return services.tagging.tagger.change(change);
     },
     // The press, never the words, adds the note: the words are the person's own message.

@@ -1,5 +1,6 @@
 import { hostPlatform } from "@core/platform";
 import type { FreshAuthentication } from "@core/secrets/approvals";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { ResetAnswer } from "@shared/reset";
 import type { CommandStarter } from "../commandStarter";
 import type { Shell } from "../shell";
@@ -97,7 +98,7 @@ export function resetsFor(input: {
      */
     forController: async (): Promise<void> => {
       const reset = here;
-      if (!reset) throw new Error("Infinitary is still starting.");
+      if (!reset) throw new Error(`${OWN_APP_NAME} is still starting.`);
       setImmediate(() => {
         reset({ kind: "for-controller" }).catch((error: unknown) =>
           console.warn(`[reset] the reset another computer asked failed: ${String(error)}`),

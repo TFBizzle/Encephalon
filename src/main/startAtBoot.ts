@@ -21,6 +21,7 @@ import {
   startRunTask,
 } from "@core/helper/windowsTask";
 import { lingerStays } from "@core/helper/words";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { StartEntry } from "./besideRun";
@@ -56,26 +57,28 @@ import { commandWords } from "./workCommand";
 export const BOOT_WORDS = {
   usage: [
     "Usage: infinitary start-at-boot [--settings <file>] | --off",
-    "Starts Infinitary with no window whenever this computer starts, as this user.",
+    `Starts ${OWN_APP_NAME} with no window whenever this computer starts, as this user.`,
     "With --settings, that run reads the file (infinitary help run). --off undoes it.",
   ],
   set: (user: string, lingers: boolean) =>
     lingers
-      ? [`Infinitary now starts whenever ${HERE.this} starts, as ${user}, before anyone logs in.`]
+      ? [
+          `${OWN_APP_NAME} now starts whenever ${HERE.this} starts, as ${user}, before anyone logs in.`,
+        ]
       : [
-          `Infinitary now starts whenever ${user} logs in.`,
+          `${OWN_APP_NAME} now starts whenever ${user} logs in.`,
           `To start it whenever ${HERE.this} starts, before anyone logs in, an administrator runs this once:`,
           `sudo loginctl enable-linger ${user}`,
         ],
   startedNow: "It is starting now.",
   openNow: [
-    "Infinitary is open here now, so it starts the next time instead.",
-    "To start it sooner, quit Infinitary, then run this again.",
+    `${OWN_APP_NAME} is open here now, so it starts the next time instead.`,
+    `To start it sooner, quit ${OWN_APP_NAME}, then run this again.`,
   ],
   log: (label: string) => `What it says: journalctl --user -u ${label}`,
   macLog: (file: string) => `What it says: ${file}`,
-  off: (user: string) => [`Infinitary no longer starts at boot as ${user}.`],
-  wasOff: (user: string) => [`Infinitary was not set to start at boot as ${user}.`],
+  off: (user: string) => [`${OWN_APP_NAME} no longer starts at boot as ${user}.`],
+  wasOff: (user: string) => [`${OWN_APP_NAME} was not set to start at boot as ${user}.`],
   /** Linux's --off: the service and its link are gone, and systemd would not stop the run going now. */
   linuxStopRefused: (user: string, reason: string) => [
     m.bootOffStopRefusedLinux({ user, reason }),
@@ -88,16 +91,16 @@ export const BOOT_WORDS = {
   ],
   /** No systemctl to ask, or systemd does not run here: nothing can start the service. */
   noSystemd: [
-    `${HERE.This} has no systemd for this user, so Infinitary cannot start at boot here.`,
+    `${HERE.This} has no systemd for this user, so ${OWN_APP_NAME} cannot start at boot here.`,
     "infinitary help run lists other ways to start it.",
   ],
   /** Whether systemd runs here could not be read, so nothing was set up. */
   systemdUnknown: (user: string) => [
-    `Infinitary could not check whether systemd runs on ${HERE.this}, so it set nothing up.`,
+    `${OWN_APP_NAME} could not check whether systemd runs on ${HERE.this}, so it set nothing up.`,
     `Run this again where ${user} is logged in, such as over SSH, or see infinitary help run for other ways to start it.`,
   ],
   macSet: (user: string) => [
-    `Infinitary now starts whenever ${user} logs in.`,
+    `${OWN_APP_NAME} now starts whenever ${user} logs in.`,
     `It stops when ${user} logs out, and nothing runs while ${HERE.this} waits at its login window.`,
     `To start it whenever ${HERE.this} starts, turn on automatic log in for ${user} in System Settings > Users & Groups.`,
     `macOS offers automatic log in only with FileVault off; with FileVault on, the password typed when ${HERE.this} starts logs ${user} in.`,
@@ -106,30 +109,30 @@ export const BOOT_WORDS = {
   macNextLogIn: (user: string) => `It starts the next time ${user} logs in.`,
   /** The system job an administrator put in place earlier, which still starts first, and the one line that takes it away. */
   macEarlier: (line: string) => [
-    "An administrator set Infinitary up earlier to start before anyone logs in. That run cannot use the Keychain, and it keeps this one from starting.",
+    `An administrator set ${OWN_APP_NAME} up earlier to start before anyone logs in. That run cannot use the Keychain, and it keeps this one from starting.`,
     "To take it away, an administrator runs this once:",
     line,
   ],
   /** The system job an administrator put in place earlier, and the one line that takes it away. */
   macOff: (user: string, line: string) => [
-    `To stop Infinitary starting at boot as ${user}, an administrator runs this once:`,
+    `To stop ${OWN_APP_NAME} starting at boot as ${user}, an administrator runs this once:`,
     line,
   ],
-  couldNot: (reason: string) => [`Infinitary could not set up its start at boot: ${reason}`],
+  couldNot: (reason: string) => [`${OWN_APP_NAME} could not set up its start at boot: ${reason}`],
   windowsSet: (user: string) => [
-    `Infinitary now starts whenever ${user} signs in to Windows.`,
+    `${OWN_APP_NAME} now starts whenever ${user} signs in to Windows.`,
     `It stops when ${user} signs out, and nothing runs while ${HERE.this} waits at its sign-in screen.`,
-    `If it stops on its own, it starts again the next time ${user} signs in, or when Infinitary's window opens.`,
+    `If it stops on its own, it starts again the next time ${user} signs in, or when ${OWN_APP_NAME}'s window opens.`,
   ],
   /** Windows' task, not started now: Task Scheduler refused to start it. */
   windowsNextSignIn: (user: string) => `It starts the next time ${user} signs in.`,
   /** Windows' task, taken away while a run it started may still be going. */
   windowsOff: (user: string) => [
-    `Infinitary no longer starts when ${user} signs in.`,
+    `${OWN_APP_NAME} no longer starts when ${user} signs in.`,
     "A run going now keeps going until it is stopped.",
   ],
   noTaskScheduler: [
-    `${HERE.This} has no Task Scheduler for this user, so Infinitary cannot start at sign-in here.`,
+    `${HERE.This} has no Task Scheduler for this user, so ${OWN_APP_NAME} cannot start at sign-in here.`,
     "infinitary help run lists other ways to start it.",
   ],
 } as const;
@@ -545,7 +548,7 @@ export function helpWords(
     };
   const usage = [
     "Usage: infinitary <command>",
-    "  run              Starts Infinitary here with no window, until it is stopped.",
+    `  run              Starts ${OWN_APP_NAME} here with no window, until it is stopped.`,
     "  status           Says whether it runs, and why it last stopped.",
     "  link             Prints a link for another computer, or a code for a phone.",
     "  start-at-boot    Starts it with no window whenever this computer starts.",

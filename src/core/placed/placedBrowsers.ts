@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { AuditEvent } from "@shared/auditEvents";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { InvokeRequest, InvokeResponse } from "@shared/ipc";
@@ -906,7 +907,7 @@ export class PlacedBrowsers implements PlacedBrowserSink {
     if (!this.keeps(taskId)) {
       return Promise.resolve({
         ok: false,
-        text: `${this.where(taskId)} keeps no sign-ins until Infinitary there is updated.`,
+        text: `${this.where(taskId)} keeps no sign-ins until ${OWN_APP_NAME} there is updated.`,
       });
     }
     return this.command(taskId, "inf:task-browser:use-sign-in", { handle });

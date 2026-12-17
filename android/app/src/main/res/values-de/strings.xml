@@ -4627,6 +4627,9 @@
     <string name="refuseNothingIsBeingFound">In dieser Karte wird gerade nichts gesucht</string>
     <string name="refuseOnlyOneFirstMate">Hier gibt es nur einen ersten Offizier</string>
     <string name="refuseRunbooksFolderOn">Dein Leitfäden-Ordner ist auf %1$s</string>
+    <string name="refuseSavedDataMessage">Deine gespeicherte Arbeit wurde mit einer neueren Version von Infinitary geöffnet. Behalte oder installiere eine kompatible Alpha-Version, oder warte auf eine kompatible stabile Version. Deine gespeicherte Arbeit wurde nicht verändert.</string>
+    <string name="refuseSavedDataNext">Du kannst dieses Fenster schließen und eine kompatible Version verwenden.</string>
+    <string name="refuseSavedDataTitle">Diese Version kann deine gespeicherte Arbeit nicht öffnen</string>
     <string name="refuseSecretsIsNotInThisBuild">Geheimnisse ist in diesem Build nicht enthalten</string>
     <string name="refuseSecretsTab">Geheimnisse</string>
     <string name="refuseSettingsIsAlreadyOpen">Die Einstellungen sind schon offen</string>

@@ -1,4 +1,5 @@
 import { existsSync, renameSync, statSync } from "node:fs";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { speaksChangePresentations, speaksKnowledge, speaksSeed } from "@shared/contractFeatures";
 import { COMPUTER, PLACE_SAID } from "@shared/deviceNames";
 import { type ComputerReach, type ListedDevice, ownPlaceWord } from "@shared/devices";
@@ -583,7 +584,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   ): Promise<string> {
     if (statSync(file).size === 0 && !this.options.devices.takesCurrentWork(machine))
       throw new Error(
-        "Update Infinitary on the work computer before it can receive an empty attached file.",
+        `Update ${OWN_APP_NAME} on the work computer before it can receive an empty attached file.`,
       );
     return sendSourceFile(
       this.options.devices,

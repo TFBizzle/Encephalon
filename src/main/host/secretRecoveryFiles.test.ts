@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { openRecovery, sealRecovery } from "../../core/secrets/recoveryArchive";
-import { readSecretRecoveryFiles, saveSecretRecoveryFiles } from "./secretRecoveryFiles";
+import {
+  readSecretRecoveryFiles,
+  SUGGESTED_RECOVERY_ARCHIVE_NAME,
+  SUGGESTED_RECOVERY_KEY_NAME,
+  saveSecretRecoveryFiles,
+} from "./secretRecoveryFiles";
 
 // Intent: INF-1109 recovery keeps an earlier working archive/key intact, saves
 // separate private files and reports a partial save without deleting either file.
@@ -23,6 +28,31 @@ function files() {
     history: [],
   });
 }
+
+// ENCE-129 part 2: new saves are suggested under Encephalon's names, while a pair
+// an earlier version saved under the old names restores the same way.
+describe("recovery file names", () => {
+  it("suggests Encephalon names for new saves", () => {
+    expect([SUGGESTED_RECOVERY_ARCHIVE_NAME, SUGGESTED_RECOVERY_KEY_NAME]).toEqual([
+      "Secrets.encephalon-recovery",
+      "Secrets.encephalon-recovery-key",
+    ]);
+  });
+
+  it.each([
+    ["Secrets.infinitary-recovery", "Secrets.infinitary-recovery-key"],
+    [SUGGESTED_RECOVERY_ARCHIVE_NAME, SUGGESTED_RECOVERY_KEY_NAME],
+  ])("restores a pair saved as %s and %s", async (archiveName, keyName) => {
+    const dir = scratchDir("recovery-names-");
+    const paths = { archive: join(dir, archiveName), key: join(dir, keyName) };
+    expect(await saveSecretRecoveryFiles(paths, files())).toBe("saved");
+    const restored = await readSecretRecoveryFiles(paths);
+    expect(
+      openRecovery(restored?.archive ?? Buffer.alloc(0), restored?.key ?? Buffer.alloc(0))
+        ?.values[0]?.ref,
+    ).toBe("calendar");
+  });
+});
 
 describe("native recovery files", () => {
   it("reads only selected regular files and an exact recovery key, never a link or folder", async () => {

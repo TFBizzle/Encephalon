@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { Notification } from "electron";
 import { type AskedNotification, askNotificationStandIn } from "./notificationCenterStandIn";
 
@@ -65,7 +66,7 @@ function askOnLinux(asked: AskedNotification): { close: () => void } | null {
   const child = execFile(
     "notify-send",
     [
-      "--app-name=Infinitary",
+      `--app-name=${OWN_APP_NAME}`,
       "--wait",
       ...asked.actions.map((text, index) => `--action=${names[index]}=${text}`),
       asked.title,

@@ -651,7 +651,7 @@ describe("CrewSupervisor", () => {
         .filter((event) => event.kind === "note" && event.text?.startsWith("paused while"))
         .map((event) => event.text);
       expect(notes).toEqual([
-        expect.stringMatching(/^paused while Infinitary on .+ is restarted$/),
+        expect.stringMatching(/^paused while Encephalon on .+ is restarted$/),
       ]);
       await h.supervisor.disposeAll();
     });

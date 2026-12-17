@@ -1,4 +1,5 @@
 import type { AttachmentRef } from "@shared/attachments";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { attachmentPath } from "../attachments";
 import type { MessageFile } from "../overflow";
 import type { CrewMachines } from "../placed/crewMachines";
@@ -43,8 +44,7 @@ export function handoverHost(
 
 /** The words a task whose computer cannot take its pictures refuses them with, before anything is sent. */
 // i18n-exempt: thrown as an Error, as the brief's refusal always was
-export const HANDOVER_UPDATE_REFUSAL =
-  "Update Infinitary on the work computer before it can receive this message’s attachments.";
+export const HANDOVER_UPDATE_REFUSAL = `Update ${OWN_APP_NAME} on the work computer before it can receive this message’s attachments.`;
 
 /** The same refusal for a message refused whole, before any of it is recorded or sent. */
 // i18n-exempt: thrown as an Error, as the brief's refusal always was

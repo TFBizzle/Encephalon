@@ -1,4 +1,5 @@
 import { BlockList, isIP } from "node:net";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   CUSTOM_API_MAX_HEADERS,
   type CustomApiFailureCategory,
@@ -14,8 +15,7 @@ const messages: Record<CustomApiFailure, string> = {
     "Enter an absolute API base address without credentials, queries or an operation suffix.",
   destination: "The server address is not allowed in this connection's network mode.",
   credential: "Enter a literal key that can be sent safely as a bearer credential.",
-  header:
-    "Enter each extra header once, as a plain name and a one-line value. Names Infinitary sets itself cannot be used.",
+  header: `Enter each extra header once, as a plain name and a one-line value. Names ${OWN_APP_NAME} sets itself cannot be used.`,
   redirect: "The server redirected the request. Enter and approve its base address separately.",
   "key-rejected": "The server rejected the key. Review or replace it.",
   "access-refused": "The server refused access. Check the account's permission.",
