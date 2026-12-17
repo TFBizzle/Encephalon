@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-tap-steps-off",
+      "reason": "Release work: a release and its rehearsal run their Homebrew tap steps only for a channel packaging/tap-channels.json lists, and it lists none while no tap is published. Nothing in the app changes."
+    }
+  ]
+}

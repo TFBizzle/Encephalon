@@ -1,5 +1,13 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
@@ -572,6 +580,7 @@ describe("resolving a release", () => {
       tag_name: "v0.1.26-alpha.312",
       ...publicNames("0.1.26-alpha.312", head),
       cask_token: CASK_TOKENS.alpha,
+      tap: "false",
       old_cask: "false",
       ...oldNames("0.1.26-alpha.312"),
       prerelease: "true",
@@ -743,6 +752,7 @@ describe("resolving a release", () => {
         tag_name: "v0.1.26",
         ...publicNames("0.1.26", commit),
         cask_token: CASK_TOKENS.stable,
+        tap: "false",
         old_cask: "false",
         ...oldNames("0.1.26"),
         prerelease: "false",
@@ -876,6 +886,66 @@ describe("resolving a release", () => {
       /0\.4\.1-alpha\.5 is not newer than 0\.4\.1, which the archived history already published/,
     );
   });
+
+  // ENCE-82: a release or a rehearsal runs no Homebrew tap step that cannot
+  // succeed, so a channel publishes on the tap only where the workflow
+  // commit's packaging/tap-channels.json lists it. No file, another channel
+  // or a file the resolver cannot read as that list publishes on none. Every
+  // state of the file, for each channel, live and rehearsed.
+  it("publishes on the Homebrew tap only for a channel the tap file lists", () => {
+    const { clone, head } = fixture();
+    mkdirSync(join(clone, "packaging"), { recursive: true });
+    const file = join(clone, "packaging", "tap-channels.json");
+    const listing = (channels: unknown, schemaVersion = 1) =>
+      JSON.stringify({ schemaVersion, channels });
+    const states: { content: string | null; lists: string[] }[] = [
+      { content: null, lists: [] },
+      { content: listing([]), lists: [] },
+      { content: listing(["alpha"]), lists: ["alpha"] },
+      { content: listing(["stable"]), lists: ["stable"] },
+      { content: listing(["alpha", "stable"]), lists: ["alpha", "stable"] },
+      // Not the list this resolver knows: another schema, no list, a list cut short.
+      { content: listing(["alpha", "stable"], 2), lists: [] },
+      { content: listing("alpha stable"), lists: [] },
+      { content: JSON.stringify({ schemaVersion: 1 }), lists: [] },
+      { content: listing(["alpha", "stable"]).slice(0, -2), lists: [] },
+    ];
+    const releases: { channel: string; tag: string; env: Record<string, string> }[] = [
+      { channel: "alpha", tag: "encephalon-alpha-v0.1.26-alpha.7", env: { CANDIDATE: head } },
+      { channel: "alpha", tag: "encephalon-alpha-v0.1.26-alpha.7", env: { DRY_RUN: "true" } },
+      {
+        channel: "stable",
+        tag: "encephalon-v0.1.26",
+        env: { CHANNEL: "stable", PROMOTE: "0.1.26-alpha.13", HIGHLIGHTS: "lead-change" },
+      },
+      { channel: "stable", tag: "encephalon-v0.1.26", env: { CHANNEL: "stable", DRY_RUN: "true" } },
+    ];
+    const tapOf = ({ channel, tag, env }: (typeof releases)[number], state: string) => {
+      const resolved = resolve(clone, env);
+      expect(resolved.status, `${state}: ${resolved.stderr}`).toBe(0);
+      // The tap's names are written out whether or not the release publishes there.
+      expect(resolved.outputs.public_tag, state).toBe(tag);
+      return `${channel} ${resolved.outputs.tap}`;
+    };
+    for (const { content, lists } of states) {
+      if (content === null) rmSync(file, { force: true });
+      else writeFileSync(file, content);
+      for (const each of releases)
+        expect(tapOf(each, String(content)), String(content)).toBe(
+          `${each.channel} ${lists.includes(each.channel)}`,
+        );
+    }
+    // This repository publishes no tap (docs/encephalon/4-conversion-and-interface.md,
+    // B8): its own file sends neither channel's release there.
+    cpSync(join(root, "packaging", "tap-channels.json"), file);
+    expect(releases.map((each) => tapOf(each, "the repository's own file"))).toEqual([
+      "alpha false",
+      "alpha false",
+      "stable false",
+      "stable false",
+    ]);
+    // Forty resolver runs, each its own shell, git and node.
+  }, 30_000);
 
   it("opens no pull request: no release proposal workflow, its configuration or its branch script remains", () => {
     for (const retired of [

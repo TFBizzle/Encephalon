@@ -560,6 +560,45 @@ it("selects Homebrew/Linux-only for a stable before storage setup, refuses an al
     }
 });
 
+// ENCE-82: a release runs no Homebrew tap step that cannot succeed, so a
+// stable without download storage says where it publishes: on Homebrew only
+// when the resolver read the channel in packaging/tap-channels.json, and
+// otherwise on the release record alone.
+it("says a stable without storage publishes on Homebrew only where the tap file lists its channel", () => {
+  const workflow = loadYamlFile(".github/workflows/release.yml") as {
+    jobs: { release: { steps: { id?: string; run?: string; env?: Record<string, string> }[] } };
+  };
+  const visibility = workflow.jobs.release.steps.find((step) => step.id === "visibility");
+  if (!visibility?.run) throw new Error("Missing download activation command");
+  const summaryOf = (tap: string) => {
+    const folder = scratchDir("infinitary-r2-activation-");
+    const result = spawnSync("bash", ["-e", "-c", visibility.run ?? ""], {
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        CHANNEL: "stable",
+        R2_ENDPOINT: "",
+        R2_BUCKET: "",
+        HAS_ACCESS_KEY: "false",
+        HAS_SECRET_KEY: "false",
+        TAP: workflowString(visibility.env?.TAP ?? "", {
+          needs: { resolve: { outputs: { tap } } },
+        }),
+        GITHUB_OUTPUT: join(folder, "output"),
+        GITHUB_STEP_SUMMARY: join(folder, "summary"),
+      },
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(join(folder, "output"), "utf8")).toBe("direct=false\n");
+    return readFileSync(join(folder, "summary"), "utf8");
+  };
+  expect(summaryOf("true")).toContain("publishing Homebrew and Linux only");
+  for (const unlisted of ["false", ""]) {
+    expect(summaryOf(unlisted)).not.toContain("Homebrew and Linux");
+    expect(summaryOf(unlisted)).toContain("publishing on the release record alone");
+  }
+});
+
 // The trial release in the new project found the signing step's credentials
 // empty: a called workflow reads its job environment's credentials only when
 // its caller hands its secrets on, and the release passed none. The build reads

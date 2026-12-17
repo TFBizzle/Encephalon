@@ -54,7 +54,13 @@ name: release
 # Infinitary, never Encephalon - the release also publishes the same signed zip and
 # Linux files under Firstmate 3000's names on its tap, and moves Firstmate
 # 3000's cask and frozen-schema update files to it, so the usual Firstmate
-# 3000 update installs Infinitary. A rehearsal writes what that switch would, always.
+# 3000 update installs Infinitary. A rehearsal of a channel the switch lists
+# writes what it would.
+#
+# The Homebrew tap (docs/alpha.md "Casks and update targets"): only a channel
+# packaging/tap-channels.json lists publishes on TAP_REPO - none here, where no
+# tap is published. A release of any other channel reads, uploads to, fetches
+# back from and commits to no tap, and its rehearsal rehearses no tap commit.
 #
 # A dry run rehearses a channel's whole profile on any ref and publishes
 # nothing - no tag, no release on either repository, no tap commit: the
@@ -179,6 +185,7 @@ jobs:
       release_url: ${{ steps.resolve.outputs.release_url }}
       download_url: ${{ steps.resolve.outputs.download_url }}
       cask_token: ${{ steps.resolve.outputs.cask_token }}
+      tap: ${{ steps.resolve.outputs.tap }}
       old_cask: ${{ steps.resolve.outputs.old_cask }}
       old_public_tag: ${{ steps.resolve.outputs.old_public_tag }}
       old_download_url: ${{ steps.resolve.outputs.old_download_url }}
@@ -1051,6 +1058,7 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           HAS_ACCESS_KEY: ${{ secrets.R2_ACCESS_KEY_ID != '' }}
           HAS_SECRET_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY != '' }}
+          TAP: ${{ needs.resolve.outputs.tap }}
         run: |
           set -euo pipefail
           if [[ -n "$R2_ENDPOINT" && -n "$R2_BUCKET" && "$HAS_ACCESS_KEY" == true && "$HAS_SECRET_KEY" == true ]]; then
@@ -1061,6 +1069,11 @@ jobs:
               exit 1
             fi
             echo 'direct=false' >> "$GITHUB_OUTPUT"
+            # A channel packaging/tap-channels.json does not list has no tap either.
+            if [[ "${TAP:-}" != true ]]; then
+              echo 'Direct installers are not configured and no Homebrew tap takes this channel; publishing on the release record alone, and no builds file names the Windows installer.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
             echo 'Direct installers are not configured; publishing Homebrew and Linux only. The Windows installer goes on the release record alone, and no builds file names it.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Incomplete download storage configuration; refusing a partially configured release.' >&2
@@ -2147,7 +2160,7 @@ jobs:
       - name: Prepare the Linux files
         id: linux-files
         env:
-          RECIPE_HOST: ${{ (needs.resolve.outputs.dry_run == 'true' || needs.release.outputs.direct == 'true') && 'downloads' || 'tap' }}
+          RECIPE_HOST: ${{ (needs.resolve.outputs.dry_run == 'true' || needs.release.outputs.direct == 'true' || needs.resolve.outputs.tap != 'true') && 'downloads' || 'tap' }}
         run: |
           set -euo pipefail
           rm -rf "$RUNNER_TEMP/linux-release"
@@ -2180,13 +2193,14 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           DIRECT: ${{ needs.release.outputs.direct }}
+          TAP: ${{ needs.resolve.outputs.tap }}
           OLD_CASK: ${{ needs.resolve.outputs.old_cask }}
           PUBLIC_TAG: ${{ needs.resolve.outputs.public_tag }}
           OLD_PUBLIC_TAG: ${{ needs.resolve.outputs.old_public_tag }}
           DMG: ${{ steps.handoff-check.outputs.dmg }}
           WINDOWS: ${{ steps.windows-file.outputs.path }}
           WINDOWS_SHA256: ${{ steps.windows-file.outputs.sha256 }}
-          RECIPE_HOST: ${{ needs.release.outputs.direct == 'true' && 'downloads' || 'tap' }}
+          RECIPE_HOST: ${{ (needs.release.outputs.direct == 'true' || needs.resolve.outputs.tap != 'true') && 'downloads' || 'tap' }}
         run: |
           set -euo pipefail
           LINUX="$RUNNER_TEMP/linux-release"
@@ -2244,7 +2258,7 @@ jobs:
             settle "$place"
           }
           read_release record "$GITHUB_REPOSITORY" "$TAG_NAME" "$RECORD_TOKEN"
-          read_release tap "$TAP_REPO" "$PUBLIC_TAG" "$TAP_TOKEN"
+          [[ "$TAP" != true ]] || read_release tap "$TAP_REPO" "$PUBLIC_TAG" "$TAP_TOKEN"
           [[ "$OLD_CASK" != true ]] || read_release old-tap "$OLD_TAP_REPO" "$OLD_PUBLIC_TAG" "$OLD_TAP_TOKEN"
           if [[ "$DIRECT" == true ]]; then
             mkdir -p "$HELD/cloudflare"
@@ -2361,6 +2375,7 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           DIRECT: ${{ needs.release.outputs.direct }}
+          TAP: ${{ needs.resolve.outputs.tap }}
           OLD_CASK: ${{ needs.resolve.outputs.old_cask }}
           PUBLIC_TAG: ${{ needs.resolve.outputs.public_tag }}
           OLD_PUBLIC_TAG: ${{ needs.resolve.outputs.old_public_tag }}
@@ -2416,7 +2431,8 @@ jobs:
             put old_tap "$OLD_TAP_REPO" "$OLD_PUBLIC_TAG" "$ZIP"
             while IFS= read -r NAME; do put old_tap "$OLD_TAP_REPO" "$OLD_PUBLIC_TAG" "$LINUX/$NAME"; done < "$LINUX/assets.txt"
           }
-          PLACES="record tap"
+          PLACES=record
+          [[ "$TAP" != true ]] || PLACES="$PLACES tap"
           [[ "$DIRECT" != true ]] || PLACES="$PLACES cloudflare"
           [[ "$OLD_CASK" != true ]] || PLACES="$PLACES old_tap"
           for PLACE in $PLACES; do
@@ -2682,10 +2698,10 @@ jobs:
         if: ${{ needs.resolve.outputs.dry_run == 'false' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RECIPE_HOST: ${{ needs.release.outputs.direct == 'true' && 'downloads' || 'tap' }}
+          RECIPE_HOST: ${{ (needs.release.outputs.direct == 'true' || needs.resolve.outputs.tap != 'true') && 'downloads' || 'tap' }}
           TAP_DOWNLOAD_URL: ${{ needs.resolve.outputs.download_url }}
           OLD_DOWNLOAD_URL: ${{ needs.resolve.outputs.old_download_url }}
-          PLACES: record${{ needs.release.outputs.direct == 'true' && ' cloudflare' || '' }} tap${{ needs.resolve.outputs.old_cask == 'true' && ' old-tap' || '' }}
+          PLACES: record${{ needs.release.outputs.direct == 'true' && ' cloudflare' || '' }}${{ needs.resolve.outputs.tap == 'true' && ' tap' || '' }}${{ needs.resolve.outputs.old_cask == 'true' && ' old-tap' || '' }}
         # One word per place, split on purpose.
         run: .release-tooling/scripts/fetch-back-copies.sh $PLACES
 
@@ -2694,9 +2710,10 @@ jobs:
       # encephalon-builds.json, in one tap commit, re-read at the push
       # (scripts/publish-tap.sh, scripts/tap-publication.ts). A late, older
       # publication is refused.
+      # Only for a channel packaging/tap-channels.json lists.
       - name: Publish the casks and update targets
         id: tap
-        if: ${{ needs.resolve.outputs.dry_run == 'false' }}
+        if: ${{ needs.resolve.outputs.dry_run == 'false' && needs.resolve.outputs.tap == 'true' }}
         env:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           SHA256: ${{ needs.release.outputs.sha256 }}
@@ -2822,9 +2839,10 @@ jobs:
       # The tap commit a real release would make, from the live tap's
       # current state, in a scratch clone read without a credential: the
       # casks style-checked and kept on the run, never pushed.
+      # Only for a channel packaging/tap-channels.json lists.
       - name: Rehearse the casks and update targets
         id: tap-rehearsal
-        if: ${{ needs.resolve.outputs.dry_run == 'true' }}
+        if: ${{ needs.resolve.outputs.dry_run == 'true' && needs.resolve.outputs.tap == 'true' }}
         env:
           SHA256: ${{ needs.release.outputs.sha256 }}
           DOWNLOAD_URL: ${{ needs.resolve.outputs.download_url }}
@@ -2834,12 +2852,13 @@ jobs:
           TAP_URL="https://github.com/$TAP_REPO.git" WORK="$RUNNER_TEMP/tap-publication" \
             OUT="$RUNNER_TEMP/tap-rehearsal" scripts/publish-tap.sh rehearsal | tee "$RUNNER_TEMP/tap-result.txt"
 
-      # What the old-cask switch would write to Firstmate 3000's tap, whether
-      # or not it is on for this channel: its casks install Infinitary and
-      # say so in the channel marker they write.
+      # What the old-cask switch would write to Firstmate 3000's tap, for a
+      # channel packaging/old-cask-switch.json lists: its casks install
+      # Infinitary and say so in the channel marker they write. A channel
+      # the switch does not list never clones that tap.
       - name: Rehearse the old-cask switch
         id: old-tap-rehearsal
-        if: ${{ needs.resolve.outputs.dry_run == 'true' }}
+        if: ${{ needs.resolve.outputs.dry_run == 'true' && needs.resolve.outputs.old_cask == 'true' }}
         env:
           SHA256: ${{ needs.release.outputs.sha256 }}
           DOWNLOAD_URL: ${{ needs.resolve.outputs.old_download_url }}
@@ -2851,7 +2870,7 @@ jobs:
             OUT="$RUNNER_TEMP/tap-rehearsal/old-cask-switch" scripts/publish-tap.sh rehearsal | tee "$RUNNER_TEMP/old-tap-result.txt"
 
       - name: Keep the rehearsed tap files
-        if: ${{ always() && steps.tap-rehearsal.outcome == 'success' }}
+        if: ${{ always() && (steps.tap-rehearsal.outcome == 'success' || steps.old-tap-rehearsal.outcome == 'success') }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: tap-rehearsal-${{ needs.resolve.outputs.channel }}-${{ needs.resolve.outputs.version }}

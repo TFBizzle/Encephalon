@@ -362,6 +362,7 @@ describe("the signed channel workflow", () => {
       version,
       tag_name: `v${version}`,
       zip_name: `Encephalon-${version}-universal.zip`,
+      tap: "true",
       old_cask: "true",
       prerelease: "true",
       public_tag: `infinitary-alpha-v${version}`,
@@ -425,10 +426,12 @@ describe("the signed channel workflow", () => {
       adopted?: boolean;
       attempt?: string;
       record?: ReturnType<typeof standInGh>;
+      /** What the resolver read differently: a tap or a switch its file does not list. */
+      resolved?: Record<string, string>;
     }) => {
       const { dryRun = false, direct = true, adopted = false, attempt = "1", record } = options;
       const temp = scratchDir("infinitary-handoff-signing-");
-      const resolve = resolveOutputs({ dry_run: String(dryRun) });
+      const resolve = resolveOutputs({ dry_run: String(dryRun), ...options.resolved });
       const env = jobEnv("release", resolve);
       mkdirSync(join(temp, "dist"));
       const distZip = join(temp, "dist", env.ZIP_NAME ?? "");
@@ -964,6 +967,66 @@ describe("the signed channel workflow", () => {
       expect(outputs.upload?.places).toBe("record, tap, cloudflare, old_tap");
     });
 
+    // ENCE-82: a release runs no Homebrew tap step that cannot succeed. The
+    // upload job reads and uploads to a tap only when the resolver says that
+    // tap's file lists the channel (packaging/tap-channels.json for the
+    // product's own, packaging/old-cask-switch.json for Firstmate 3000's):
+    // every pairing of the two, with and without download storage.
+    const either = ["true", "false"] as const;
+    it.each(
+      either.flatMap((tap) =>
+        either.flatMap((oldCask) => either.map((direct) => ({ tap, oldCask, direct }))),
+      ),
+    )(
+      "reads and uploads to a tap only where its file lists the channel (tap $tap, old cask $oldCask, download storage $direct)",
+      ({ tap, oldCask, direct }) => {
+        const places = standInGh(source);
+        const produced = produce({
+          record: places,
+          direct: direct === "true",
+          resolved: { tap, old_cask: oldCask },
+        });
+        const consumed = consume(produced);
+        const outputs = succeeded(uploadAfterChecks(produced, consumed, places));
+        const files = JSON.parse(outputs.files?.files ?? "{}") as Record<string, string>;
+        const { [dmgName]: _image, [windowsName]: _installer, ...tapFiles } = files;
+        expect(held(releaseFiles(places, recordRepository, tag))).toEqual(files);
+        // An unlisted tap gets no release, and no step so much as asks it for one.
+        expect(
+          places.published(tapRepository, tapTag) &&
+            held(releaseFiles(places, tapRepository, tapTag)),
+        ).toEqual(tap === "true" ? tapFiles : null);
+        expect(
+          places.published(oldTapRepository, oldTapTag) &&
+            held(releaseFiles(places, oldTapRepository, oldTapTag)),
+        ).toEqual(oldCask === "true" ? tapFiles : null);
+        const asked = new Set(
+          places.calls().map((call) => {
+            const named = call.indexOf("--repo");
+            if (named >= 0) return call[named + 1];
+            const path = call.find((argument) => argument.startsWith("repos/"));
+            return path?.split("/").slice(1, 3).join("/") ?? `unread: ${call.join(" ")}`;
+          }),
+        );
+        expect([...asked].sort()).toEqual(
+          [
+            recordRepository,
+            ...(tap === "true" ? [tapRepository] : []),
+            ...(oldCask === "true" ? [oldTapRepository] : []),
+          ].sort(),
+        );
+        expect(Object.keys(cloudflare(consumed)).length > 0).toBe(direct === "true");
+        expect(outputs.upload?.places).toBe(
+          [
+            "record",
+            ...(tap === "true" ? ["tap"] : []),
+            ...(direct === "true" ? ["cloudflare"] : []),
+            ...(oldCask === "true" ? ["old_tap"] : []),
+          ].join(", "),
+        );
+      },
+    );
+
     // ENCE-80, the maintainer's ask: beside the notice, a release's title and
     // the fixed lines of its notes name Encephalon and promise only the update
     // a build can get. A copy is offered an update only from the feed
@@ -1444,9 +1507,10 @@ describe("the publication job's fetch-back", () => {
   /**
    * The fetch-back step as its job runs it, with the job's and the step's own
    * environment, in a release whose every place is switched on: direct
-   * downloads and the old-cask switch.
+   * downloads, the tap and the old-cask switch, unless `resolved` says the
+   * resolver read a tap's file otherwise.
    */
-  async function fetchBack(pauses: Record<string, string>) {
+  async function fetchBack(pauses: Record<string, string>, resolved: Record<string, string> = {}) {
     const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     const folder = scratchDir("infinitary-fetch-back-");
     const { checkout, bin, log, gated } = publicationCheckout(folder);
@@ -1514,6 +1578,7 @@ describe("the publication job's fetch-back", () => {
     const resolve = {
       channel: "alpha",
       dry_run: "false",
+      tap: "true",
       old_cask: "true",
       version,
       tag_name: tag,
@@ -1521,6 +1586,7 @@ describe("the publication job's fetch-back", () => {
       download_base: `${origin}/`,
       download_url: `${origin}${places.tap}/${zipName}`,
       old_download_url: `${origin}${places["old-tap"]}/${zipName}`,
+      ...resolved,
     };
     const contexts = {
       needs: { resolve: { outputs: resolve }, release: { outputs: { direct: "true" } } },
@@ -1682,4 +1748,33 @@ describe("the publication job's fetch-back", () => {
       everyGate.filter((gate) => !gate.includes("homebrew")),
     );
   });
+
+  // ENCE-82: a release runs no Homebrew tap step that cannot succeed. The
+  // virtual Mac fetches back from a tap only when the resolver says that
+  // tap's file lists the channel: an unlisted tap is never asked for a file
+  // and no gate runs on a copy from it. Every pairing of the two taps but
+  // both listed, which the first test of this group runs.
+  it.each([
+    { tap: "false", oldCask: "true" },
+    { tap: "true", oldCask: "false" },
+    { tap: "false", oldCask: "false" },
+  ])(
+    "asks a tap for its copies only where its file lists the channel (tap $tap, old cask $oldCask)",
+    async ({ tap, oldCask }) => {
+      const { status, output, outcomes, gated } = await fetchBack(
+        { FETCH_REFUSAL_PAUSE_SECONDS: "0" },
+        { tap, old_cask: oldCask },
+      );
+      expect(status, output).toBe(0);
+      const read = every.filter(
+        (place) =>
+          (place !== "tap" || tap === "true") && (place !== "old-tap" || oldCask === "true"),
+      );
+      expect(outcomes).toEqual(read.map((place) => `${place}=passed`));
+      expect(every.filter((place) => asked.some((path) => placeOf(path) === place))).toEqual(read);
+      expect(gatesRun(gated)).toEqual(
+        everyGate.filter((gate) => tap === "true" || !gate.includes("homebrew")),
+      );
+    },
+  );
 });
