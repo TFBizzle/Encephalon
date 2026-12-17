@@ -167,11 +167,11 @@ A Mac and a run from source never ask, and the app started by a command says the
 
 `linux-packages.yml` runs on request and inside every release, where `release.yml`'s `linux` job calls it with the release's source commit and version.
 There it builds with the notes job's verified catalog and the release's diagnostics settings, and verifies the packaged catalog, as the Mac build does.
-Each job takes the workflow's local actions, and the script the package check runs, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-linux-actions.test.ts`).
+Each job takes the workflow's local actions, and the scripts the package check and the image fetch run, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-linux-actions.test.ts`).
 The build reads Electron's zip from the Electron download step's cache through that checkout's reader, `.github/actions/electron-download/zips.mjs`, so electron-builder asks GitHub's release server for nothing the cache holds (`docs/testing.md`, "Downloads from GitHub's release server").
 No pull request starts it, so the package checks run once for a change rather than on each push (INF-2834).
 A task whose change edits how the packages are made requests it once, at its final version, as it requests its edited journeys (`docs/testing.md`, "What a task branch requests").
-These files make the packages: `electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, `scripts/check-linux-package.sh`, `scripts/linux-store-case.sh`, `scripts/apt-next-mirror.sh`, `scripts/linux-package-sums.ts`, `.github/actions/linux-packages/`, `.github/actions/electron-download/zips.mjs`, `.github/actions/electron-builder-tools/`, `scripts/linux-recipes.ts`, `src/main/linuxStartup.ts`, `tests/installed/`, `playwright.installed.config.ts` and the workflow itself.
+These files make the packages: `electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, `scripts/check-linux-package.sh`, `scripts/fetch-container-image.ts`, `scripts/linux-store-case.sh`, `scripts/apt-next-mirror.sh`, `scripts/linux-package-sums.ts`, `.github/actions/linux-packages/`, `.github/actions/electron-download/zips.mjs`, `.github/actions/electron-builder-tools/`, `scripts/linux-recipes.ts`, `src/main/linuxStartup.ts`, `tests/installed/`, `playwright.installed.config.ts` and the workflow itself.
 The build job restores the tools electron-builder downloads from GitHub's release server - the AppImage tools, 7-Zip and fpm - from the Actions cache, and keeps them there after the build, even one that failed partway (`docs/testing.md`, "Downloads from GitHub's release server").
 It keeps the packages, the two rendered recipes and `SHA256SUMS` as the run's `linux-packages` (x64) and `linux-packages-arm64` (arm64) artifacts, for one day on request and three days in a release; the workflow itself uploads them nowhere else, and only a release's upload job, once every check passed, uploads the files it checked, which its publication job fetches back and checks before switching anything.
 `SHA256SUMS` lists the packages and both recipes, and the build job also passes that list on as its `sums` output.
@@ -198,6 +198,16 @@ A publishing release uses `RELEASE_LINUX_PACKAGES_RUNNER` for the build and chec
 A rehearsal or an unset release variable keeps every job on GitHub's hosted Ubuntu, whatever `LINUX_RUNNER` says (`docs/testing.md`, "A release's hosted machines").
 
 The runner itself needs only Xvfb for the virtual screen, which GitHub's hosted Ubuntu images hold, so on them no check downloads anything from the runner's own mirrors for it (`docs/testing.md`, "The runner's automatic updates").
+
+Each container job fetches its system image before it installs anything, with the workflow's own `scripts/fetch-container-image.ts`.
+Docker Hub can refuse every anonymous pull from GitHub's hosted runners, x64 and arm64, for half an hour at a time, with `unauthorized: incorrect username or password` or `toomanyrequests: too many failed login attempts for username or IP address`, and asking it again in that time gets the same answer.
+So the step asks each source once, in order: Docker Hub; Google's mirror of Docker Hub, `mirror.gcr.io`; then Amazon's mirror of Docker's official images, `public.ecr.aws/docker/library`, for `ubuntu`, `fedora` and `archlinux`, openSUSE's own registry, `registry.opensuse.org`, for both openSUSE images, and `ghcr.io` for `menci/archlinuxarm`.
+None needs a sign-in, so the workflow keeps no registry secret.
+The step keeps the first copy served under the image's own name, so the check's `docker run` finds it on the machine and asks no registry, and its log names the source and what each source before it answered.
+A mirror's `latest` can be a day older than Docker Hub's.
+A source that gives no answer in three minutes is passed over, so three sources end inside the step's ten.
+When no source serves the image, the job stops at that step with one error line, which names the image and each source's answer and says that nothing was installed.
+`tests/fetch-container-image.test.ts` runs the step for each leg against a stand-in `docker`, in a stable's workspace, and runs the script through every answer of every source.
 
 A container stands in for a clean copy of its system.
 A clean Ubuntu image fetches from Ubuntu's main archive, which a hosted runner reaches across the internet and which can slow to a few hundred kB/s or stop answering while a mirror in the runner's own cloud serves the same packages at more than 10 MB/s.
