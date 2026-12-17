@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-forge-tests-crew-shell",
+      "reason": "Test helper, a test and docs only: a test run drops the app's git variables it inherits from the shell that started it, so the GitLab and Bitbucket sign-in tests pass from a crewmate's shell on a computer signed in to those hosts. It is Infinitary's own fix, brought in ahead of the release that carries it, with no app behavior change."
+    }
+  ]
+}
