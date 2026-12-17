@@ -203,7 +203,11 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
   Caches, spare working copies and builds for other computers stay out; the two databases are copied with SQLite's own backup.
   `scripts/encephalon/backup-now.sh` takes it and writes a manifest, checksums and restore steps beside the copy.
   The snapshot stays on the Mac Mini.
-- To restore: quit Infinitary fully, move its folder aside, copy the snapshot back, then open Infinitary.
+- A snapshot holds Infinitary's sign-ins and its home key, so it is written only inside an encrypted disk image, `~/Encephalon-backups.sparsebundle` (AES-256).
+  The script asks for the image's passphrase on the terminal, opens the image for the run and closes it when the run ends; it refuses to run while no image exists.
+  Only the captain holds the passphrase: it is never saved, the keychain included, so the captain runs the script in their own terminal, and a lost passphrase loses the snapshots.
+  `backup-now.sh --seal` creates the image and moves the snapshot folders of a plain folder into it, deleting each plain copy only after its copy in the image compares equal.
+- To restore: quit Infinitary fully, open the image with `hdiutil attach`, move Infinitary's folder aside, copy the snapshot back, close the image, then open Infinitary.
 - Ongoing: a live copy on the gaming desktop, ready to take over.
   The captain turns it on in Settings → Devices → the gaming desktop → Keep a copy here.
   It follows each change within seconds, so only a snapshot guards against a mistake.

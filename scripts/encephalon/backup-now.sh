@@ -1,20 +1,117 @@
 #!/bin/bash
-# Snapshot Infinitary's record into a dated folder outside Infinitary's folder.
-# Usage: backup-now.sh [destination-folder]
-# Writes only to the destination folder. Reads Infinitary's folder and never writes there.
+# Snapshot Infinitary's record into a dated folder inside an encrypted disk image.
+# Usage: backup-now.sh [snapshot-name]
+#        backup-now.sh --seal [plain-folder]
+# A snapshot holds sign-ins, so it is written only inside the image (AES-256, a sparse bundle), which is
+# opened for the run and closed when the run ends. Reads Infinitary's folder and never writes there.
 # The databases are copied with SQLite's backup API and checked with PRAGMA integrity_check.
-# Re-run with an explicit destination to take the same snapshot again (step 1's check and the baseline).
+# Re-run with an explicit name to take the same snapshot again (step 1's check and the baseline).
+# --seal creates the image when it is missing, then moves every snapshot folder of plain-folder
+# (default ~/Encephalon-backups) into it: copy, compare by checksum, and only then delete the plain copy.
+# The passphrase is asked on the terminal, or read from standard input's first line when that is not one.
+# It is never given as an argument and never saved, the keychain included: nothing but the person holds it.
 set -euo pipefail
 umask 077
 
 SRC="$HOME/Library/Application Support/infinitary"
+IMAGE="${ENCEPHALON_BACKUP_IMAGE:-$HOME/Encephalon-backups.sparsebundle}"
+VOLUME="Encephalon-backups"
 STAMP="$(date +%Y-%m-%d-%H%M%S)"
-DEST="${1:-$HOME/Encephalon-backups/infinitary-$STAMP}"
 
-case "$DEST" in
-  "$SRC"|"$SRC"/*) echo "refusing: destination is inside Infinitary's folder" >&2; exit 1 ;;
+case "$IMAGE" in
+  "$SRC"|"$SRC"/*) echo "refusing: the image is inside Infinitary's folder" >&2; exit 1 ;;
 esac
-if [ -e "$DEST" ]; then echo "refusing: $DEST already exists" >&2; exit 1; fi
+
+PASS=""
+MNT=""
+
+# confirm: yes asks twice on a terminal, for a passphrase being set.
+read_passphrase() {
+  local again
+  if [ -t 0 ]; then
+    read -rs -p "Passphrase for $(basename "$IMAGE"): " PASS; echo >&2
+    if [ "${1:-}" = "confirm" ]; then
+      read -rs -p "Passphrase again: " again; echo >&2
+      [ "$PASS" = "$again" ] || { echo "refusing: the two passphrases differ" >&2; exit 1; }
+    fi
+  else
+    IFS= read -r PASS || true
+  fi
+  [ -n "$PASS" ] || { echo "refusing: empty passphrase" >&2; exit 1; }
+}
+
+# Runs on every exit, so a run that stops partway still leaves its copy readable by its owner alone.
+close_image() {
+  if [ -n "$MNT" ]; then
+    chmod -R go-rwx "$MNT" 2>/dev/null || true
+    hdiutil detach -quiet "$MNT" || hdiutil detach -quiet -force "$MNT" || true
+    rmdir "$MNT" 2>/dev/null || true
+    MNT=""
+  fi
+}
+
+# Mounted under the person's own temporary folder and hidden from Finder: the open volume is plain to
+# every program of this account, so it stays open only for the run.
+open_image() {
+  MNT="$(mktemp -d "${TMPDIR:-/tmp}/encephalon-backups.XXXXXX")"
+  trap close_image EXIT
+  if ! printf '%s' "$PASS" | hdiutil attach -quiet -stdinpass -nobrowse -owners on -mountpoint "$MNT" "$IMAGE"; then
+    rmdir "$MNT" 2>/dev/null || true
+    MNT=""
+    echo "could not open $IMAGE: wrong passphrase, or the image is already open" >&2
+    exit 5
+  fi
+}
+
+seal() {
+  local plain="${1:-$HOME/Encephalon-backups}" moved=0 d name
+  [ -d "$plain" ] || { echo "refusing: $plain is not a folder" >&2; exit 1; }
+  if [ -e "$IMAGE" ]; then
+    read_passphrase
+  else
+    read_passphrase confirm
+    # 100g is the most the image may grow to; a sparse bundle takes only the room its files use.
+    printf '%s' "$PASS" | hdiutil create -quiet -type SPARSEBUNDLE -fs APFS -volname "$VOLUME" -size 100g -encryption AES-256 -stdinpass "$IMAGE"
+    echo "created $IMAGE"
+  fi
+  open_image
+  for d in "$plain"/*/; do
+    [ -d "$d" ] || continue
+    name="$(basename "$d")"
+    if [ -e "$MNT/$name" ]; then echo "refusing: $name is already in the image; $d left as it is" >&2; exit 1; fi
+    rsync -a "$d" "$MNT/$name.partial/"
+    # A second pass that reads both sides whole: any file whose content or attributes differ is listed.
+    if [ -n "$(rsync -a --checksum --dry-run --itemize-changes "$d" "$MNT/$name.partial/")" ]; then
+      echo "COPY DIFFERS: $name; the plain copy is left as it is" >&2; exit 6
+    fi
+    mv "$MNT/$name.partial" "$MNT/$name"
+    chmod -R go-rwx "$MNT/$name"
+    rm -rf "$d"
+    moved=$((moved + 1))
+    echo "sealed: $name"
+  done
+  rmdir "$plain" 2>/dev/null || echo "kept $plain: it still holds files that are not snapshot folders"
+  close_image
+  echo "sealed $moved snapshot(s) in $IMAGE"
+}
+
+if [ "${1:-}" = "--seal" ]; then
+  seal "${2:-}"
+  exit 0
+fi
+
+NAME="${1:-infinitary-$STAMP}"
+case "$NAME" in
+  */*|.|..|"") echo "refusing: the snapshot's name is a folder name inside the image, not a path" >&2; exit 1 ;;
+esac
+if [ ! -e "$IMAGE" ]; then
+  echo "refusing: no encrypted image at $IMAGE; create it with: $0 --seal" >&2
+  exit 1
+fi
+read_passphrase
+open_image
+DEST="$MNT/$NAME"
+if [ -e "$DEST" ]; then echo "refusing: $NAME already exists in the image" >&2; exit 1; fi
 
 mkdir -p "$DEST/infinitary"
 chmod 700 "$DEST" "$DEST/infinitary"
@@ -66,7 +163,7 @@ LOG="$DEST/SNAPSHOT-MANIFEST.txt"
 {
   echo "Infinitary record snapshot"
   echo "source: $SRC"
-  echo "snapshot: $DATA"
+  echo "snapshot: $NAME/infinitary in $IMAGE"
   echo "taken: $(date '+%Y-%m-%d %H:%M:%S %Z')"
   echo
   echo "== Excluded (what was left out, why, files, KB)"
@@ -116,7 +213,8 @@ for n in "${EXCL_NAMES[@]}"; do RSYNC_EXCL+=(--exclude="$n"); done
 for p in "${EXCL_PATHS[@]}"; do RSYNC_EXCL+=(--exclude="/$p"); done
 # Anchored, so the live WAL and shared-memory files next to each database are never copied beside its backup.
 RSYNC_EXCL+=(--exclude=/firstmate.db --exclude=/firstmate.db-wal --exclude=/firstmate.db-shm --exclude=/knowledge/knowledge.db --exclude=/knowledge/knowledge.db-wal --exclude=/knowledge/knowledge.db-shm)
-rsync -a "${RSYNC_EXCL[@]}" "$SRC/" "$DATA/"
+# --chmod: files land owner-only as they are copied, whatever modes the live folder has.
+rsync -a --chmod=go-rwx "${RSYNC_EXCL[@]}" "$SRC/" "$DATA/"
 
 # Symlinks copied by rsync are only the ones not excluded; Singleton* are excluded above.
 
@@ -129,7 +227,7 @@ if find "$DATA" \( -name '*.db-wal' -o -name '*.db-shm' \) | grep -q .; then ech
   echo "== Database checks"
   for db in "$DATA/firstmate.db" "$DATA/knowledge/knowledge.db"; do
     r=$(sqlite3 "$db" "PRAGMA integrity_check;")
-    echo "$r  $db"
+    echo "$r  ${db#"$DEST"/}"
     [ "$r" = "ok" ] || { echo "INTEGRITY FAILED: $db" >&2; exit 2; }
   done
   echo "firstmate.db tables: $(sqlite3 "$DATA/firstmate.db" ".tables")"
@@ -154,7 +252,7 @@ DIFF_LINES=$(diff "$DEST/.src-list" "$DEST/.dst-list" || true)
 } >> "$LOG"
 rm -f "$DEST/.src-list" "$DEST/.dst-list"
 if [ -n "$DIFF_LINES" ]; then
-  echo "FILE LIST DIFFERS, see $LOG" >&2
+  echo "FILE LIST DIFFERS, see $NAME/SNAPSHOT-MANIFEST.txt in the image" >&2
   exit 3
 fi
 
@@ -164,22 +262,27 @@ chmod -R go-rwx "$DATA"
 (cd "$DEST" && find infinitary -type f -print0 | sort -z | xargs -0 shasum -a 256) > "$DEST/SHA256SUMS.txt"
 chmod 600 "$DEST/SHA256SUMS.txt" "$LOG"
 
+OPENED="/Volumes/$VOLUME/$NAME"
 cat > "$DEST/RESTORE.md" <<EOF
 # Restore Infinitary from this snapshot
 
-Snapshot: $DATA
+Snapshot: $NAME, inside the encrypted image $IMAGE
 Taken from: $SRC
 
 1. Quit Infinitary fully: choose Quit from its menu, then check Activity Monitor shows no Infinitary process.
-2. Move the current folder aside (keep it until the restore is confirmed):
+2. Open the image, which asks for its passphrase and shows the snapshot at $OPENED:
+   hdiutil attach "$IMAGE"
+3. Move the current folder aside (keep it until the restore is confirmed):
    mv "$SRC" "$SRC.aside-\$(date +%Y%m%d-%H%M%S)"
-3. Copy the snapshot back under the original name, keeping permissions:
-   cp -Rp "$DATA" "$SRC"
-4. Check the two databases:
+4. Copy the snapshot back under the original name, keeping permissions:
+   cp -Rp "$OPENED/infinitary" "$SRC"
+5. Check the two databases:
    sqlite3 "$SRC/firstmate.db" "PRAGMA integrity_check;"
    sqlite3 "$SRC/knowledge/knowledge.db" "PRAGMA integrity_check;"
    Each should print ok.
-5. Open Infinitary.
+6. Close the image:
+   hdiutil detach "/Volumes/$VOLUME"
+7. Open Infinitary.
 
 Not in this snapshot, so they are gone after a restore unless you copy them back from the aside folder:
 - worktrees/ (crew working copies) and fleet/ (project clones): recreated from git or re-cloned.
@@ -189,9 +292,10 @@ Not in this snapshot, so they are gone after a restore unless you copy them back
 - Keychain items and any service state held outside this folder. This snapshot copies files only.
 - Crew scratch folders (crewmates/*/temp).
 
-To check the snapshot against its checksums: cd "$DEST" && shasum -a 256 -c SHA256SUMS.txt
+To check the snapshot against its checksums while the image is open: cd "$OPENED" && shasum -a 256 -c SHA256SUMS.txt
 EOF
 chmod 600 "$DEST/RESTORE.md"
 
-echo "snapshot ok: $DATA"
-echo "manifest: $LOG"
+close_image
+echo "snapshot ok: $NAME/infinitary in $IMAGE"
+echo "manifest: $NAME/SNAPSHOT-MANIFEST.txt, read with the image open"
