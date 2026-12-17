@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding, Review } from "../.infinitary/gate/rules.d.mts";
+import type { Finding, Review } from "../scripts/encephalon/gate/rules.d.mts";
 import {
   addedLineFindings,
   approvalLabel,
@@ -11,7 +11,7 @@ import {
   reviewVerdict,
   waitFinding,
   workflowFindings,
-} from "../.infinitary/gate/rules.mjs";
+} from "../scripts/encephalon/gate/rules.mjs";
 
 /**
  * The upstream gate's fixed rules (docs/encephalon/2-fork-and-workflow.md, "The upstream gate"): the
@@ -75,6 +75,15 @@ describe("rules a path decides", () => {
     expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([
       { rule: "gate-and-settings", files: [".infinitary/settings.json"] },
     ]);
+  });
+
+  // Source: the gate's rule that a change to the gate itself asks (docs/encephalon/2-fork-and-workflow.md, "The upstream gate").
+  it("asks under the gate's own rule when a release changes the gate's scripts", () => {
+    const found = pathFindings({ landing: [file("scripts/encephalon/gate/rules.mjs")] });
+    expect(found.map(({ rule, files }) => ({ rule, files }))).toContainEqual({
+      rule: "gate-and-settings",
+      files: ["scripts/encephalon/gate/rules.mjs"],
+    });
   });
 
   it("asks when the Go modules the Mac build fetches change", () => {

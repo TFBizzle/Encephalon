@@ -452,7 +452,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/typecheck.test.ts` | the pinned checker through its real command, a scratch copy of the settings words and incremental imports, missing/failed native executables | 20 s for the eleven-check incremental journey; 5 s default elsewhere |
 | `tests/install-clones.test.ts` | `cp -c`, tar, the installed ONNX runtime files, APFS's private size through koffi | 5 s default |
 | `tests/encephalon-backup-image.test.ts` | bash runs `scripts/encephalon/backup-now.sh` under a scratch home with real sqlite3, rsync and, on a Mac, `hdiutil` making, opening and closing an encrypted disk image | 30 s for the two image cases (Mac whole file 5 s) |
-| `tests/upstream-gate.test.ts` | Node runs `.infinitary/gate/gate.mjs` against an upstream and a fork made with real git in scratch folders | default (whole file 0.4 s) |
+| `tests/upstream-gate.test.ts` | Node runs `scripts/encephalon/gate/gate.mjs` against an upstream and a fork made with real git in scratch folders | default (whole file 0.4 s) |
 | `src/core/claude/claudeLoginProbe.test.ts` | the installed Claude client | 5 s default |
 | `src/core/personal/panelInstructions.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/policy/policyAddress.integration.test.ts` | a local HTTPS server on certificates OpenSSL makes for the run, Ed25519 keys and the policy owner's kept-copy files; expiry runs on an injected clock and fake timers | 5 s default; 15 s to make the certificates |

@@ -35,6 +35,7 @@ const TRUST_PATHS = [
 // The gate itself, and what the crew that runs it is told.
 const GATE_PATHS = [
   /^\.infinitary\//,
+  /^scripts\/encephalon\/gate\//,
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
   /^\.claude\//,
