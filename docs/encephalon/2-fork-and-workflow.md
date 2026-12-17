@@ -187,7 +187,8 @@ On the captain's yes it pushes and adds the label `gate-ok-` plus the first 12 c
 The gate's own files are Encephalon's alone: `scripts/encephalon/gate/`, `.infinitary/rules/upstream-sync.md` and `.github/workflows/upstream-gate.yml`, with `tests/upstream-gate.test.ts` and `tests/upstream-gate-rules.test.ts`.
 The sync runs the gate from `main`'s copy, and the GitHub check starts on `pull_request_target`, so both use `main`'s version however a release changed its own.
 The check reads the script at `main`'s current commit, never at the base commit GitHub records for the pull request, which stays where it was when `main` moves and so can predate the gate or its newest rules.
-It compares the pull request from the commit it shares with `main`, so what `main` gained since, a merged release included, is never read as the pull request's own.
+It compares the pull request from the newest commit of `main`'s own line that the pull request holds, so what `main` gained since, a merged release included, is never read as the pull request's own, and a release the pull request merged by itself is still read when `main` has merged the same one.
+Its clone is whole, file contents included: without them the gate fetches each changed file on its own, which on a release takes nearly all of the job's 20 minutes.
 
 **What the gate does not do.**
 
@@ -274,6 +275,7 @@ The repository has one rule set, "Guard main", on the default branch, with no by
   The extra approval GitHub offers for commits it cannot attribute to an account is off: the crew's commits carry a placeholder address, so it would ask for an approval nobody can give.
 - Four checks must pass on the pull request, each accepted only from GitHub Actions, never as a commit status an outside token posts: "Pull request · Code checks (Linux)", "Pull request · Tests a change reaches (Linux)", "Pull request · Build and critical path (Linux)" and "Pull request · Upstream gate" (04, "The upstream gate").
   A change that renames one of these jobs in `ci.yml` or `upstream-gate.yml` changes the rule set's list in the same piece of work, or no pull request can merge.
+  The gate's check always runs `main`'s copy of `upstream-gate.yml`, so a fault there fails it on every pull request, the one that repairs it included: the repair takes the check off the rule set's list, merges, and puts it back.
 - The gate's check starts on `pull_request_target`, which GitHub runs in a public repository only under an Actions event policy: the repository keeps the policy "From-main pull request checks", whose body is `.github/actions-event-policy.json` (`docs/public-ci.md`, "The pull request event policy").
 
 Dependabot alerts are on; GitHub's own security updates stay off (`docs/public-ci.md`, "New security alerts").

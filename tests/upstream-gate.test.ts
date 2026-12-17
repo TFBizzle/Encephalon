@@ -213,8 +213,10 @@ describe("the review packet", () => {
  * ENCE-119: the check's first run on GitHub failed on a pull request opened before the gate
  * reached the default branch. The event's `pull_request.base.sha` was still the default branch's
  * commit from when the pull request opened, and the workflow read both the gate's script and the
- * compared base there. These run `.github/workflows/upstream-gate.yml`'s own steps on an event
- * shaped like that one, against scratch repositories standing in for GitHub.
+ * compared base there. Its clone also left file contents out, so on a release the gate fetched
+ * each changed file on its own for nearly all of the job's time limit. These run
+ * `.github/workflows/upstream-gate.yml`'s own steps on events shaped like those, against scratch
+ * repositories standing in for GitHub.
  */
 type CheckStep = {
   uses?: string;
@@ -228,8 +230,10 @@ const checkSteps = (
     jobs: { rules: { steps: CheckStep[] } };
   }
 ).jobs.rules.steps;
-/** The folder of the default branch the check puts on the runner's disk. */
-const gateFolder = String(checkSteps.find((step) => step.uses)?.with?.["sparse-checkout"]);
+/** The gate's folder on the default branch, as the check's last step names its script. */
+const gateFolder = dirname(/node (\S+\/gate\.mjs)/.exec(String(checkSteps.at(-1)?.run))?.[1] ?? "");
+const NOTHING_TO_CHECK =
+  "Pass: this change brings in no upstream release, so the gate has nothing to check.\n";
 
 /** The fork's default branch gains the gate, as it did when the gate merged. */
 function landGate(fork: string): string {
@@ -240,19 +244,25 @@ function landGate(fork: string): string {
 }
 
 /**
- * The check's job as a runner does it: the checkout step as actions/checkout reads its `ref` and
- * `sparse-checkout`, then each `run` step in bash with the step's own `env`. The gate fetches the
- * upstream project by its address, which git is told to read from the scratch upstream instead.
+ * The check's job as a runner does it: the checkout step as actions/checkout reads its `ref`,
+ * `filter` and `sparse-checkout`, then each `run` step in bash with the step's own `env`. The gate
+ * fetches the upstream project by its address, which git is told to read from the scratch upstream
+ * instead, and GitHub answers every question the gate asks it as it does for a release or a pull
+ * request it does not have.
  */
 async function check(
-  { upstream, fork }: { upstream: string; fork: string },
+  {
+    upstream,
+    fork,
+    defaultBranch = "main",
+  }: { upstream: string; fork: string; defaultBranch?: string },
   pull: { number: number; head: string; recordedBase: string },
 ) {
   const contexts = {
     github: {
       token: "",
       event: {
-        repository: { default_branch: "main" },
+        repository: { default_branch: defaultBranch },
         pull_request: {
           number: pull.number,
           head: { sha: pull.head },
@@ -265,18 +275,33 @@ async function check(
     pathToFileURL(join(root, gateFolder, "rules.mjs")).href
   )) as { UPSTREAM_URL: string };
   const runner = scratchDir("gate-check-");
-  let last = { status: 0 as number | null, out: "" };
+  const notFound = join(scratchDir("gate-github-"), "not-found.mjs");
+  writeFileSync(notFound, "globalThis.fetch = async () => new Response(null, { status: 404 });\n");
+  let last = { status: 0 as number | null, out: "", runner };
   for (const step of checkSteps) {
     if (step.uses) {
       const ref = workflowString(String(step.with?.ref), contexts);
-      git(runner, "clone", "-q", "--no-checkout", fork, ".");
-      git(runner, "sparse-checkout", "set", "--cone", gateFolder);
+      const sparse = String(step.with?.["sparse-checkout"] ?? "")
+        .split("\n")
+        .filter(Boolean);
+      // actions/checkout clones without file contents (`blob:none`) when it is given a sparse
+      // checkout and no `filter` of its own, and GitHub serves a clone any filter it asks for.
+      const filter = step.with?.filter ?? (sparse.length ? "blob:none" : null);
+      git(fork, "config", "uploadpack.allowFilter", "true");
+      git(
+        runner,
+        "clone",
+        "-q",
+        "--no-checkout",
+        ...(filter ? [`--filter=${filter}`] : []),
+        pathToFileURL(fork).href,
+        ".",
+      );
+      if (sparse.length) git(runner, "sparse-checkout", "set", "--cone", ...sparse);
       const branch = spawnSync(
         "git",
         ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${ref}`],
-        {
-          cwd: runner,
-        },
+        { cwd: runner },
       );
       git(runner, "checkout", "-q", "--detach", branch.status === 0 ? `origin/${ref}` : ref);
       continue;
@@ -293,6 +318,7 @@ async function check(
       env: {
         ...hostEnv(),
         PATH: `${dirname(process.execPath)}:${hostEnv().PATH}`,
+        NODE_OPTIONS: `--import=${pathToFileURL(notFound).href}`,
         GITHUB_REPOSITORY: "example/fork",
         GITHUB_STEP_SUMMARY: "",
         GIT_CONFIG_COUNT: "1",
@@ -301,7 +327,7 @@ async function check(
         ...env,
       },
     });
-    last = { status: ran.status, out: ran.stdout + ran.stderr };
+    last = { status: ran.status, out: ran.stdout + ran.stderr, runner };
     if (ran.status !== 0) break;
   }
   return last;
@@ -320,35 +346,119 @@ describe("the pull request check, run as its workflow's steps", () => {
     git(fork, "checkout", "-q", "main");
     landGate(fork);
 
-    expect(await check({ upstream, fork }, { number: 7, head, recordedBase: opened })).toEqual({
-      status: 0,
-      out: "Pass: this change brings in no upstream release, so the gate has nothing to check.\n",
-    });
+    const { status, out } = await check(
+      { upstream, fork },
+      { number: 7, head, recordedBase: opened },
+    );
+    expect({ status, out }).toEqual({ status: 0, out: NOTHING_TO_CHECK });
   });
 
-  it("reads a release the default branch merged since as the default branch's, not the pull request's", async () => {
+  it("puts every file's contents of both sides on the runner, so the gate fetches none on its own", async () => {
     const { upstream, fork } = repositories();
     const opened = landGate(fork);
     git(fork, "checkout", "-q", "-b", "own-work");
-    commit(
+    const head = commit(
       fork,
       { "src/renderer/look.css": ":root { --accent: navy; }\n" },
       "the fork's own change",
     );
-    commit(upstream, { "src/main/index.ts": "export const start = () => 2;\n" }, "release 1.1.0");
-    git(upstream, "tag", "v1.1.0");
-    git(fork, "checkout", "-q", "main");
-    git(fork, "fetch", "-q", "origin", "tag", "v1.1.0");
-    git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream v1.1.0", "v1.1.0");
-    git(fork, "checkout", "-q", "own-work");
-    git(fork, "merge", "-q", "--no-ff", "-m", "bring the branch up to date", "main");
-    const head = git(fork, "rev-parse", "HEAD");
     git(fork, "update-ref", "refs/pull/7/head", head);
     git(fork, "checkout", "-q", "main");
 
-    expect(await check({ upstream, fork }, { number: 7, head, recordedBase: opened })).toEqual({
-      status: 0,
-      out: "Pass: this change brings in no upstream release, so the gate has nothing to check.\n",
-    });
+    const { status, runner } = await check(
+      { upstream, fork },
+      { number: 7, head, recordedBase: opened },
+    );
+    expect(status).toBe(0);
+    // `--missing=print` lists each object the clone lacks behind a question mark.
+    const lacking = git(
+      runner,
+      "rev-list",
+      "--objects",
+      "--missing=print",
+      "HEAD",
+      "refs/gate/pull-head",
+    )
+      .split("\n")
+      .filter((line) => line.startsWith("?"));
+    expect(lacking).toEqual([]);
+  });
+
+  /**
+   * The rule, from the workflow page's "The upstream gate": a pull request that brings in an
+   * upstream release never passes as one that brings in none. Every case here up to this bound:
+   * the default branch has moved on by nothing, by a commit of its own, or by that and a merge of
+   * release 1.1.0; the pull request has merged each of those points it could have; and it holds
+   * upstream up to 1.0.0, 1.1.0, 1.2.0 or a commit past every release.
+   */
+  it("passes a pull request as bringing in no release only when the default branch commit it holds has all the upstream it holds", {
+    timeout: 35_000,
+  }, async () => {
+    const { upstream, fork } = repositories();
+    const opened = landGate(fork);
+    const upstreamPoints = ["v1.0.0", "v1.1.0", "v1.2.0", "origin/main"];
+    for (const [index, tag] of ["v1.1.0", "v1.2.0", null].entries()) {
+      commit(
+        upstream,
+        { "src/main/index.ts": `export const start = () => ${index + 2};\n` },
+        "upstream work",
+      );
+      if (tag) git(upstream, "tag", tag);
+    }
+    git(fork, "fetch", "-q", "--tags", "origin", "main");
+    git(fork, "update-ref", "refs/remotes/origin/main", "FETCH_HEAD");
+
+    // The default branch as it stood at each point, kept under a name of its own.
+    git(fork, "branch", "default-0", opened);
+    git(fork, "checkout", "-q", "-b", "default-1", opened);
+    commit(fork, { "docs/own.md": "The fork's own page.\n" }, "the default branch's own change");
+    git(fork, "checkout", "-q", "-b", "default-2");
+    git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream v1.1.0", "v1.1.0");
+
+    const cases: { moved: number; merged: number; holds: number; head: string }[] = [];
+    for (let merged = 0; merged <= 2; merged++) {
+      for (let holds = 0; holds < upstreamPoints.length; holds++) {
+        git(fork, "checkout", "-q", "-b", `pull-${merged}-${holds}`, opened);
+        commit(
+          fork,
+          { "src/renderer/look.css": ":root { --accent: navy; }\n" },
+          "the fork's own change",
+        );
+        if (merged)
+          git(
+            fork,
+            "merge",
+            "-q",
+            "--no-ff",
+            "-m",
+            "bring the branch up to date",
+            `default-${merged}`,
+          );
+        if (holds)
+          git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream", upstreamPoints[holds]);
+        const head = git(fork, "rev-parse", "HEAD");
+        for (let moved = merged; moved <= 2; moved++) cases.push({ moved, merged, holds, head });
+      }
+    }
+    expect(cases).toHaveLength(24);
+
+    for (const [index, { moved, merged, holds, head }] of cases.entries()) {
+      const number = index + 1;
+      git(fork, "update-ref", `refs/pull/${number}/head`, head);
+      const ran = await check(
+        { upstream, fork, defaultBranch: `default-${moved}` },
+        { number, head, recordedBase: opened },
+      );
+      // Of the default branch's points only the last holds any upstream past 1.0.0: release 1.1.0.
+      const alreadyThere = merged === 2 ? 1 : 0;
+      const expected =
+        holds <= alreadyThere
+          ? { status: 0, firstLine: NOTHING_TO_CHECK.trimEnd() }
+          : { status: 3, firstLine: `Release ${upstreamPoints[alreadyThere + 1]}: ask.` };
+      expect(
+        { status: ran.status, firstLine: ran.out.split("\n")[0] },
+        `default branch moved ${moved}, pull request merged ${merged} and holds upstream to ${upstreamPoints[holds]}`,
+      ).toEqual(expected);
+    }
   });
 });
