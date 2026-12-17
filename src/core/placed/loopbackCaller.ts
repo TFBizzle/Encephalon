@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { hostPlatform } from "../platform";
+import { infinitaryRunsBeside, livingRuns } from "./infinitaryBeside";
 import { procOpenFiles, procPids, readLsof } from "./openFiles";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
 import type { ShellGroup } from "./shellGroups";
@@ -13,8 +14,11 @@ import { readWindowsLoopbackOwners } from "./windowsProcesses";
  * app started it, directly or through programs it started, or when it is in
  * the process group a crewmate shell started while that shell's task is
  * open. On Windows a group is the job the app put that shell in, which
- * every program it starts stays in after it ends. Only process numbers,
- * parents and groups are read; no name, argument or environment of any
+ * every program it starts stays in after it ends. The official Infinitary
+ * installed beside this app counts the same way: its process and every
+ * program it started are its crew's (./infinitaryBeside.ts), though its
+ * shells' groups are known to it alone. Of programs only process numbers,
+ * parents, groups and births are read; no name, argument or environment of any
  * program is read into the app.
  *
  * A program a crewmate shell left running, with `&` or nohup, has a parent
@@ -127,15 +131,47 @@ export function inCrewShell(
 }
 
 /**
+ * Whether any of the programs `peers` is the crew's: started by this app
+ * (`appPid`), in a crewmate shell's group while its task is open (`shells`),
+ * or one of the official Infinitary's processes (`beside`) or started by one.
+ * That app's own process counts, unlike this app's, since its crewmates'
+ * sessions run inside it and nothing of this app's person does. Undefined
+ * when none is, and a parent missing from the table leaves one unknown.
+ */
+export function askedByCrew(
+  peers: readonly number[],
+  byPid: ReadonlyMap<number, ProcessReading>,
+  apps: {
+    appPid: number;
+    beside?: readonly number[];
+    shells?: (group: number) => ShellGroup | undefined;
+  },
+): boolean | undefined {
+  const { appPid, beside = [], shells } = apps;
+  const answers = peers.flatMap((pid) => {
+    const row = byPid.get(pid);
+    if (row && shells && inCrewShell(row, byPid, shells)) return [true];
+    if (beside.includes(pid)) return [true];
+    return [appPid, ...beside].map((app) => descendsFrom(pid, app, byPid));
+  });
+  if (answers.includes(true)) return true;
+  return answers.includes(undefined) ? undefined : false;
+}
+
+/**
  * Who holds the client end of a loopback connection, and whether it is the
- * crew's: started by the app (`appPid`, this process unless named), or in a
- * crewmate shell's group while its task is open (`shells`). A program
- * holding no end, or one gone from the table before it was read, is
+ * crew's (`askedByCrew`), for this app (`appPid`, this process unless named)
+ * and the official Infinitary beside `userData`, this app's data folder. A
+ * program holding no end, or one gone from the table before it was read, is
  * unreadable.
  */
 export async function loopbackCaller(
   ends: LoopbackEnds,
-  options: { appPid?: number; shells?: (group: number) => ShellGroup | undefined } = {},
+  options: {
+    appPid?: number;
+    shells?: (group: number) => ShellGroup | undefined;
+    userData?: string;
+  } = {},
 ): Promise<CallerReading> {
   const platform = hostPlatform();
   if (platform !== "darwin" && platform !== "linux" && platform !== "win32")
@@ -152,14 +188,11 @@ export async function loopbackCaller(
   const rows = await readProcesses();
   if (!rows) return { status: "unreadable" };
   const byPid = new Map(rows.map((row) => [row.pid, row]));
-  const appPid = options.appPid ?? process.pid;
-  const { shells } = options;
-  const answers = peers.map((pid) => {
-    const row = byPid.get(pid);
-    if (row && shells && inCrewShell(row, byPid, shells)) return true;
-    return descendsFrom(pid, appPid, byPid);
+  const { shells, userData } = options;
+  const crew = askedByCrew(peers, byPid, {
+    appPid: options.appPid ?? process.pid,
+    beside: userData ? livingRuns(infinitaryRunsBeside(userData), byPid) : [],
+    ...(shells ? { shells } : {}),
   });
-  if (answers.includes(true)) return { status: "checked", crew: true };
-  if (answers.includes(undefined)) return { status: "unreadable" };
-  return { status: "checked", crew: false };
+  return crew === undefined ? { status: "unreadable" } : { status: "checked", crew };
 }

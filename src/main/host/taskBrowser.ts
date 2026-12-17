@@ -22,7 +22,7 @@ import { hostEnv } from "@core/hostEnv";
 import { hostPlatform } from "@core/platform";
 import { systemPolicyIo } from "@core/policy/readPolicy";
 import { settingFrom } from "@shared/envSettings";
-import { KEPT_PARTITION } from "@shared/taskBrowser";
+import { KEPT_BROWSER_FOLDERS, KEPT_PARTITION } from "@shared/taskBrowser";
 import {
   app,
   BrowserWindow,
@@ -913,7 +913,7 @@ export function createTaskBrowserHost(
 
 /** An installed browser's kept profile folder under the app's data (docs/task-browser.md, "Signed-in sites"). */
 function keptBrowserProfile(browser: InstalledBrowser): string {
-  return join(app.getPath("userData"), `task-browser-${browser}-kept`);
+  return join(app.getPath("userData"), KEPT_BROWSER_FOLDERS[browser]);
 }
 
 /** Where each browser's own profile under the managed key is made, under the app's data. */

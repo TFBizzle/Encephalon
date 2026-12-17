@@ -212,6 +212,103 @@ describe("one computer's files", () => {
     expect(existsSync(stagingDir) ? readdirSync(stagingDir) : []).toEqual([]);
   });
 
+  // ENCE-85's finding: the files command refused Encephalon's own sign-ins
+  // and copied those of the official Infinitary installed beside it.
+  it("refuses the sign-ins of the official Infinitary beside it, and still lists its record", async () => {
+    const { userData, reach, stagingDir } = computer();
+    const refused: string[] = [];
+    for (const flavor of ["infinitary", "infinitary-dev"]) {
+      const official = join(dirname(userData), flavor);
+      for (const [folder, file] of [
+        ["forges", "sign-in.json"],
+        ["accounts", "auth.json"],
+        ["devices", "home-key.pem"],
+        ["work", "home.json"],
+        ["work/task-channel", "a1.key"],
+      ] as const) {
+        mkdirSync(join(official, folder), { recursive: true });
+        writeFileSync(join(official, folder, file), "{}");
+        refused.push(join(official, folder, file));
+      }
+      writeFileSync(join(official, "firstmate.db"), "record");
+    }
+    for (const path of refused)
+      await expect(reach.answer("inf:files:snapshot", [{ path }]), path).rejects.toThrow(
+        "holds the app's own sign-ins or keys, which the files command never copies.",
+      );
+    expect(existsSync(stagingDir) ? readdirSync(stagingDir) : []).toEqual([]);
+    const listing = await reach.answer("inf:files:list", [
+      { path: join(dirname(userData), "infinitary") },
+    ]);
+    expect(listing.entries.map(({ name, kind }) => ({ name, kind }))).toEqual([
+      { name: "accounts", kind: "protected" },
+      { name: "devices", kind: "protected" },
+      { name: "firstmate.db", kind: "file" },
+      { name: "forges", kind: "protected" },
+      { name: "work", kind: "folder" },
+    ]);
+  });
+
+  // ENCE-87's finding: a work computer could copy the websites the person is signed in to, this
+  // computer's place on Tailscale, the local doors' keys, the Antigravity seat's key and a snapshot.
+  it("refuses the kept browser profiles, Tailscale's state, the doors' keys, the Antigravity seat and the backups", async () => {
+    const { home, userData, reach, stagingDir } = computer();
+    const snapshot = join(home, "Encephalon-backups", "infinitary-2026-12-16", "infinitary");
+    const refused = [
+      join(userData, "task-browser-chrome-kept", "Default", "Cookies"),
+      join(userData, "task-browser-edge-kept", "Default", "Cookies"),
+      join(userData, "Partitions", "task-browser-kept", "Cookies"),
+      join(userData, "tailscale", "tailscaled.state"),
+      join(userData, "local-door", "key"),
+      join(userData, "firstmate", "antigravity", "mcp_config.json"),
+      join(userData, "work", "local-yes-door.json"),
+      join(snapshot, "firstmate.db"),
+      join(snapshot, "tailscale", "tailscaled.state"),
+      join(home, "Encephalon-backups.sparsebundle", "bands", "0"),
+    ];
+    const readable = [
+      join(userData, "firstmate", "sessions", "one.jsonl"),
+      join(userData, "Partitions", "window", "Preferences"),
+    ];
+    for (const path of [...refused, ...readable]) {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, "{}");
+    }
+    for (const path of refused)
+      await expect(reach.answer("inf:files:snapshot", [{ path }]), path).rejects.toThrow(
+        "holds the app's own sign-ins or keys, which the files command never copies.",
+      );
+    expect(existsSync(stagingDir) ? readdirSync(stagingDir) : []).toEqual([]);
+    for (const path of readable)
+      expect(await reach.answer("inf:files:snapshot", [{ path }]), path).toMatchObject({ size: 2 });
+  });
+
+  // The release signing keychain holds the key that signs Encephalon's releases
+  // (docs/encephalon/3-infrastructure.md, "The release keychain").
+  it("refuses the release signing keychain, and still copies a file beside its folder", async () => {
+    const { home, reach, stagingDir } = computer();
+    const signing = join(home, ".encephalon", "release-signing");
+    mkdirSync(signing, { recursive: true });
+    writeFileSync(join(signing, "encephalon-release.keychain-db"), "key");
+    writeFileSync(join(home, ".encephalon", "notes.txt"), "hello");
+    await expect(
+      reach.answer("inf:files:snapshot", [
+        { path: "~/.encephalon/release-signing/encephalon-release.keychain-db" },
+      ]),
+    ).rejects.toThrow(
+      "holds the app's own sign-ins or keys, which the files command never copies.",
+    );
+    expect(existsSync(stagingDir) ? readdirSync(stagingDir) : []).toEqual([]);
+    const listing = await reach.answer("inf:files:list", [{ path: "~/.encephalon" }]);
+    expect(listing.entries.map(({ name, kind }) => ({ name, kind }))).toEqual([
+      { name: "notes.txt", kind: "file" },
+      { name: "release-signing", kind: "protected" },
+    ]);
+    expect(
+      await reach.answer("inf:files:snapshot", [{ path: "~/.encephalon/notes.txt" }]),
+    ).toMatchObject({ size: 5 });
+  });
+
   // The review of the several first mates change: a computer with no first mate of its own keeps
   // the shell's address sign-in (its own SSH key and host yeses) in sign-in/ (docs/devices.md).
   it("refuses the shell's own SSH key and host yeses in the sign-in folder", async () => {
@@ -400,6 +497,8 @@ describe("one computer's files", () => {
         "/Volumes/Work/infinitary-work/claude-login.json",
         "/Users/me/.pi",
         "/Users/me/Library/Keychains",
+        // The backup image opened by hand, as its restore steps open it.
+        "/Volumes/Encephalon-backups",
       ]),
     );
     // The record and the crewmates' folders stay readable.

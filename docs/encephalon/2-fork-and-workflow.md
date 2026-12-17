@@ -11,13 +11,13 @@ Status: **Decided**; the identity rename itself is detailed in 11 · Last update
 
 ### Repository
 
-- **Decided:** a private repository named `Encephalon` (`TFBizzle/Encephalon`) on the captain's GitHub account, created 2026-12-09.
-- It is a private copy, not a GitHub fork, because a GitHub fork of a public repository must stay public.
+- **Decided:** a public repository named `Encephalon` (`TFBizzle/Encephalon`) on the captain's GitHub account, created 2026-12-09.
+- It is a copy, not a GitHub fork, so its pull requests and its visibility are its own.
 - Kun's repository is added as a second remote named `upstream`, for pulling only.
 
 #### Setup steps
 
-1. Done: `TFBizzle/Encephalon` exists, private and empty.
+1. Done: `TFBizzle/Encephalon` exists.
 2. **Before pushing anything**, turn GitHub Actions off for the new repository (Settings → Actions → Disable actions).
    Kun's 42 workflows (45 on his main) would otherwise run on the captain's account (see 05).
 3. Copy the full history:
@@ -73,7 +73,7 @@ The build must have its own name, app ID and data folder before it is first run 
 | Data folder names | `src/shared/userDataFolders.ts` (`RELEASE_USER_DATA_FOLDER`, `DEV_USER_DATA_FOLDER`) | `encephalon`, `encephalon-dev` |
 | Packaged app ID and product name | `electron-builder.yml` (and `electron-builder.dev.yml`, `.linux.yml`, `.win.yml`)<br>`package.json` `name` (`infinitary` → `encephalon`). Electron takes the app's name from it. That name sets Chromium's Keychain item, the Windows install folder and the updater cache.<br>`electron-builder.yml` `mac.identity`, which `tests/release-contract.test.ts` ties to `release-identity.json`'s `signer` and `teamId`. | `com.<captain>.encephalon`, Encephalon |
 | Signing identity the updater trusts | `packaging/release-identity.json` (`teamId`, `acceptedTeamIds`, `signer`, `bundleId`) | The captain's Apple team (see 07) |
-| Update feed | `packaging/release-source.json` (`repository`, `downloadBase`, `releasePage`) | Encephalon's private repo now; no update feed while private (07, 11 B1) |
+| Update feed | `packaging/release-source.json` (`repository`, `downloadBase`, `releasePage`) | Encephalon's own repo now; no update feed until a release (07, 11 B1) |
 | Background service labels | Derived from the bundle ID (`com.getinfinitary.infinitary.work`, `.run`, `.fseventsd-restart`) | Follow the bundle ID |
 | Secrets item names | `src/main/host/nativeSecrets.ts` (`SECRETS_CUSTODY_NAMES`, `SECRET_APPROVER_NAMES`, `SECRET_STANDBY_NAMES`), `src/main/host/linuxSecretCustody.ts` (`LABEL`) | Encephalon Secrets, Encephalon Secret Approvals, Encephalon Standby Secrets, each with its (development) twin. |
 | Kun's hosted services | `push.getinfinitary.com`, `diagnostics.getinfinitary.com`, `docs.getinfinitary.com`, usage stats host | Point at Encephalon's own or switch off |
@@ -94,7 +94,7 @@ Change the existing `inf` entry's values instead.
 
 ### Done when
 
-- [ ] Private repo exists with full history and upstream tags
+- [ ] The repo exists with full history and upstream tags
 - [ ] Actions disabled before first push
 - [ ] Push to upstream blocked
 - [ ] Identity renamed and verified on a Mac that also has Infinitary installed
@@ -307,7 +307,7 @@ How batches work:
 
 | Option | How | Trade-off |
 | --- | --- | --- |
-| **A. One pull request per change, merge commits only** (chosen) | Where changes go: pull requests (not batched). In the private repo's GitHub settings, allow **merge commits only**; the app then merges every change with a merge commit (`docs/forge.md`: it uses squash, then rebase, then merge commit, whichever the repo allows) | Upstream syncs keep their link to Kun's releases. Every change, including the captain's own, merges as its own pull request instead of in batches. Each pull request runs `ci.yml` (it also runs on pull requests); the batch-only checks do not run |
+| **A. One pull request per change, merge commits only** (chosen) | Where changes go: pull requests (not batched). In the repo's GitHub settings, allow **merge commits only**; the app then merges every change with a merge commit (`docs/forge.md`: it uses squash, then rebase, then merge commit, whichever the repo allows) | Upstream syncs keep their link to Kun's releases. Every change, including the captain's own, merges as its own pull request instead of in batches. Each pull request runs `ci.yml` (it also runs on pull requests); the batch-only checks do not run |
 | **B. Batches for own work, sync outside the batch** | Keep batches; the daily sync merges each release into `main` with a real merge commit by another path (for example a scheduled GitHub workflow on the Oracle server, with conflicts sent back to Infinitary as a task) | Keeps Kun's batching for own work, but the sync leaves Infinitary's normal merge path and needs extra setup |
 
 Do not turn on Batched pull requests for Encephalon.

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
 import { chmod, lstat, mkdir, open, readdir, realpath, rm, stat } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
+import { LOCAL_DOOR_FOLDER } from "@shared/connection";
 import {
   FILE_PIECE_BYTES,
   type FileListing,
@@ -10,8 +11,10 @@ import {
   type FileSnapshot,
   fileOrders,
 } from "@shared/files";
+import { LOCAL_YES_DOOR_FILE } from "@shared/localYes";
 import { PHONE_DOOR_FOLDER } from "@shared/phoneLink";
-import { USER_DATA_FOLDERS } from "@shared/userDataFolders";
+import { KEPT_BROWSER_FOLDERS, KEPT_PARTITION_FOLDER } from "@shared/taskBrowser";
+import { INFINITARY_USER_DATA_FOLDERS, USER_DATA_FOLDERS } from "@shared/userDataFolders";
 import type { HostChildSpawner } from "../host";
 import { hostPlatform } from "../platform";
 import { sha256OfFile } from "../tasks/handoverFiles";
@@ -57,7 +60,11 @@ export { FileRefusal } from "./setAside";
  */
 const QUIET_COPY_MS = 10 * 60 * 1000;
 
-/** The folders and files inside an app data folder that hold its sign-ins and keys. */
+/**
+ * The folders and files inside an app data folder that hold its sign-ins and
+ * keys: the websites the person signed in to (the kept browser profiles) and
+ * this computer's own place on Tailscale among them.
+ */
 const APP_SECRET_PLACES = [
   "auth",
   "accounts",
@@ -68,6 +75,11 @@ const APP_SECRET_PLACES = [
   "web-sign-ins",
   "task-channel",
   PHONE_DOOR_FOLDER,
+  LOCAL_DOOR_FOLDER,
+  "tailscale",
+  join("firstmate", "antigravity"),
+  ...Object.values(KEPT_BROWSER_FOLDERS),
+  normalize(KEPT_PARTITION_FOLDER),
   "pi-agent",
   "joined",
   "decisions",
@@ -83,6 +95,7 @@ const WORK_SECRET_PLACES = [
   "pi-agent",
   "task-channel",
   "display.auth",
+  LOCAL_YES_DOOR_FILE,
   "chromium",
 ];
 
@@ -92,11 +105,24 @@ const SIGN_IN_FILE_NAMES = new Set([".credentials.json"]);
 /**
  * The app's data folders, which sit side by side: both flavors of every
  * spelling, the older ones the one-time move leaves in place included
- * (docs/saved-data-compatibility.md, "The one-time move").
+ * (docs/saved-data-compatibility.md, "The one-time move"), and the official
+ * Infinitary's, which keep its sign-ins and keys in the same places.
  */
-const APP_FOLDER_NAMES = Object.values(USER_DATA_FOLDERS).flatMap((flavors) =>
-  Object.values(flavors),
-);
+const APP_FOLDER_NAMES = [
+  ...Object.values(USER_DATA_FOLDERS).flatMap((flavors) => Object.values(flavors)),
+  ...INFINITARY_USER_DATA_FOLDERS,
+];
+
+/**
+ * Where `scripts/encephalon/backup-now.sh` keeps its snapshots, each a whole
+ * data folder with its sign-ins and keys: the plain folder it seals, its
+ * encrypted image, and that image opened by hand to restore. The script's own
+ * run opens the image at a random temporary path, which no list can name.
+ */
+function backupPlaces(home: string): string[] {
+  const name = "Encephalon-backups";
+  return [join(home, name), join(home, `${name}.sparsebundle`), join("/Volumes", name)];
+}
 
 /**
  * A user's private folders, which another macOS user on the same computer
@@ -112,8 +138,11 @@ export function privateFolders(home: string): string[] {
 
 /**
  * The places the files command never reads on this computer: the app's own
- * sign-ins and keys, in its data folder of either flavor and in the folder
- * it runs work from, Pi's own folder, and the system's saved passwords.
+ * sign-ins and keys, in its data folder of either flavor, in the official
+ * Infinitary's beside it and in the folder it runs work from, the backups of
+ * those folders, Encephalon's release signing keychain
+ * (`scripts/encephalon-release-keychain.mjs`), Pi's own folder, and the
+ * system's saved passwords.
  * `userData` is the app's data folder here; `workDir`, the folder it runs
  * work from when it is not `userData/work`.
  */
@@ -133,7 +162,9 @@ export function protectedPlaces(input: {
   const { workDir } = input;
   if (workDir) places.push(...WORK_SECRET_PLACES.map((name) => join(workDir, name)));
   places.push(
+    ...backupPlaces(input.home),
     join(input.home, ".pi"),
+    join(input.home, ".encephalon", "release-signing"),
     join(input.home, "Library", "Keychains"),
     join(input.home, ".local", "share", "keyrings"),
   );

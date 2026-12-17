@@ -34,6 +34,8 @@ export type LocalYesDoorOptions = {
   appPid?: number;
   /** A crewmate shell's group while its task is open, where this computer keeps them. */
   crewShell?: (group: number) => ShellGroup | undefined;
+  /** This app's own data folder, beside which the official Infinitary, whose crew is refused too, keeps its own. */
+  userData?: string;
   /** Reads who holds the asking end; the system's process table unless a test stands in. */
   caller?: typeof loopbackCaller;
   /**
@@ -52,8 +54,8 @@ export type LocalYesDoorOptions = {
  * Remote Login (`work update --from-home`) asks through it. Like `infinitary-axi`'s
  * door (docs/axi-commands.md, "Never the crew's"), it reads which program
  * holds the other end of each request from the system's process table, and
- * refuses a program this run started, directly or through programs it
- * started, and one whose caller it could not read.
+ * refuses a program this run or the official Infinitary started, directly or
+ * through programs it started, and one whose caller it could not read.
  */
 export class LocalYesDoorServer {
   private readonly key = randomBytes(32).toString("hex");
@@ -143,6 +145,7 @@ export class LocalYesDoorServer {
       {
         appPid: this.options.appPid ?? process.pid,
         ...(this.options.crewShell ? { shells: this.options.crewShell } : {}),
+        ...(this.options.userData ? { userData: this.options.userData } : {}),
       },
     );
     if (reading.status === "checked") return reading.crew ? LOCAL_YES_CREW_REFUSED : undefined;
