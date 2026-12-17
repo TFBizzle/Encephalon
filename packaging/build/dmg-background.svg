@@ -197,5 +197,5 @@
   <text x="300" y="47" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="500" fill="#f2f6ff" letter-spacing="0.2" id="headline">Ready for takeoff</text>
   <path d="M206 188Q300 152 390 186" fill="none" stroke="url(#trail1)" stroke-width="1.8" stroke-linecap="round" marker-end="url(#head1)"/>
   <text x="300" y="214" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="500" fill="#151b2b">Drag to Applications</text>
-  <text x="300" y="320" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" fill="#4d5a75">Then open Infinitary from Applications and eject this disk image.</text>
+  <text x="300" y="320" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" fill="#4d5a75">Then open Encephalon from Applications and eject this disk image.</text>
 </svg>

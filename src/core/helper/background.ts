@@ -2,7 +2,7 @@ import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, dirname, join } from "node:path";
-import { OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
+import { OWN_APP_NAME, OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
 import { automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { z } from "zod";
@@ -202,8 +202,8 @@ export function serviceUnit(options: {
   env: Readonly<Record<string, string>>;
 }): string {
   return agentUnit({
-    title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
-    description: "Infinitary work",
+    title: `${OWN_APP_NAME}'s work for this user (docs/helper.md, "In the background").`,
+    description: `${OWN_APP_NAME} work`,
     launcher: options.launcher,
     command: ["work", "run", "--background"],
     keepAlive: {
@@ -241,8 +241,8 @@ export function bootUnit(options: {
   env: Readonly<Record<string, string>>;
 }): string {
   return agentUnit({
-    title: 'Infinitary started at boot for this user (docs/run.md, "Starting at boot").',
-    description: "Infinitary",
+    title: `${OWN_APP_NAME} started at boot for this user (docs/run.md, "Starting at boot").`,
+    description: OWN_APP_NAME,
     launcher: options.launcher,
     command: ["run", ...(options.settings ? ["--settings", options.settings] : [])],
     keepAlive: { afterFailure: { preventExit: 78 } },

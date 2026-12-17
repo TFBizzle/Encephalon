@@ -10,7 +10,12 @@ import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
 import { askNotification } from "./askNotification";
-import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
+import {
+  type AutostartEntry,
+  readAutostart,
+  refreshAutostartName,
+  writeAutostart,
+} from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
 import { diskDiscovery } from "./diskDiscovery";
@@ -133,6 +138,8 @@ function ownAutostartName(): string {
 export function startAtLoginFor(autostartName: string): {
   get: () => boolean;
   set: (enabled: boolean) => void;
+  /** Relabels an earlier version's own entry, leaving any other alone (`refreshAutostartName`). */
+  refresh: () => void;
 } {
   // Windows keeps the login item as a command line under the app's name, so
   // a development run names Electron and the checkout it loads, and the item
@@ -150,6 +157,9 @@ export function startAtLoginFor(autostartName: string): {
       if (hostPlatformProfile().nativeLoginItem)
         app.setLoginItemSettings({ openAtLogin: enabled, ...line });
       else if (hostDesktop().autostartEntry) writeAutostart(autostartEntry(autostartName), enabled);
+    },
+    refresh: () => {
+      if (hostDesktop().autostartEntry) refreshAutostartName(autostartEntry(autostartName));
     },
   };
 }
@@ -199,6 +209,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     openWindow,
   } = options;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
+  startAtLogin.refresh();
   // A development or test run may stand in the Notification Center (notificationCenterStandIn.ts).
   const notificationCenter = notificationCenterStandIn(process.env, app.isPackaged);
   const secretClipboard = options.secrets

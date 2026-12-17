@@ -18,7 +18,7 @@ Encephalon does not take outside contributions. Pull requests from people outsid
 
 Encephalon needs Node 24 or later and the pnpm version named in `package.json`.
 
-A run from source opens your own saved data, as an installed app does. Until Encephalon has its own data folder, set `INFINITARY_USER_DATA_DIR` to an empty folder before you run it, so a run never opens an Infinitary install's data.
+A run from source keeps its saved data in its own `encephalon-dev` folder, apart from an installed Encephalon and from an Infinitary install. To start with throwaway data, set `INFINITARY_USER_DATA_DIR` to an empty folder before you run it.
 
 ```sh
 git clone https://github.com/TFBizzle/Encephalon.git

@@ -1,11 +1,11 @@
 name: Report a problem
-description: Something in Infinitary does not work as it should.
+description: Something in Encephalon does not work as it should.
 labels: ["bug", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to report this. A maintainer usually answers within two working days.
+        Thank you for taking the time to report this. Encephalon's maintainer reads these in this repository; there is no other support channel.
         From inside the app, `/feedback` in the message box writes this report for you, with the app's version and diagnostics and no personal details.
         Please do not post a security issue here: report it privately through the repository's Security tab instead.
   - type: textarea
@@ -26,8 +26,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Infinitary version
-      description: "The About window shows it: on a Mac, the Infinitary menu, then About."
+      label: Encephalon version
+      description: "The About window shows it: on a Mac, the Encephalon menu, then About."
     validations:
       required: true
   - type: input

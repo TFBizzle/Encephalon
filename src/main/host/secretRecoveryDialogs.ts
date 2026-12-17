@@ -2,7 +2,12 @@ import type { HostSecretsRecovery } from "@core/host";
 import * as m from "@shared/i18n/messages.generated";
 import { dialog } from "electron";
 import { frontWindows } from "../windows";
-import { readSecretRecoveryFiles, saveSecretRecoveryFiles } from "./secretRecoveryFiles";
+import {
+  readSecretRecoveryFiles,
+  SUGGESTED_RECOVERY_ARCHIVE_NAME,
+  SUGGESTED_RECOVERY_KEY_NAME,
+  saveSecretRecoveryFiles,
+} from "./secretRecoveryFiles";
 
 /** Native-only file selection: the renderer supplies neither paths nor file contents. */
 export function createSecretRecoveryDialogs(): HostSecretsRecovery {
@@ -13,14 +18,14 @@ export function createSecretRecoveryDialogs(): HostSecretsRecovery {
       const archive = await dialog.showSaveDialog(window, {
         title: m.secretsArchiveSaveTitle(),
         message: m.secretsArchiveSaveMessage(),
-        defaultPath: "Secrets.infinitary-recovery",
+        defaultPath: SUGGESTED_RECOVERY_ARCHIVE_NAME,
         properties: ["createDirectory", "dontAddToRecent"],
       });
       if (archive.canceled || !archive.filePath) return undefined;
       const key = await dialog.showSaveDialog(window, {
         title: m.secretsKeySaveTitle(),
         message: m.secretsKeySaveMessage(),
-        defaultPath: "Secrets.infinitary-recovery-key",
+        defaultPath: SUGGESTED_RECOVERY_KEY_NAME,
         properties: ["createDirectory", "dontAddToRecent"],
       });
       if (key.canceled || !key.filePath) return undefined;
