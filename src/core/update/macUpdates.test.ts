@@ -353,7 +353,7 @@ describe("INF-640 Mac update consent and channel ownership", () => {
     });
     const installing = f.checker.install();
     await started.promise;
-    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Infinitary restarts");
+    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Encephalon restarts");
     expect(readUpdateChannelMarker(f.dataRoot)).toBe("alpha");
     staged.resolve();
     await installing;
@@ -377,7 +377,7 @@ describe("INF-640 Mac update consent and channel ownership", () => {
     );
     expect((await f.checker.install()).ok).toBe(false);
     expect((await f.checker.getStatus()).phase).toBe("ready");
-    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Infinitary restarts");
+    await expect(f.checker.setChannel?.("stable")).rejects.toThrow("after Encephalon restarts");
     expect(await f.checker.install()).toEqual({ ok: true });
     expect(f.driver.download).toHaveBeenCalledTimes(1);
     expect(f.driver.install).toHaveBeenCalledTimes(2);

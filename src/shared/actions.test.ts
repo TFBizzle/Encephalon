@@ -725,7 +725,7 @@ it("offers a counted download to a Mac a command added that takes it, and the se
     platform: "darwin",
   });
   expect(sends.paragraphs[0]).toBe(
-    "I send this computer's Infinitary to it over your network, and it starts again.",
+    "I send this computer's Encephalon to it over your network, and it starts again.",
   );
   expect(deviceUpdateBody({ ...device, deviceId: device.id, other })).not.toContain(
     remoteLoginWords.updateConnectionDownloadOffer(),

@@ -266,7 +266,7 @@ test("the command for another Mac downloads the published version, and the copy 
     const shown = ran.lines().map((line) => line.split("\r").at(-1)?.replace("\x1b[K", "") ?? "");
     expect(shown).toEqual([
       ...macAsk("MacBook Pro", ME.name),
-      expect.stringMatching(/^Downloading Infinitary… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
+      expect.stringMatching(/^Downloading Encephalon… \S+ [KMG]?B of \S+ [KMG]?B, done\.$/),
       ...helperWords.joined(THIS_MAC, "MacBook Pro", ME.name, "running"),
     ]);
     expect(at.pairing.list()).toEqual([

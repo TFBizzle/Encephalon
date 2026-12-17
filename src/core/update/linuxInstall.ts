@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { chmod, mkdir, rename, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { cutTextEnd } from "@shared/textCut";
@@ -313,7 +314,7 @@ export function createLinuxInstaller(
       const target = plan.appImage;
       if (!target || !existsSync(target)) {
         throw new UpdateInstallProblem(
-          "Infinitary cannot find the AppImage it runs from, so nothing was installed.",
+          `${OWN_APP_NAME} cannot find the AppImage it runs from, so nothing was installed.`,
         );
       }
       // Beside the file it replaces, so the swap is one rename on one disk.
@@ -334,7 +335,7 @@ export function createLinuxInstaller(
       } catch {
         await rm(file, { force: true });
         throw new UpdateInstallProblem(
-          `Infinitary cannot replace ${target}. Move it to a folder you own, such as your home folder, and try again.`,
+          `${OWN_APP_NAME} cannot replace ${target}. Move it to a folder you own, such as your home folder, and try again.`,
         );
       }
       await rememberChannel(plan);

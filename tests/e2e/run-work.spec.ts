@@ -342,7 +342,7 @@ for (const removal of ["from-home", "in-reach"] as const) {
         expect(existsSync(agent)).toBe(true);
         const status = work(["status"], me.env);
         expect(await status.exited, status.error()).toBe(0);
-        expect(status.lines()).toEqual(helperWords.left(`Infinitary on ${HERE.this}`, [clean.dir]));
+        expect(status.lines()).toEqual(helperWords.left(`Encephalon on ${HERE.this}`, [clean.dir]));
       });
     } finally {
       chmodSync(copies.worktreesDir, 0o755);
@@ -358,7 +358,7 @@ for (const removal of ["from-home", "in-reach"] as const) {
       expect(me.managerAsked().slice(-me.background.removed.length)).toEqual(me.background.removed);
       const status = work(["status"], me.env);
       expect(await status.exited, status.error()).toBe(0);
-      expect(status.lines()).toEqual(helperWords.left(`Infinitary on ${HERE.this}`));
+      expect(status.lines()).toEqual(helperWords.left(`Encephalon on ${HERE.this}`));
     });
   });
 }

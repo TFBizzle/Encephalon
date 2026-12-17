@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { CONNECTION_MAX_FRAME_BYTES } from "./connection";
 import { updateStatusSchema } from "./update";
@@ -82,9 +83,7 @@ export const dockPresenceSchema = z.strictObject({ showInDock: z.boolean() });
 
 export const OWN_WINDOW_WORDS = {
   /** Something asked of the window while none is open beside a first mate a command started. */
-  noWindow: "Infinitary's window is not open on this computer. Open it, then try again.",
-  noWindowForLogin:
-    "Start at login is this computer's own setting, and only Infinitary's window can read or change it. Open Infinitary on this computer, then ask again.",
-  windowLeft:
-    "Infinitary's window on this computer closed before it answered. Open it, then try again.",
+  noWindow: `${OWN_APP_NAME}'s window is not open on this computer. Open it, then try again.`,
+  noWindowForLogin: `Start at login is this computer's own setting, and only ${OWN_APP_NAME}'s window can read or change it. Open ${OWN_APP_NAME} on this computer, then ask again.`,
+  windowLeft: `${OWN_APP_NAME}'s window on this computer closed before it answered. Open it, then try again.`,
 } as const;

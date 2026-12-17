@@ -589,7 +589,7 @@ describe("Settings -> Devices", () => {
 
     const added = { ...MINI, inReach: true, remoteLogin: "sam@mini.local" };
     const updating = render({ devices: [added], updating: [added.id] });
-    expect(updating).toContain("Updating Infinitary on Mac mini…");
+    expect(updating).toContain("Updating Encephalon on Mac mini…");
     expect(acts(updating)).not.toContain("remove");
   });
 
@@ -1041,7 +1041,7 @@ describe("Settings -> Devices", () => {
       otherVersion: { app: "0.1.20", than: "older", takesWork: true, updateBy: "connection" },
     };
     const html = render({ devices: [older] });
-    expect(html).toContain("Has Infinitary 0.1.20, older than this computer&#x27;s.");
+    expect(html).toContain("Has Encephalon 0.1.20, older than this computer&#x27;s.");
     expect(html).not.toContain("It takes no new work");
     expect(html).toContain('data-tone="ok"');
     expect(html).toContain(">1 task<");
@@ -1063,7 +1063,7 @@ describe("Settings -> Devices", () => {
     };
     const away = render({ devices: [noWork] });
     expect(away).toContain(
-      "Has Infinitary 0.1.12, older than this computer&#x27;s. It takes no new work until it is updated.",
+      "Has Encephalon 0.1.12, older than this computer&#x27;s. It takes no new work until it is updated.",
     );
     expect(words(away)).toContain("a computer · joined today");
     expect(away).toContain(">no new work<");
@@ -1074,7 +1074,7 @@ describe("Settings -> Devices", () => {
 
     // One too old to say its version, or newer than this Mac's.
     expect(deviceWords.otherVersion({ than: "older", takesWork: true, updateBy: "command" })).toBe(
-      "Has an older Infinitary than this computer.",
+      "Has an older Encephalon than this computer.",
     );
     expect(
       deviceWords.otherVersion({
@@ -1083,10 +1083,10 @@ describe("Settings -> Devices", () => {
         takesWork: true,
         updateBy: "connection",
       }),
-    ).toBe("Has Infinitary 0.1.31, newer than this computer's.");
+    ).toBe("Has Encephalon 0.1.31, newer than this computer's.");
 
     const updating = render({ devices: [older], updating: [older.id] });
-    expect(updating).toContain("Updating Infinitary on Running as Builder…");
+    expect(updating).toContain("Updating Encephalon on Running as Builder…");
     expect(updating).not.toContain("Has Infinitary");
     expect(updating).not.toContain(`>${m.settingsDevicesMatch()}<`);
     expect(acts(updating)).not.toContain("remove");
@@ -1146,11 +1146,11 @@ describe("Settings -> Devices", () => {
     };
     const html = render({ devices: [linux] });
     expect(html).toContain(
-      "Has Infinitary 0.1.20, older than this computer&#x27;s. It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary&#x27;s Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.",
+      "Has Encephalon 0.1.20, older than this computer&#x27;s. It keeps no copy of Infinitary for this connection to replace. If it runs Infinitary&#x27;s Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.",
     );
     expect(html).toContain(`>${m.settingsDevicesMatch()}<`);
     expect(render({ devices: [{ ...linux, systemPackage: "maybe" }] })).toContain(
-      "Has Infinitary 0.1.20, older than this computer&#x27;s. Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary&#x27;s Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.",
+      "Has Encephalon 0.1.20, older than this computer&#x27;s. Its older Infinitary does not say how it was installed. If it keeps a copy of its own, Match replaces that copy over this connection. If it runs Infinitary&#x27;s Ubuntu package on Ubuntu 24.04 or 26.04, Match updates that package over Remote Login instead. Remote Login may ask for the password of its account there. Otherwise, update Infinitary on that computer.",
     );
     expect(render({ devices: [{ ...linux, systemPackage: undefined }] })).not.toContain(
       "Remote Login",
@@ -1232,7 +1232,7 @@ describe("Settings -> Devices", () => {
       };
       const html = render({ devices: [other] });
       const label = deviceLabel(other);
-      expect(html).toContain(`Has Infinitary 0.1.31, ${than} than this computer&#x27;s.`);
+      expect(html).toContain(`Has Encephalon 0.1.31, ${than} than this computer&#x27;s.`);
       expect(html).toContain(`>${m.settingsDevicesMatch()}<`);
       expect(html).toContain(`aria-label="${m.settingsDevicesMatchNamed({ device: label })}"`);
     }
@@ -1243,11 +1243,11 @@ describe("Settings -> Devices", () => {
     const behind = (html: string) => html.includes("data-behind");
     const said = (html: string) => words(html).replaceAll("&#x27;", "'");
     const older = render({ devices: [{ ...AIR, appVersion: { app: "0.8.3", than: "older" } }] });
-    expect(said(older)).toContain("Its app has Infinitary 0.8.3, older than this computer's.");
+    expect(said(older)).toContain("Its app has Encephalon 0.8.3, older than this computer's.");
     expect(behind(older)).toBe(true);
     // An app from before apps said their version is behind too.
     const unsaid = render({ devices: [{ ...AIR, appVersion: {} }] });
-    expect(said(unsaid)).toContain("Its app has an older Infinitary, too old to say its version.");
+    expect(said(unsaid)).toContain("Its app has an older Encephalon, too old to say its version.");
     expect(behind(unsaid)).toBe(true);
     // A phone's version is its own: said, never marked.
     const phone = render({
@@ -1275,7 +1275,7 @@ describe("Settings -> Devices", () => {
 
     const split = render({ devices: [{ ...mac, appVersion: { app: "0.8.3", than: "older" } }] });
     expect(said(split)).toContain(
-      "Its app has Infinitary 0.8.3, older than this computer's. Its work runs Infinitary 0.8.4, as this computer does.",
+      "Its app has Encephalon 0.8.3, older than this computer's. Its work runs Encephalon 0.8.4, as this computer does.",
     );
     expect(behind(split)).toBe(true);
     // Nothing open and its work out of reach: nothing is said of a version.
@@ -1358,7 +1358,7 @@ describe("Settings -> Devices", () => {
     };
     const html = render({ devices: [pc] });
     expect(html).toContain(
-      "Has Infinitary 0.1.20, older than this computer&#x27;s. It takes no new work until it is updated. Install the newer Infinitary on that computer.",
+      "Has Encephalon 0.1.20, older than this computer&#x27;s. It takes no new work until it is updated. Install the newer Encephalon on that computer.",
     );
     expect(html).not.toContain(`>${m.settingsDevicesMatch()}<`);
     expect(acts(html)).toContain("remove");
@@ -1375,7 +1375,7 @@ describe("Settings -> Devices", () => {
     };
     const html = render({ devices: [{ ...server, noBuild: true }], onRestart: noop });
     expect(words(html)).toContain(
-      "Has Infinitary 0.1.1, older than this computer&#x27;s. This computer has no Infinitary for its system to update it with. Install this computer&#x27;s version there by hand, then choose Restart Infinitary.",
+      "Has Encephalon 0.1.1, older than this computer&#x27;s. This computer has no Infinitary for its system to update it with. Install this computer&#x27;s version there by hand, then choose Restart Infinitary.",
     );
     expect(html).not.toContain(`>${m.settingsDevicesMatch()}<`);
     // The button its words name is on the row.
@@ -1704,7 +1704,7 @@ describe("unsupported Linux automatic startup", () => {
   it("says an unreadable startup check is unknown, not a future login", () => {
     const markup = render({ devices: [{ ...MINI, automaticStartup: "unknown" }] });
     expect(markup).toContain("automatic startup not checked");
-    expect(markup).toContain("Infinitary could not check automatic startup here.");
+    expect(markup).toContain("Encephalon could not check automatic startup here.");
     expect(markup).not.toContain("starts the next time");
   });
 });

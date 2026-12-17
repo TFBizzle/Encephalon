@@ -303,7 +303,7 @@ describe("a computer's Claude account row", () => {
   it("says why its allowance is not read there, and offers no Retry it could not do", () => {
     const html = row(refused(KEYCHAIN_VALUE_FAILURE_THERE.keychain_needs_grant));
     expect(html).toContain(
-      "Infinitary can&#x27;t read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.",
+      "Encephalon can&#x27;t read this allowance there: macOS asks before it may read your sign-in, and nobody may be at that screen to answer.",
     );
     expect(html).not.toContain("reading…");
     expect(html).not.toContain(">Retry<");

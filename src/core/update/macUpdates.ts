@@ -1,6 +1,7 @@
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AppFollowResult } from "@shared/appFollow";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { isAlphaVersion, isNewerVersion, isStableVersion } from "@shared/semver";
 import type { UpdateChannel, UpdateInstallResult, UpdateStatus } from "@shared/update";
@@ -231,7 +232,7 @@ export function createMacUpdateChecker(options: {
 
   async function setChannel(next: UpdateChannel): Promise<UpdateStatus> {
     if (phase === "installing" || phase === "ready")
-      throw new Error("The update is installing. Change channels after Infinitary restarts.");
+      throw new Error(`The update is installing. Change channels after ${OWN_APP_NAME} restarts.`);
     await options.policy?.ready;
     if (locked()) throw new PolicyLocked("updateChannel");
     // Save first: a failed write leaves the old subscription and download untouched.
