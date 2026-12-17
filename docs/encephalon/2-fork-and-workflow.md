@@ -114,9 +114,9 @@ The update factory keeps Encephalon current with Kun's Infinitary without the ca
 | What counts as an update | Kun's **stable releases only**. Not alphas (`vX.Y.Z-alpha.N`), not his `main` branch. |
 | What gets merged | The exact code of the release tag (`vX.Y.Z`), so Encephalon always knows which Kun version it is built on. |
 | How often | A **daily rule committed in the repo** (`.infinitary/rules/`), not a rule set up only in the app. |
-| Clean merge, all checks pass | Lands in `main` with no click, as a merge commit. Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, while "Ask before merging" stays on for the project (12) |
-| Conflict | The worker resolves it itself, runs the checks, then brings a card showing what clashed, how it combined both sides and the check results. Lands only on the captain's yes. |
-| Checks fail after a clean merge | Card to the captain. Nothing lands. |
+| Clean merge that passes the upstream gate | Lands in `main` with no click, as a merge commit, and the Mac app is then built and signed (see "The upstream gate"). Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, while "Ask before merging" stays on for the project (12) |
+| Clean merge that the gate stops | Card to the captain naming each rule, reviewer concern or check that stopped it. Lands only on the captain's yes. |
+| Conflict | The worker resolves it itself, takes it through the gate, then brings a card showing what clashed, how it combined both sides and the gate's results. Lands only on the captain's yes. |
 
 ### Warning: merge path
 
@@ -133,8 +133,9 @@ See 12, "Blocker found in verification", before switching the rule on.
 3. If there is none, it stops and reports nothing.
 4. It merges that tag on the task's own branch, created from `main` by Infinitary as for any task.
    No fixed sync branch: each sync is its own task with its own pull request (merge path A, 12).
-5. It runs the project's checks (`pnpm check:changed`, per Kun's `AGENTS.md`).
-6. Clean and green: it is merged into `main` by a merge commit, through its own pull request (merge path A, 12).
+5. It takes the merge through the upstream gate, below.
+   It never installs or runs the release itself: the release's code first runs on GitHub's own machines.
+6. Clean and through the gate: it is merged into `main` by a merge commit, through its own pull request (merge path A, 12).
    Otherwise it raises a card, as in the table above.
 7. If several stable releases have come out since the last merge, it merges them one at a time, oldest first.
 
@@ -144,6 +145,58 @@ See 12, "Blocker found in verification", before switching the rule on.
 - Encephalon's visuals win: keep Encephalon's look, layout and components.
 - When Kun changes an original component that Encephalon replaced (kept unused, see 08), copy any new or changed calls to the core into Encephalon's replacement, and say so on the card.
 - Never weaken or delete a test to make a merge pass.
+
+### The upstream gate
+
+**Decided (2026-12-17):** a release merges on its own only when it passes four checks on its final commit; otherwise the sync asks the captain and names what stopped it.
+This replaces "a clean merge with passing checks merges on its own".
+
+A release is code nobody here wrote, and it ends up in the app the captain signs.
+Before the gate, a release was fetched by tag name, installed and tested on the Mac that signs, judged by its own `ci.yml`, and merged with nobody reading it.
+
+| Check | What it does | Where it runs |
+| --- | --- | --- |
+| 1. The wait | The release must have been published upstream at least 3 days ago, counted from GitHub's own published time or the tag's commit, whichever is later. A younger release is left for a later daily run, with no card. | The sync task, and GitHub |
+| 2. The fixed rules | `.infinitary/gate/gate.mjs rules` compares the merge with `main` and asks on any rule in the list below. It reads commits through git and runs nothing from the release. | The sync task before its first push, and GitHub's check "Upstream gate · Fixed rules" on the pull request |
+| 3. The review | Two models from different makers, neither the one that merged, each read every changed line as text against a checklist. `gate.mjs packet` cuts the diff into hashed parts and `gate.mjs review` passes only when both makers passed every part of that exact commit. | Reviewer tasks the sync starts |
+| 4. The tests | The pull request's checks, the three the rule set requires among them. | GitHub's own machines |
+
+After a merge that passed, or one the captain let through, the sync builds, signs and notarizes the Mac app with `scripts/encephalon-release-mac.mjs` (`3-infrastructure.md`, "The release keychain").
+**Decided (2026-12-17):** that step also runs on its own, in the captain's account.
+The release keychain's password comes from the app's Secrets, and the captain's standing approval of that secret is what lets a release sign with no click.
+
+The fixed rules, each one an ask:
+
+- **What the app trusts or how it is signed** changes: `packaging/`, `electron-builder*.yml`, `src/shared/releaseRequirement.ts`, `src/core/update/`, `src/main/compileCache.ts`, the signing and notarizing scripts, and the fork's own `scripts/encephalon*`.
+- **The gate, the project's settings or the crew's instructions** change: `.infinitary/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, the gate's workflow and the event policy file.
+  This rule also reads what upstream changed since the last release merged, so an edit the sync left out of the merge still asks.
+  The sync always keeps `main`'s copy of `.infinitary/`; an upstream edit there never arrives with a release.
+- **A `.gitattributes` file** changes at any depth, or `main`'s own already names a merge driver, a filter or a hidden diff.
+  One line there can turn the next conflict into a clean merge or keep a file out of a diff.
+- **An install script** changes: a lifecycle script of any `package.json`, a file the root install scripts run, the packages allowed to run their own (`allowBuilds`), or the package manager's version.
+- **A package** is new and was published under 3 days ago, is not on the npm registry under the hash the registry gives, changes what an existing version resolves to, or has a known advisory.
+  `.npmrc`, a pnpm hook file, a submodule, and the Go modules and toolchain the Mac build fetches (`go.mod`, `go.sum`, `scripts/build-tailscale.ts`) ask on any change, since no rule reads inside them.
+- **A workflow or project action** is new, changes when it starts, gains a write right, a secret, a runner that is not GitHub's own or a new outside action, or names a job after the gate's check.
+- **A secret or hidden code**: an added line shaped like a credential, text-direction marks, a new symbolic link, or a changed file that is neither text nor a picture, font or recording.
+- **The release itself** is not one published stable release: several at once, a tag upstream never published, or upstream commits that belong to no release.
+- **The gate could not finish**, such as a registry that did not answer.
+
+When a rule trips, the sync asks before it pushes anything.
+On the captain's yes it pushes and adds the label `gate-ok-` plus the first 12 characters of the commit to the pull request; GitHub's check accepts that label only for that commit and only when the repository's owner added it.
+
+The gate's own files are Encephalon's alone: `.infinitary/gate/`, `.infinitary/rules/upstream-sync.md` and `.github/workflows/upstream-gate.yml`, with `tests/upstream-gate.test.ts` and `tests/upstream-gate-rules.test.ts`.
+The sync runs the gate from `main`'s copy, and the GitHub check starts on `pull_request_target`, so both use `main`'s version however a release changed its own.
+
+**What the gate does not do.**
+
+- It does not show that a release is safe. A well-hidden change in ordinary app code can wait three days, trip no rule and pass two reviewers.
+- With the rule list as chosen, most releases ask: each of upstream's last four stable releases changed `.claude/`, `electron-builder*.yml`, `packaging/` and `src/core/update/`, and three of the four changed `AGENTS.md`.
+  Narrowing a rule is the captain's decision.
+- The review's makers and verdicts are what the reviewer tasks report. `gate.mjs review` checks that the reading was complete for the exact commit, never the reading itself.
+- The fixed rules read the npm lockfile only. Gradle and Swift packages are left to the review; phones are parked (12).
+- GitHub's check can be met by any job of the pull request that holds a write right on statuses or checks, since the rule set accepts whatever GitHub Actions reports under that name. That is why the rules run before the first push and ask on a new write right, and why the sync's own run decides, not the check.
+- Building on its own means the release's install scripts and build run in the captain's account on the Mac that signs, after the gate and before the keychain opens, and the key signs with no click. A program already running as the captain could sign while the keychain is open.
+- The limits under "Guards on main" hold here too: a crewmate that is misled can add the label or change the rule set.
 
 ### Permissions to set in the app
 
@@ -211,8 +264,9 @@ The repository has one rule set, "Guard main", on the default branch, with no by
 - A change reaches `main` only through a pull request, by a merge commit.
   No approving review is required, because the sole maintainer cannot approve their own pull request.
   The extra approval GitHub offers for commits it cannot attribute to an account is off: the crew's commits carry a placeholder address, so it would ask for an approval nobody can give.
-- Three checks must pass on the pull request, each accepted only as a check run from GitHub Actions, never as a commit status any token can post: "Pull request · Code checks (Linux)", "Pull request · Tests a change reaches (Linux)" and "Pull request · Build and critical path (Linux)".
-  A change that renames one of these jobs in `ci.yml` changes the rule set's list in the same piece of work, or no pull request can merge.
+- Four checks must pass on the pull request, each accepted only from GitHub Actions, never as a commit status an outside token posts: "Pull request · Code checks (Linux)", "Pull request · Tests a change reaches (Linux)", "Pull request · Build and critical path (Linux)" and "Upstream gate · Fixed rules" (04, "The upstream gate").
+  A change that renames one of these jobs in `ci.yml` or `upstream-gate.yml` changes the rule set's list in the same piece of work, or no pull request can merge.
+- The gate's check starts on `pull_request_target`, which GitHub runs in a public repository only under an Actions event policy: the repository keeps the policy "From-main pull request checks", whose body is `.github/actions-event-policy.json` (`docs/public-ci.md`, "The pull request event policy").
 
 Dependabot alerts are on; GitHub's own security updates stay off (`docs/public-ci.md`, "New security alerts").
 
@@ -255,9 +309,10 @@ Do not turn on Batched pull requests for Encephalon.
 ### Merging on its own
 
 **Decided (2026-12-09):** "Ask before merging" stays on ("Asks first"); each daily Kun sync task merges on its own.
+**Decided (2026-12-17):** it does so only when the release passed the upstream gate (04).
 
 "Ask before merging" is one switch for the whole project, but each Infinitary task has its own Merging setting that overrides the project's.
-So a clean, green Kun sync lands with no tap, while each of the captain's own changes still brings a merge card, as Kun works.
+So a clean Kun sync that passed the gate lands with no tap, while each of the captain's own changes still brings a merge card, as Kun works.
 
 Set up:
 

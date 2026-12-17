@@ -53,6 +53,13 @@ describe("rules a path decides", () => {
     expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([{ rule: "gate-and-settings", files: [".infinitary/settings.json"] }]);
   });
 
+  it("asks when the Go modules the Mac build fetches change", () => {
+    const found = pathFindings({ landing: [file("tailscale-helper/go.mod"), file("tailscale-helper/go.sum")] });
+    expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([
+      { rule: "package-source", files: ["tailscale-helper/go.mod", "tailscale-helper/go.sum"] },
+    ]);
+  });
+
   it("asks on a new submodule and a new symbolic link", () => {
     const found = pathFindings({ landing: [file("vendor/tool", "A", "160000"), file("scripts/run", "A", "120000")] });
     expect(rulesOf(found)).toEqual(["package-source", "hidden-code"]);

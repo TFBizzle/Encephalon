@@ -28,6 +28,8 @@ const TRUST_PATHS = [
   /^src\/main\/compileCache\.ts$/,
   /^scripts\/[^/]*(codesign|notariz|notarize|signing)[^/]*$/,
   /^scripts\/sign-[^/]*$/,
+  // The fork's own release and backup scripts, which upstream has no reason to touch.
+  /^scripts\/encephalon/,
 ];
 
 // The gate itself, and what the crew that runs it is told.
@@ -44,6 +46,11 @@ const GATE_PATHS = [
 // clean merge, or hide a file from a diff, so one at any depth asks.
 const ATTRIBUTES_PATH = /(^|\/)\.gitattributes$/;
 const REGISTRY_PATHS = [/(^|\/)\.npmrc$/, /(^|\/)\.pnpmfile\.[cm]?js$/, /^\.gitmodules$/];
+// The Mac build compiles the bundled Tailscale helper with Go on the Mac that
+// signs, fetching these modules and whichever Go toolchain go.mod names
+// (scripts/build-tailscale.ts sets GOTOOLCHAIN=auto). The package rules read
+// only the npm lockfile, so a change here asks.
+const GO_PATHS = [/(^|\/)go\.(mod|sum|work)$/, /^scripts\/build-tailscale\.ts$/];
 
 const finding = (rule, detail, files = []) => ({ rule, detail, files: [...new Set(files)].sort() });
 
@@ -67,6 +74,8 @@ export function pathFindings({ landing, upstream = [] }) {
   const registry = paths(REGISTRY_PATHS);
   if (registry.length)
     out.push(finding("package-source", "Changes where packages or submodules come from.", registry));
+  const go = paths(GO_PATHS);
+  if (go.length) out.push(finding("package-source", "Changes the Go modules or toolchain the Mac build fetches, which the package rules do not read.", go));
   const links = landing.filter((entry) => entry.mode === "160000").map((entry) => entry.path);
   if (links.length) out.push(finding("package-source", "Adds or moves a submodule.", links));
   const symlinks = landing.filter((entry) => entry.mode === "120000" && entry.status === "A").map((entry) => entry.path);
