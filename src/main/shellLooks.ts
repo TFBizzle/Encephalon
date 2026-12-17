@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import type { PreferenceSource } from "./windowSize";
@@ -31,7 +32,7 @@ export class SwitchablePreferences implements PreferenceSource {
   }
 
   setKeymap(keymap: SavedKeymap): void {
-    if (!this.source) throw new Error("Infinitary has not started yet.");
+    if (!this.source) throw new Error(`${OWN_APP_NAME} has not started yet.`);
     this.source.setKeymap(keymap);
   }
 

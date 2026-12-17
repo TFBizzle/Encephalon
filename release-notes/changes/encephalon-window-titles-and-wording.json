@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "other",
       "title": "Encephalon's windows and command words say Encephalon from the first moment",
-      "body": "The main window and the card window are titled Encephalon from the moment they open, including in the Windows title bar and task switcher, and the Settings heading for the command is branded in every language. The command's help and status, the start-up, data-folder and saved-work refusals, the Windows, Linux and Mac start-up and update dialogs, the Devices, Move, Standby and update words, and the diagnostics summary also say Encephalon. Command names, options and machine-readable output are unchanged.",
+      "body": "The main window and the card window are titled Encephalon from the moment they open, including in the Windows title bar and task switcher, and the Settings heading for the command is branded in every language. The command's help and status, the start-up, data-folder and saved-work refusals, the Windows, Linux and Mac start-up and update dialogs, the Devices, Move, Standby and update words, the diagnostics summary, and the Google and usage-data notices also say Encephalon. Command names, options and machine-readable output are unchanged.",
       "noPicture": "Mostly words and a window title: a still would show the same screen with a different name.",
       "noDocsSite": "No docs site page quotes these window titles or help lines.",
       "provenance": {

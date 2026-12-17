@@ -804,9 +804,9 @@ describe("RepoRegistry projects folder", () => {
       `No folder exists at ${join(chosen, "missing")}.`,
     );
     expect(() => registry.setProjectsFolder(join(appData, "worktrees"))).toThrow(
-      "inside Infinitary's own data",
+      "inside Encephalon's own data",
     );
-    expect(() => registry.setProjectsFolder(appData)).toThrow("inside Infinitary's own data");
+    expect(() => registry.setProjectsFolder(appData)).toThrow("inside Encephalon's own data");
     const inside = join(project.repo.path, "nested");
     mkdirSync(inside);
     expect(() => registry.setProjectsFolder(inside)).toThrow(

@@ -4,6 +4,7 @@ import type { Duplex } from "node:stream";
 import {
   channelIn,
   FIRST_SPELLING,
+  OWN_APP_NAME,
   OWN_SPELLING,
   ownChannel,
   readSpellings,
@@ -207,7 +208,7 @@ const LOCAL_DEVICE: PairedDevice = { id: LOCAL_CLIENT, kind: "view" };
 /** Each local door connection's two loopback ports, which name the program at its other end. */
 const doorEnds = new WeakMap<object, LoopbackEnds>();
 // i18n-exempt: an error for a program, never shown.
-const CREW_AT_DOOR_UNREAD = "Infinitary could not tell which program asked, so nothing changed.";
+const CREW_AT_DOOR_UNREAD = `${OWN_APP_NAME} could not tell which program asked, so nothing changed.`;
 
 /**
  * The computers a window stands in front of, for Run in Terminal
@@ -1339,7 +1340,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       if (!door.open?.admits(request) || !run)
         return refuse(
           401,
-          "This key opens nothing now: Infinitary started again since it was read.",
+          `This key opens nothing now: ${OWN_APP_NAME} started again since it was read.`,
         );
       options.command?.(request, response);
     };

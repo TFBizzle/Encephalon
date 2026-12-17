@@ -3,6 +3,7 @@ import { request } from "node:https";
 import { isIP, type Socket } from "node:net";
 import type { Writable } from "node:stream";
 import { connect, type TLSSocket } from "node:tls";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   CONNECTION_MAX_FRAME_BYTES,
   CONNECTION_PATH,
@@ -824,7 +825,7 @@ export async function fetchFromHome(
                   ? new PairRefusedError(refusal.data.refused, refusal.data.reason)
                   : new PairRefusedError(
                       "other",
-                      `${HOME.The} would not send Infinitary (${response.statusCode ?? 0}).`,
+                      `${HOME.The} would not send ${OWN_APP_NAME} (${response.statusCode ?? 0}).`,
                     ),
               );
             });
@@ -836,7 +837,9 @@ export async function fetchFromHome(
             if (response.complete) resolve();
             else
               reject(
-                new Error(`Infinitary did not arrive whole from the ${COMPUTER.one} that sent it.`),
+                new Error(
+                  `${OWN_APP_NAME} did not arrive whole from the ${COMPUTER.one} that sent it.`,
+                ),
               );
           });
           const into =
@@ -854,11 +857,12 @@ export async function fetchFromHome(
         },
       );
       quietFor(asked, options, () =>
-        asked.destroy(new Error(`${HOME.The} stopped sending Infinitary.`)),
+        asked.destroy(new Error(`${HOME.The} stopped sending ${OWN_APP_NAME}.`)),
       );
       asked.once("error", reject);
       // A run that stops lets the copy go at once, leaving the sink open.
-      const stop = () => asked.destroy(new Error("Infinitary stopped here before all of it came."));
+      const stop = () =>
+        asked.destroy(new Error(`${OWN_APP_NAME} stopped here before all of it came.`));
       stopping.stop = stop;
       if (options.signal?.aborted) stop();
       else options.signal?.addEventListener("abort", stop, { once: true });

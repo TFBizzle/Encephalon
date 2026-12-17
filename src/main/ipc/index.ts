@@ -16,6 +16,7 @@ import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CORE_INVOKE_CHANNELS,
@@ -371,7 +372,7 @@ export function registerIpc(options: IpcOptions): void {
     const here = shell.thisMac();
     if (shell.controlsAnother() && here.role === "view")
       return reset({ kind: "of-home", home: here.name });
-    throw new Error("Infinitary is still starting.");
+    throw new Error(`${OWN_APP_NAME} is still starting.`);
   });
   handleInvoke("inf:app:quit", rendererSource, () => {
     // After this answer, so the window is not torn down under its own request.

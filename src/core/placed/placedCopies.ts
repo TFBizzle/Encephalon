@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readSync, rmSync, statSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { speaksInfinitaryNames } from "@shared/contractFeatures";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { HERE } from "@shared/deviceNames";
@@ -279,7 +280,7 @@ export class PlacedCopies {
     }
     if (base && answer.headSha !== base.headSha)
       throw new Error(
-        `${name} did not prepare the assigned commit. Update Infinitary there before reviewing.`,
+        `${name} did not prepare the assigned commit. Update ${OWN_APP_NAME} there before reviewing.`,
       );
     if (answer.cloned && project) {
       const signIn = answer.signedIn
@@ -679,7 +680,7 @@ export class PlacedCopies {
       throw new Error("The computer holding the task's working copy is out of reach.");
     if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
       throw new Error(
-        "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
+        `The computer holding the task's working copy needs an ${OWN_APP_NAME} update before it can move the task to another branch.`,
       );
     await this.ask(deviceId, "inf:working-copy:adopt-branch", [
       // Stamped per attempt: a computer answers an order id it already applied

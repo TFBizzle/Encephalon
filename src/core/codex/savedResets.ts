@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { Said } from "@shared/i18n/said";
 import { said } from "@shared/i18n/said";
@@ -245,7 +246,7 @@ export class SavedResets {
 export function lateSavedResetCalls(current: () => SavedResets | undefined) {
   const started = (): SavedResets => {
     const resets = current();
-    if (!resets) throw new Error("Infinitary is still starting.");
+    if (!resets) throw new Error(`${OWN_APP_NAME} is still starting.`);
     return resets;
   };
   return {

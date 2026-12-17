@@ -725,7 +725,7 @@ describe("starting at sign-in on Windows", () => {
     const off = await runStartAtBoot({ off: true }, c);
     expect(off.code).toBe(1);
     expect(lines(off.error)).toEqual([
-      "Task Scheduler did not take Infinitary's task away, so it is still registered: ERROR: Access is denied.",
+      "Task Scheduler did not take Encephalon's task away, so it is still registered: ERROR: Access is denied.",
     ]);
     expect(existsSync(file)).toBe(true);
   });

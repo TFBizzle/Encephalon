@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type {
   DecisionAnswer,
   DecisionCaller,
@@ -667,9 +668,10 @@ export class DecisionModels {
    */
   setUse(request: DecisionUseRequest): DecisionsView {
     const use = decisionUse(request.id);
-    if (!use) throw new Error(`Infinitary has no decision model use named ${request.id}.`);
+    if (!use) throw new Error(`${OWN_APP_NAME} has no decision model use named ${request.id}.`);
     if (use.kind === "always-on") {
-      if (!request.on) throw new Error(`${use.name} is always on: Infinitary needs it to work.`);
+      if (!request.on)
+        throw new Error(`${use.name} is always on: ${OWN_APP_NAME} needs it to work.`);
       return this.view();
     }
     const saved = this.options.settings.getDecisionUses();

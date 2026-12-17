@@ -94,7 +94,7 @@ describe("signed-in sites a computer that runs work keeps", () => {
     const older = setup(async () => ({ ok: true }), { keeps: false });
     expect(await older.browsers.grantSavedSignIn("task", handle)).toEqual({
       ok: false,
-      text: "Work computer keeps no sign-ins until Infinitary there is updated.",
+      text: "Work computer keeps no sign-ins until Encephalon there is updated.",
     });
     expect(older.asked).toEqual([]);
   });

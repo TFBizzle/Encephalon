@@ -947,11 +947,11 @@ export class AutomaticPlacement {
     const { system, chip, tools } = read.facts;
     if (!system || !requirements.systems.includes(system))
       return {
-        text: `${name} runs ${system ? SYSTEM_WORDS[system] : `a system Infinitary cannot read`}, and this task runs on ${requirements.systems.map((each) => SYSTEM_WORDS[each]).join(" or ")}.`,
+        text: `${name} runs ${system ? SYSTEM_WORDS[system] : `a system ${OWN_APP_NAME} cannot read`}, and this task runs on ${requirements.systems.map((each) => SYSTEM_WORDS[each]).join(" or ")}.`,
       };
     if (!chip || !requirements.chips.includes(chip))
       return {
-        text: `${name} has ${chip ? chipWords(chip, system) : `a chip Infinitary cannot read`}, and this task runs on ${requirements.chips.map((each) => chipWords(each, system)).join(" or ")}.`,
+        text: `${name} has ${chip ? chipWords(chip, system) : `a chip ${OWN_APP_NAME} cannot read`}, and this task runs on ${requirements.chips.map((each) => chipWords(each, system)).join(" or ")}.`,
       };
     const missing = requirements.tools.filter((tool) => tools[tool] !== "available");
     if (missing.length)

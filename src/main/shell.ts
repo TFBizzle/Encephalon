@@ -6,6 +6,7 @@ import { homeDialOptions } from "@core/helper/route";
 import { setUpWork } from "@core/helper/workSetup";
 import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { JoinOutcome, TakeOverOffer, ThisMac } from "@shared/devices";
 import type { FirstMateReach, FirstMatesView, ShowFirstMateAnswer } from "@shared/firstMates";
@@ -459,7 +460,7 @@ export class Shell {
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> {
     const mode = this.mode;
-    if (!mode) throw new Error("Infinitary is still starting.");
+    if (!mode) throw new Error(`${OWN_APP_NAME} is still starting.`);
     // Another first mate shown: its requests go over its link, but for this
     // computer's one look and the own list it shows, which its own first mate keeps.
     const shown = mode.kind === "view" ? null : mode.shown;
