@@ -27,6 +27,7 @@ Three things hold for the whole task:
 ## Conflicts
 
 - The upstream logic wins: keep its behavior, data flow and core changes.
+- The project's versions of `scripts/mac-app-launcher.m`, `src/main/host/nativeSecrets.ts` and `src/main/compileCache.ts` win in conflicts.
 - This project's visuals win: keep its look, layout and components.
 - When the upstream changes an original component that this project replaced and keeps unused, copy every new or changed call to the core into the replacement, and say so on the card.
 - Never weaken, skip or delete a test to make a merge pass.

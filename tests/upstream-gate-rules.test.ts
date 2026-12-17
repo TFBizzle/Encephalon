@@ -40,10 +40,12 @@ describe("rules a path decides", () => {
     ).toEqual([]);
   });
 
-  it("asks when a release changes what the app trusts, the compile cache's own file included", () => {
+  it("asks when a release changes what the app trusts, including its launch and native key files", () => {
     const found = pathFindings({
       landing: [
         file("src/main/compileCache.ts"),
+        file("scripts/mac-app-launcher.m"),
+        file("src/main/host/nativeSecrets.ts"),
         file("packaging/release-identity.json"),
         file("electron-builder.linux.yml"),
       ],
@@ -55,7 +57,9 @@ describe("rules a path decides", () => {
         files: [
           "electron-builder.linux.yml",
           "packaging/release-identity.json",
+          "scripts/mac-app-launcher.m",
           "src/main/compileCache.ts",
+          "src/main/host/nativeSecrets.ts",
         ],
       },
     ]);
