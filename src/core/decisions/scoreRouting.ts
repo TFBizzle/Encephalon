@@ -1,16 +1,17 @@
-export type ScoreCandidate = { provider: string; id: string; maker: string };
+export const SAME_MAKER_REASON = "no-other-maker-signed-in";
 
-/** Candidates arrive in the question walk's cheapest-first order. */
-export function scoreCandidate(input: {
+/**
+ * Whose models may score: "other" when a routable model's maker differs from
+ * the builder's, "same" only when every signed-in model (routable or not) is
+ * the builder's own maker, and nobody when any signed-in maker is unknown.
+ */
+export function scoreMakerUse(input: {
   builderMaker: string | undefined;
   signedInMakers: readonly (string | undefined)[];
-  candidates: readonly ScoreCandidate[];
-}): { model: ScoreCandidate; fallbackReason?: string } | undefined {
+  routableMakers: readonly string[];
+}): "other" | "same" | undefined {
   if (!input.builderMaker) return undefined;
-  const different = input.candidates.find((candidate) => candidate.maker !== input.builderMaker);
-  if (different) return { model: different };
-  if (input.signedInMakers.some((maker) => !maker || maker !== input.builderMaker))
-    return undefined;
-  const same = input.candidates.find((candidate) => candidate.maker === input.builderMaker);
-  return same ? { model: same, fallbackReason: "no-other-maker-signed-in" } : undefined;
+  if (input.routableMakers.some((maker) => maker !== input.builderMaker)) return "other";
+  const only = input.signedInMakers.every((maker) => maker === input.builderMaker);
+  return only && input.routableMakers.length > 0 ? "same" : undefined;
 }

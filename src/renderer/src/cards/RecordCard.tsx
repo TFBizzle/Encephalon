@@ -20,6 +20,7 @@ import { useShellStore } from "../app/store";
 import { useModelNames } from "../app/useModelNames";
 import { useProjectFact } from "../character/crew/useCrewBoard";
 import { ResponseCard } from "../design/cards/ResponseCard";
+import { ScoreFact } from "../design/core/ScoreFact";
 import { RecordCell, TaskFactRows, TaskFactStrip, useMinute } from "../design/core/TaskFacts";
 import { TaskResourceUse } from "../design/core/TaskResourceUse";
 import { recordTemplate } from "../plugins/builtin";
@@ -491,7 +492,12 @@ export function RecordCard({
                 </>
               }
               {...(projectWords ? { project: projectWords } : {})}
-              afterProject={<RecordTags detail={shown} />}
+              afterProject={
+                <>
+                  <RecordTags detail={shown} />
+                  {shown.score && <ScoreFact score={shown.score} />}
+                </>
+              }
               planView="list"
               omitStrip
               pullRequests

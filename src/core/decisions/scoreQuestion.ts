@@ -5,7 +5,7 @@ import { AdaptedDecisionModel, type DecisionModels } from "./decisionModel";
 import { askRunScore } from "./runScore";
 import type { RunScoreFacts } from "./scoreFacts";
 import { scoreMaker } from "./scoreMaker";
-import { scoreCandidate } from "./scoreRouting";
+import { SAME_MAKER_REASON, scoreMakerUse } from "./scoreRouting";
 
 export async function scoreQuestion(input: {
   rubric: ScoringRubric;
@@ -22,18 +22,16 @@ export async function scoreQuestion(input: {
     const maker = scoreMaker(model.provider, model.id);
     return maker ? [{ ...model, maker }] : [];
   });
-  const selected = scoreCandidate({
+  const use = scoreMakerUse({
     builderMaker,
     signedInMakers: input.signedInMakers,
-    candidates,
+    routableMakers: candidates.map((model) => model.maker),
   });
-  if (!selected) return undefined;
-  const sameMaker = selected.fallbackReason !== undefined;
-  const pool = candidates.filter((model) => (model.maker === builderMaker) === sameMaker);
+  if (!use) return undefined;
+  const pool = candidates.filter((model) => (model.maker === builderMaker) === (use === "same"));
   const model = new AdaptedDecisionModel({
     ...input.models,
     availableModels: () => pool,
-    flagshipAccountId: () => null,
     namedModels: () => [],
     offering: () => "auto",
   });
@@ -42,7 +40,7 @@ export async function scoreQuestion(input: {
     rubricHash: input.rubricHash,
     builder: input.builder,
     facts: input.facts,
-    ...(selected.fallbackReason ? { fallbackReason: selected.fallbackReason } : {}),
+    ...(use === "same" ? { fallbackReason: SAME_MAKER_REASON } : {}),
     ask: (state, questions) =>
       input.decisions.decideUsing(
         model,

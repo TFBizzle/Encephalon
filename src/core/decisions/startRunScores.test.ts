@@ -38,7 +38,7 @@ const session = {
   began: "start",
 };
 
-function setup(kind: "fix" | "review") {
+function setup(kind: "fix" | "review", routableOther = true, signedIn: string[] = []) {
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db, strict: true });
   seedTask(tasks, {
@@ -62,16 +62,22 @@ function setup(kind: "fix" | "review") {
   const models = {
     allowsUse: () => true,
     decideUsing: async (
-      _m: unknown,
+      model: { options: { availableModels: () => { provider: string; id: string }[] } },
       caller: { purpose: string; taskId?: string },
       state: { facts: object },
       questions: object,
     ) => {
-      asked.push(JSON.stringify({ caller, state }));
+      const pool = model.options.availableModels();
+      asked.push(JSON.stringify({ caller, state, pool: pool.map((entry) => entry.provider) }));
+      const first = pool[0];
       return Object.fromEntries(
         Object.keys(questions).map((id) => [
           id,
-          { outcome: "answered", value: id === "outcome" ? "3" : "1", source: "xai/grok" },
+          {
+            outcome: "answered",
+            value: id === "outcome" ? "3" : "1",
+            source: `${first?.provider}/${first?.id}`,
+          },
         ]),
       );
     },
@@ -85,7 +91,12 @@ function setup(kind: "fix" | "review") {
       ({
         availableModels: () => [
           { provider: "openai-codex", id: "gpt" },
-          { provider: "xai", id: "grok" },
+          ...(routableOther ? [{ provider: "xai", id: "grok" }] : []),
+        ],
+        namedModels: () => [
+          { provider: "openai-codex", id: "gpt" },
+          ...(routableOther ? [{ provider: "xai", id: "grok" }] : []),
+          ...signedIn.map((provider) => ({ provider, id: "m" })),
         ],
       }) as never,
   });
@@ -104,11 +115,37 @@ describe("scoring a task as it closes", () => {
         builder: { provider: "openai-codex", model: "gpt" },
       });
       expect(asked).toHaveLength(1);
+      expect(JSON.parse(asked[0] as string).pool).toEqual(["xai"]);
       expect(JSON.parse(asked[0] as string).caller).toEqual({
         purpose: "run-score",
         use: "run-score",
         together: true,
       });
+    } finally {
+      scores.stop();
+      db.close();
+    }
+  });
+
+  it("scores nothing when another maker is signed in but not routable", async () => {
+    const { db, tasks, ledger, scores, asked } = setup("fix", false, ["anthropic-claude"]);
+    try {
+      tasks.close("built", { status: "done", reason: "finished", actor: "host" });
+      await scores.score("built");
+      expect(ledger.score("built")).toBeUndefined();
+      expect(asked).toHaveLength(0);
+    } finally {
+      scores.stop();
+      db.close();
+    }
+  });
+
+  it("uses the builder's own maker, saying why, only when no other is signed in", async () => {
+    const { db, tasks, ledger, scores } = setup("fix", false);
+    try {
+      tasks.close("built", { status: "done", reason: "finished", actor: "host" });
+      await scores.score("built");
+      expect(ledger.score("built")?.fallbackReason).toBe("no-other-maker-signed-in");
     } finally {
       scores.stop();
       db.close();

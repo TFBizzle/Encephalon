@@ -1,51 +1,51 @@
 import { describe, expect, it } from "vitest";
-import { type ScoreCandidate, scoreCandidate } from "./scoreRouting";
+import { scoreMakerUse } from "./scoreRouting";
 
 describe("the approved independent run scorer", () => {
-  const claude = { provider: "anthropic-claude", id: "claude-haiku", maker: "anthropic" };
-  const gpt = { provider: "openai-codex", id: "gpt-luna", maker: "openai" };
-  const grok = { provider: "xai", id: "grok", maker: "xai" };
-
-  it("takes the first different maker in the cheapest-first walk", () => {
+  it("uses another maker's routable model", () => {
     expect(
-      scoreCandidate({
+      scoreMakerUse({
         builderMaker: "openai",
-        signedInMakers: ["openai", "anthropic", "xai"],
-        candidates: [gpt, claude, grok],
+        signedInMakers: ["openai", "anthropic"],
+        routableMakers: ["openai", "anthropic"],
       }),
-    ).toEqual({ model: claude });
-    expect(
-      scoreCandidate({
-        builderMaker: "openai",
-        signedInMakers: ["openai", "anthropic", "xai"],
-        candidates: [gpt, grok, claude],
-      }),
-    ).toEqual({ model: grok });
+    ).toBe("other");
   });
 
-  it("does not fall back when a signed-in maker is unknown", () => {
+  it("never falls back to the builder's maker while another maker is signed in but not routable", () => {
     expect(
-      scoreCandidate({
+      scoreMakerUse({
+        builderMaker: "openai",
+        signedInMakers: ["openai", "anthropic"],
+        routableMakers: ["openai"],
+      }),
+    ).toBeUndefined();
+  });
+
+  it("does not fall back when a signed-in maker is unknown or the builder's is", () => {
+    expect(
+      scoreMakerUse({
         builderMaker: "openai",
         signedInMakers: ["openai", undefined],
-        candidates: [gpt],
+        routableMakers: ["openai"],
       }),
     ).toBeUndefined();
     expect(
-      scoreCandidate({
+      scoreMakerUse({
         builderMaker: undefined,
-        signedInMakers: ["openai", "anthropic"],
-        candidates: [gpt, claude],
+        signedInMakers: ["openai"],
+        routableMakers: ["openai"],
       }),
     ).toBeUndefined();
   });
 
-  it("uses the builder's maker only when no other maker is signed in", () => {
-    for (const signedInMakers of [["openai"], ["openai", "anthropic"]]) {
-      const candidates: ScoreCandidate[] = [gpt];
-      const result = scoreCandidate({ builderMaker: "openai", signedInMakers, candidates });
-      if (signedInMakers.includes("anthropic")) expect(result).toBeUndefined();
-      else expect(result).toEqual({ model: gpt, fallbackReason: "no-other-maker-signed-in" });
-    }
+  it("uses the builder's maker only when it is the only one signed in", () => {
+    expect(
+      scoreMakerUse({
+        builderMaker: "openai",
+        signedInMakers: ["openai"],
+        routableMakers: ["openai"],
+      }),
+    ).toBe("same");
   });
 });

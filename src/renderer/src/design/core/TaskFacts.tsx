@@ -27,7 +27,6 @@ import { type ReactNode, useState } from "react";
 import { SlotBadge } from "../quota/SlotBadge";
 import { useOverflowTitle } from "./overflowTitle";
 import { useRestLabel } from "./restLabel";
-import { ScoreFact } from "./ScoreFact";
 import "./taskFacts.css";
 
 /**
@@ -1013,7 +1012,6 @@ export function TaskFactRows({
         </div>
       ) : null}
       {afterProject}
-      {facts.score && <ScoreFact score={facts.score} />}
       {/* Held open while the record is read, so the panel does not jump. */}
       {facts.now !== null && (
         <div className="row">

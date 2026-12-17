@@ -61,6 +61,7 @@ export function startHomeQuestions({
   const scoreModels = () => ({
     homeDir: paths.firstmateHomeDir,
     ...questionModels,
+    namedModels: () => decisionNamedModels(),
     selectAccount: selectQuestionAccount,
     flagshipAccountId: () => settings.getFirstmateAccount(),
     runtimeFor: (accountId: string) => vault.runtimeFor(accountId),

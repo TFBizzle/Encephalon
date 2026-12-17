@@ -1,4 +1,3 @@
-import type { TaskTime } from "@shared/taskTime";
 import type { QuestionTurnsOptions } from "../session/questionTurns";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore } from "../storage/decisionStore";
@@ -10,7 +9,7 @@ import type { DecisionModels } from "./decisionModel";
 import type { RunScoreFacts } from "./scoreFacts";
 import { scoreMaker } from "./scoreMaker";
 import { scoreQuestion } from "./scoreQuestion";
-import { finalLessons, medianWorkingTime } from "./scoreRecordFacts";
+import { finalLessons, medianOf } from "./scoreRecordFacts";
 
 type Rubrics = {
   scoring: (
@@ -18,31 +17,35 @@ type Rubrics = {
   ) => { rubric: Parameters<typeof scoreQuestion>[0]["rubric"]; hash: string } | undefined;
 };
 
-/** A closed task's working time as its close kept it (`task_time_totals`), or undefined when none was kept. */
-function keptTime(db: AppDatabase, id: string): TaskTime | undefined {
+/** The working times finished tasks of the same project and kind kept at their close. */
+function peerWorkingTimes(db: AppDatabase, record: TaskRecord): number[] {
+  const kind = record.shape?.kind;
+  if (!kind || !record.projectId) return [];
+  try {
+    // i18n-exempt: SQL, never shown to a person
+    return (
+      db
+        .prepare(
+          `SELECT w.total_ms AS ms FROM tasks t JOIN task_time_totals w ON w.task_id = t.id AND w.lane = 'working'
+           WHERE t.id <> ? AND t.project_id = ? AND json_extract(t.shape_json, '$.kind') = ?
+             AND t.status IN ('done', 'dropped')`,
+        )
+        .all(record.id, record.projectId, kind) as { ms: number }[]
+    ).map((row) => row.ms);
+  } catch {
+    return [];
+  }
+}
+
+function keptWorkingMs(db: AppDatabase, id: string): number | null {
   try {
     // i18n-exempt: SQL, never shown to a person
     const row = db
-      .prepare(
-        "SELECT total_ms AS totalMs, from_at AS fromAt, to_at AS toAt FROM task_time_totals WHERE task_id = ? AND lane = 'working'",
-      )
-      .get(id) as { totalMs: number; fromAt: number; toAt: number } | undefined;
-    return row
-      ? {
-          from: row.fromAt,
-          to: row.toAt,
-          open: false,
-          lanes: [
-            {
-              lane: "working",
-              spans: [{ from: row.fromAt, to: row.toAt }],
-              totalMs: row.totalMs,
-            },
-          ],
-        }
-      : undefined;
+      .prepare("SELECT total_ms AS ms FROM task_time_totals WHERE task_id = ? AND lane = 'working'")
+      .get(id) as { ms: number } | undefined;
+    return row?.ms ?? null;
   } catch {
-    return undefined;
+    return null;
   }
 }
 
@@ -54,36 +57,34 @@ export function runScoreFacts(
 ): RunScoreFacts {
   const events = tasks.timeline(record.id);
   const sessions = new TaskSessionStore(db).list(record.id);
-  const reviews = events.filter((event) => event.kind === "review");
-  const verdicts = reviews.flatMap((event) =>
-    typeof event.data?.reviewVerdict === "string" ? [event.data.reviewVerdict] : [],
+  const verdicts = events.flatMap((event) =>
+    event.kind === "review" && typeof event.data?.reviewVerdict === "string"
+      ? [event.data.reviewVerdict]
+      : [],
   );
-  // i18n-exempt: SQL, never shown to a person
+  // The reply check's receipt answers review only for a reply that corrects how the agents work.
   const corrections = db
-    .prepare("SELECT COUNT(*) AS n FROM decisions WHERE kind = 'correction' AND task_id = ?")
+    // i18n-exempt: SQL, never shown to a person
+    .prepare(
+      "SELECT COUNT(*) AS n FROM decisions WHERE kind = 'correction' AND verdict = 'review' AND task_id = ?",
+    )
     .get(record.id) as { n: number };
-  const empty: TaskTime = { from: 0, to: 0, open: false, lanes: [] };
-  const working = keptTime(db, record.id)?.lanes[0]?.totalMs ?? null;
   return {
     closeReason: record.closedReason ?? "closed",
     corrections: corrections.n,
     freshTries: Math.max(0, sessions.filter((session) => session.began === "start").length - 1),
     escalations: events.filter((event) => event.kind === "escalated").length,
     reviewVerdicts: verdicts.length ? verdicts.join(", ") : null,
-    reviewRounds: reviews.length,
-    checkRepairRounds: record.delivery?.ciRounds ?? null,
-    workingMs: working,
-    medianWorkingMs: medianWorkingTime(
-      record,
-      tasks.list(),
-      (peer) => keptTime(db, peer.id) ?? empty,
-    ),
+    reviewRounds: verdicts.length,
+    checkRepairRounds: record.delivery?.ciRepair?.repairs?.length ?? null,
+    workingMs: keptWorkingMs(db, record.id),
+    medianWorkingMs: medianOf(peerWorkingTimes(db, record)),
     lessons: finalLessons(tasks.reportEntries(record.id)),
   };
 }
 
 /**
- * Scores each crew task as it closes (docs/decision-models.md): one bounded
+ * Scores each crew task as it closes (docs/run-scores.md): one bounded
  * question per rubric part, asked of a model of another maker than the
  * builder's, and one `score` row in the decisions ledger. A task with no
  * crewmate session, a review task, a project with no rubric on, a builder or
@@ -100,10 +101,13 @@ export function startRunScores(options: {
   const ledger = new DecisionStore(options.db);
   const stopController = new AbortController();
   const asked = new Map<string, Promise<void>>();
+  // One close at a time: a batch of closes must not open a model session each at once.
+  let line: Promise<unknown> = Promise.resolve();
   const score = (id: string): Promise<void> => {
     const running = asked.get(id);
     if (running) return running;
-    const work = scoreOnce(id);
+    const work = line.then(() => scoreOnce(id));
+    line = work.catch(() => undefined);
     asked.set(id, work);
     return work;
   };
@@ -118,9 +122,9 @@ export function startRunScores(options: {
     const routed = ledger.latestRouting(id);
     if (!routed?.provider || !routed.model) return;
     const models = options.questionModels();
-    const signedInMakers = models
-      .availableModels()
-      .map((model) => scoreMaker(model.provider, model.id));
+    const signedInMakers = (models.namedModels ?? models.availableModels)().map((model) =>
+      scoreMaker(model.provider, model.id),
+    );
     const saved = await scoreQuestion({
       rubric: rubric.rubric,
       rubricHash: rubric.hash,
@@ -131,7 +135,8 @@ export function startRunScores(options: {
       decisions: options.models,
       signal: stopController.signal,
     });
-    if (saved) ledger.recordScore(id, saved, rubric.rubric);
+    if (saved && ledger.recordScore(id, saved, rubric.rubric))
+      options.tasks.refreshPresentation([id]);
   };
   const stop = options.tasks.onChange((change) => {
     for (const id of new Set(closedIn(change))) {
