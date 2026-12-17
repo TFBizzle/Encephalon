@@ -34,11 +34,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      # Only the gate's own folder reaches the disk, at the base commit; the
-      # whole history comes along so both sides can be compared as data.
+      # The gate's script is the default branch's as it stands now, never the
+      # base commit the event records for the pull request: GitHub leaves that
+      # one behind when the default branch moves, so it can predate the gate
+      # or its newest rules. The whole history comes along so both sides can
+      # be compared as data.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           sparse-checkout: scripts/encephalon/gate
           persist-credentials: false
@@ -49,9 +52,12 @@ jobs:
       - name: Run the fixed rules
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           PULL: ${{ github.event.pull_request.number }}
+        # The pull request is compared from the commit it shares with the
+        # default branch, so what the default branch gained since, a merged
+        # release included, is never read as the pull request's own.
         run: |
+          BASE="$(git merge-base HEAD refs/gate/pull-head)"
           test "$(git rev-parse refs/gate/pull-head)" = "$HEAD"
           node scripts/encephalon/gate/gate.mjs rules --base "$BASE" --head "$HEAD" --pull "$PULL" --repo "$GITHUB_REPOSITORY"

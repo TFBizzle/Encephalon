@@ -1,7 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
+import { hostEnv } from "../src/core/hostEnv";
+import { loadYamlFile, root, workflowString } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 /**
@@ -203,5 +206,149 @@ describe("the review packet", () => {
     );
     expect(stale.status).toBe(3);
     expect(stale.out).toContain("anthropic reviewed part part-001 of a different version.");
+  });
+});
+
+/**
+ * ENCE-119: the check's first run on GitHub failed on a pull request opened before the gate
+ * reached the default branch. The event's `pull_request.base.sha` was still the default branch's
+ * commit from when the pull request opened, and the workflow read both the gate's script and the
+ * compared base there. These run `.github/workflows/upstream-gate.yml`'s own steps on an event
+ * shaped like that one, against scratch repositories standing in for GitHub.
+ */
+type CheckStep = {
+  uses?: string;
+  with?: Record<string, unknown>;
+  env?: Record<string, string>;
+  run?: string;
+};
+
+const checkSteps = (
+  loadYamlFile(".github/workflows/upstream-gate.yml") as {
+    jobs: { rules: { steps: CheckStep[] } };
+  }
+).jobs.rules.steps;
+/** The folder of the default branch the check puts on the runner's disk. */
+const gateFolder = String(checkSteps.find((step) => step.uses)?.with?.["sparse-checkout"]);
+
+/** The fork's default branch gains the gate, as it did when the gate merged. */
+function landGate(fork: string): string {
+  cpSync(join(root, gateFolder), join(fork, gateFolder), { recursive: true });
+  git(fork, "add", "-A");
+  git(fork, "commit", "-q", "-m", "the gate");
+  return git(fork, "rev-parse", "HEAD");
+}
+
+/**
+ * The check's job as a runner does it: the checkout step as actions/checkout reads its `ref` and
+ * `sparse-checkout`, then each `run` step in bash with the step's own `env`. The gate fetches the
+ * upstream project by its address, which git is told to read from the scratch upstream instead.
+ */
+async function check(
+  { upstream, fork }: { upstream: string; fork: string },
+  pull: { number: number; head: string; recordedBase: string },
+) {
+  const contexts = {
+    github: {
+      token: "",
+      event: {
+        repository: { default_branch: "main" },
+        pull_request: {
+          number: pull.number,
+          head: { sha: pull.head },
+          base: { sha: pull.recordedBase },
+        },
+      },
+    },
+  };
+  const { UPSTREAM_URL } = (await import(
+    pathToFileURL(join(root, gateFolder, "rules.mjs")).href
+  )) as { UPSTREAM_URL: string };
+  const runner = scratchDir("gate-check-");
+  let last = { status: 0 as number | null, out: "" };
+  for (const step of checkSteps) {
+    if (step.uses) {
+      const ref = workflowString(String(step.with?.ref), contexts);
+      git(runner, "clone", "-q", "--no-checkout", fork, ".");
+      git(runner, "sparse-checkout", "set", "--cone", gateFolder);
+      const branch = spawnSync(
+        "git",
+        ["show-ref", "--verify", "--quiet", `refs/remotes/origin/${ref}`],
+        {
+          cwd: runner,
+        },
+      );
+      git(runner, "checkout", "-q", "--detach", branch.status === 0 ? `origin/${ref}` : ref);
+      continue;
+    }
+    const env = Object.fromEntries(
+      Object.entries(step.env ?? {}).map(([name, value]) => [
+        name,
+        workflowString(value, contexts),
+      ]),
+    );
+    const ran = spawnSync("bash", ["--noprofile", "--norc", "-e", "-c", String(step.run)], {
+      cwd: runner,
+      encoding: "utf8",
+      env: {
+        ...hostEnv(),
+        PATH: `${dirname(process.execPath)}:${hostEnv().PATH}`,
+        GITHUB_REPOSITORY: "example/fork",
+        GITHUB_STEP_SUMMARY: "",
+        GIT_CONFIG_COUNT: "1",
+        GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,
+        GIT_CONFIG_VALUE_0: UPSTREAM_URL,
+        ...env,
+      },
+    });
+    last = { status: ran.status, out: ran.stdout + ran.stderr };
+    if (ran.status !== 0) break;
+  }
+  return last;
+}
+
+describe("the pull request check, run as its workflow's steps", () => {
+  it("judges a pull request opened before the gate reached the default branch", async () => {
+    const { upstream, fork, base: opened } = repositories();
+    git(fork, "checkout", "-q", "-b", "own-work");
+    const head = commit(
+      fork,
+      { "src/renderer/look.css": ":root { --accent: navy; }\n" },
+      "the fork's own change",
+    );
+    git(fork, "update-ref", "refs/pull/7/head", head);
+    git(fork, "checkout", "-q", "main");
+    landGate(fork);
+
+    expect(await check({ upstream, fork }, { number: 7, head, recordedBase: opened })).toEqual({
+      status: 0,
+      out: "Pass: this change brings in no upstream release, so the gate has nothing to check.\n",
+    });
+  });
+
+  it("reads a release the default branch merged since as the default branch's, not the pull request's", async () => {
+    const { upstream, fork } = repositories();
+    const opened = landGate(fork);
+    git(fork, "checkout", "-q", "-b", "own-work");
+    commit(
+      fork,
+      { "src/renderer/look.css": ":root { --accent: navy; }\n" },
+      "the fork's own change",
+    );
+    commit(upstream, { "src/main/index.ts": "export const start = () => 2;\n" }, "release 1.1.0");
+    git(upstream, "tag", "v1.1.0");
+    git(fork, "checkout", "-q", "main");
+    git(fork, "fetch", "-q", "origin", "tag", "v1.1.0");
+    git(fork, "merge", "-q", "--no-ff", "-m", "merge upstream v1.1.0", "v1.1.0");
+    git(fork, "checkout", "-q", "own-work");
+    git(fork, "merge", "-q", "--no-ff", "-m", "bring the branch up to date", "main");
+    const head = git(fork, "rev-parse", "HEAD");
+    git(fork, "update-ref", "refs/pull/7/head", head);
+    git(fork, "checkout", "-q", "main");
+
+    expect(await check({ upstream, fork }, { number: 7, head, recordedBase: opened })).toEqual({
+      status: 0,
+      out: "Pass: this change brings in no upstream release, so the gate has nothing to check.\n",
+    });
   });
 });
