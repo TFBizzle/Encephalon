@@ -41,7 +41,12 @@ const session = {
   began: "start",
 };
 
-function setup(kind: "fix" | "review", routableOther = true, signedIn: string[] = []) {
+function setup(
+  kind: "fix" | "review",
+  routableOther = true,
+  signedIn: string[] = [],
+  scoringOn = true,
+) {
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db, strict: true });
   seedTask(tasks, {
@@ -63,7 +68,7 @@ function setup(kind: "fix" | "review", routableOther = true, signedIn: string[] 
   });
   const asked: string[] = [];
   const models = {
-    allowsUse: () => true,
+    allowsUse: (use: string) => use !== "run-score" || scoringOn,
     decideUsing: async (
       model: { options: { availableModels: () => { provider: string; id: string }[] } },
       caller: { purpose: string; taskId?: string },
@@ -149,6 +154,19 @@ describe("scoring a task as it closes", () => {
       tasks.close("built", { status: "done", reason: "finished", actor: "host" });
       await scores.score("built");
       expect(ledger.score("built")?.fallbackReason).toBe("no-other-maker-signed-in");
+    } finally {
+      scores.stop();
+      db.close();
+    }
+  });
+
+  it("scores nothing when the Score crew tasks use is switched off", async () => {
+    const { db, tasks, ledger, scores, asked } = setup("fix", true, [], false);
+    try {
+      tasks.close("built", { status: "done", reason: "finished", actor: "host" });
+      await scores.score("built");
+      expect(ledger.score("built")).toBeUndefined();
+      expect(asked).toHaveLength(0);
     } finally {
       scores.stop();
       db.close();
