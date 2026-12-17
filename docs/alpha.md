@@ -944,7 +944,7 @@ Reuse neither waives an installed check nor establishes a new signed pass until 
 It is Encephalon's own: it names TFBizzle as the maker, Encephalon's repository as the public home and that repository's issues as the contact, and it says only what an Encephalon build sends back (`docs/sharing.md`).
 A build with no Diagnostics destination and no update feed sends nothing back, and the notice says so.
 Naming an update feed in `packaging/release-source.json`, or a Diagnostics destination in the repository variables a release build reads, moves the notice in the same change: it then names the feed's host as who an update check tells, or lists what Diagnostics sends and where.
-`tests/release-contract.test.ts` holds the notice against the feed.
+`tests/release-notice.test.ts` holds the maker, home and contact the notice names and holds its words against the feed; no test can read the repository variables, so the Diagnostics sentence is held by review.
 A reviewed wording change reaches new releases; historical releases are never silently rewritten.
 
 ## Versions
