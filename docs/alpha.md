@@ -957,7 +957,7 @@ While `packaging/release-source.json` names no update feed, a copy on any system
 The record's notes name no Homebrew, since no tap is published (`docs/encephalon/4-conversion-and-interface.md`, B8).
 Naming an update feed moves these lines in the same change: they then say how a copy updates from it.
 `tests/release-workflows-handoff.test.ts` runs the upload job's own steps and holds the titles and the lines against the feed.
-The release the old-cask switch puts on Firstmate 3000's tap keeps the title and the line Infinitary gave it ("The old-cask switch").
+The release the old-cask switch would put on Firstmate 3000's tap keeps the title and the line Infinitary gave it; the switch lists no channel, so no release carries them ("The old-cask switch").
 
 ## Versions
 
