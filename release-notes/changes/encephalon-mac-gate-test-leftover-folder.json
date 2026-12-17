@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-mac-gate-test-leftover-folder",
+      "reason": "A test only: the check that every Mac-only case sits in a file the Mac lane runs now reads files alone, so the git-ignored folder a failed browser test leaves its picture in, named after that test's file, no longer fails it. No app behavior change."
+    }
+  ]
+}
