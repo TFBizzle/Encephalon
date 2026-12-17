@@ -17,11 +17,11 @@ const repo = resolve(__dirname, "..");
 // at its fastest, three starts to a test.
 vi.setConfig({ testTimeout: 10_000 });
 
-function start(dataDir: string, build: string): string {
+function start(dataDir: string, build: string, app: "source" | "packaged" = "source"): string {
   const script = `
     import { startCompileCache } from ${JSON.stringify(join(repo, "src/main/compileCache.ts"))};
     import { createRequire } from "node:module";
-    const loaded = startCompileCache(${JSON.stringify(dataDir)}, ${JSON.stringify(build)});
+    const loaded = startCompileCache(${JSON.stringify(dataDir)}, ${JSON.stringify(build)}, ${app === "packaged"});
     createRequire(${JSON.stringify(join(repo, "package.json"))})("typescript");
     loaded?.();
     process.stdout.write(loaded ? "on" : "off");
@@ -50,5 +50,16 @@ describe("the compile cache", () => {
     const dataDir = join(scratchDir("compile-cache-first-"), "not-yet");
     expect(start(dataDir, "this-build")).toBe("off");
     expect(existsSync(dataDir)).toBe(false);
+  });
+
+  // Intent: the security audit's finding on a packaged app's compile cache.
+  // Node runs a cache's compiled code in place of the app's signed files, and
+  // any program the person runs can write one into the data folder.
+  test("a packaged app reads and writes no cache, and removes one already there", () => {
+    const dataDir = scratchDir("compile-cache-packaged-");
+    const build = "this-build";
+    expect(start(dataDir, build)).toBe("on");
+    expect(start(dataDir, build, "packaged")).toBe("off");
+    expect(existsSync(join(dataDir, COMPILE_CACHE_FOLDER))).toBe(false);
   });
 });

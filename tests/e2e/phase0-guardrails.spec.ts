@@ -4,9 +4,10 @@ import { connect } from "node:net";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
+import electronPath from "electron";
 import { PRODUCTION_CSP } from "../../src/shared/csp";
 import { parsePairingLink } from "../../src/shared/devices";
-import { type LaunchedApp, launchApp } from "./launch";
+import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
 import { expectOpaqueVoid } from "./opaqueVoid";
 
 let launched: LaunchedApp;
@@ -255,14 +256,14 @@ test("accepts no device while nothing is paired", async () => {
 });
 
 test("the release launch gate reads the version the running app reports", async () => {
-  // scripts/check-app-launch.sh asks a launched release for its version over
-  // Chromium's debugging port, because an alpha's bundle fields carry only
-  // the numeric core (docs/alpha.md "The signed channel workflow").
-  // Playwright launches with a debugging port too, so the gate's probe reads
-  // this app exactly as it reads a release.
+  // scripts/check-app-launch.sh asks a release for its version, because an
+  // alpha's bundle fields carry only the numeric core (docs/alpha.md "The
+  // signed channel workflow"). The gate names a packaged app's executable;
+  // this build's is Electron with the app's folder.
   const probe = await promisify(execFile)(process.execPath, [
     "scripts/app-runtime-version.mjs",
-    launched.userDataDir,
+    electronPath as unknown as string,
+    builtAppDir(),
   ]);
   const health = await launched.page.evaluate(() => window.infinitary.app.healthcheck());
   expect(probe.stdout.trim()).toBe(health.version);

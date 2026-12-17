@@ -18,20 +18,31 @@ import { createWindowsSecretCustody, loadWindowsCustodyApi } from "./windowsSecr
 /**
  * Protected Secrets in the app itself (docs/secrets.md, "Native custody"):
  * the native custody, fresh confirmation and Unlock gesture the person's own
- * app hands its core, so the core builds the protected owner. Only a run on
- * the person's own data folder gets them; a run on an isolated or chosen
- * folder, and every platform but macOS, Linux and Windows, gets none and so
- * offers no Secrets at all.
+ * app hands its core, so the core builds the protected owner. Only a packaged
+ * app on the person's own data folder gets them (`nativeKeyFlavor`); every
+ * other run, and every platform but macOS, Linux and Windows, gets none and
+ * so offers no Secrets at all.
  */
 
 export type HostSecrets = NonNullable<HostCapabilities["secrets"]>;
 
 /**
+ * Whose native keys this run may open: its Secrets, its approval key and its
+ * standby lock. Only a packaged app opens any, and only its own flavor's. A
+ * run from source is signed as any Electron on the computer may be, so a
+ * Keychain grant to it would reach every such program. It gets none, not the
+ * development flavor's: on the person's own folder those names hold no root
+ * for the files sealed there, which would read as lost and offer Start over.
+ */
+function nativeKeyFlavor(choice: UserDataChoice, packaged: boolean): BuildFlavor | undefined {
+  return packaged && choice.kind === "flavor" ? choice.flavor : undefined;
+}
+
+/**
  * The name each flavor's custody items carry: the Keychain service on macOS,
  * the Secret Service item's store attribute on Linux, the start of each
  * Credential Manager item's name on Windows. One per flavor, so the local
- * dev bundle never reads the release's root; `pnpm dev` on the person's own
- * data is the release flavor and reads it, as the installed app does. Renaming one loses every
+ * dev bundle never reads the release's root. Renaming one loses every
  * secret that flavor kept: its sealed files then sit beside no root.
  */
 export const SECRETS_CUSTODY_NAMES: Readonly<Record<BuildFlavor, string>> = {
@@ -65,17 +76,18 @@ export const SECRET_STANDBY_NAMES: Readonly<Record<BuildFlavor, string>> = {
 
 /**
  * This computer's lock for the secrets kept with its copy: on macOS, Linux
- * and Windows, only on the person's own data folder, as Secrets are, and only
- * where the computer can confirm the person. The work mode keeps it; the
- * first mate reads it when it starts here from the copy.
+ * and Windows, only in a packaged app on the person's own data folder, as
+ * Secrets are, and only where the computer can confirm the person. The work
+ * mode keeps it; the first mate reads it when it starts here from the copy.
  */
 export function nativeStandbyLock(input: {
   platform: NodeJS.Platform;
   flavor: BuildFlavor | undefined;
+  packaged: boolean;
   /** The window a Windows confirmation belongs to; absent in a run with no window. */
   window?: () => WindowHandle | undefined;
 }): StandbyLockHost | undefined {
-  if (!input.flavor) return undefined;
+  if (!input.packaged || !input.flavor) return undefined;
   const name = SECRET_STANDBY_NAMES[input.flavor];
   if (input.platform === "darwin") {
     const api = loadDarwinCustodyApi(accountKeychainPath());
@@ -106,17 +118,19 @@ export type NativeApprover = MacApproverHost;
 
 /**
  * This computer's approver, made when its window becomes a view of another
- * computer: only on macOS and Windows, only on the person's own data folder,
- * as Secrets are. A Mac's needs Touch ID or the password to confirm the
+ * computer: only on macOS and Windows, only in a run that opens native keys
+ * (`nativeKeyFlavor`), as Secrets are. A Mac's needs Touch ID or the password to confirm the
  * person; a Windows PC's key is Windows Hello's, and where Windows Hello is
  * not set up the PC keeps none and says so.
  */
 export function nativeApprover(input: {
   platform: NodeJS.Platform;
   choice: UserDataChoice;
+  packaged: boolean;
 }): NativeApprover | undefined {
-  if (input.choice.kind !== "flavor") return undefined;
-  const name = SECRET_APPROVER_NAMES[input.choice.flavor];
+  const flavor = nativeKeyFlavor(input.choice, input.packaged);
+  if (!flavor) return undefined;
+  const name = SECRET_APPROVER_NAMES[flavor];
   if (input.platform === "win32") {
     const hello = loadWindowsHelloApi();
     const custody = loadWindowsCustodyApi();
@@ -141,6 +155,7 @@ export function nativeApprover(input: {
 export function nativeApproverForView(
   override: HostSecrets | undefined,
   choice: UserDataChoice,
+  packaged: boolean,
 ): NativeApprover | undefined {
   const authentication = override?.authentication;
   if (authentication)
@@ -149,7 +164,7 @@ export function nativeApproverForView(
       authentication,
       touchId: authentication,
     };
-  return nativeApprover({ platform: hostPlatform(), choice });
+  return nativeApprover({ platform: hostPlatform(), choice, packaged });
 }
 
 /**
@@ -196,6 +211,7 @@ export function nativeSecrets(
   input: {
     platform: NodeJS.Platform;
     choice: UserDataChoice;
+    packaged: boolean;
     keychainFile: KeychainFile;
     window?: () => WindowHandle | undefined;
     /** Linux only: whether the desktop session can show the store's prompt (`LinuxSecretsHost`). */
@@ -203,8 +219,9 @@ export function nativeSecrets(
   },
   platforms: NativeSecretsPlatforms = NATIVE_SECRETS,
 ): HostSecrets | undefined {
-  if (input.choice.kind !== "flavor") return undefined;
-  const name = SECRETS_CUSTODY_NAMES[input.choice.flavor];
+  const flavor = nativeKeyFlavor(input.choice, input.packaged);
+  if (!flavor) return undefined;
+  const name = SECRETS_CUSTODY_NAMES[flavor];
   if (input.platform === "darwin")
     return platforms.darwin(name, { keychainFile: input.keychainFile });
   if (input.platform === "linux")

@@ -3,7 +3,7 @@
 The [Secrets primitive](../primitives/secrets.md) defines shared credential custody and exact-operation authority.
 The code provides the protected owner, `ProtectedSecrets` in [`../src/core/secrets/protected.ts`](../src/core/secrets/protected.ts), behind the request coordinator and the optional AXI command seam.
 It also provides native custody and fresh system authentication for macOS, Linux and Windows in `src/main/host/`.
-The app supplies that custody and confirmation as its Secrets host capability on the person's own data folder on macOS, Linux and Windows ("In the app"), so the core builds the protected owner, Settings → Secrets and the task command.
+The app supplies that custody and confirmation as its Secrets host capability in a packaged app on the person's own data folder on macOS, Linux and Windows ("In the app"), so the core builds the protected owner, Settings → Secrets and the task command.
 A run on an isolated or chosen data folder, and every other platform, gets no capability and offers no Secrets.
 The explicit host seam lets disposable checks exercise the real controller, trusted cards, secure entry and sealed files without opening a native credential store.
 The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
@@ -72,8 +72,8 @@ Values never live in custody.
 An existing home keeps its two native items unchanged.
 A recovered home carries its root, authority head and directory identifier together inside the native root item, so their activation is one native write rather than a file-controlled pointer or a multi-item transaction.
 Each app flavor uses its own custody name, so the local dev bundle and an isolated run from source never read the release root.
-`pnpm dev` on the person's own data folder is the release flavor for its folders and reads the release root, as the installed app does (`docs/saved-data-compatibility.md`, "A run from source").
-On a Mac every Electron signed with the local development identity shares one designated requirement, so an Always Allow the person gives `pnpm dev` on the release root lets every such build on that Mac read it.
+`pnpm dev` opens the person's own data folder (`docs/saved-data-compatibility.md`, "A run from source") and no native key at all, so it offers no Secrets, approves none and keeps no standby lock; the sealed files stay as they are for the installed app.
+On a Mac every Electron signed with the local development identity shares one designated requirement, so an Always Allow given to a run from source would let every such build on that Mac read the release root.
 Every adapter reports what the platform answered (`value`, `absent`, `locked` or `unavailable`) and never falls back to a file, an environment variable or another store.
 Each adapter can also remove a slot's item, which only Reset Infinitary asks (`docs/reset.md`), answering `removed`, `absent`, `locked` or `unavailable`.
 The standby lock's custody, under its own name, uses a third slot, `post-quantum`, for its ML-KEM half (`docs/devices.md`, "The post-quantum half").
@@ -151,8 +151,9 @@ A missing root beside sealed records is `lost`, never silently replaced; only a 
 ### In the app
 
 [`../src/main/host/nativeSecrets.ts`](../src/main/host/nativeSecrets.ts) composes the capability the app hands its core (`startApp`, `src/main/app.ts`).
-Only a run on the person's own data folder gets it: a run on an isolated folder (`INFINITARY_USER_DATA_DIR`) or a folder Chromium was given (`--user-data-dir`) gets none, so no check opens a native store unless it injects its own capability.
-The custody name is one per flavor (`SECRETS_CUSTODY_NAMES`): `Encephalon Secrets` for the release and for `pnpm dev` on the person's own data, and `Encephalon Secrets (development)` for the local dev bundle and every isolated run from source.
+Only a packaged app on the person's own data folder gets it (`nativeKeyFlavor`): a run from source gets none, and a run on an isolated folder (`INFINITARY_USER_DATA_DIR`) or a folder Chromium was given (`--user-data-dir`) gets none, so no check opens a native store unless it injects its own capability.
+The custody name is one per flavor (`SECRETS_CUSTODY_NAMES`): `Encephalon Secrets` for the release, and `Encephalon Secrets (development)` for the local dev bundle.
+A run from source takes neither, not even the development name: beside the sealed files in the person's own folder it would hold no root, read as `lost`, and offer Start over.
 Renaming one loses every secret that flavor kept, because its sealed files then sit beside no root.
 On macOS the app composes the Keychain custody on the account's own login keychain, LocalAuthentication and an Unlock gesture in two parts.
 First a silent Keychain process reads that file's lock, and when it is locked, or its lock cannot be read, a fresh one unlocks that same file by its path with macOS's own dialog: the app's own process touched the store silently first, so it can never show that dialog itself ([architecture](architecture.md), "The latch").

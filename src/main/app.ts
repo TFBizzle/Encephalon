@@ -822,6 +822,7 @@ export async function startApp(
       const ownSecrets = nativeSecrets({
         platform: hostPlatform(),
         choice: userDataChoice,
+        packaged: app.isPackaged,
         // Unlock's own child processes: only a fresh one may still show
         // macOS's unlock dialog (./host/nativeSecrets.ts).
         keychainFile: createElectronKeychainFile(join(mainDir, "keychainProcessMain.js")),
@@ -835,13 +836,18 @@ export async function startApp(
         nativeStandbyLock({
           platform: hostPlatform(),
           flavor: userDataChoice.kind === "flavor" ? userDataChoice.flavor : undefined,
+          packaged: app.isPackaged,
           window: confirmationWindow,
         });
       // This Mac's own approval key, which a move carries to the new home
       // so this computer approves there once it is its window
       // (docs/devices.md, "Approving devices in a move").
       const approver = ownSecrets
-        ? approverCustodyForMoves({ platform: hostPlatform(), choice: userDataChoice })
+        ? approverCustodyForMoves({
+            platform: hostPlatform(),
+            choice: userDataChoice,
+            packaged: app.isPackaged,
+          })
         : undefined;
       const secrets =
         capabilities.secrets ??
@@ -882,8 +888,8 @@ export async function startApp(
           };
         })(),
         // Protected Secrets: the caller's own capability (a check's disposable
-        // one), else this platform's native custody on the person's own data
-        // folder only (./host/nativeSecrets.ts, docs/secrets.md).
+        // one), else this platform's native custody in a packaged app on the
+        // person's own data folder only (./host/nativeSecrets.ts, docs/secrets.md).
         ...(secrets ? { secrets } : {}),
         isolatedUserDataDir,
         ...(userDataChoice.kind === "flavor"
@@ -1172,7 +1178,7 @@ export async function startApp(
           if (isAllowedOpenExternalUrl(url)) await host.openExternal(url);
         },
         ...(standInReturnHost ? { returnHost: standInReturnHost } : {}),
-        approver: () => nativeApproverForView(capabilities.secrets, userDataChoice),
+        approver: () => nativeApproverForView(capabilities.secrets, userDataChoice, app.isPackaged),
         ...(host.secrets?.clipboard ? { secretClipboard: host.secrets.clipboard } : {}),
         // This computer's own system confirmation, as its Secrets confirm a use:
         // it confirms setting up an approver on a home that cannot confirm the

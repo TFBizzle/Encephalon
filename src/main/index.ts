@@ -152,7 +152,7 @@ async function cacheCompiledCode(): Promise<(() => void) | null> {
   try {
     const { app } = await import("electron");
     const build = compileCacheBuild(app.getVersion(), statSync(fileURLToPath(import.meta.url)));
-    return startCompileCache(await commandDataDir(), build);
+    return startCompileCache(await commandDataDir(), build, app.isPackaged);
   } catch {
     return null;
   }

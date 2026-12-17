@@ -1089,7 +1089,7 @@ describe("the signed channel workflow", () => {
       const running = stopLeftovers(witness);
       expect(readdirSync(witness).sort()).toEqual(["app.pid", "child.pid"]);
       expect(gate.status, gate.stderr).toBe(0);
-      expect(gate.stdout).toContain(`the running app reports ${version}`);
+      expect(gate.stdout).toContain(`the app reports ${version}`);
       expect(running).toEqual([]);
       expect(readdirSync(profiles)).toEqual([]);
     },

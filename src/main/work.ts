@@ -229,6 +229,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     : nativeStandbyLock({
         platform: hostPlatform(),
         flavor: place.flavor,
+        packaged: app.isPackaged,
       });
 
   // The yes at this computer asks its person with a notification while the work runs here.

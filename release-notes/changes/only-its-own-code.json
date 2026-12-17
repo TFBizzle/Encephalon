@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "only-its-own-code",
+      "reason": "Keep other programs from running code inside the packaged Mac app: its launcher refuses debugging switches and a compile cache named in the environment, the packaged app keeps no compile cache, and a run from source opens none of the app's native keys. Nothing a person sees in the installed app changes."
+    }
+  ]
+}

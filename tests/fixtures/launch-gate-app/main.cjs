@@ -1,8 +1,7 @@
 // The stand-in app of the launch gate (INF-1768) and the data-folder check
 // (INF-2110) in tests/release-contract.test.ts: Electron's own process tree
-// in a packaged app's shape. Its window answers the healthcheck the launch
-// gate asks; it opens its database in userData, as the core does early in
-// boot, which the data-folder check waits for; a quit is held while it
+// in a packaged app's shape. It opens its database in userData, as the core
+// does early in boot, which both checks wait for; a quit is held while it
 // writes saved data into userData, as the app's lifecycle holds one
 // (src/main/lifecycle.ts); and a child it starts, as the core starts git,
 // writes there too and outlives it. For the data-folder check, a second
@@ -12,11 +11,10 @@
 const { spawn } = require("node:child_process");
 const { mkdirSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow } = require("electron");
 
 const witness = process.env.LAUNCH_GATE_WITNESS;
 writeFileSync(join(witness, "app.pid"), String(process.pid));
-ipcMain.handle("healthcheck", () => ({ version: app.getVersion() }));
 
 let quitting = false;
 app.on("before-quit", (event) => {
@@ -52,9 +50,6 @@ app.whenReady().then(() => {
       detached: true,
     }).unref();
   }
-  const window = new BrowserWindow({
-    show: false,
-    webPreferences: { preload: join(__dirname, "preload.cjs") },
-  });
+  const window = new BrowserWindow({ show: false });
   window.loadURL("data:text/html,<title>launch-gate-app</title>");
 });

@@ -46,6 +46,8 @@ The run says in its terminal where the copy is and that going back means quittin
 A run that cannot keep the copy quits without opening the record.
 A window beside a command's run opens no record of its own and keeps no copy.
 
+It opens none of the app's native keys, so Secrets are absent in it and wait, sealed as they are, for the installed app (`docs/secrets.md`, "Native custody").
+
 One app writes the folder: the installed app and `pnpm dev` share Chromium's single-instance lock inside it, so the second to start ends, and `pnpm dev` says in its terminal that the folder is already open; beside the installed app's command run, `pnpm dev`'s window joins it as a view.
 A run from source reports the package.json version, which names no release, so it records no launch in the release tracking (`docs/release-notes.md`) and its devices compare other computers by contract alone (`HostAppInfo.sourceOnOwnData`).
 

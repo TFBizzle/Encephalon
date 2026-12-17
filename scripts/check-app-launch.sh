@@ -12,8 +12,11 @@
 # suffix there - while the packaged package.json carries the whole logical
 # version, which is what the running app reports (Electron's
 # app.getVersion()). The gate proves the two separately: the fields from the
-# bundle, the logical version by asking the running app
-# (scripts/app-runtime-version.mjs).
+# bundle, the logical version by asking the app itself
+# (scripts/app-runtime-version.mjs). A packaged Mac app refuses Chromium's
+# debugging port (docs/architecture.md, "Only its own code"), so the gate
+# reads the launch from outside: its saved data opened and its page drawn by
+# a process of its own.
 set -euo pipefail
 
 APP_DIR="${1:-}"
@@ -42,8 +45,7 @@ EXECUTABLE="$APP_DIR/Contents/MacOS/$(/usr/libexec/PlistBuddy -c "Print :CFBundl
 # person uses, so the gate must never boot into that account's real
 # Infinitary data (leaving launch markers and queued events behind), nor
 # lose to the single-instance lock of a copy already running there.
-# Chromium's --user-data-dir is the packaged app's userData; the debugging
-# port (any free one, named in the profile) is how the version is asked.
+# Chromium's --user-data-dir is the packaged app's userData.
 # The app starts in a process group of its own (job control on for its
 # start alone), so its Chromium helpers and the children its core spawns can
 # be found and stopped with it.
@@ -55,7 +57,7 @@ printf '{"schemaVersion":1,"day":"%s","month":"%s"}' \
   "$(TZ=America/Los_Angeles date +%Y-%m-%d)" "$(TZ=America/Los_Angeles date +%Y-%m)" \
   >"$LAUNCH_PROFILE/active-mark.json"
 set -m
-"$EXECUTABLE" --user-data-dir="$LAUNCH_PROFILE" --remote-debugging-port=0 &
+"$EXECUTABLE" --user-data-dir="$LAUNCH_PROFILE" &
 APP_PID=$!
 set +m
 
@@ -106,11 +108,26 @@ sleep 8
 kill -0 "$APP_PID" 2>/dev/null \
   || fail "app exited within 8 seconds of launch"
 
-RUNTIME_VERSION="$(node "$SCRIPTS/app-runtime-version.mjs" "$LAUNCH_PROFILE")" \
-  || fail "the running app did not report its version"
-[[ "$RUNTIME_VERSION" == "$EXPECTED_VERSION" ]] \
-  || fail "the running app reports $RUNTIME_VERSION, not $EXPECTED_VERSION"
-kill -0 "$APP_PID" 2>/dev/null \
-  || fail "app exited after it reported its version"
+# Whether the launched app opened its record and runs a page: a renderer of
+# this launch, which Chromium starts with the profile's path.
+opened() {
+  [[ -f "$LAUNCH_PROFILE/firstmate.db" ]] || return 1
+  [[ -n "$(ps -axwwo pid=,command= \
+    | PROFILE="$LAUNCH_PROFILE" \
+      awk 'index($0, "--type=renderer") && index($0, ENVIRON["PROFILE"]) { print $1 }')" ]]
+}
+for _ in $(seq 1 45); do
+  opened && break
+  kill -0 "$APP_PID" 2>/dev/null || break
+  sleep 1
+done
+opened || fail "the app did not open its saved data and draw a page"
 
-echo "check-app-launch: OK (bundle fields $NUMERIC_CORE; the running app reports $RUNTIME_VERSION; boots and stays alive)"
+RUNTIME_VERSION="$(node "$SCRIPTS/app-runtime-version.mjs" "$EXECUTABLE")" \
+  || fail "the app did not report its version"
+[[ "$RUNTIME_VERSION" == "$EXPECTED_VERSION" ]] \
+  || fail "the app reports $RUNTIME_VERSION, not $EXPECTED_VERSION"
+kill -0 "$APP_PID" 2>/dev/null \
+  || fail "app exited while its version was read"
+
+echo "check-app-launch: OK (bundle fields $NUMERIC_CORE; the app reports $RUNTIME_VERSION; boots and stays alive)"

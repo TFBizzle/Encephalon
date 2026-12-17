@@ -17,10 +17,23 @@ export const COMPILE_CACHE_FOLDER = "compile-cache";
  * has checked and claimed it, nothing is cached. Returns the step to take
  * once the code has loaded - write what was compiled and remove other
  * builds' folders - or null when the cache is not on.
+ *
+ * A packaged app keeps none, and removes one an earlier version kept: Node
+ * runs what the cache holds without checking it against the app's own signed
+ * files, and every program the person runs can write to the data folder
+ * (docs/architecture.md, "Only its own code").
  */
-export function startCompileCache(dataDir: string, build: string): (() => void) | null {
+export function startCompileCache(
+  dataDir: string,
+  build: string,
+  packaged: boolean,
+): (() => void) | null {
   if (!existsSync(dataDir)) return null;
   const root = join(dataDir, COMPILE_CACHE_FOLDER);
+  if (packaged) {
+    void rm(root, { recursive: true, force: true }).catch(() => {});
+    return null;
+  }
   const result = enableCompileCache(join(root, build));
   // Already on (NODE_COMPILE_CACHE chose its own folder), turned off by
   // NODE_DISABLE_COMPILE_CACHE, or unwritable: the app starts as it would

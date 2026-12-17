@@ -49,6 +49,8 @@ type Report = {
   /** The file the copy runs, as the app's code reads it before it names its own program. */
   file: string;
   place: string | null;
+  /** The folder Node reads compiled code from instead of the app's files. */
+  compileCache?: string | null;
   ready?: true;
 };
 
@@ -75,7 +77,7 @@ const place = () => {
 };
 app.whenReady().then(async () => {
   if (words[0] === "run") await new BrowserWindow({ show: false }).loadURL("data:text/html,run");
-  say({ place: place(), ready: true });
+  say({ place: place(), compileCache: require("node:module").getCompileCacheDir() ?? null, ready: true });
   if (words[0] !== "run") app.quit();
 });
 `;
@@ -127,9 +129,20 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
   let report = "";
   const started: ChildProcess[] = [];
 
-  const start = (args: string[], file = executable): ChildProcess => {
+  const startEnv = (more: Record<string, string> = {}) => ({
+    ...process.env,
+    HOME: home,
+    CFFIXED_USER_HOME: home,
+    ELECTRON_RUN_AS_NODE: "",
+    ...more,
+  });
+  const start = (
+    args: string[],
+    file = executable,
+    more: Record<string, string> = {},
+  ): ChildProcess => {
     const child = spawn(file, args, {
-      env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home, ELECTRON_RUN_AS_NODE: "" },
+      env: startEnv(more),
       stdio: "ignore",
     });
     started.push(child);
@@ -283,6 +296,75 @@ describe.skipIf(process.platform !== "darwin")("the app's own executables on a M
         readFileSync(join(root, "node_modules", "electron", "package.json"), "utf8"),
       ) as { version: string };
       expect(version.trim()).toBe(electron.version);
+    },
+    START_BUDGET_MS,
+  );
+
+  // Intent: the security audit's finding that the signed app takes a debugging
+  // port, through which another program runs code with the app's own Keychain
+  // grants. Electron reads these switches before the app's code runs.
+  it("refuses a start that asks to be debugged, in every spelling Electron reads", () => {
+    const switches = [
+      "remote-debugging-port",
+      "remote-debugging-pipe",
+      "remote-debugging-address",
+      "remote-allow-origins",
+      "inspect",
+      "inspect-brk",
+      "inspect-brk-node",
+      "inspect-wait",
+      "inspect-port",
+      "inspect-publish-uid",
+      "debug",
+      "debug-brk",
+      "debug-port",
+      "wait-for-debugger",
+      "wait-for-debugger-children",
+      "wait-for-debugger-on-navigation",
+      "renderer-cmd-prefix",
+      "utility-cmd-prefix",
+      "zygote-cmd-prefix",
+      "browser-subprocess-path",
+      "gpu-launcher",
+    ];
+    const spellings = switches.flatMap((name) =>
+      ["-", "--", " --", "\t-"].flatMap((dashes) =>
+        ["", "=0", " =0"].map((value) => `${dashes}${name}${value}`),
+      ),
+    );
+    const before = reports(report).length;
+    const starts = [
+      ...spellings.map((spelling) => ({ args: [spelling], file: executable })),
+      // After other words, in a start the background file runs.
+      ...switches.map((name) => ({ args: ["--no-sandbox", "run", `--${name}`], file: background })),
+    ];
+    for (const { args, file } of starts) {
+      const ran = spawnSync(file, args, { env: startEnv(), encoding: "utf8", timeout: 5_000 });
+      const says = ran.stderr.includes("does not start with");
+      expect({ args, file, status: ran.status, says }).toEqual({
+        args,
+        file,
+        status: 77,
+        says: true,
+      });
+    }
+    expect(reports(report)).toHaveLength(before);
+  });
+
+  // Intent: the same audit's compile cache finding. This variable names a
+  // cache with no help from the app, and no fuse of Electron's turns it off.
+  it(
+    "starts from the app's own files when the environment names a compile cache",
+    async () => {
+      const cache = join(home, "planted-compile-cache");
+      // The word and the switch beside it resemble refused ones and are not.
+      const child = start(["--enable-logging", "inspect", "-remote"], executable, {
+        NODE_COMPILE_CACHE: cache,
+      });
+      const said = await reported(report, (line) => line.pid === child.pid && line.ready === true);
+      await ended(child);
+      expect(said.compileCache).toBe(null);
+      expect(existsSync(cache)).toBe(false);
     },
     START_BUDGET_MS,
   );
