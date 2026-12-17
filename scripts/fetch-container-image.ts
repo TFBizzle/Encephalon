@@ -115,8 +115,9 @@ export function main(
     return 2;
   }
   const { from, refusals } = fetchImage(image, docker);
+  // A registry's line can end in its own full stop, as the quota refusal of Google's mirror does; the sentence ends it once.
   const answers = refusals
-    .map(({ source, said }) => `${source === image ? "Docker Hub" : source} answered: ${said}`)
+    .map(({ source, said }) => `${source === image ? "Docker Hub" : source} answered: ${said.replace(/\.+$/, "")}`)
     .join("; ");
   if (!from) {
     log(

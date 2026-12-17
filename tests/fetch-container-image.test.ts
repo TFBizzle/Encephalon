@@ -85,12 +85,19 @@ const HUB_REFUSAL =
   'Error response from daemon: Head "https://registry-1.docker.io/v2/library/ubuntu/manifests/24.04": toomanyrequests: too many failed login attempts for username or IP address';
 
 /**
- * What Docker's daemon answered for each source on a hosted runner whose
+ * What Docker's daemon answered for a source on a hosted runner whose
  * /etc/hosts led every registry's name back to the machine (linux-packages
  * run 49943345844, a diagnostic).
  */
 const unreachable = (host: string) =>
   `Error response from daemon: Get "http://${host}/v2/": dial tcp [::1]:80: connect: connection refused`;
+
+/**
+ * What Google's mirror answered the arm64 Arch leg of that run, whose image it
+ * had to read from Docker Hub: a refusal of its own, ending in a full stop.
+ */
+const MIRROR_REFUSAL =
+  "toomanyrequests: Quota exceeded for quota metric 'Read requests to external upstream hosts per organization per host in the US multi-region' and limit 'Read requests to external upstream hosts per organization per host in the US multi-region per minute per host' of service 'artifactregistry.googleapis.com' for consumer 'project_number:342927644502'.";
 
 /**
  * A stand-in `docker` first on a PATH: `pull` answers each name as `answers`
@@ -239,7 +246,7 @@ describe("node scripts/fetch-container-image.ts", () => {
   it("stops with one error line naming the image and each source's answer when no source serves it", () => {
     const docker = standInDocker({
       "ubuntu:24.04": HUB_REFUSAL,
-      "mirror.gcr.io/library/ubuntu:24.04": unreachable("mirror.gcr.io"),
+      "mirror.gcr.io/library/ubuntu:24.04": MIRROR_REFUSAL,
       "public.ecr.aws/docker/library/ubuntu:24.04": unreachable("public.ecr.aws"),
     });
     const ran = run("ubuntu:24.04", { ...docker.env, GITHUB_ACTIONS: "true" });
@@ -249,8 +256,9 @@ describe("node scripts/fetch-container-image.ts", () => {
       "pull mirror.gcr.io/library/ubuntu:24.04",
       "pull public.ecr.aws/docker/library/ubuntu:24.04",
     ]);
+    // The mirror's own full stop is not doubled: that leg's line ended "'.." before the sentence took it off.
     expect(ran.stdout.trim().split("\n")).toEqual([
-      `::error title=The system image could not be fetched::No source served ubuntu:24.04, so this job installed nothing. Docker Hub answered: ${HUB_REFUSAL}; mirror.gcr.io/library/ubuntu:24.04 answered: Error response from daemon: Get "http://mirror.gcr.io/v2/": dial tcp [::1]:80: connect: connection refused; public.ecr.aws/docker/library/ubuntu:24.04 answered: Error response from daemon: Get "http://public.ecr.aws/v2/": dial tcp [::1]:80: connect: connection refused. The check starts its container from that image: run the job again once a source serves it.`,
+      `::error title=The system image could not be fetched::No source served ubuntu:24.04, so this job installed nothing. Docker Hub answered: ${HUB_REFUSAL}; mirror.gcr.io/library/ubuntu:24.04 answered: toomanyrequests: Quota exceeded for quota metric 'Read requests to external upstream hosts per organization per host in the US multi-region' and limit 'Read requests to external upstream hosts per organization per host in the US multi-region per minute per host' of service 'artifactregistry.googleapis.com' for consumer 'project_number:342927644502'; public.ecr.aws/docker/library/ubuntu:24.04 answered: Error response from daemon: Get "http://public.ecr.aws/v2/": dial tcp [::1]:80: connect: connection refused. The check starts its container from that image: run the job again once a source serves it.`,
     ]);
   });
 
