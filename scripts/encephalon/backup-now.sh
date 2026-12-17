@@ -40,8 +40,10 @@ read_passphrase() {
   [ -n "$PASS" ] || { echo "refusing: empty passphrase" >&2; exit 1; }
 }
 
+# Runs on every exit, so a run that stops partway still leaves its copy readable by its owner alone.
 close_image() {
   if [ -n "$MNT" ]; then
+    chmod -R go-rwx "$MNT" 2>/dev/null || true
     hdiutil detach -quiet "$MNT" || hdiutil detach -quiet -force "$MNT" || true
     rmdir "$MNT" 2>/dev/null || true
     MNT=""
@@ -83,6 +85,7 @@ seal() {
       echo "COPY DIFFERS: $name; the plain copy is left as it is" >&2; exit 6
     fi
     mv "$MNT/$name.partial" "$MNT/$name"
+    chmod -R go-rwx "$MNT/$name"
     rm -rf "$d"
     moved=$((moved + 1))
     echo "sealed: $name"
@@ -210,7 +213,8 @@ for n in "${EXCL_NAMES[@]}"; do RSYNC_EXCL+=(--exclude="$n"); done
 for p in "${EXCL_PATHS[@]}"; do RSYNC_EXCL+=(--exclude="/$p"); done
 # Anchored, so the live WAL and shared-memory files next to each database are never copied beside its backup.
 RSYNC_EXCL+=(--exclude=/firstmate.db --exclude=/firstmate.db-wal --exclude=/firstmate.db-shm --exclude=/knowledge/knowledge.db --exclude=/knowledge/knowledge.db-wal --exclude=/knowledge/knowledge.db-shm)
-rsync -a "${RSYNC_EXCL[@]}" "$SRC/" "$DATA/"
+# --chmod: files land owner-only as they are copied, whatever modes the live folder has.
+rsync -a --chmod=go-rwx "${RSYNC_EXCL[@]}" "$SRC/" "$DATA/"
 
 # Symlinks copied by rsync are only the ones not excluded; Singleton* are excluded above.
 

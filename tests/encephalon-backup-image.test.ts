@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -25,7 +25,10 @@ function scratchHome(): Home {
   mkdirSync(join(record, "accounts"));
   writeFileSync(join(record, "accounts", "github.json"), SIGN_IN);
   for (const db of [join(record, "firstmate.db"), join(record, "knowledge", "knowledge.db")]) {
-    const made = spawnSync("sqlite3", [db, "create table kept(k text); insert into kept values('ENCE-85');"]);
+    const made = spawnSync("sqlite3", [
+      db,
+      "create table kept(k text); insert into kept values('ENCE-85');",
+    ]);
     expect(made.status).toBe(0);
   }
   mkdirSync(join(home, "tmp"));
@@ -45,25 +48,45 @@ function run(at: Home, args: string[], passphrase = PASSPHRASE) {
   });
 }
 
-/** Every file's content under the opened image, by its path inside it. */
-function readImage(at: Home, passphrase: string): { status: number | null; files: Record<string, string> } {
+/** Every file's content under the opened image, by its path inside it, and each path group or others may reach. */
+function readImage(
+  at: Home,
+  passphrase: string,
+): { status: number | null; files: Record<string, string>; shared: string[] } {
   const mount = join(at.home, "opened");
   mkdirSync(mount, { recursive: true });
-  const opened = spawnSync("hdiutil", ["attach", "-quiet", "-stdinpass", "-nobrowse", "-mountpoint", mount, at.image], {
-    input: passphrase,
-  });
+  const opened = spawnSync(
+    "hdiutil",
+    [
+      "attach",
+      "-quiet",
+      "-stdinpass",
+      "-nobrowse",
+      "-owners",
+      "on",
+      "-mountpoint",
+      mount,
+      at.image,
+    ],
+    {
+      input: passphrase,
+    },
+  );
   const files: Record<string, string> = {};
+  const shared: string[] = [];
   if (opened.status === 0) {
     try {
       for (const entry of readdirSync(mount, { recursive: true, withFileTypes: true })) {
         const path = join(entry.parentPath, entry.name);
-        if (entry.isFile() && !path.includes(".fseventsd")) files[path.slice(mount.length + 1)] = readFileSync(path, "latin1");
+        if (path.includes(".fseventsd")) continue;
+        if (statSync(path).mode & 0o077) shared.push(path.slice(mount.length + 1));
+        if (entry.isFile()) files[path.slice(mount.length + 1)] = readFileSync(path, "latin1");
       }
     } finally {
       spawnSync("hdiutil", ["detach", "-quiet", "-force", mount]);
     }
   }
-  return { status: opened.status, files };
+  return { status: opened.status, files, shared };
 }
 
 /** Whether any file under `folder` holds `text`, the image's own encrypted bands included. */
@@ -83,7 +106,9 @@ describe.skipIf(!isMac)("Encephalon's record backup", () => {
     expect(readdirSync(at.home).sort()).toEqual(["Library", "tmp"]);
   });
 
-  it("seals a plain snapshot folder into the image and deletes the plain copy", { timeout: 120_000 }, () => {
+  it("seals a plain snapshot folder into the image and deletes the plain copy", {
+    timeout: 30_000,
+  }, () => {
     const at = scratchHome();
     const old = join(at.plain, "infinitary-2026-12-15-181139", "infinitary");
     mkdirSync(old, { recursive: true });
@@ -96,10 +121,17 @@ describe.skipIf(!isMac)("Encephalon's record backup", () => {
     expect(existsSync(at.plain)).toBe(false);
     expect(holdsPlain(at.image, "stand-in-sign-in")).toEqual([]);
     expect(readImage(at, "another passphrase").status).not.toBe(0);
-    expect(readImage(at, PASSPHRASE).files).toEqual({ "infinitary-2026-12-15-181139/infinitary/github.json": SIGN_IN });
+    const inside = readImage(at, PASSPHRASE);
+    expect(inside.files).toEqual({
+      "infinitary-2026-12-15-181139/infinitary/github.json": SIGN_IN,
+    });
+    // ENCE-87: an unfinished snapshot's folder stood at 0755, as this one's does before it is sealed.
+    expect(inside.shared).toEqual([]);
   });
 
-  it("writes a snapshot only inside the image and leaves the image closed", { timeout: 120_000 }, () => {
+  it("writes a snapshot only inside the image and leaves the image closed", {
+    timeout: 30_000,
+  }, () => {
     const at = scratchHome();
     expect(run(at, ["--seal"]).status).toBe(1);
     mkdirSync(at.plain);
@@ -111,9 +143,14 @@ describe.skipIf(!isMac)("Encephalon's record backup", () => {
     expect(taken.status).toBe(0);
 
     expect(readdirSync(join(at.home, "tmp"))).toEqual([]);
-    expect(readdirSync(at.home).sort()).toEqual(["Encephalon-backups.sparsebundle", "Library", "tmp"]);
+    expect(readdirSync(at.home).sort()).toEqual([
+      "Encephalon-backups.sparsebundle",
+      "Library",
+      "tmp",
+    ]);
     expect(holdsPlain(at.image, "stand-in-sign-in")).toEqual([]);
-    const { files } = readImage(at, PASSPHRASE);
+    const { files, shared } = readImage(at, PASSPHRASE);
+    expect(shared).toEqual([]);
     expect(files["baseline/infinitary/accounts/github.json"]).toBe(SIGN_IN);
     expect(Object.keys(files).sort()).toEqual([
       "baseline/RESTORE.md",
