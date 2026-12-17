@@ -57,12 +57,12 @@ type BuilderConfig = Record<string, unknown> & {
   win: { target: Array<{ target: string; arch: string[] }> };
 };
 
-// Every alpha and stable publishes Infinitary-<version>-windows-x64.zip beside the
+// Every alpha and stable publishes Encephalon-<version>-windows-x64.zip beside the
 // installer, under the installer's publish rules.
 describe("the Windows app zip on every release", () => {
   const version = "0.8.18-alpha.164";
-  const zipName = `Infinitary-${version}-windows-x64.zip`;
-  const installerName = `Infinitary-${version}-windows-x64-setup.exe`;
+  const zipName = `Encephalon-${version}-windows-x64.zip`;
+  const installerName = `Encephalon-${version}-windows-x64-setup.exe`;
 
   it("names the zip from the same app folder and leaves the installer name", async () => {
     const { getConfig, validateConfiguration, artifactPatternConfig } = electronBuilderOwn();
@@ -120,7 +120,7 @@ describe("the Windows app zip on every release", () => {
       JSON.stringify({
         extends: join(root, "electron-builder.yml"),
         // biome-ignore lint/suspicious/noTemplateCurlyInString: electron-builder's own macros in its artifact names.
-        artifactName: "Infinitary-${version}-windows-${arch}-setup.${ext}",
+        artifactName: "Encephalon-${version}-windows-${arch}-setup.${ext}",
         npmRebuild: false,
         win: {
           ...current.win,

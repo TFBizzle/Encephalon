@@ -1,3 +1,4 @@
+import { UNMANAGED } from "@shared/managedPolicy";
 import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { describe, expect, it, vi } from "vitest";
 import { fakeClockEachTest, setup, tick } from "../../../tests/helpers/firstmateHarness";
@@ -34,6 +35,8 @@ describe("FirstmateAgent: connecting a phone", () => {
         "inf:shell:preferences": { panels: { enabled: false } },
         "inf:secrets:view": { reads: [] },
         "inf:standby:list": { standbys: [] },
+        "inf:policy:get": UNMANAGED,
+        "inf:settings:hooks:get": { enabled: false, rows: [], written: [] },
       };
       agent.bindAppDispatch(async (channel) => (nothingYet[channel] ?? {}) as never);
       await agent.converse("connect my phone");

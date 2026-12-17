@@ -192,15 +192,15 @@ if (word) {
     dataDir,
     undefined,
     async () => {
-    const policy = await readManagedPolicy({
-      standIns: readStandIns(app.isPackaged, process.env),
-      address: {
-        folder: join(dataDir, POLICY_ADDRESS_FOLDER),
-        userAgent: policyUserAgent(app.getVersion()),
-        loadOnly: true,
-      },
-    });
-    return policy.effective;
+      const policy = await readManagedPolicy({
+        standIns: readStandIns(app.isPackaged, process.env),
+        address: {
+          folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+          userAgent: policyUserAgent(app.getVersion()),
+          loadOnly: true,
+        },
+      });
+      return policy.effective;
     },
     offersPhoneApp(app.isPackaged, process.env),
   );

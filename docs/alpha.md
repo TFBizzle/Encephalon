@@ -259,7 +259,7 @@ Its Linux recipes name the release source's address (`RECIPE_HOST=downloads`), n
 The tap's names are resolved either way (`public_tag`, `download_url`, `cask_token`), and a missing or unreadable file publishes on no tap.
 A rehearsal rehearses the old-cask switch only for a channel `packaging/old-cask-switch.json` lists, so a rehearsal of any other channel never clones Firstmate 3000's tap.
 The tap's code stays as Infinitary wrote it, so Infinitary's later changes to it still merge in cleanly; listing a channel publishes it once a tap exists and `HOMEBREW_TAP_TOKEN` can write to it.
-`tests/release-workflows-rehearsal.test.ts` evaluates every kind of run's steps, `tests/release-workflows-handoff.test.ts` runs the upload job and the fetch-back with each choice, and `tests/release-workflows-resolve.test.ts` runs the resolver on the repository's own file for both channels.
+`tests/release-workflows-rehearsal.test.ts` evaluates every kind of run's steps, `tests/release-workflows-handoff.test.ts` runs the upload job and `tests/release-workflows-fetch-back.test.ts` the fetch-back with each choice, and `tests/release-workflows-resolve.test.ts` runs the resolver on the repository's own file for both channels.
 
 ## Republishing the casks
 

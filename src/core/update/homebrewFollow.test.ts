@@ -97,6 +97,7 @@ function homebrewCopy(
     openExternal: () => {},
     env: {},
     macDriver: driver,
+    hasFeed: true,
     fetchImpl: (async (input: string | URL | Request) =>
       String(input) === targetsUrlOf(TAP)
         ? Response.json({

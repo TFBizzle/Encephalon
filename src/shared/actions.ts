@@ -15,13 +15,7 @@ import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import type { DeviceMake } from "./deviceArrival";
-import {
-  abilityFormOffer,
-  addressFormOffer,
-  addressOffer,
-  deviceInviteLine,
-  NO_PHONE_APP_REFUSAL,
-} from "./deviceInvite";
+import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
 import {
   buildsSourceThere,
@@ -61,6 +55,7 @@ import {
 } from "./knowledge";
 import { reasoningChoiceSchema, slotSchema } from "./modelSlots";
 import { panelLines } from "./panelActions";
+import { refuseNoPhoneApp } from "./phoneAppRefusal";
 import { phoneOffer } from "./phoneInviteOffer";
 import { AUTOMATIC_COMPUTER } from "./placement";
 import type { Appearance, Layout } from "./preferences";
@@ -86,7 +81,6 @@ import { costLimitValue, enabledValue, fontsValue, panelsSwitchValue } from "./s
 import type { SharingView } from "./sharing";
 import { showLines } from "./showActions";
 import { type DeviceSignIns, signInPlace } from "./signIns";
-import { OFFER_PHONE_APP } from "./sitePages";
 import { spentStartLines } from "./spentStartAnswer";
 import { summaryPointLines } from "./summaryPointActions";
 import { tagLines } from "./tagActions";
@@ -151,10 +145,8 @@ export type ActionLine = {
     value: Record<string, unknown>,
     current: unknown,
     /**
-     * The system the home runs, for a line whose words name its settings,
-     * whether its run offers the phone app (`offersPhoneApp`, ./sitePages.ts;
-     * absent, the build's own switch), and what `offerReads` read, for an
-     * offer whose row reads it too.
+     * The system the home runs, for a line whose words name its settings; whether its run offers
+     * the phone app (absent, the build's own switch); and what `offerReads` read, for its row.
      */
     here: { platform: string; phoneApp?: boolean; also?: unknown },
   ) => HandoverOffer;
@@ -163,10 +155,7 @@ export type ActionLine = {
   current: CoreInvokeChannel | "inf:keyboard:reminders" | null;
   value: z.ZodType;
   line: string;
-  /**
-   * The line as served on a home of this system, in a run that offers the phone app or none
-   * (absent, the build's own switch), where its words differ by either; `line` elsewhere.
-   */
+  /** The line on a home of this system, in a run with the phone app or none; `line` elsewhere. */
   lineOn?: (platform: string, phoneApp?: boolean) => string;
   toRequest: (
     value: Record<string, unknown>,
@@ -577,9 +566,7 @@ const actionLines = {
     done: () => "made a ten-minute link to add a device",
     offer: (v, _current, here) => {
       const name = typeof v.name === "string" ? v.name : null;
-      // Before `can`, so a phone asked for where the run has no phone app hears that reason.
-      if (v.how === "phone" && !(here.phoneApp ?? OFFER_PHONE_APP))
-        throw new Error(NO_PHONE_APP_REFUSAL);
+      refuseNoPhoneApp(v.how, here.phoneApp);
       if (v.can === "work" || v.can === "control")
         return abilityFormOffer(name, v.can, String(v.how ?? ""));
       // A Windows PC adds no computer by its address (its own ssh keeps no

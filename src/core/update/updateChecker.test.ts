@@ -1323,6 +1323,7 @@ describe("a copy whose organization locks the update channel", () => {
         app: { version: "0.6.2-alpha.3", packaged: true, userDataDir: scratchDir("inf-mac-data-") },
         openExternal: () => {},
         env: {},
+        hasFeed: true,
         policy: lockedTo("stable"),
         macDriver: {
           installation: { kind: "homebrew", channel: "alpha", tap: TAP },
@@ -1396,6 +1397,7 @@ describe("a copy whose organization locks the update channel", () => {
         },
         openExternal: () => {},
         env: {},
+        hasFeed: true,
         policy: lockedTo("stable"),
         fetchImpl: published({ stable, alpha: "0.8.14-alpha.106" }),
       });
@@ -1441,6 +1443,7 @@ describe("a copy whose organization locks the update channel", () => {
           resourcesDir: packagedAs("deb"),
         },
         openExternal: () => {},
+        hasFeed: true,
         env: {},
         policy: {
           current: () => policy,

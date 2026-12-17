@@ -153,7 +153,7 @@ The signing key stays off every computer the policy manages; a second pinned key
 
 ### How it is read
 
-Each computer reads it at its start and every `policyRefreshMinutes` (`src/core/policy/policyAddress.ts`): one GET with no cookie, sign-in or anything else naming the computer or person, `Infinitary/<version>` as its User-Agent, certificates checked against the computer's trusted list (`computerRoots`, `src/core/trustedRoots.ts`), redirects refused, no conditional header such as `If-None-Match` (an ETag is a token the server chooses, which could tell computers apart), and the whole read held to 10 seconds and 1 MiB.
+Each computer reads it at its start and every `policyRefreshMinutes` (`src/core/policy/policyAddress.ts`): one GET with no cookie, sign-in or anything else naming the computer or person, `Encephalon/<version>` as its User-Agent, certificates checked against the computer's trusted list (`computerRoots`, `src/core/trustedRoots.ts`), redirects refused, no conditional header such as `If-None-Match` (an ETag is a token the server chooses, which could tell computers apart), and the whole read held to 10 seconds and 1 MiB.
 The read connects to the address directly and goes through no proxy, so on a network that only reaches the outside through a proxy the address gives no answer: the last good copy applies until its `expires`, and the address is unreadable after it or with none.
 While it has no good copy and gets no answer, it is tried again each minute.
 

@@ -1,4 +1,5 @@
 import { type FSWatcher, watch } from "node:fs";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   type ManagedPolicy,
   POLICY_KEY_RULES,
@@ -76,7 +77,7 @@ export class ManagedPolicyOwner {
     private readonly places: PolicyPlaces,
     private readonly io: PolicyIo,
     first: ManagedPolicy,
-    private readonly addressOptions: PolicyAddressOptions = { userAgent: "Infinitary" },
+    private readonly addressOptions: PolicyAddressOptions = { userAgent: OWN_APP_NAME },
   ) {
     this.policy = first;
     this.keeping = !addressOptions.loadOnly;

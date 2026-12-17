@@ -808,7 +808,7 @@ describe("the crew's approval modes and review rules", () => {
 
   it("reads a REG_MULTI_SZ of modes and a subkey of REG_MULTI_SZ rule lists through reg", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: { code: 0, stdout: MACHINE_READ },
     });
@@ -843,7 +843,7 @@ describe("the crew's approval modes and review rules", () => {
 
   it("reads a rules subkey that mixes a REG_MULTI_SZ with a REG_SZ as unreadable", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
@@ -931,8 +931,8 @@ describe("a policy choice and a map of locks", () => {
 
   it("reads a REG_SZ choice and a subkey of REG_DWORD 0 or 1 as locks", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
-      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Encephalon"),
       [MACHINE]: {
         code: 0,
         stdout: [
@@ -979,7 +979,7 @@ describe("a policy choice and a map of locks", () => {
     ["locks and list items together", ["    lessons    REG_DWORD    0x0", "    1    REG_SZ    a"]],
   ])("reads a locks subkey with %s as unreadable", async (_, lines) => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
@@ -991,7 +991,7 @@ describe("a policy choice and a map of locks", () => {
 
   it("reads a REG_DWORD where the choice belongs as unreadable", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,
@@ -1134,7 +1134,7 @@ describe("an organization's hooks", () => {
       unknownValues: [],
     };
     const viaReg = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
       [USER_POLICIES]: policies("HKEY_CURRENT_USER"),
       [MACHINE]: {
         code: 0,

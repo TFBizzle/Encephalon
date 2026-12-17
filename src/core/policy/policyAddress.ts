@@ -2,6 +2,7 @@ import { createHash, type KeyObject, verify } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { request } from "node:https";
 import { join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   POLICY_KEY_RULES,
   type PolicyAddressProblem,
@@ -34,7 +35,7 @@ const LONGEST_TIMER_MS = 2 ** 31 - 1;
 
 /** The User-Agent a read sends: the app and its version, and nothing about the computer or person. */
 export function policyUserAgent(version: string | undefined): string {
-  return version ? `Infinitary/${version}` : "Infinitary";
+  return version ? `${OWN_APP_NAME}/${version}` : OWN_APP_NAME;
 }
 
 /** What one read of the address brought. */

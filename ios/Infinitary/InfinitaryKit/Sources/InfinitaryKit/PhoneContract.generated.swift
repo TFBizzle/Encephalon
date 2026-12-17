@@ -49,7 +49,7 @@ public enum PhoneContract {
     public static let crewmateTranscriptTails = "crewmate-transcript-tails"
     public static let pastCardFiles = "past-card-files"
     public static let homeMoveReachPhone = "home-move-reach-phone"
-    public static let connectionPort = 47623
+    public static let connectionPort = 47723
     public static let homeAddedAddresses = "home-added-addresses"
     public static let planStepsInBody = "plan-steps-in-body"
     public static let takeBackWindowMs: Double = 60000

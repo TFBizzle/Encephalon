@@ -597,7 +597,7 @@ describe("the signed channel workflow", () => {
         expect(ran.indexOf("handoff-check")).toBeLessThan(ran.indexOf("private"));
       }
       // The fetch-back's one key is the record's read-only token; its
-      // keyless checks run without it (tests/release-workflows-handoff.test.ts).
+      // keyless checks run without it (tests/release-workflows-fetch-back.test.ts).
       expect(
         Object.entries(step("fetch-back").env ?? {}).filter(([, value]) =>
           value.includes("secrets."),

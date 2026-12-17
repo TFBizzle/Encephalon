@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { thisDeviceSystem } from "../platform";
 import { PACKAGE_TYPE_FILE } from "./linuxInstall";
+import { PUBLIC_RELEASE_NAMES } from "./releaseSource";
 import { buildDownloadUrl, buildUpdateTarget } from "./updateChannels";
 import { createInstalledUpdateChecker } from "./updateChecker";
 
@@ -28,13 +29,20 @@ function appImageCopy(published: { sha256: string } | null) {
   const userDataDir = join(root, "data");
   mkdirSync(userDataDir);
   const chip = thisDeviceSystem("linux").chip ?? process.arch;
-  const url = buildDownloadUrl(HOME_VERSION, `infinitary-${HOME_VERSION}-linux-x86_64.AppImage`);
-  const release = buildUpdateTarget({
-    version: HOME_VERSION,
-    assetName: `Infinitary-${HOME_VERSION}-universal.zip`,
-    sha256: "a".repeat(64),
-    sourceCommit: "c".repeat(40),
-  });
+  const url = buildDownloadUrl(
+    HOME_VERSION,
+    `encephalon-${HOME_VERSION}-linux-x86_64.AppImage`,
+    PUBLIC_RELEASE_NAMES,
+  );
+  const release = buildUpdateTarget(
+    {
+      version: HOME_VERSION,
+      assetName: `Infinitary-${HOME_VERSION}-universal.zip`,
+      sha256: "a".repeat(64),
+      sourceCommit: "c".repeat(40),
+    },
+    PUBLIC_RELEASE_NAMES,
+  );
   const fetchImpl = vi.fn(async (input: string | URL | Request) => {
     const href = String(input);
     if (href === BUILDS)
@@ -65,6 +73,7 @@ function appImageCopy(published: { sha256: string } | null) {
     },
     fetchImpl,
     relaunch,
+    hasFeed: true,
   });
   return { updates, appImage, relaunch };
 }
