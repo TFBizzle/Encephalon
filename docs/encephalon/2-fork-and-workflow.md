@@ -203,6 +203,25 @@ Settings to set:
 - [ ] Infinitary, Settings → Projects → Encephalon → Where changes go: pull requests (not batched).
 - [ ] Keep **Require pull request checks** on, so merges wait for the checks GitHub runs (05).
 
+### Guards on main
+
+The repository has one rule set, "Guard main", on the default branch, with no bypass for anyone, the owner included:
+
+- `main` cannot be deleted or force-pushed.
+- A change reaches `main` only through a pull request, by a merge commit.
+  No approving review is required, because the sole maintainer cannot approve their own pull request.
+  The extra approval GitHub offers for commits it cannot attribute to an account is off: the crew's commits carry a placeholder address, so it would ask for an approval nobody can give.
+- Three checks must pass on the pull request, each accepted only as a check run from GitHub Actions, never as a commit status any token can post: "Pull request · Code checks (Linux)", "Pull request · Tests a change reaches (Linux)" and "Pull request · Build and critical path (Linux)".
+  A change that renames one of these jobs in `ci.yml` changes the rule set's list in the same piece of work, or no pull request can merge.
+
+Dependabot alerts are on; GitHub's own security updates stay off (`docs/public-ci.md`, "New security alerts").
+
+**What the rule set does not do.**
+It does not hold against a crewmate that is misled, and it does not end the risk that a crewmate's shell pushes to `main` on its own.
+A crewmate's shell can obtain the GitHub sign-in, which has administrator rights here, and the app's GitHub write tool changes or deletes a rule set on the task's own project without a click.
+Either one can remove the rule set and then push, and a pull request can also carry its own `ci.yml` whose jobs keep the three names and check nothing.
+The rule set stops mistakes and plain pushes; closing the hole takes the code fixes: a sign-in helper that answers only for the task's own remote and branch, and a write tool that waits for the owner's click on rule sets, keys, collaborators, settings and workflow files.
+
 **Chosen earlier, then replaced by Option A:** Kun's batched pull requests, as his own repository does (`AGENTS.md` rule 7, `docs/forge.md` "Batches of your own", `docs/testing.md` "The swept batch").
 
 How batches work:
