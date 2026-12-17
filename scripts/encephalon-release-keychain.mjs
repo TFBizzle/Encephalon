@@ -15,7 +15,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -215,6 +215,7 @@ export function createReleaseKeychain(password) {
     // Only on a keychain just created: on a locked one this command opens the
     // password dialog (docs/local-code-signing.md).
     security(["set-keychain-settings", "-l", "-u", "-t", String(IDLE_LOCK_SECONDS), keychain]);
+    chmodSync(keychain, 0o600);
   } finally {
     if (existsSync(keychain)) closeReleaseKeychain(keychain);
   }
