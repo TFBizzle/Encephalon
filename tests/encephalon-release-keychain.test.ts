@@ -249,7 +249,7 @@ describe.skipIf(!onMacOS)("the release keychain", () => {
     });
 
     const keychain = releaseKeychainPath();
-    const [, , , , keyFile] = state("xcrun-argv").trim().split(" ");
+    const keyFile = state("xcrun-argv").trim().split(" ")[4] ?? "";
     expect(state("xcrun-argv").trim()).toBe(
       `notarytool store-credentials encephalon-notary --key ${keyFile} --key-id 7XK2M9QW4R --issuer 69a6de7f-03d1-47e3-e053-5b8c7c11a4d1 --keychain ${keychain}`,
     );
