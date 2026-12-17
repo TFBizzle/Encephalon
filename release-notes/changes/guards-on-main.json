@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "guards-on-main",
+      "reason": "Docs only: the fork's planning page records the rule set on the default branch, that Dependabot alerts are on, and what the rule set does not protect against; nothing in the app's code changes."
+    }
+  ]
+}
