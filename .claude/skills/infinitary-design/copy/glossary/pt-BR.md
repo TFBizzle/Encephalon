@@ -61,6 +61,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | could not start (the Tasks count) | início falhou | "2 inícios falharam": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | créditos | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | tripulação | |
+| special crew (a runbook's named team of specialists) | tripulação especial | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | Ações da tripulação | Settings → General's setting |
 | crew's browser (a task's own browser) | navegador da tripulação | |
 | crewmate | tripulante | Masculine by default ("o tripulante"). |

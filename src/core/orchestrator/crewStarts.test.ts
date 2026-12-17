@@ -16,6 +16,8 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { crewRunbooks } from "../../../tests/helpers/crewRunbook";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
 
@@ -142,6 +144,42 @@ describe("the brief line under a task's serving", () => {
   it("names the playbook where the crew's runbook is served and not where a policy withholds it", async () => {
     expect(await briefUnder(false)).toContain("Special crew: Test and CI fix");
     expect(await briefUnder(true)).not.toContain("Special crew:");
+  });
+});
+
+describe("moving work and naming its crew in one update", () => {
+  it("looks the crew up in the repository the work lands in, not the one it left", () => {
+    const { books } = crewRunbooks();
+    const h = setup(fakeCrewmate(), { runbooks: books });
+    seedProject(h.db, {
+      id: "other",
+      name: "other",
+      path: scratchDir("inf-crew-other-"),
+      key: "OTH",
+    });
+    seedProject(h.db, {
+      id: "meter",
+      name: "meter",
+      path: scratchDir("inf-crew-meter-"),
+      project: "proj-other",
+    });
+    const planned = h.supervisor.intake.plan({
+      title: "Tune the meter",
+      intent: intentOf("tune the meter's unit"),
+      repoId: "other",
+    });
+    const crew = {
+      id: "meter-tuning",
+      crewsFor: (repoId?: string) => books.crewsFor(repoId),
+    };
+    expect(() => h.tasks.updateFields(planned.id, { crew }, "firstmate")).toThrow(
+      'No crew "meter-tuning" is on for this project.',
+    );
+    h.tasks.updateFields(planned.id, { repository: "meter", crew }, "firstmate");
+    expect(h.tasks.get(planned.id)).toMatchObject({
+      repoId: "meter",
+      shape: { crew: "meter-tuning", intelligence: "high" },
+    });
   });
 });
 

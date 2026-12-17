@@ -61,6 +61,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | conversation | 대화 | Replaces session and transcript; "The crewmate's session" is 선원의 대화 |
 | credits (a provider's, paid past the allowance) | 크레딧 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 선원들 | The first mate's helpers as a group |
+| special crew (a runbook's named team of specialists) | 특별 선원들 | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | 선원들의 동작 | Settings → General's setting |
 | crewmate | 선원 | One helper; "Crewmate" as a tab label is 선원 |
 | custom API | 사용자 지정 API | A connection to a model server the person adds themselves; macOS Korean says 사용자 지정 |

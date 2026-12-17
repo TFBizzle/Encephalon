@@ -67,6 +67,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
 | credits (a provider's, paid past the allowance) | Guthaben | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | Crew | Common in German; "Besatzung" reads stiffer. |
+| special crew (a runbook's named team of specialists) | spezielle Crew | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | Crew-Aktionen | Settings → General's setting |
 | crewmate | Crewmitglied | Neuter, so "sein Crewmitglied", "es". |
 | custom API | eigene API | A connection to a model server the person adds; "Eigene API hinzufügen". |

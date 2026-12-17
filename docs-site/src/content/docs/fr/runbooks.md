@@ -132,8 +132,8 @@ Une procédure peut redessiner de la même façon le tableau Live validation de 
 Infinitary le remplit à partir de son propre relevé de ce qui a été vérifié en direct, si bien que le membre d’équipage ne l’écrit jamais.
 Elle peut aussi redessiner la liste des vérifications sous Checked et le volet How it was checked, par exemple : « Crée une procédure qui affiche les vérifications sous forme de tableau. »
 L’équipier écrit toujours les vérifications qu’il a faites, et Infinitary les dessine avec les modèles de la procédure.
-Un runbook peut aussi déclarer des équipes spéciales : des équipes nommées, avec un niveau, un modèle préféré et une compétence de guide, avec lesquelles votre second peut démarrer un travail.
-Demandez-en une à votre second, par exemple : « Crée un runbook avec une équipe pour réparer les vérifications en échec. »
+Une procédure peut aussi déclarer des équipages spéciaux : des groupes nommés, avec un niveau, un modèle préféré et une compétence de guide, avec lesquels votre second peut démarrer un travail.
+Demandez-en un à votre second, par exemple : « Crée une procédure avec un équipage spécial pour réparer les vérifications en échec. »
 
 ## Faire d’une procédure intégrée la vôtre {#make-a-built-in-runbook-yours}
 

@@ -64,6 +64,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | conversation | 对话 | Used instead of session or transcript. |
 | credits (a provider's, paid past the allowance) | 点数 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 船员 / 船员们 | 船员们 where the sentence needs the group. |
+| special crew (a runbook's named team of specialists) | 特别船员 | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | 船员操作 | Settings → General's setting |
 | crewmate | 船员 | One helper of the first mate. |
 | custom API (a connection the person adds) | 自定义 API | The Accounts form and its chip; a saved one is a 连接 (connection), and Disconnect is 断开连接. |

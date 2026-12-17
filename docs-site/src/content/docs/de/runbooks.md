@@ -132,8 +132,8 @@ Ein Leitfaden kann die Tabelle Live validation der Merge-Karte auf dieselbe Weis
 Infinitary füllt sie aus seiner eigenen Aufzeichnung dessen, was live geprüft wurde, sodass das Crewmitglied sie nie schreibt.
 Er kann auch die Liste der Prüfungen unter Checked und den aufklappbaren Bereich How it was checked neu zeichnen, etwa „Erstelle einen Leitfaden, der die Prüfungen als Tabelle zeigt.“
 Das Crewmitglied schreibt weiterhin die Prüfungen, die es ausgeführt hat, und Infinitary zeichnet sie mit den Vorlagen des Leitfadens.
-Ein Leitfaden kann auch Spezialcrews festlegen: benannte Teams mit einer Stufe, einem bevorzugten Modell und einer Playbook-Fähigkeit, mit denen dein Erster Maat Arbeit starten kann.
-Bitte deinen Ersten Maat um eine, etwa „Erstelle einen Leitfaden mit einer Crew, die fehlschlagende Prüfungen repariert.“
+Ein Leitfaden kann auch spezielle Crews festlegen: benannte Teams mit einer Stufe, einem bevorzugten Modell und einer Playbook-Fähigkeit, mit denen dein erster Offizier Arbeit starten kann.
+Bitte deinen ersten Offizier um eine, etwa „Erstelle einen Leitfaden mit einer speziellen Crew, die fehlschlagende Prüfungen repariert.“
 
 ## Einen mitgelieferten Leitfaden zu deinem eigenen machen {#make-a-built-in-runbook-yours}
 

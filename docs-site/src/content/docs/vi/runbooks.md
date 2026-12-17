@@ -132,8 +132,8 @@ Một quy trình có thể vẽ lại bảng Kiểm chứng trực tiếp của 
 Infinitary điền bảng đó từ hồ sơ riêng của nó về những gì đã được kiểm chứng trực tiếp, nên thủy thủ không bao giờ tự viết nó.
 Quy trình cũng có thể vẽ lại danh sách các kiểm tra dưới Đã kiểm tra và phần thu gọn Cách đã kiểm tra, chẳng hạn “Tạo một quy trình hiện các kiểm tra thành một bảng.”
 Thủy thủ vẫn viết các kiểm tra nó đã chạy, và Infinitary vẽ chúng qua các mẫu của quy trình.
-Một quy trình cũng có thể khai báo các nhóm đặc biệt, là nhóm có tên với một mức, một mô hình ưu tiên và một kỹ năng hướng dẫn, để trợ lý đầu tiên của bạn bắt đầu công việc.
-Hãy nhờ trợ lý đầu tiên làm một nhóm, chẳng hạn: "Tạo một quy trình có nhóm sửa các kiểm tra bị lỗi."
+Một quy trình cũng có thể khai báo các thủy thủ đoàn đặc biệt, là nhóm có tên với một mức, một mô hình ưu tiên và một kỹ năng hướng dẫn, để thuyền phó của bạn bắt đầu công việc.
+Hãy nhờ thuyền phó làm một thủy thủ đoàn như vậy, chẳng hạn: "Tạo một quy trình có thủy thủ đoàn đặc biệt sửa các kiểm tra bị lỗi."
 
 ## Biến một quy trình tích hợp sẵn thành của bạn {#make-a-built-in-runbook-yours}
 

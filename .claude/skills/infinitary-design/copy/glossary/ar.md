@@ -67,6 +67,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | conversation | المحادثة | Also said for a crewmate's session ("محادثة فرد الطاقم"), never "جلسة". |
 | credits (a provider's, paid past the allowance) | الاعتمادات | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | الطاقم | |
+| special crew (a runbook's named team of specialists) | طاقم خاص | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | إجراءات الطاقم | Settings → General's setting |
 | crew's browser | متصفح الطاقم | |
 | crewmate | فرد الطاقم | Plural "أفراد الطاقم"; masculine default. |

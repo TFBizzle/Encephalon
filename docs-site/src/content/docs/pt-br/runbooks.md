@@ -132,8 +132,8 @@ Um manual pode redesenhar da mesma forma a tabela Live validation do cartão de 
 O Infinitary a preenche com o próprio registro do que foi verificado ao vivo, então o tripulante nunca a escreve.
 Ele também pode redesenhar a lista de verificações em Checked e a seção recolhida How it was checked, como "Crie um manual que mostre as verificações em uma tabela."
 O tripulante continua escrevendo as verificações que fez, e o Infinitary as desenha com os modelos do manual.
-Um runbook também pode declarar equipes especiais: equipes com nome, com um nível, um modelo preferido e uma habilidade de guia, com as quais seu primeiro imediato pode começar trabalho.
-Peça uma ao seu primeiro imediato, por exemplo: "Crie um runbook com uma equipe para consertar verificações que falham."
+Um manual também pode declarar tripulações especiais: grupos com nome, com um nível, um modelo preferido e uma habilidade de guia, com os quais seu imediato pode começar trabalho.
+Peça uma ao seu imediato, por exemplo: "Crie um manual com uma tripulação especial para consertar verificações que falham."
 
 ## Tornar seu um manual incluído {#make-a-built-in-runbook-yours}
 
