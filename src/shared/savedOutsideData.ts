@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames";
 import { inLanguage } from "./i18n/current.ts";
 import { formatList, formatNumber } from "./i18n/format.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
@@ -97,7 +98,7 @@ export const SAVED_OUTSIDE_DATA_WORDS = {
       ...elsewhere.map((entry) => ({
         count: entry.conversations,
         where: ` on ${entry.computer}`,
-        once: entry.until === "reach" ? "it is back in reach" : "Infinitary there is updated",
+        once: entry.until === "reach" ? "it is back in reach" : `${OWN_APP_NAME} there is updated`,
       })),
     ];
     if (conversations === 0 && later.length === 0) return "Nothing left to delete.";

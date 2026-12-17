@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   LOCAL_YES_DOOR_FILE,
   type LocalYesDoor,
@@ -19,11 +20,9 @@ import type { LocalYes, LocalYesVerdict } from "./localYes";
 export const LOCAL_YES_KEY_HEADER = "x-infinitary-local-yes";
 
 // i18n-exempt: command output; the window words its own refusals from the catalog.
-export const LOCAL_YES_CREW_REFUSED =
-  "A yes on this computer is for the person here, never for the crew, and a program Infinitary started asked, so nothing changed.";
+export const LOCAL_YES_CREW_REFUSED = `A yes on this computer is for the person here, never for the crew, and a program ${OWN_APP_NAME} started asked, so nothing changed.`;
 // i18n-exempt: command output.
-export const LOCAL_YES_CALLER_UNREAD =
-  "Infinitary could not tell which program asked, so nothing changed.";
+export const LOCAL_YES_CALLER_UNREAD = `${OWN_APP_NAME} could not tell which program asked, so nothing changed.`;
 
 const BODY_MAX = 4096;
 
