@@ -1,4 +1,15 @@
-import { lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import {
+  closeSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { join } from "node:path";
 import { OWN_APP_NAME } from "@shared/codeNames";
 
@@ -72,18 +83,26 @@ export function refreshAutostartName(
   entry: Pick<AutostartEntry, "configDir" | "name" | "exec">,
 ): boolean {
   const path = autostartPath(entry);
-  const temp = `${path}.tmp-${process.pid}`;
+  // Created exclusively, so a path this call did not make is never one it removes.
+  const temp = `${path}.${randomBytes(6).toString("hex")}.tmp`;
+  let created = false;
   try {
     const stat = lstatSync(path);
     if (!stat.isFile()) return false;
     const lines = readFileSync(path, "utf8").split("\n");
     if (!isEarlierEntry(lines, entry.exec)) return false;
     lines[lines.indexOf(`Name=${EARLIER_NAME}`)] = `Name=${OWN_APP_NAME}`;
-    writeFileSync(temp, lines.join("\n"), { mode: stat.mode & 0o777 });
+    const fd = openSync(temp, "wx", stat.mode & 0o777);
+    created = true;
+    try {
+      writeSync(fd, lines.join("\n"));
+    } finally {
+      closeSync(fd);
+    }
     renameSync(temp, path);
     return true;
   } catch {
-    rmSync(temp, { force: true });
+    if (created) rmSync(temp, { force: true });
     return false;
   }
 }
