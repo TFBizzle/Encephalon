@@ -25,6 +25,11 @@ on:
         description: Branch, tag or SHA to package (default - the selected ref)
         required: false
         type: string
+      package_version:
+        description: The version the packages carry and report, X.Y.Z (default - package.json's); unlike a release's version it brings no release notes or diagnostics
+        required: false
+        type: string
+        default: ''
   workflow_call:
     inputs:
       trigger:
@@ -231,11 +236,13 @@ jobs:
       # build (docs/sharing.md); a package made to try carries none.
       - run: pnpm build
         env:
+          # The app says Encephalon on screen (docs/encephalon/3-infrastructure.md, section 05).
+          ENCEPHALON_WORDS: '1'
           INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
           INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
           # The self-map names the version the running app reports; a
           # package made to try reports the repository's.
-          INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          INFINITARY_RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build does, never the development placeholder
       # `pnpm build` leaves (docs/release-notes.md).
@@ -258,7 +265,7 @@ jobs:
           fi
       - id: version
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
         run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
       # The AppImage tools, 7-Zip and fpm electron-builder downloads from
       # GitHub's release server, from the Actions cache (docs/testing.md,
@@ -530,9 +537,11 @@ jobs:
           NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
       - run: pnpm build
         env:
+          # The app says Encephalon on screen (docs/encephalon/3-infrastructure.md, section 05).
+          ENCEPHALON_WORDS: '1'
           INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
           INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
-          INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          INFINITARY_RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
       - name: Fetch the verified release notes catalog
         if: ${{ inputs.version }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -551,7 +560,7 @@ jobs:
           fi
       - id: version
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
         run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
       - uses: ./.release-tooling/.github/actions/electron-builder-tools
       - name: Set up Go for built-in Tailscale helper

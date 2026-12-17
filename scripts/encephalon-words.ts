@@ -10,8 +10,8 @@ export const ENCEPHALON_WORDS = "ENCEPHALON_WORDS";
  * A Vite plugin that serves the desktop's compiled messages with the product name swapped in (`product-name.json`).
  * The compiled modules on disk always carry Kun's words, so the unit tests, the journeys' build, the typecheck and
  * the phone's generated bundles read Kun's English; only a build run with ENCEPHALON_WORDS=1 says Encephalon.
- * Only `package:mac` and `dist:mac` set it today; every Windows, Linux and release build must set it too
- * (docs/encephalon/3-infrastructure.md, "Builds"), and the journeys' `pnpm build` leaves it off. The text is served
+ * `package:mac`, `dist:mac` and the build steps of linux-packages.yml and windows.yml set it; a release's Mac build
+ * must set it too (docs/encephalon/3-infrastructure.md, "Builds"), and the journeys' `pnpm build` leaves it off. The text is served
  * in place, so no file is written and no import changes. Each language's own module, which a process loads once it
  * speaks that language, is served the same way, so no language says Infinitary in a build.
  * Without the rule file or the setting it does nothing; with both, a build marked `required` (the app's main, preload and renderer builds, which all load it) that never loads the module fails, so a

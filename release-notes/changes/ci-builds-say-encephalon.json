@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "ci-builds-say-encephalon",
+      "reason": "CI only: the Linux package and Windows installer workflows build with the switch that makes the app say Encephalon, a request can name the version its files carry, and a Windows request ends after its build where no clean Windows 11 machine is named; nothing in the app's code changes."
+    }
+  ]
+}
