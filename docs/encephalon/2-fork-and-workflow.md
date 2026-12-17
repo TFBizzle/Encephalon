@@ -90,7 +90,7 @@ Change the existing `inf` entry's values instead.
 #### Open task
 
 - [ ] A worker maps every place the identity is set (start from `docs/infinitary-rename.md`, which records the last rename), confirms the approach above, and proposes the exact change on a card before anything is renamed.
-- [x] A run from source keeps its saved data in the `encephalon-dev` folder, apart from an installed Encephalon and from an Infinitary install.
+- [x] A plain `pnpm dev` opens the same `encephalon` saved data as an installed Encephalon, apart from an Infinitary install's.
   Setting `INFINITARY_USER_DATA_DIR` to an empty folder still gives a run throwaway data.
 
 ### Done when
@@ -250,7 +250,7 @@ Encephalon is a project inside it like any other.
 - Official Infinitary on the Mac Mini is the home.
   The work computers (06) join that home.
 - The daily sync rule (04) lives in Encephalon's repo and runs in the official app.
-- When testing Encephalon from source, a run keeps its saved data in the `encephalon-dev` folder; set `INFINITARY_USER_DATA_DIR` to an empty folder when a test needs throwaway data.
+- When testing Encephalon from source, a plain `pnpm dev` opens the installed app's `encephalon` saved data; set `INFINITARY_USER_DATA_DIR` to an empty folder when a test needs throwaway data.
 - **Later:** once Encephalon is renamed and stable, it can become the home and build itself.
 
 ### How changes merge: one pull request per change

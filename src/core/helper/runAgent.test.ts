@@ -707,6 +707,9 @@ describe("the command the window starts, on Linux", () => {
       bootUnit({ launcher: context.launcher, env: runAgentEnv(context.label, context.env) }),
     );
     expect(execStart(text)).toEqual(["/usr/bin/infinitary", "--ozone-platform=x11", "run"]);
+    // ENCE-129 part 2: the rewritten unit describes itself as Encephalon, by its literal words.
+    expect(text).toContain("\nDescription=Encephalon\n");
+    expect(text).not.toContain("Description=Infinitary");
   });
 
   // The captain's answer on the review of the window-first launch: a window checks the service

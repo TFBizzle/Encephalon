@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { packageLauncher } from "@core/helper/launcher";
 import type { HostCapabilities } from "@core/host";
 import type { SecretClipboard } from "@core/secrets/clipboard";
@@ -208,8 +209,11 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     setAsideProcessPath,
     openWindow,
   } = options;
-  const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
-  startAtLogin.refresh();
+  const autostartName = options.autostartName ?? ownAutostartName();
+  const startAtLogin = startAtLoginFor(autostartName);
+  // An isolated launch (a data folder named by switch or setting) keeps out of the person's own config.
+  if (app.getPath("userData") === join(app.getPath("appData"), autostartName))
+    startAtLogin.refresh();
   // A development or test run may stand in the Notification Center (notificationCenterStandIn.ts).
   const notificationCenter = notificationCenterStandIn(process.env, app.isPackaged);
   const secretClipboard = options.secrets

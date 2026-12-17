@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { OWN_APP_NAME } from "@shared/codeNames";
 
@@ -53,54 +53,60 @@ export function writeAutostart(entry: AutostartEntry, enabled: boolean): void {
 
 /**
  * The name earlier versions wrote into `Name=`, which a desktop shows in its
- * startup list. Only an entry this writer made carries it beside our own
- * `Exec`, so it is the mark of an entry that is ours to relabel.
+ * startup list.
  */
 const EARLIER_NAME = "Infinitary";
 
-/** The keys this writer sets, and the two a desktop's own settings add or flip when a person turns the entry off. */
-const OWNED_KEYS = new Set([
-  "type",
-  "name",
-  "exec",
-  "terminal",
-  "x-gnome-autostart-enabled",
-  "hidden",
-]);
-
 /**
  * Relabels an entry this writer made under the name earlier versions gave it,
- * changing the `Name=` line and nothing else: `Exec`, flags, order and
- * whether a desktop turned the entry off stay as they are. An absent entry, a
- * custom one (another name, another program, any key this writer never sets)
- * and one that cannot be read are left alone. Returns whether it rewrote.
+ * changing the `Name=` line and nothing else: `Exec`, flags, line order and
+ * whether a desktop turned the entry off stay as they are. Ownership is
+ * positive: a regular file (never a link, whose target may be anyone's) whose
+ * lines are exactly what the earlier writer wrote for this run's own `Exec`,
+ * apart from the two ways a desktop turns an entry off: GNOME flips
+ * `X-GNOME-Autostart-enabled`, other desktops append `Hidden=true`. An absent,
+ * custom, duplicated or otherwise changed entry is left alone, and a failed
+ * rewrite leaves the original file in place. Returns whether it rewrote.
  */
 export function refreshAutostartName(
   entry: Pick<AutostartEntry, "configDir" | "name" | "exec">,
 ): boolean {
   const path = autostartPath(entry);
+  const temp = `${path}.tmp-${process.pid}`;
   try {
-    const text = readFileSync(path, "utf8");
-    const lines = text.split("\n");
-    const keys: string[] = [];
-    let nameLine = -1;
-    let exec: string | undefined;
-    for (const [at, line] of lines.entries()) {
-      const key = /^\s*([A-Za-z0-9-]+)\s*=/.exec(line)?.[1]?.toLowerCase();
-      if (key === undefined) continue;
-      keys.push(key);
-      if (key === "name") nameLine = at;
-      if (key === "exec") exec = line.replace(/^\s*Exec\s*=/i, "");
-    }
-    if (nameLine < 0 || keys.some((key) => !OWNED_KEYS.has(key))) return false;
-    if (lines[nameLine] !== `Name=${EARLIER_NAME}`) return false;
-    if (exec !== desktopEntryExec(entry.exec)) return false;
-    lines[nameLine] = `Name=${OWN_APP_NAME}`;
-    writeFileSync(path, lines.join("\n"), { mode: 0o644 });
+    const stat = lstatSync(path);
+    if (!stat.isFile()) return false;
+    const lines = readFileSync(path, "utf8").split("\n");
+    if (!isEarlierEntry(lines, entry.exec)) return false;
+    lines[lines.indexOf(`Name=${EARLIER_NAME}`)] = `Name=${OWN_APP_NAME}`;
+    writeFileSync(temp, lines.join("\n"), { mode: stat.mode & 0o777 });
+    renameSync(temp, path);
     return true;
   } catch {
+    rmSync(temp, { force: true });
     return false;
   }
+}
+
+/** Whether `lines` are the earlier writer's entry for `exec`, with at most the desktop's own disable flags. */
+function isEarlierEntry(lines: readonly string[], exec: readonly string[]): boolean {
+  const body = lines.at(-1) === "" ? lines.slice(0, -1) : lines;
+  const head = [
+    "[Desktop Entry]",
+    "Type=Application",
+    `Name=${EARLIER_NAME}`,
+    `Exec=${desktopEntryExec(exec)}`,
+    "Terminal=false",
+  ];
+  const [enabled, ...rest] = body.slice(head.length);
+  const flagged =
+    enabled === "X-GNOME-Autostart-enabled=true" || enabled === "X-GNOME-Autostart-enabled=false";
+  return (
+    lines.at(-1) === "" &&
+    head.every((line, at) => body[at] === line) &&
+    flagged &&
+    (rest.length === 0 || (rest.length === 1 && rest[0] === "Hidden=true"))
+  );
 }
 
 /** The entry's text (the freedesktop.org Desktop Entry Specification). */
