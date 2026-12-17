@@ -5487,6 +5487,7 @@
 "settingsSharingRecordsWaitingNewest" = "Entscheidungsaufzeichnungen, die auf das Senden warten (die neuesten %1$@ von %2$@)";
 "settingsSharingTerms" = "Die Bedingungen";
 "settingsSharingUpdateCheck" = "Unabhängig von Diagnose teilt die Suche nach Updates Infinitary Labs außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit Infinitary Labs zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.";
+"settingsSharingUpdateCheckTo" = "Unabhängig von Diagnose teilt die Suche nach Updates %1$@ außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit gezählt werden kann, wie viele Computer die App nutzen. Sie enthält keine ID.";
 "settingsSharingWhatWouldLeave" = "Was %1$@ verlassen würde";
 "settingsSoundAmbientMusic" = "Ambient-Musik";
 "settingsSoundAmbientMusicDescription" = "Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.";

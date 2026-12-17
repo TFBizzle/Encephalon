@@ -14,7 +14,7 @@ import {
   type SharingPreview,
   type SharingView,
 } from "@shared/sharing";
-import { LINK_UPSTREAM_SITE, PRIVACY_POLICY_PAGE } from "@shared/sitePages";
+import { LINK_UPSTREAM_SITE, PRIVACY_POLICY_PAGE, UPDATE_FEED_HOST } from "@shared/sitePages";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
@@ -100,6 +100,8 @@ export type SharingSectionViewProps = {
   onTerms: (open: boolean) => void;
   /** The privacy policy the section links, or null for none: this build's own choice (`LINK_UPSTREAM_SITE`). */
   privacyPage?: string | null;
+  /** The host this build's update feed answers from, or null while it has none (`UPDATE_FEED_HOST`). */
+  updateFeedHost?: string | null;
 };
 
 export function SharingSectionView({
@@ -114,6 +116,7 @@ export function SharingSectionView({
   onViewer,
   onTerms,
   privacyPage = LINK_UPSTREAM_SITE ? PRIVACY_POLICY_PAGE : null,
+  updateFeedHost = UPDATE_FEED_HOST,
 }: SharingSectionViewProps) {
   const place = useFirstMatePlace();
   const pendingCount = preview
@@ -162,14 +165,17 @@ export function SharingSectionView({
             }
           />
         ) : null}
-        {/* The one thing that leaves for us whatever the switches say: the update
-            check's active mark (docs/sharing.md, "The update check's active mark"). */}
-        <p
-          data-sharing-update-check
-          style={{ margin: 0, fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
-        >
-          {m.settingsSharingUpdateCheck()}
-        </p>
+        {/* The one thing that leaves whatever the switches say: the update check's active mark
+            (docs/sharing.md, "The update check's active mark"). It reaches this build's own
+            feed and no one else, so a build with no feed has nothing to say here. */}
+        {updateFeedHost ? (
+          <p
+            data-sharing-update-check
+            style={{ margin: 0, fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
+          >
+            {m.settingsSharingUpdateCheckTo({ destination: updateFeedHost })}
+          </p>
+        ) : null}
         {privacyPage ? (
           <div data-sharing-privacy>
             <Button

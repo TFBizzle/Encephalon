@@ -1,4 +1,5 @@
 import configuration from "../../../packaging/release-source.json" with { type: "json" };
+import { updateFeedHostOf } from "../../shared/sitePages";
 import { ENCEPHALON_TAP, type TapNames } from "./updateChannels";
 
 /** Build-owned destination, never a runtime environment override in a distributed app. */
@@ -28,8 +29,7 @@ export function releaseSourceFor(repository: string, downloadBase: string, relea
     feedUrl: new URL("feeds/", base).href,
     releasesUrl: page.href,
     releaseUrl: (_version: string) => page.href,
-    // The reserved .invalid top-level name says the source keeps no update feed yet.
-    hasFeed: !base.hostname.endsWith(".invalid"),
+    hasFeed: updateFeedHostOf(base.href) !== null,
   };
 }
 

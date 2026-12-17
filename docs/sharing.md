@@ -18,7 +18,7 @@ Two switches on Settings → General → Sharing are the only switches that send
 | Diagnostics | **On** - the switch is the opt-out | The allowlisted events below, each with the app version and a random install ID, and nothing else | The endpoint Infinitary Labs, Inc. operates, whose ids a release build carries; a source or dev build has none and sends nowhere |
 | Contribution | Off | Redacted records of the first mate's own decisions: the R2 `decided` task events, in the shapes the corpus export packages, run through the same redaction | Nowhere yet. The switch is absent from every build until the terms are published (`DATA_TERMS.published`), and there is no sender - the seam is `contributionSender` on the service |
 
-Whatever the switches say, the update check an installed copy already makes carries a yes/no active mark ("The update check's active mark" below), and the section says so in a line under them.
+Whatever the switches say, the update check an installed copy already makes carries a yes/no active mark ("The update check's active mark" below), and in a build with an update feed the section says so in a line under them.
 The one other thing that reaches a service of ours is a card notification for a paired phone that turned them on, sealed under that phone's key so we cannot read it, through the push relay (`docs/phone-push.md`, and the draft terms' section 2).
 That relay is the one service of ours a person's work passes through, and it cannot open what it forwards.
 When built-in Tailscale is turned on in Settings → Devices (off by default), Tailscale's log upload stays off (`ts_omit_logtail`), while Tailscale's coordination server learns the device's name, addresses and online times.
@@ -60,8 +60,11 @@ Days and months are Pacific, the stats page's own day, so a copy counts at most 
   The project's own checks that open a packaged copy with a fresh data folder (`scripts/check-app-launch.sh`, `scripts/check-user-data-dir.sh` and the Linux package checks' `tests/installed/installedApp.ts`) write today's `active-mark.json` there first, so they are never counted.
 - `src/core/update/activeMark.test.ts`, `src/core/update/updateChecker.test.ts` and `src/main/host/macUpdateFeed.test.ts` hold the days, the months, the read it rides and the reads it never rides.
 
-Settings → General → Sharing says it in a line under the switches, and the privacy policy says it too.
+The mark reaches the build's own feed and no one else, so Settings → General → Sharing says it in a line under the switches that names the feed's host as who is told (`settingsSharingUpdateCheckTo`), never a company.
+`UPDATE_FEED_HOST` in `src/shared/sitePages.ts` is that host, from `packaging/release-source.json`, and `updateFeedHostOf` there is the one rule the line and the update checker's `hasFeed` (`src/core/update/releaseSource.ts`) both read: a download address under the reserved `.invalid` name is no feed.
+Encephalon's builds have no feed yet: their address is under `.invalid`, which never resolves, so no update check reaches a server, no mark leaves and the section draws no such line.
 The alpha notice names the feed's host as who is told once the build has a feed, and until then says the update check reaches no one (`docs/alpha.md`, "The alpha notice").
+The privacy policy says it for Infinitary's own builds.
 
 ### The events
 
@@ -196,7 +199,7 @@ The address a request comes from is the endpoint's configuration to drop, not th
 - `src/core/core.connection.phonePush.test.ts`: a paired phone's event reaching a stand-in endpoint under its own ID, nothing while off, a new ID after, the window refused, and removal dropping the ID.
 - `src/core/sharing/sharingService.test.ts`: on by default and silent until told, the launch minting the ID, sends in order and only once accepted, a refused send surviving a relaunch, each first-run step once even across an off stretch, the opt-out dropping the ID and a new one on return, a policy-refused entry dropped unsent, an older row parsing, the destination rule, the cap, the retry timer, the crew milestones, the unpublished refusal, the ask.
 - `src/core/firstRun.test.ts` and `src/core/orchestrator/firstmateAgent.flagship.test.ts`: the first-run steps, and each turn's trigger and failure kind (never its message).
-- `src/renderer/src/settings/SharingSection.test.tsx` and `src/renderer/src/app/DiagnosticsNotice.test.tsx`: the rows, the viewer with the install ID and the whole catalog, the notice's words and when it is owed, the words that reach no surface.
+- `src/renderer/src/settings/SharingSection.test.tsx` and `src/renderer/src/app/DiagnosticsNotice.test.tsx`: the rows, the update-check line naming a feed's host and absent without a feed, the viewer with the install ID and the whole catalog, the notice's words and when it is owed, the words that reach no surface.
 - `tests/e2e/sharing.spec.ts`: Turn off and OK refusals, pending choices, failed re-reads, partial saves, keyboard retries and their saved state across relaunch; the real wire client against a local stub endpoint - silent while the notice is unanswered; after "OK" a fresh gated install walks the funnel through the window (gate, key sign-in, welcome, first turn, a failed turn) and a second install the crew half (a crewmate started, reported and landed), every body checked key by key against the allowlist and none carrying a word typed; the viewer shows the ID and the catalog; a relaunch keeps the ID and repeats no first-run step; two installs have different IDs; and an install turned off on the notice sends nothing across a relaunch until it is turned back on, under a new ID.
 
 ## Words

@@ -265,7 +265,8 @@ Then: design direction (09).
 - [x] Whether Kun's Linux check jobs run on ARM64 (05).
   Yes (SCR-133): typecheck, `pnpm check`, the Tailscale helper tests and 1,928 unit tests pass as ARM64; Kun's alpha installs and builds on ARM64 Ubuntu 24.04.
 - [x] That build-time word substitution works safely (11, D).
-  Yes, with two exemptions: the `Infinitary command` title keeps its name, and the update-check line is reworded to say it sends nothing while there is no update feed.
+  Yes, with two exemptions: the `Infinitary command` title keeps its name, and Kun's update-check line is reworded so the swap never makes a company name of it.
+  Settings draws no update-check line while there is no update feed, and one naming the feed's host once there is (11, D4).
   `tests/product-name.test.ts` holds it.
 
 ### First actions once planning is done
