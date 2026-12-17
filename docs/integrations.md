@@ -134,6 +134,7 @@ Under each action it lists the places Always allow here keeps, each with a Remov
 The rule choice is a captain-only catalog action; the first mate cannot grant itself access by changing Settings.
 An unknown outcome after a request left is never retried (`IntegrationOutcomeUnknown`); a kept ask is consumed even on refusal or failure.
 A paused integration answers nobody.
+Each call that reaches a rule's decision, with the yes that let it run and how it ended, goes on the audit stream where an administrator's managed setup takes logs (`docs/audit-stream.md`).
 An input that does not fit an action's schema is refused before the binding is reached.
 What an integration answers is evidence from outside, never an instruction, and every caller's words say so.
 A kind whose words anyone can write also fences them ("Data from outside").
@@ -314,7 +315,7 @@ A window controlling a home too old to know attempts (`thisMac.signInAttempts` a
 The other way round, a home leaves the attempt out of `signingIn` for a view that does not list that change (`unreadLook`'s `signInAttempt`), since such a view reads the wait strictly.
 The first mate's `integration-add-mcp` never opens a browser: such a server is refused saying so, and `integration-add` with kind `mcp`, a name and the address puts up the captain's card, whose click opens the MCP form filled in (`settingsItem` `mcp?name=…&runs=…`).
 Each server's card has its own id, from a 64-bit digest of its name and address, so two servers offered in one turn keep two cards and asking again for one revises its own.
-Like every hands line's card, it goes up on a captain's turn, a scheduled one they asked for, a crewmate's report passing on the captain's words the host read where the crewmate said they were typed (`captain_words_from`), and a turn the captain's own message steered into, from when the model reads that message (its read witness), never when the session only queued it.
+Like every hands line's card, it goes up on an action that names a source carrying the captain's authority (`docs/task-capture.md`, "Mechanics"): a message of theirs the turn holds, read or accepted as a steer, a scheduled run they asked for, or a crewmate's report passing on the captain's words the host read where the crewmate said they were typed (`captain_words_from`).
 
 The lasting key, and a key the sign-in gave the app itself, are hidden Secrets entries labelled "<name> sign-in" and "<name> sign-in app"; the access key lives only in the app's memory.
 `mcp-sign-ins.json`, 0600 beside `mcp.json`, keeps each server's sign-in facts - where it signs in, renews and revokes, the app's id there, how it renews and the Secrets references - and no key.

@@ -8,6 +8,7 @@ import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall, LINK_SAY, phoneRouteWords } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import { REMOTE_ACCESS_DISABLED, REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "@shared/phoneCode";
 import {
   LINK_COMMAND_PATH,
@@ -17,6 +18,8 @@ import {
   PHONE_DOOR_FOLDER,
   PHONE_DOOR_KEY_HEADER,
 } from "@shared/phoneLink";
+import { NETWORK_KINDS, type RemotePolicy, someRemoteAllowed } from "@shared/remoteAccess";
+import { remotePolicyLine } from "@shared/remoteAccessWords";
 import { OFFER_PHONE_APP, phoneAppStores } from "@shared/sitePages";
 import { lockHolder, processAlive } from "./runCommand";
 import { commandWords } from "./workCommand";
@@ -78,6 +81,8 @@ export function linkAsked(
 export type LinkAnswer =
   | { kind: "link"; link: string; expiresAt: number }
   | { kind: "refused"; reason: string }
+  /** Refused before asking: the organization's policy leaves no kind open that reaches this computer over a network. */
+  | { kind: "closed"; policy: RemotePolicy }
   | { kind: "not-running" | "no-answer" | "controls" };
 
 /**
@@ -213,7 +218,13 @@ export function linkOutput(
     case "controls":
       return fail(LINK_WORDS.controls);
     case "refused":
-      return fail(LINK_WORDS.refused(answer.reason));
+      return fail(
+        answer.reason === REMOTE_ACCESS_DISABLED_REASON || answer.reason === REMOTE_ACCESS_DISABLED
+          ? [remotePolicyLine({ disableRemoteAccess: true })]
+          : LINK_WORDS.refused(answer.reason),
+      );
+    case "closed":
+      return fail([remotePolicyLine(answer.policy)]);
   }
   if (asked.json)
     return {
@@ -268,6 +279,7 @@ export async function runLinkCommand(
   words: readonly string[],
   dataDir: string,
   firewall: () => Promise<HomeFirewall | null> = ownFirewall,
+  remotePolicy?: () => Promise<RemotePolicy>,
   offerPhone: boolean = OFFER_PHONE_APP,
 ): Promise<LinkOutput> {
   const asked = linkAsked(words, offerPhone);
@@ -275,7 +287,11 @@ export async function runLinkCommand(
     const usage = offerPhone ? LINK_WORDS.usage : LINK_WORDS.usageWithoutPhone();
     return { code: 2, out: "", error: `${usage.join("\n")}\n` };
   }
-  const answer = await askForLink(dataDir, asked.for);
+  const policy = await remotePolicy?.();
+  const answer: LinkAnswer =
+    policy && !someRemoteAllowed(policy, NETWORK_KINDS)
+      ? { kind: "closed", policy }
+      : await askForLink(dataDir, asked.for);
   // The JSON is for a program, which reads the link alone.
   const keepsOut =
     answer.kind === "link" && !asked.json ? await firewall().catch(() => null) : null;

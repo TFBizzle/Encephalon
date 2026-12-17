@@ -15,9 +15,12 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.getinfinitary.kit.PhoneCard
+import com.getinfinitary.kit.PhoneCardAssets
+import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneDraftSync
 import com.getinfinitary.kit.PhoneJson
 import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.bool
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
@@ -28,8 +31,14 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.util.Base64
@@ -38,16 +47,25 @@ import java.util.Base64
  * One card's body: the generated card runtime (`CardHost.generated.js`) in a sandboxed Android System WebView, the
  * iPhone's `CardWebView` on Android. The trusted page is the app's own; the card's HTML runs only inside its opaque
  * frame, which can reach neither this host nor the network. The page reaches native code through one message listener
- * that answers only the app's own origin and only its main frame.
+ * that answers only the app's own origin and only its main frame. The card's pictures, fonts, recordings and data files
+ * come from `assets`, the card's closed namespace read through the pinned connection, never from an arbitrary URL or path.
+ *
+ * With `covering`, the view is the cover of one of the body's parts, such as the architecture map (the iPhone's Card
+ * diagram cover, INF-3881): the same body again, with no choices or draft, its part opened at `covering` and its frame
+ * filling the view.
  */
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 class CardBody(
     context: Context,
     private val card: PhoneCard,
     private val dark: Boolean,
+    /** A built-in theme's id, an own theme's tokens, or null for the plain look (`colorTheme` on the card page). */
+    private val colorTheme: JsonElement,
     private var fill: JsonElement,
     private val events: Events,
     private val scope: CoroutineScope,
+    private val assets: PhoneCardAssets,
+    private val covering: PhoneCardPlace? = null,
 ) : WebView(context) {
     /** What the body tells the card around it. */
     interface Events {
@@ -56,13 +74,22 @@ class CardBody(
         fun draft(text: String)
         fun link(uri: Uri)
         fun notice(words: String)
+        /** A picture, diagram, recording or proof log the captain pressed, as the page described it. */
+        fun present(presentation: JsonElement)
+        /** A sound clip the captain pressed Listen on, a minted clip's name this card's body names. */
+        fun sound(clip: JsonElement)
+        /** In a card, a part pressed to open live in its cover, where it stands; in a cover, where its part stands now. */
+        fun expand(place: PhoneCardPlace)
         /** A choice the body's own button made; answers the computer's result, or throws its refusal. */
         suspend fun action(id: String, value: JsonElement): JsonElement
     }
 
     private val main = Handler(Looper.getMainLooper())
-    private val assets = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
+    private val pages = WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build()
     private var closed = false
+    /** The asset and data reads in flight, which closing the body stops. */
+    private val loading = SupervisorJob()
+    private val reads = CoroutineScope(loading + Dispatchers.Main)
     private var mounted = false
     private var ready = false
 
@@ -75,8 +102,10 @@ class CardBody(
         settings.builtInZoomControls = false
         settings.setGeolocationEnabled(false)
         settings.mediaPlaybackRequiresUserGesture = true
+        // The page sizes its text from textScale alone; WebView would otherwise multiply it by the font scale again.
+        settings.textZoom = 100
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        // The card's own scroller is the only one: the view is always as tall as its body.
+        // The card's own scroller is the only one: the view is always as tall as its body, or a cover's frame fills it.
         isVerticalScrollBarEnabled = false
         isHorizontalScrollBarEnabled = false
         overScrollMode = OVER_SCROLL_NEVER
@@ -91,6 +120,7 @@ class CardBody(
 
     fun close() {
         closed = true
+        loading.cancel()
         main.removeCallbacksAndMessages(null)
         stopLoading()
         destroy()
@@ -115,23 +145,33 @@ class CardBody(
     private fun mount() {
         val effects = card.actions.filter { it["effect"] != null && it["effect"] !is JsonNull }.mapNotNull { it["id"].text }.toSet()
         val actions = card.actions.mapNotNull { it["id"].text }.filter { it !in effects }
-        val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))
-        for (key in listOf("reviewTaskId", "risk")) card.value[key]?.takeUnless { it is JsonNull }?.let { facts[key] = it }
-        val input = JsonObject(mapOf(
+        val fields = mutableMapOf<String, JsonElement>(
             "body" to JsonPrimitive(card.body),
             "theme" to JsonPrimitive(if (dark) "dark" else "light"),
-            "textScale" to JsonPrimitive(resources.configuration.fontScale.toDouble()),
+            "colorTheme" to colorTheme,
+            "textScale" to JsonPrimitive(PhoneTextSize.scale(resources.configuration.fontScale)),
             "language" to JsonPrimitive(resources.configuration.locales[0].toLanguageTag()),
-            "readOnly" to JsonPrimitive(card.isPast),
+            // A cover answers nothing, but its part's own buttons, Fit among them, stay pressable: read-only locks them all.
+            "readOnly" to JsonPrimitive(covering == null && card.isPast),
             "fill" to fill,
-            "actions" to JsonArray((if (card.isPast) emptyList() else actions).map(::JsonPrimitive)),
+            "actions" to JsonArray((if (card.isPast || covering != null) emptyList() else actions).map(::JsonPrimitive)),
             "width" to (card.value["width"]?.takeUnless { it is JsonNull } ?: JsonPrimitive("wide")),
             "keys" to JsonArray(emptyList()),
-            "card" to JsonObject(facts),
-            "marks" to (card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())),
-        ))
-        evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(input)})", null)
+        )
+        if (covering == null) {
+            val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))
+            for (key in listOf("reviewTaskId", "risk")) card.value[key]?.takeUnless { it is JsonNull }?.let { facts[key] = it }
+            fields["card"] = JsonObject(facts)
+            fields["marks"] = card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())
+        } else fields["expanded"] = covering.json
+        evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(JsonObject(fields))})", null)
         mounted = true
+    }
+
+    /** Where the part stood when its cover closed, so the card's own part goes there too. */
+    fun handBack(place: PhoneCardPlace) {
+        if (closed || covering != null || !mounted) return
+        evaluateJavascript("window.phoneCard.expanded(${place.index}, ${PhoneJson.write(JsonPrimitive(place.state))})", null)
     }
 
     private fun receive(message: WebMessageCompat, reply: JavaScriptReplyProxy) {
@@ -172,7 +212,7 @@ class CardBody(
             "action" -> {
                 val action = payload["id"].text
                 val known = card.actions.any { it["id"].text == action && (it["effect"] == null || it["effect"] is JsonNull) }
-                if (card.isPast || action == null || !known) return answer(null, PhoneMessages.`phoneCardWebFooterOnly`())
+                if (card.isPast || covering != null || action == null || !known) return answer(null, PhoneMessages.`phoneCardWebFooterOnly`())
                 scope.launch {
                     try { answer(events.action(action, payload["value"] ?: JsonNull)) } catch (error: Exception) {
                         if (error is kotlinx.coroutines.CancellationException) throw error
@@ -182,8 +222,30 @@ class CardBody(
             }
             "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = PhoneMessages.`phoneJoinYourComputer`())); answer(null) }
             "ready" -> { ready = true; answer(null) }
-            "pong", "mounted", "questioned", "expand", "annotation-idle", "point-exit", "image", "demo", "log" -> answer(null)
-            // Live reads, data files, sounds and notes on a card arrive with the screens that show them.
+            "image", "demo", "log" -> { payload?.let(events::present); answer(null) }
+            "sound" -> {
+                // The page checked the clip is one this card's body names; this checks it is a minted clip's name once more.
+                val src = payload["src"].text
+                if (card.isPast || covering != null || src == null || !SOUND.matches(src)) return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                payload?.let(events::sound); answer(null)
+            }
+            "expand" -> {
+                // The part's place is its own small JSON: a card opens its cover there, a cover keeps it for its close.
+                val place = PhoneCardPlace.of(payload) ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                events.expand(place); answer(null)
+            }
+            "data" -> {
+                // The page checked the body names the file; `assets` checks it is a minted data file's name once more.
+                val name = payload["name"].text ?: return answer(null, PhoneMessages.`phoneCardWebNoDataFile`())
+                reads.launch {
+                    try { answer(JsonPrimitive(assets.data(name))) } catch (error: Exception) {
+                        if (error is CancellationException) throw error
+                        answer(null, error.message ?: PhoneMessages.`phoneCardWebDataUnreadable`())
+                    }
+                }
+            }
+            "pong", "mounted", "questioned", "annotation-idle", "point-exit" -> answer(null)
+            // Live reads and notes on a card arrive with the screens that show them.
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }
     }
@@ -194,18 +256,12 @@ class CardBody(
             // The trusted page itself reaches here as the data URL loadDataWithBaseURL makes of it; answering it with
             // the 404 below would leave every body on WebView's error page. Navigations away are refused below.
             if (request.isForMainFrame && url.scheme == "data") return null
-            // The card's typefaces, from the app's own copy (the frame's CSP allows fonts from this scheme alone).
-            if (url.scheme == "app-frame" && url.host == "fonts") {
-                val name = url.lastPathSegment.orEmpty()
-                if (Regex("^[a-z0-9-]+\\.woff2$").matches(name)) {
-                    runCatching { context.assets.open("cards/$name") }.getOrNull()?.let { stream ->
-                        return WebResourceResponse("font/woff2", null, 200, "OK", mapOf("Access-Control-Allow-Origin" to "*"), stream)
-                    }
-                }
-            }
-            if (url.scheme == "https" && url.host == Uri.parse(ORIGIN).host) assets.shouldInterceptRequest(url)?.let { return it }
-            // Nothing else loads: no network, and no picture or media until the screens that read them from the computer.
-            return WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+            // The design system's fonts from the app's own copy, and the card's pictures, typefaces and recordings from
+            // the computer, by their minted names alone (the frame's CSP allows images and fonts from this scheme).
+            if (url.scheme == "app-frame" && request.method == "GET") served(url.toString(), assets, loading)?.let { return it }
+            if (url.scheme == "https" && url.host == Uri.parse(ORIGIN).host) pages.shouldInterceptRequest(url)?.let { return it }
+            // Nothing else loads: no network, no path and no address outside the card's namespace.
+            return notFound()
         }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
@@ -215,6 +271,30 @@ class CardBody(
 
     companion object {
         const val ORIGIN = "https://appassets.androidplatform.net"
+        private val SOUND = Regex("^app-frame://media/[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(m4a|mp3|wav)$")
+
+        /**
+         * An address in `assets`' namespace, on one of `hosts` where they are named, read on the main thread where the
+         * session lives while the WebView thread that asked waits for it; cancelling `job` stops the wait. A read waits
+         * while the computer is out of reach, as the iPhone's does, so a card drawn before its pictures could be read
+         * still shows them once the computer answers. Null for any other address.
+         */
+        fun served(address: String, assets: PhoneCardAssets, job: Job, hosts: Set<String>? = null): WebResourceResponse? {
+            val (host, _) = PhoneCardAssets.served(address) ?: return null
+            if ((hosts != null && host !in hosts) || Looper.myLooper() == Looper.getMainLooper()) return null
+            val asset = runCatching { runBlocking { withContext(job + Dispatchers.Main) { assets.load(address) } } }.getOrNull() ?: return null
+            // WebView writes the type and length from the response itself; naming them here too sends each twice.
+            val headers = mapOf("Access-Control-Allow-Origin" to "*", "X-Content-Type-Options" to "nosniff")
+            return WebResourceResponse(asset.contentType, null, 200, "OK", headers, ByteArrayInputStream(asset.bytes))
+        }
+
+        fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
+        /** A card's assets as the app reads them: its fonts from the app's own copy, the rest from the computer. */
+        fun assets(context: Context, session: PhoneSession) = PhoneCardAssets(
+            read = session::readCardFile,
+            font = { name -> runCatching { context.assets.open("cards/$name").use { it.readBytes() } }.getOrNull() },
+        )
 
         /** Whether this phone's System WebView can carry the page's messages; one from before 2020 cannot. */
         val supported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)

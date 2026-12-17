@@ -1,4 +1,5 @@
 import { type DeviceView, isPhone } from "@shared/devices";
+import { type RemoteAllows, remoteMayConnect } from "@shared/remoteAccess";
 import type { DnsSdRun } from "./dnsSd";
 
 /**
@@ -29,6 +30,22 @@ export function looksForAnnouncement(
  * (docs/encephalon/4-conversion-and-interface.md, A16).
  */
 export const ANNOUNCE_SERVICE = "_encephalon._tcp";
+
+/**
+ * The paired devices the announcement is for: those the organization's
+ * policy still lets in over the network (docs/managed-policy.md, "Remote
+ * access by kind"), so a phone or a window keeps finding this computer while
+ * its own kind is allowed.
+ */
+export function announcedFor(devices: readonly DeviceView[], allows: RemoteAllows): DeviceView[] {
+  return devices.filter((device) =>
+    remoteMayConnect(
+      allows,
+      { kind: device.kind, phone: isPhone(device), onThisMac: device.onThisMac },
+      "network",
+    ),
+  );
+}
 
 /** What macOS's own `dns-sd -R` is asked: the name, the service, the local domain and the port. */
 export function dnsSdAnnounceArgs(name: string, port: number): string[] {

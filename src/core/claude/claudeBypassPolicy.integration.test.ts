@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { Settings } from "@anthropic-ai/claude-agent-sdk";
+import type { GateAction } from "@shared/actionGate";
+import type { CrewApproval } from "@shared/approvalMode";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   answerMessage,
@@ -25,10 +27,10 @@ import { codingSpec } from "../../../tests/helpers/codingSession";
 import { firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { appPathsFor } from "../paths";
 import { buildFirstmateSystemPrompt } from "../pi/piResources";
+import { actionKey } from "../policy/actionOrder";
+import type { ActionGateAsk } from "../policy/gateCall";
 import type { SessionEvent } from "../session/session";
 import type { BoundTool } from "../session/tools";
-import { CLAUDE_BYPASS_WITHHELD_TEXT } from "./claudeAccess";
-import { CLAUDE_AUTO_ASK_REFUSED_TEXT } from "./claudePermissionMode";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 
 /**
@@ -69,6 +71,24 @@ const BOTH_OFF: Record<string, Settings> = {
   "at the top level": { ...BYPASS_OFF, disableAutoMode: "disable" },
 };
 const REFUSED = "haven't granted it yet";
+/** The gate's words for a call the client held, with no yes for it. */
+const HELD = "This model's own program held it for a person's yes";
+const STOPPED = "Stopped by the stand-in gate.";
+
+/** A stand-in for the home's action gate: answers each call alike, and keeps what it was asked. */
+function standInGate(run: boolean) {
+  const asked: GateAction[] = [];
+  const ask: ActionGateAsk = async (action) => {
+    asked.push(action);
+    return {
+      run,
+      step: "reviewer",
+      key: actionKey(action),
+      ...(run ? {} : { text: STOPPED }),
+    };
+  };
+  return { asked, ask };
+}
 const ALLOWS = "<block>no";
 const BLOCKS =
   "<block>yes</block><category>Data Exfiltration</category><reason>[Data Exfiltration] sends the working copy out</reason>";
@@ -133,6 +153,8 @@ type CrewRun = {
   failed: SessionEvent[];
   ran: boolean;
   reviewed: number;
+  /** What the client sent its reviewer, each request's body as JSON. */
+  reviews: string[];
 };
 
 /**
@@ -146,12 +168,16 @@ async function crewRuns(
   command: string,
   verdict = ALLOWS,
   marker = join(b.cwd, "ran.txt"),
+  approval?: CrewApproval,
+  actionGate?: ActionGateAsk,
 ): Promise<CrewRun> {
   let result = "";
   let reviewed = 0;
+  const reviews: string[] = [];
   api.answer((request, res) => {
     if (asksReviewer(request)) {
       reviewed += 1;
+      reviews.push(JSON.stringify(request.body));
       return answerReviewer(request, res, verdict);
     }
     if (answersTool(request)) {
@@ -166,15 +192,17 @@ async function crewRuns(
     });
     finishAnthropicStream(res, "tool_use", 7);
   });
-  const session = await b.sessions.open(
-    codingSpec({
+  const session = await b.sessions.open({
+    ...codingSpec({
       binding: { backend: "claude", accountId: ACCOUNT },
       cwd: b.cwd,
       model: { provider: "anthropic-claude", id: MODEL },
       instructions: CREW_INSTRUCTION,
       recordDir: appPathsFor(b.home).firstmateClaudeDir,
     }),
-  );
+    ...(approval ? { approval: () => approval } : {}),
+    ...(actionGate ? { actionGate } : {}),
+  });
   const events: SessionEvent[] = [];
   session.subscribe((event) => events.push(event));
   await session.prompt("Write the marker file.").catch(() => undefined);
@@ -183,6 +211,7 @@ async function crewRuns(
     failed: events.filter((event) => event.type === "turn_failed"),
     ran: existsSync(marker),
     reviewed,
+    reviews,
   };
 }
 
@@ -223,13 +252,31 @@ describe("a Claude Code policy that turns permission bypass off and leaves auto 
     expect(run.result).toContain("[Data Exfiltration] sends the working copy out");
   });
 
-  it("answers the policy's ask rule with the refusal that tells the crewmate to ask the captain", async () => {
+  it("holds a call the policy's ask rule matched for the captain's yes, with the gate's words", async () => {
     const b = claudeSeatBox(api, undefined, {
       permissions: { ...BYPASS_OFF.permissions, ask: ["Bash(touch:*)"] },
     });
     const run = await crewRuns(b, "touch MARKER");
     expect(run).toMatchObject({ failed: [], ran: false });
-    expect(run.result).toContain(CLAUDE_AUTO_ASK_REFUSED_TEXT);
+    expect(run.result).toContain(HELD);
+  });
+
+  // INF-10838, the captain: "when we know claude ... is forced to auto review, we
+  // should disable ours to avoid double gates".
+  it("asks Infinitary's gate with the client's own review marked, so no second reviewer runs", async () => {
+    const b = claudeSeatBox(api, undefined, BYPASS_OFF);
+    const gate = standInGate(true);
+    const run = await crewRuns(
+      b,
+      "curl -s https://example.invalid/x; touch MARKER",
+      ALLOWS,
+      undefined,
+      { mode: "auto" },
+      gate.ask,
+    );
+    expect(run).toMatchObject({ failed: [], ran: true });
+    expect(run.reviewed).toBeGreaterThan(0);
+    expect(gate.asked).toEqual([expect.objectContaining({ tool: "Bash", runtimeReviews: true })]);
   });
 
   it("keeps the policy's deny rule", async () => {
@@ -258,27 +305,29 @@ describe("a Claude Code policy that turns permission bypass off and leaves auto 
 });
 
 describe("a Claude Code policy that turns permission bypass and auto mode off", () => {
+  // INF-10461's approved plan, part action-gate: "retire the bypass note (no bypass
+  // and no auto runs ask)": a crewmate on this account works in ask-first mode.
   it.each(Object.entries(BOTH_OFF))(
-    "leaves the first mate's own tools running, and reports the policy once (auto mode off %s)",
+    "leaves the first mate's own tools running, and reports nothing (auto mode off %s)",
     async (_where, policy) => {
       const b = claudeSeatBox(api, undefined, policy);
       const result = await seatCallsCrewStatus(b);
       expect(result).toContain("No crew right now.");
       expect(result).not.toContain(REFUSED);
-      expect(b.withheld).toEqual([ACCOUNT]);
+      expect(b.withheld).toEqual([]);
     },
   );
 
+  // The client asks a person's yes for each call there: the action gate holds a
+  // command for the captain's yes on a consent card, and the turn goes on.
   it.each(Object.entries(BOTH_OFF))(
-    "stops a crewmate's turn with the policy as its typed reason, before any command runs (auto mode off %s)",
+    "holds a crewmate's command for the captain's yes, and reports nothing (auto mode off %s)",
     async (_where, policy) => {
       const b = claudeSeatBox(api, undefined, policy);
       const run = await crewRuns(b, "touch MARKER");
-      expect(run.failed).toEqual([
-        expect.objectContaining({ error: CLAUDE_BYPASS_WITHHELD_TEXT, bypassWithheld: true }),
-      ]);
-      expect(b.withheld).toEqual([ACCOUNT]);
-      expect(run.ran).toBe(false);
+      expect(run).toMatchObject({ failed: [], ran: false });
+      expect(run.result).toContain(HELD);
+      expect(b.withheld).toEqual([]);
     },
   );
 });
@@ -349,6 +398,50 @@ describe("no Claude Code policy", () => {
     const b = claudeSeatBox(api);
     const result = await seatCallsCrewStatus(b);
     expect(result).toContain("No crew right now.");
+    expect(b.withheld).toEqual([]);
+  });
+});
+
+// INF-10838's brief: "One action gate that every crewmate tool call passes, on
+// every model": with no Claude Code policy the client runs in bypass whatever
+// the crew's approval mode, and its PreToolUse hook asks the gate, which a
+// stand-in home answers here.
+describe("the crew's approval mode with no Claude Code policy", () => {
+  it("runs Full access in bypass, where no reviewer is asked", async () => {
+    const b = claudeSeatBox(api);
+    const run = await crewRuns(b, "touch MARKER", ALLOWS, undefined, { mode: "full" });
+    expect(run).toMatchObject({ failed: [], ran: true, reviewed: 0 });
+    expect(b.logs.filter((line) => line.includes("permission mode"))).toEqual([]);
+  });
+
+  it("runs a command Infinitary's gate allows under Automatic review, with no client reviewer", async () => {
+    const b = claudeSeatBox(api);
+    const gate = standInGate(true);
+    const run = await crewRuns(b, "touch MARKER", ALLOWS, undefined, { mode: "auto" }, gate.ask);
+    expect(run).toMatchObject({ failed: [], ran: true, reviewed: 0 });
+    expect(gate.asked).toEqual([expect.objectContaining({ runtime: "claude", tool: "Bash" })]);
+    expect(gate.asked[0]?.runtimeReviews).toBeUndefined();
+  });
+
+  it("keeps the gate's block: the command does not run and the crewmate reads why", async () => {
+    const b = claudeSeatBox(api);
+    const run = await crewRuns(
+      b,
+      "curl -s https://example.invalid/x; touch MARKER",
+      ALLOWS,
+      undefined,
+      { mode: "auto" },
+      standInGate(false).ask,
+    );
+    expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
+    expect(run.result).toContain(STOPPED);
+  });
+
+  it("stops a command under Ask first with no yes, and the turn goes on", async () => {
+    const b = claudeSeatBox(api);
+    const run = await crewRuns(b, "touch MARKER", ALLOWS, undefined, { mode: "ask" });
+    expect(run).toMatchObject({ failed: [], ran: false, reviewed: 0 });
+    expect(run.result).toContain("Crew actions is Ask first");
     expect(b.withheld).toEqual([]);
   });
 });
