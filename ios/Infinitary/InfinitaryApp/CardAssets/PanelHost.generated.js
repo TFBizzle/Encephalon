@@ -233092,15 +233092,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     usingDefaults: boolean()
   });
   const intelligenceBucketSchema = slotSchema;
-  const downloadBase = "https://updates.encephalon.invalid/";
-  const releaseSource = {
-    downloadBase
-  };
-  function updateFeedHostOf(downloadBase2) {
-    const host = new URL(downloadBase2).hostname;
-    return host.endsWith(".invalid") ? null : host;
-  }
-  updateFeedHostOf(releaseSource.downloadBase);
   const remoteLoginAddressSchema = string().trim().min(1).max(255).regex(
     /^(?:(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?[A-Za-z0-9_[][A-Za-z0-9_.:%[\]-]{0,190}|ssh:\/\/(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}@)?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,190}|\[[A-Za-z0-9:.%]{2,64}\]):[1-9][0-9]{0,4})$/
   );

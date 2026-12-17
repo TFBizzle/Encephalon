@@ -79,9 +79,14 @@ export class FarBuilds {
    * an install there (docs/devices.md, "A computer this one has no build for").
    */
   hasNone(far: FarSystem, chip: DeviceChip, kind: PublishedKind = far.published): boolean {
-    const { published } = this.options;
     const own = kind === far.published ? this.ownFor(far, chip) : null;
-    return own === null && published !== null && !published.publishes();
+    return own === null && this.publishesNone();
+  }
+
+  /** Whether its release source publishes no build at all, so a `no-build` refusal is no matter of reach. */
+  publishesNone(): boolean {
+    const { published } = this.options;
+    return published !== null && !published.publishes();
   }
 
   /** Whether that computer's copy must be got from the published release first. */

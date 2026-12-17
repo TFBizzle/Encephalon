@@ -860,6 +860,7 @@ export async function startHomeDevices(options: {
             farBuilds.hasNone(far, chip)
           );
         },
+        publishesNone: () => farBuilds.publishesNone(),
         prepare: async (device) => {
           const far = farSystemNamed(device.system);
           const chip = far ? (device.chip ?? Object.values(far.chips)[0]) : undefined;

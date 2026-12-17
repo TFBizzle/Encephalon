@@ -133,7 +133,12 @@ export class ComputerConnectionUpdates {
     const refuse = (refusal: RemoteLoginRefusal): never =>
       refused(
         refusal,
-        remoteLoginWords.refused(refusal, { address: label, name: label, doing: "update" }),
+        remoteLoginWords.refused(refusal, {
+          address: label,
+          name: label,
+          doing: "update",
+          publishes: !(this.options.publishesNone?.() ?? false),
+        }),
       );
     const version = work.version(device.id);
     if (!version) return refuse("out-of-reach");

@@ -1262,6 +1262,46 @@ describe("a computer this one has no build for", () => {
     );
   });
 
+  it.each([
+    { source: "publishes none", publishesNone: true },
+    { source: "could not be reached", publishesNone: false },
+  ])(
+    "words a build that could not be got from a source that $source",
+    async ({ publishesNone }) => {
+      // Its own build suits that computer's system, so the list says nothing, yet the route's own needs one published.
+      const { pairing, connection, computers, deviceId } = homeAt(
+        "192.168.65.2",
+        { app: "0.8.4", contract: PROTOCOL_VERSION },
+        {
+          canSend: () => true,
+          prepare: async () => "no-build" as const,
+          publishesNone: () => publishesNone,
+        },
+      );
+      pairing.noteSystem(deviceId, { system: "linux", chip: "arm64" });
+      connection.tell({ deviceId, contact: "in-reach" });
+      connection.tellVersion(deviceId, {
+        contract: PROTOCOL_VERSION,
+        app: "0.8.3",
+        takesWork: true,
+        changes: [...CONTRACT_CHANGES.names],
+      });
+      const row = computers.list().find((device) => device.id === deviceId) as DeviceView;
+      expect(row.noBuild).toBeUndefined();
+      const label = deviceLabel(row);
+      const refused = await computers.update(deviceId).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      expect(refused).toMatchObject({ refusal: "no-build" });
+      expect((refused as Error).message).toBe(
+        publishesNone
+          ? installItThereWords(label, true)
+          : `Could not get Infinitary for ${label}'s system from its published release. Check that this computer is online, then ask again. Nothing changed there.`,
+      );
+    },
+  );
+
   it("keeps a Windows PC's own words, and says nothing of a computer a build is at hand for", () => {
     const { pairing, connection, computers, deviceId } = homeAt(
       "192.168.65.2",

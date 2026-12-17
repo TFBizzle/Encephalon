@@ -115,6 +115,12 @@ export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & 
    */
   noBuildFor?: (device: DeviceView) => boolean;
   /**
+   * Whether this computer's release source publishes no build at all
+   * (`FarBuilds.publishesNone`): a build that could not be got is then no
+   * matter of reach, and its refusal says to install it there.
+   */
+  publishesNone?: () => boolean;
+  /**
    * Gets and checks the Firstmate published for that computer's system before
    * it is asked to update, so its copy starts at once; answers why it could
    * not, or null.

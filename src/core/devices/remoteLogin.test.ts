@@ -485,7 +485,12 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding a Mac by its address over Remote Lo
     const name = at.said.at(-1)?.name ?? sshd.address;
     // Reaching it, then the refusal's two lines: it never says it is getting a build.
     expect(at.lines().slice(1)).toEqual([
-      ...remoteLoginWords.refused("no-build", { address: sshd.address, name, doing: "add" }),
+      ...remoteLoginWords.refused("no-build", {
+        address: sshd.address,
+        name,
+        doing: "add",
+        publishes: false,
+      }),
     ]);
     expect(at.lines()).toHaveLength(3);
     expect(at.lines()).not.toContain(remoteLoginWords.gettingBuild(name));

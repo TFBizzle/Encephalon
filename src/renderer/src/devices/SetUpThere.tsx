@@ -22,6 +22,7 @@ import {
   type RemoteLoginPasswordQuestion,
   remoteLoginWords,
 } from "@shared/remoteLogin";
+import { UPDATE_FEED_HOST } from "@shared/sitePages";
 import { useEffect, useRef, useState } from "react";
 import { Button, StatusDot } from "../design";
 import { AddressForm, CopyLine, PasswordStep, useNearby } from "./JoinAnotherMac";
@@ -44,6 +45,8 @@ import "./setUpThere.css";
  * step, what to try, and offers Ask again, Set it up with commands and Back.
  */
 
+/** Whether this build's release source has an update feed to get another system's Infinitary from. */
+const PUBLISHES_BUILDS = UPDATE_FEED_HOST !== null;
 /** How long connecting waits for the first mate there to open, unless it waits for a login. */
 const OPENS_WITHIN_MS = 60_000;
 const ASK_EVERY_MS = 2_000;
@@ -165,7 +168,7 @@ export function SetUpThere({ onCommands, onConnect, requests, ...props }: SetUpT
       at: "stopped",
       step: refused.step,
       name,
-      lines: homeAtRefusalLines(refused, asked.current, changed),
+      lines: homeAtRefusalLines(refused, asked.current, changed, PUBLISHES_BUILDS),
       running: false,
       changed,
     });

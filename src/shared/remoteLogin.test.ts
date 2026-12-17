@@ -10,7 +10,6 @@ import {
   remoteLoginWords,
   workOutcomeLine,
 } from "./remoteLogin";
-import { UPDATE_FEED_HOST } from "./sitePages";
 
 // INF-1827, the captain's answer on its plan: an optional port beside the address, on the first
 // launch's Join by its address and in Settings -> Devices' By its address.
@@ -137,13 +136,9 @@ describe("a refusal for a build this computer could not get", () => {
       ]);
   });
 
-  it("follows this build's own release source when nothing names it", () => {
+  it("keeps asking again when nothing names what the release source publishes", () => {
     expect(remoteLoginWords.refused("no-build", { ...at, doing: "update" })).toEqual(
-      remoteLoginWords.refused("no-build", {
-        ...at,
-        doing: "update",
-        publishes: UPDATE_FEED_HOST !== null,
-      }),
+      remoteLoginWords.refused("no-build", { ...at, doing: "update", publishes: true }),
     );
   });
 });

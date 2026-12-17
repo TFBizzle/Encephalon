@@ -562,6 +562,7 @@ export class Computers {
         device,
         work: this.options.work,
         deb: async (chip) => (await this.options.packageDeb?.(chip)) ?? { refusal: "cannot-send" },
+        publishes: !(this.options.publishesNone?.() ?? false),
         lines: this.packageLines,
         countEveryMs: this.options.countEveryMs ?? COUNT_EVERY_MS,
         sayUpdate: (event) => this.sayUpdate(event),

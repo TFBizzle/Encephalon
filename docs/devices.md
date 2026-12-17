@@ -583,7 +583,9 @@ It is never set for a Windows PC, which keeps its own words, for another user on
   An Ubuntu 24.04 or 26.04 computer whose installed package is already this computer's version needs no build (`ubuntuInstallNeed`), so it is added as it is.
   Setting the first mate up there from the welcome screen stops with the same first sentence and, from `homeAtRefusalLines`, "Set it up with commands instead."
 
-A `no-build` refusal anywhere else in such a build says the same, never to check the connection, since asking again brings nothing (`remoteLoginWords.refused`, which reads `UPDATE_FEED_HOST`).
+A `no-build` refusal from any other update route of such a build says the same, never to check the connection, since asking again brings nothing.
+Whoever words the refusal names the fact (`publishes` in `remoteLoginWords.refused`): Remote Login and the routes over the connection read `FarBuilds.publishesNone`, and the welcome screen reads the build's own feed (`UPDATE_FEED_HOST`).
+The words themselves read no release source, since the phone's bundles hold them and carry none.
 A journey stands the same source in with `INFINITARY_NO_UPDATE_FEED=1`, which a packaged app never reads (`tests/e2e/devices-no-build.spec.ts`).
 
 ### Another first mate's Mac

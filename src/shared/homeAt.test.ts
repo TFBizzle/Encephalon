@@ -3,7 +3,6 @@ import { CONNECTION_PORT } from "./connection";
 import { type HomeAtStarted, homeAtRefusalLines, homeConnectLines } from "./homeAt";
 import * as m from "./i18n/messages.generated";
 import { remoteLoginWords } from "./remoteLogin";
-import { UPDATE_FEED_HOST } from "./sitePages";
 
 /**
  * INF-6207's approved plan, part 2, "Stops": every stop says what stopped
@@ -61,9 +60,17 @@ describe("a stop's words", () => {
         doing: "add",
         publishes,
       });
-    expect(homeAtRefusalLines(stop, "sam@studio")).toEqual(
-      UPDATE_FEED_HOST === null ? [own(false)[0], m.devicesHomeCommandsInstead()] : own(true),
-    );
+    expect(homeAtRefusalLines(stop, "sam@studio", undefined, false)).toEqual([
+      own(false)[0],
+      m.devicesHomeCommandsInstead(),
+    ]);
+    expect(homeAtRefusalLines(stop, "sam@studio", true, false)).toEqual([
+      own(false)[0],
+      m.devicesHomeOrCommands(),
+    ]);
+    // Where a feed could not be reached, and where nothing names the build, it keeps asking again.
+    expect(homeAtRefusalLines(stop, "sam@studio", undefined, true)).toEqual(own(true));
+    expect(homeAtRefusalLines(stop, "sam@studio")).toEqual(own(true));
   });
 
   it("says nothing was started there after Cancel", () => {

@@ -1482,6 +1482,7 @@ export class RemoteLogin {
         missing: at.missing,
         installs: at.installs,
         reach: at.reach,
+        publishes: !this.builds.publishesNone(),
       });
     const policyWarning = (name?: string) => {
       unneeded();

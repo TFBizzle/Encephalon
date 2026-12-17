@@ -100,6 +100,9 @@ it("still has its own app for a computer of its own system where nothing is publ
   expect(linux.hasNone(LINUX, "arm64")).toBe(false);
   // An AppImage runs on its own chip only.
   expect(linux.hasNone(LINUX, "x64")).toBe(true);
+  // Its own app changes nothing about what its release source publishes.
+  expect(mac.publishesNone()).toBe(true);
+  expect(linux.publishesNone()).toBe(true);
 });
 
 it("counts a source that publishes, and a run that reads no published build, as having one to look for", async () => {
@@ -108,6 +111,8 @@ it("counts a source that publishes, and a run that reads no published build, as 
   expect(builds.hasNone(LINUX, "arm64")).toBe(false);
   expect(await builds.for(LINUX, "arm64")).toEqual({ refusal: "no-build" });
   expect(requests.length).toBeGreaterThan(0);
+  expect(builds.publishesNone()).toBe(false);
   const none = new FarBuilds({ own: () => null, published: null, chip: "arm64" });
   expect(none.hasNone(LINUX, "arm64")).toBe(false);
+  expect(none.publishesNone()).toBe(false);
 });

@@ -11,7 +11,6 @@ import {
 } from "./devices";
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said } from "./i18n/said";
-import { UPDATE_FEED_HOST } from "./sitePages";
 
 /**
  * Adding a Mac or a Linux computer by its address over SSH (docs/devices.md,
@@ -939,7 +938,11 @@ export const remoteLoginWords = {
       reach?: RemoteLoginReach | undefined;
       /** What an `unreachable` refusal ends with, in place of an add's or another step's own. */
       ending?: string | undefined;
-      /** Whether this build's release source publishes builds, for `no-build`; its own fact (`UPDATE_FEED_HOST`) unless named. */
+      /**
+       * False where this computer's release source publishes no build, for `no-build`
+       * (`FarBuilds.publishesNone`). The caller names it: these words reach the phone's
+       * bundles, which hold no release source to read.
+       */
       publishes?: boolean | undefined;
     },
   ): [string, string] {
@@ -1022,7 +1025,7 @@ export const remoteLoginWords = {
         ];
       case "no-build":
         // A build with no update feed publishes nothing: no connection brings one.
-        if (!(at.publishes ?? UPDATE_FEED_HOST !== null))
+        if (at.publishes === false)
           return at.doing === "update"
             ? noBuildWords(name)
             : [m.devicesNoBuildAdd({ device: name }), m.devicesNoBuildAddNext({ device: name })];
