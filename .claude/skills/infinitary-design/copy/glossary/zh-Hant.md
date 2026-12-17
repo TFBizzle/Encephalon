@@ -65,7 +65,6 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | conversation | 對話 | Also used for a crewmate's session; 工作階段 is avoided. |
 | credits (a provider's, paid past the allowance) | 點數 | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 船員 | Chinese needs no plural; the orbit label reads 船員 and counts take 位. |
-| special crew (a runbook's named team of specialists) | 特別船員 | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | 船員操作 | Settings → General's setting |
 | crewmate | 船員 | Same word as crew; context and the 位 counter carry the singular. |
 | custom API (a connection the person adds) | 自訂 API | Taiwan writes 自訂, not 自定義; a saved one is a 連線, and Disconnect is 中斷連線. |
@@ -213,6 +212,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | shortcut | 快速鍵 | Taiwan's word; 快捷鍵 is mainland. |
 | sign in again | 重新登入 | Standard. |
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
+| special crew (a runbook's named team of specialists) | 特別船員 | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | standing direction | 長期指引 | A direction meant to last; 指引 alone where the context is clear. |
 | standing reply (your words kept on a task, which pass its holds) | 有效回覆 | |
 | start | 開始 | Standard. |

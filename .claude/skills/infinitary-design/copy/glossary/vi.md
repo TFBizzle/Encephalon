@@ -68,7 +68,6 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | could not start (the Tasks count) | không khởi chạy được | Short enough for the collapsed Tasks header; a task's own status keeps its full wording. |
 | credits (a provider's, paid past the allowance) | tín dụng | ChatGPT's Codex credits; Claude's are called mức dùng thêm. |
 | crew | thủy thủ đoàn | |
-| special crew (a runbook's named team of specialists) | thủy thủ đoàn đặc biệt | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | Thao tác của thủy thủ đoàn | Settings → General's setting |
 | crew's browser (a task's own browser) | trình duyệt của thủy thủ đoàn | |
 | crewmate | thủy thủ | Pairs directly with thuyền trưởng, thuyền phó and thủy thủ đoàn. |
@@ -219,6 +218,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | sign in / sign in again | đăng nhập / đăng nhập lại | |
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |
 | Something else (a card question's last option) | Điều khác | |
+| special crew (a runbook's named team of specialists) | thủy thủ đoàn đặc biệt | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | standing direction | chỉ dẫn cố định | As the card's "Có, và đặt làm chỉ dẫn cố định". |
 | standing reply (your words kept on a task, which pass its holds) | phản hồi cố định | |
 | start | bắt đầu / khởi chạy | "Đã khởi chạy", "Bắt đầu dự án mới". |

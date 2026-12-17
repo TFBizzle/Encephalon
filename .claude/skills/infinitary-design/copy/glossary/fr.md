@@ -63,7 +63,6 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | could not start (the Tasks count) | démarrage échoué | "2 démarrages échoués": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | crédits | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | équipage | |
-| special crew (a runbook's named team of specialists) | équipage spécial | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | Actions de l’équipage | Settings → General's setting |
 | crewmate | équipier | Masculine; shorter than "membre d’équipage" and natural for one member of a crew. |
 | custom API | API personnalisée | Feminine: "une API personnalisée". |
@@ -199,6 +198,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Settings | Réglages | As macOS French says it; macOS's own "System Settings" is "Réglages Système". |
 | sign in / sign in again | se connecter / se reconnecter | |
 | sign-in | connexion | "votre connexion GitHub", "la connexion {place} de l’app". |
+| special crew (a runbook's named team of specialists) | équipage spécial | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budget de dépenses | "Budget" alone on the button, the row and the task's facts; the crew "répartit son travail" (paces) according to it. |
 | standing reply (your words kept on a task, which pass its holds) | réponse permanente | Feminine. |
 | start | démarrer | "Démarrée", "Démarrer un nouveau projet". |

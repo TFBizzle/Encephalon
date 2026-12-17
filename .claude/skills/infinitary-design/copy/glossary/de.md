@@ -67,7 +67,6 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | could not start (the Tasks count) | Start gescheitert | "1 Start gescheitert": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Konnte nicht starten". |
 | credits (a provider's, paid past the allowance) | Guthaben | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | Crew | Common in German; "Besatzung" reads stiffer. |
-| special crew (a runbook's named team of specialists) | spezielle Crew | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | Crew-Aktionen | Settings → General's setting |
 | crewmate | Crewmitglied | Neuter, so "sein Crewmitglied", "es". |
 | custom API | eigene API | A connection to a model server the person adds; "Eigene API hinzufügen". |
@@ -201,6 +200,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Set by your organization (Settings → General) | Von deiner Organisation festgelegt |  |
 | Settings | Einstellungen | Plural, so "Die Einstellungen sind offen". |
 | sign-in / sign in | Anmeldung / anmelden | "sich erneut anmelden". |
+| special crew (a runbook's named team of specialists) | spezielle Crew | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | Ausgabenbudget | "Budget" alone on the button, the row and the task's facts; the crew "teilt ihre Arbeit ein" (paces) to it. |
 | standing reply (your words kept on a task, which pass its holds) | stehende Antwort | |
 | start | starten | |

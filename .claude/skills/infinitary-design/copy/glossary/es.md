@@ -61,7 +61,6 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | could not start (the Tasks count) | inicio fallido | "inicios fallidos: 2": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | créditos | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | tripulación | |
-| special crew (a runbook's named team of specialists) | tripulación especial | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | Acciones de la tripulación | Settings → General's setting |
 | crewmate | tripulante | Masculine by default ("el tripulante", "los tripulantes"). |
 | custom API | API personalizada | Feminine: "una API personalizada"; a connection the person adds to a server of their own. |
@@ -197,6 +196,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Set by your organization (Settings → General) | Establecido por tu organización |  |
 | Settings | Configuración | The app's settings window and menu item; a project's own settings are "los ajustes de este proyecto". |
 | sign-in / sign in | inicio de sesión / iniciar sesión | "tu inicio de sesión", "vuelve a iniciar sesión". |
+| special crew (a runbook's named team of specialists) | tripulación especial | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | presupuesto de gasto | "Presupuesto" alone on the button, the row and the task's facts; the crew "reparte su trabajo" (paces) according to it. |
 | standing reply (your words kept on a task, which pass its holds) | respuesta vigente | Feminine. |
 | start | iniciar, empezar | "Iniciada" for a task; "empezar" for the person beginning something. |

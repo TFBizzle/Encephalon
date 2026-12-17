@@ -65,7 +65,6 @@ A number placeholder sits directly against its counter with no space (「{count}
 | could not start (the Tasks count) | 開始できず | 「1件が開始できず」: short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | クレジット | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | 乗組員 | The native ship word reads warmer than クルー and works for one or many. |
-| special crew (a runbook's named team of specialists) | 特別な乗組員 | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | Crew actions | 乗組員の操作 | Settings → General's setting |
 | crewmate | 乗組員 | Same word as crew; 担当の乗組員 when it means the crewmate assigned to a task. |
 | custom API (a connection the person adds) | カスタム API | A saved one is a 接続, and Disconnect is 接続を解除. |
@@ -208,6 +207,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Set by your organization | 組織による設定 | Settings → General's heading on a managed computer. |
 | Settings | 設定 | macOS Japanese. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
+| special crew (a runbook's named team of specialists) | 特別な乗組員 | Crew with a level, a preferred model and a playbook skill, which the first mate starts work with. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |
 | standing reply (your words kept on a task, which pass its holds) | 有効な返信 | |
 | start | 開始 | Standard. |
