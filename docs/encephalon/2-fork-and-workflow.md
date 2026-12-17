@@ -189,13 +189,18 @@ The sync runs the gate from `main`'s copy, and the GitHub check starts on `pull_
 
 **What the gate does not do.**
 
-- It does not show that a release is safe. A well-hidden change in ordinary app code can wait three days, trip no rule and pass two reviewers.
+- It does not show that a release is safe.
+  A well-hidden change in ordinary app code can wait three days, trip no rule and pass two reviewers.
 - With the rule list as chosen, most releases ask: each of upstream's last four stable releases changed `.claude/`, `electron-builder*.yml`, `packaging/` and `src/core/update/`, and three of the four changed `AGENTS.md`.
   Narrowing a rule is the captain's decision.
-- The review's makers and verdicts are what the reviewer tasks report. `gate.mjs review` checks that the reading was complete for the exact commit, never the reading itself.
-- The fixed rules read the npm lockfile only. Gradle and Swift packages are left to the review; phones are parked (12).
-- GitHub's check can be met by any job of the pull request that holds a write right on statuses or checks, since the rule set accepts whatever GitHub Actions reports under that name. That is why the rules run before the first push and ask on a new write right, and why the sync's own run decides, not the check.
-- Building on its own means the release's install scripts and build run in the captain's account on the Mac that signs, after the gate and before the keychain opens, and the key signs with no click. A program already running as the captain could sign while the keychain is open.
+- The review's makers and verdicts are what the reviewer tasks report.
+  `gate.mjs review` checks that the reading was complete for the exact commit, never the reading itself.
+- The fixed rules read the npm lockfile only.
+  Gradle and Swift packages are left to the review; phones are parked (12).
+- GitHub's check can be met by any job of the pull request that holds a write right on statuses or checks, since the rule set accepts whatever GitHub Actions reports under that name.
+  That is why the rules run before the first push and ask on a new write right, and why the sync's own run decides, not the check.
+- Building on its own means the release's install scripts and build run in the captain's account on the Mac that signs, after the gate and before the keychain opens, and the key signs with no click.
+  A program already running as the captain could sign while the keychain is open.
 - The limits under "Guards on main" hold here too: a crewmate that is misled can add the label or change the rule set.
 
 ### Permissions to set in the app

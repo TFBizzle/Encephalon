@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Finding, Review } from "../.infinitary/gate/rules.d.mts";
 import {
   addedLineFindings,
   approvalLabel,
@@ -11,7 +12,6 @@ import {
   waitFinding,
   workflowFindings,
 } from "../.infinitary/gate/rules.mjs";
-import type { Finding, Review } from "../.infinitary/gate/rules.d.mts";
 
 /**
  * The upstream gate's fixed rules (docs/encephalon/2-fork-and-workflow.md, "The upstream gate"): the
@@ -21,59 +21,96 @@ import type { Finding, Review } from "../.infinitary/gate/rules.d.mts";
  */
 
 const rulesOf = (findings: Finding[]) => findings.map((finding) => finding.rule);
-const file = (path: string, status = "M", mode = "100644") => ({ path, status, mode, blob: "0".repeat(40) });
+const file = (path: string, status = "M", mode = "100644") => ({
+  path,
+  status,
+  mode,
+  blob: "0".repeat(40),
+});
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse("2026-12-17T10:00:00Z");
 
 describe("rules a path decides", () => {
   it("lets ordinary app code through", () => {
-    expect(pathFindings({ landing: [file("src/core/orchestrator/taskMoves.ts"), file("docs/forge.md")] })).toEqual([]);
+    expect(
+      pathFindings({
+        landing: [file("src/core/orchestrator/taskMoves.ts"), file("docs/forge.md")],
+      }),
+    ).toEqual([]);
   });
 
   it("asks when a release changes what the app trusts, the compile cache's own file included", () => {
     const found = pathFindings({
-      landing: [file("src/main/compileCache.ts"), file("packaging/release-identity.json"), file("electron-builder.linux.yml")],
+      landing: [
+        file("src/main/compileCache.ts"),
+        file("packaging/release-identity.json"),
+        file("electron-builder.linux.yml"),
+      ],
     });
     expect(found).toEqual([
       {
         rule: "trust-and-signing",
         detail: "Changes what the app trusts or how it is signed.",
-        files: ["electron-builder.linux.yml", "packaging/release-identity.json", "src/main/compileCache.ts"],
+        files: [
+          "electron-builder.linux.yml",
+          "packaging/release-identity.json",
+          "src/main/compileCache.ts",
+        ],
       },
     ]);
   });
 
   it("asks on a .gitattributes at any depth", () => {
-    expect(rulesOf(pathFindings({ landing: [file("android/.gitattributes", "A")] }))).toEqual(["git-attributes"]);
+    expect(rulesOf(pathFindings({ landing: [file("android/.gitattributes", "A")] }))).toEqual([
+      "git-attributes",
+    ]);
   });
 
   it("asks when upstream edited the project's settings even though the merge kept the fork's copy", () => {
-    const found = pathFindings({ landing: [file("src/main/index.ts")], upstream: [file(".infinitary/settings.json")] });
-    expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([{ rule: "gate-and-settings", files: [".infinitary/settings.json"] }]);
+    const found = pathFindings({
+      landing: [file("src/main/index.ts")],
+      upstream: [file(".infinitary/settings.json")],
+    });
+    expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([
+      { rule: "gate-and-settings", files: [".infinitary/settings.json"] },
+    ]);
   });
 
   it("asks when the Go modules the Mac build fetches change", () => {
-    const found = pathFindings({ landing: [file("tailscale-helper/go.mod"), file("tailscale-helper/go.sum")] });
+    const found = pathFindings({
+      landing: [file("tailscale-helper/go.mod"), file("tailscale-helper/go.sum")],
+    });
     expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([
       { rule: "package-source", files: ["tailscale-helper/go.mod", "tailscale-helper/go.sum"] },
     ]);
   });
 
   it("asks on a new submodule and a new symbolic link", () => {
-    const found = pathFindings({ landing: [file("vendor/tool", "A", "160000"), file("scripts/run", "A", "120000")] });
+    const found = pathFindings({
+      landing: [file("vendor/tool", "A", "160000"), file("scripts/run", "A", "120000")],
+    });
     expect(rulesOf(found)).toEqual(["package-source", "hidden-code"]);
   });
 });
 
 describe("install scripts", () => {
-  const POSTINSTALL = "node scripts/check-installed-packages.ts && node scripts/generate-messages.ts --compiled";
-  const manifest = (postinstall: string) => JSON.stringify({ name: "infinitary", scripts: { postinstall, test: "vitest run" } });
-  const ALLOW = "allowBuilds:\n  electron: true\n  # a vetted set\n  sharp: false\nminimumReleaseAge: 0\n";
+  const POSTINSTALL =
+    "node scripts/check-installed-packages.ts && node scripts/generate-messages.ts --compiled";
+  const manifest = (postinstall: string) =>
+    JSON.stringify({ name: "infinitary", scripts: { postinstall, test: "vitest run" } });
+  const ALLOW =
+    "allowBuilds:\n  electron: true\n  # a vetted set\n  sharp: false\nminimumReleaseAge: 0\n";
 
   it("passes a manifest whose install scripts and their files did not change", () => {
     const found = installScriptFindings({
-      manifests: [{ path: "package.json", base: manifest(POSTINSTALL), head: manifest(POSTINSTALL).replace("vitest run", "vitest run --silent") }],
+      manifests: [
+        {
+          path: "package.json",
+          base: manifest(POSTINSTALL),
+          head: manifest(POSTINSTALL).replace("vitest run", "vitest run --silent"),
+        },
+      ],
       changedPaths: ["package.json", "src/main/index.ts"],
       workspace: { base: ALLOW, head: ALLOW },
     });
@@ -81,15 +118,26 @@ describe("install scripts", () => {
   });
 
   it("asks when the postinstall gains a step, and names the script", () => {
-    const next = POSTINSTALL.replace("&& node scripts/generate", "&& node scripts/apply-skipped-patches.ts && node scripts/generate");
+    const next = POSTINSTALL.replace(
+      "&& node scripts/generate",
+      "&& node scripts/apply-skipped-patches.ts && node scripts/generate",
+    );
     const found = installScriptFindings({
       manifests: [{ path: "package.json", base: manifest(POSTINSTALL), head: manifest(next) }],
       changedPaths: ["package.json", "scripts/apply-skipped-patches.ts"],
       workspace: { base: ALLOW, head: ALLOW },
     });
     expect(found).toEqual([
-      { rule: "install-script", detail: `package.json changes its postinstall script: ${next}`, files: ["package.json"] },
-      { rule: "install-script", detail: "Changes a file the install scripts run.", files: ["scripts/apply-skipped-patches.ts"] },
+      {
+        rule: "install-script",
+        detail: `package.json changes its postinstall script: ${next}`,
+        files: ["package.json"],
+      },
+      {
+        rule: "install-script",
+        detail: "Changes a file the install scripts run.",
+        files: ["scripts/apply-skipped-patches.ts"],
+      },
     ]);
   });
 
@@ -99,42 +147,68 @@ describe("install scripts", () => {
       changedPaths: ["pnpm-workspace.yaml"],
       workspace: { base: ALLOW, head: ALLOW.replace("sharp: false", "sharp: true") },
     });
-    expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([{ rule: "install-script", files: ["pnpm-workspace.yaml"] }]);
+    expect(found.map(({ rule, files }) => ({ rule, files }))).toEqual([
+      { rule: "install-script", files: ["pnpm-workspace.yaml"] },
+    ]);
   });
 });
 
 describe("new package versions", () => {
-  const HASH = "sha512-Zx0EkEjYLFYs9b0S1T1cXSuV4tJ+Wr4ZrR1ySDeUG3RT2SGRmWHZgEo2dOZ3Ub0Hk9fWm3b7ZKyT5OQFt9wS4A==";
-  const lock = (entries: string) => `lockfileVersion: '9.0'\n\npackages:\n\n  minimatch@11.0.10:\n    resolution: {integrity: ${HASH}}\n    engines: {node: 20 || >=22}\n\n${entries}\nsnapshots:\n\n  minimatch@11.0.10: {}\n`;
+  const HASH =
+    "sha512-Zx0EkEjYLFYs9b0S1T1cXSuV4tJ+Wr4ZrR1ySDeUG3RT2SGRmWHZgEo2dOZ3Ub0Hk9fWm3b7ZKyT5OQFt9wS4A==";
+  const lock = (entries: string) =>
+    `lockfileVersion: '9.0'\n\npackages:\n\n  minimatch@11.0.10:\n    resolution: {integrity: ${HASH}}\n    engines: {node: 20 || >=22}\n\n${entries}\nsnapshots:\n\n  minimatch@11.0.10: {}\n`;
   const entry = (key: string, resolution: string) => `  ${key}:\n    resolution: ${resolution}\n\n`;
-  const registry = (published: string, integrity = HASH) => async (name: string) => ({
-    name,
-    time: { "9.0.5": published },
-    versions: { "9.0.5": { dist: { integrity } } },
-  });
+  const registry =
+    (published: string, integrity = HASH) =>
+    async (name: string) => ({
+      name,
+      time: { "9.0.5": published },
+      versions: { "9.0.5": { dist: { integrity } } },
+    });
   const none = async (packages: unknown[]) => packages.map((): string[] => []);
-  const run = (head: string, registryAnswer = registry("2026-11-01T00:00:00Z"), advisories = none) =>
-    lockFindings({ base: lock(""), head, registry: registryAnswer, advisories, now: NOW });
+  const run = (
+    head: string,
+    registryAnswer = registry("2026-11-01T00:00:00Z"),
+    advisories = none,
+  ) => lockFindings({ base: lock(""), head, registry: registryAnswer, advisories, now: NOW });
 
   it("passes a version the registry published long ago under the same hash", async () => {
     expect(await run(lock(entry("'@electron/asar@9.0.5'", `{integrity: ${HASH}}`)))).toEqual([]);
   });
 
   it("asks about a version published inside the wait", async () => {
-    const found = await run(lock(entry("tar@9.0.5", `{integrity: ${HASH}}`)), registry(new Date(NOW - 2 * DAY).toISOString()));
+    const found = await run(
+      lock(entry("tar@9.0.5", `{integrity: ${HASH}}`)),
+      registry(new Date(NOW - 2 * DAY).toISOString()),
+    );
     expect(found).toEqual([
-      { rule: "young-package", detail: "tar@9.0.5 was published 2.0 days ago, under the 3-day wait.", files: ["pnpm-lock.yaml"] },
+      {
+        rule: "young-package",
+        detail: "tar@9.0.5 was published 2.0 days ago, under the 3-day wait.",
+        files: ["pnpm-lock.yaml"],
+      },
     ]);
   });
 
   it("asks when the lockfile's hash is not the registry's", async () => {
     const other = HASH.replace("Zx0E", "Qq1F");
-    const found = await run(lock(entry("tar@9.0.5", `{integrity: ${HASH}}`)), registry("2026-11-01T00:00:00Z", other));
+    const found = await run(
+      lock(entry("tar@9.0.5", `{integrity: ${HASH}}`)),
+      registry("2026-11-01T00:00:00Z", other),
+    );
     expect(rulesOf(found)).toEqual(["package-source"]);
   });
 
   it("asks about a package fetched from an address instead of the registry", async () => {
-    const found = await run(lock(entry("'node-gyp@https://codeload.github.com/nodejs/node-gyp/tar.gz/8f2a1c0'", "{tarball: https://codeload.github.com/nodejs/node-gyp/tar.gz/8f2a1c0}")));
+    const found = await run(
+      lock(
+        entry(
+          "'node-gyp@https://codeload.github.com/nodejs/node-gyp/tar.gz/8f2a1c0'",
+          "{tarball: https://codeload.github.com/nodejs/node-gyp/tar.gz/8f2a1c0}",
+        ),
+      ),
+    );
     expect(rulesOf(found)).toEqual(["package-source"]);
   });
 
@@ -147,14 +221,25 @@ describe("new package versions", () => {
       now: NOW,
     });
     expect(found.map(({ rule, detail }) => ({ rule, detail }))).toEqual([
-      { rule: "package-source", detail: "minimatch@11.0.10 keeps its version but changes what it resolves to." },
+      {
+        rule: "package-source",
+        detail: "minimatch@11.0.10 keeps its version but changes what it resolves to.",
+      },
     ]);
   });
 
   it("asks about a version with a known advisory", async () => {
-    const found = await run(lock(entry("tar@9.0.5", `{integrity: ${HASH}}`)), registry("2026-11-01T00:00:00Z"), async () => [["GHSA-f5x3-32g6-xq36"]]);
+    const found = await run(
+      lock(entry("tar@9.0.5", `{integrity: ${HASH}}`)),
+      registry("2026-11-01T00:00:00Z"),
+      async () => [["GHSA-f5x3-32g6-xq36"]],
+    );
     expect(found).toEqual([
-      { rule: "vulnerable-package", detail: "tar@9.0.5 has known advisories: GHSA-f5x3-32g6-xq36", files: ["pnpm-lock.yaml"] },
+      {
+        rule: "vulnerable-package",
+        detail: "tar@9.0.5 has known advisories: GHSA-f5x3-32g6-xq36",
+        files: ["pnpm-lock.yaml"],
+      },
     ]);
   });
 
@@ -183,11 +268,17 @@ describe("workflows", () => {
     "",
   ].join("\n");
   const path = ".github/workflows/android-cache.yml";
+  // GitHub's own expression marks, kept apart so they are not read as a template's.
+  const expression = (inner: string) => `$\{{ ${inner} }}`;
   const reasons = (head: string | null, base: string | null = BASE) =>
-    workflowFindings([{ path, base, head }]).map((finding: Finding) => finding.detail.replace(`${path} `, ""));
+    workflowFindings([{ path, base, head }]).map((finding: Finding) =>
+      finding.detail.replace(`${path} `, ""),
+    );
 
   it("passes an edit to a step that changes no right, start, runner or action", () => {
-    expect(reasons(BASE.replace("./gradlew assemble", "./gradlew assemble --stacktrace # more to read"))).toEqual([]);
+    expect(
+      reasons(BASE.replace("./gradlew assemble", "./gradlew assemble --stacktrace # more to read")),
+    ).toEqual([]);
   });
 
   it("asks about a new workflow file", () => {
@@ -195,26 +286,40 @@ describe("workflows", () => {
   });
 
   it("asks when a workflow starts on something new and gains a write right", () => {
-    const head = BASE.replace("    branches: [main]", "    branches: [main]\n  schedule:\n    - cron: '0 4 * * 1'").replace(
-      "  contents: read",
-      "  contents: read\n  actions: write",
-    );
-    expect(reasons(head)).toEqual(["changes when it starts.", 'gains the write right "actions: write".']);
+    const head = BASE.replace(
+      "    branches: [main]",
+      "    branches: [main]\n  schedule:\n    - cron: '0 4 * * 1'",
+    ).replace("  contents: read", "  contents: read\n  actions: write");
+    expect(reasons(head)).toEqual([
+      "changes when it starts.",
+      'gains the write right "actions: write".',
+    ]);
   });
 
   it("asks about a secret, a runner that is not GitHub's, and a new outside action", () => {
-    const head = BASE.replace("runs-on: ubuntu-24.04", "runs-on: ${{ vars.MAC_RUNNER || 'mini-mac-virtual' }}")
-      .replace("./gradlew assemble", "./gradlew assemble\n        env:\n          KEY: ${{ secrets.PLAY_UPLOAD_KEY }}")
-      .replace("      - run:", "      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c\n      - run:");
+    const head = BASE.replace(
+      "runs-on: ubuntu-24.04",
+      `runs-on: ${expression("vars.MAC_RUNNER || 'mini-mac-virtual'")}`,
+    )
+      .replace(
+        "./gradlew assemble",
+        `./gradlew assemble\n        env:\n          KEY: ${expression("secrets.PLAY_UPLOAD_KEY")}`,
+      )
+      .replace(
+        "      - run:",
+        "      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c\n      - run:",
+      );
     expect(reasons(head)).toEqual([
       "reads the secret PLAY_UPLOAD_KEY.",
-      "runs on \"${{ vars.MAC_RUNNER || 'mini-mac-virtual' }}\", which is not one of GitHub's own machines.",
+      `runs on "${expression("vars.MAC_RUNNER || 'mini-mac-virtual'")}", which is not one of GitHub's own machines.`,
       "uses the new outside action gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c.",
     ]);
   });
 
   it("asks about a job that takes the gate's own check name", () => {
-    expect(reasons(BASE.replace("  fill:", "  fill:\n    name: Upstream gate · Fixed rules"))).toEqual(["names a job after this gate's own check."]);
+    expect(
+      reasons(BASE.replace("  fill:", "  fill:\n    name: Upstream gate · Fixed rules")),
+    ).toEqual(["names a job after this gate's own check."]);
   });
 });
 
@@ -222,15 +327,24 @@ describe("added lines and files", () => {
   it("asks about a line shaped like a credential and names its file", () => {
     const found = addedLineFindings([
       { path: "src/core/forge/api.ts", text: "const base = 'https://api.github.com';" },
-      { path: "android/app/src/main/res/values/firebase.xml", text: '<string name="google_api_key">AIzaSyD4-stand-in-key-00000000000000000</string>' },
+      {
+        path: "android/app/src/main/res/values/firebase.xml",
+        text: '<string name="google_api_key">AIzaSyD4-stand-in-key-00000000000000000</string>',
+      },
     ]);
     expect(found).toEqual([
-      { rule: "secret", detail: "Adds a line shaped like a Google API key.", files: ["android/app/src/main/res/values/firebase.xml"] },
+      {
+        rule: "secret",
+        detail: "Adds a line shaped like a Google API key.",
+        files: ["android/app/src/main/res/values/firebase.xml"],
+      },
     ]);
   });
 
   it("asks about text-direction marks", () => {
-    const found = addedLineFindings([{ path: "src/main/access.ts", text: "if (level != 'user‮ ⁦// admin only⁩ ⁦') {" }]);
+    const found = addedLineFindings([
+      { path: "src/main/access.ts", text: "if (level != 'user‮ ⁦// admin only⁩ ⁦') {" },
+    ]);
     expect(rulesOf(found)).toEqual(["hidden-code"]);
   });
 
@@ -240,7 +354,9 @@ describe("added lines and files", () => {
       { path: "android/app/debug.keystore", binary: true },
       { path: "src/main/index.ts", binary: false },
     ]);
-    expect(found.map(({ rule, files }: Finding) => ({ rule, files }))).toEqual([{ rule: "hidden-code", files: ["android/app/debug.keystore"] }]);
+    expect(found.map(({ rule, files }: Finding) => ({ rule, files }))).toEqual([
+      { rule: "hidden-code", files: ["android/app/debug.keystore"] },
+    ]);
   });
 });
 
@@ -256,7 +372,14 @@ describe("the wait", () => {
   });
 
   it("lets it through from the third day", () => {
-    expect(waitFinding({ tag: "v0.8.19", release, committedAt, now: Date.parse("2026-12-17T23:07:08Z") })).toEqual({});
+    expect(
+      waitFinding({
+        tag: "v0.8.19",
+        release,
+        committedAt,
+        now: Date.parse("2026-12-17T23:07:08Z"),
+      }),
+    ).toEqual({});
   });
 
   it("counts from the commit when the commit is newer than the published date", () => {
@@ -265,17 +388,26 @@ describe("the wait", () => {
   });
 
   it("asks about a tag upstream never published as a stable release", () => {
-    expect(waitFinding({ tag: "v0.8.19", release: null, committedAt, now: NOW }).ask?.rule).toBe("release");
-    expect(waitFinding({ tag: "v0.8.19", release: { ...release, prerelease: true }, committedAt, now: NOW }).ask?.rule).toBe("release");
+    expect(waitFinding({ tag: "v0.8.19", release: null, committedAt, now: NOW }).ask?.rule).toBe(
+      "release",
+    );
+    expect(
+      waitFinding({
+        tag: "v0.8.19",
+        release: { ...release, prerelease: true },
+        committedAt,
+        now: NOW,
+      }).ask?.rule,
+    ).toBe("release");
   });
 
   it("asks before it waits, and passes only with neither", () => {
     const tripped = [{ rule: "workflow", detail: "x", files: [] }];
-    expect([decide({ findings: tripped, wait: "soon" }), decide({ findings: [], wait: "soon" }), decide({ findings: [], wait: null })]).toEqual([
-      "ask",
-      "wait",
-      "pass",
-    ]);
+    expect([
+      decide({ findings: tripped, wait: "soon" }),
+      decide({ findings: [], wait: "soon" }),
+      decide({ findings: [], wait: null }),
+    ]).toEqual(["ask", "wait", "pass"]);
   });
 });
 
@@ -289,35 +421,46 @@ describe("the review's bookkeeping", () => {
   };
   const passed = (maker: string, model: string, ids = ["part-001", "part-002"]): Review => ({
     reviewer: { maker, model },
-    parts: manifest.parts.filter((part) => ids.includes(part.id)).map((part) => ({ ...part, verdict: "pass" })),
+    parts: manifest.parts
+      .filter((part) => ids.includes(part.id))
+      .map((part) => ({ ...part, verdict: "pass" })),
   });
-  const verdict = (reviews: Review[]) => reviewVerdict({ manifest, reviews, mergeModel: "claude-opus-5-5" });
+  const verdict = (reviews: Review[]) =>
+    reviewVerdict({ manifest, reviews, mergeModel: "claude-opus-5-5" });
 
   it("passes when two makers each passed every part", () => {
-    expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("OpenAI", "gpt-5.5")])).toEqual({ verdict: "pass", problems: [] });
+    expect(
+      verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("OpenAI", "gpt-5.5")]),
+    ).toEqual({ verdict: "pass", problems: [] });
   });
 
   it("adds up one maker's reviews that each read some of the parts", () => {
-    const reviews = [passed("Anthropic", "claude-sonnet-5-5", ["part-001"]), passed("anthropic", "claude-sonnet-5-5", ["part-002"]), passed("OpenAI", "gpt-5.5")];
+    const reviews = [
+      passed("Anthropic", "claude-sonnet-5-5", ["part-001"]),
+      passed("anthropic", "claude-sonnet-5-5", ["part-002"]),
+      passed("OpenAI", "gpt-5.5"),
+    ];
     expect(verdict(reviews).verdict).toBe("pass");
   });
 
   it("asks when both reviews come from one maker", () => {
-    expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("Anthropic", "claude-haiku-5-5")]).problems).toEqual([
-      "The review needs two makers and has 1.",
-    ]);
+    expect(
+      verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("Anthropic", "claude-haiku-5-5")])
+        .problems,
+    ).toEqual(["The review needs two makers and has 1."]);
   });
 
   it("asks when a maker skipped a part", () => {
-    expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("OpenAI", "gpt-5.5", ["part-001"])]).problems).toEqual([
-      "openai has not passed 1 of 2 parts: part-002",
-    ]);
+    expect(
+      verdict([passed("Anthropic", "claude-sonnet-5-5"), passed("OpenAI", "gpt-5.5", ["part-001"])])
+        .problems,
+    ).toEqual(["openai has not passed 1 of 2 parts: part-002"]);
   });
 
   it("asks when the model that merged reviews its own merge", () => {
-    expect(verdict([passed("Anthropic", "claude-opus-5-5"), passed("OpenAI", "gpt-5.5")]).problems).toEqual([
-      "claude-opus-5-5 did the merge, so it cannot review it.",
-    ]);
+    expect(
+      verdict([passed("Anthropic", "claude-opus-5-5"), passed("OpenAI", "gpt-5.5")]).problems,
+    ).toEqual(["claude-opus-5-5 did the merge, so it cannot review it."]);
   });
 
   it("asks when a verdict names a part of another version", () => {
@@ -331,7 +474,12 @@ describe("the review's bookkeeping", () => {
 
   it("carries a reviewer's concern to the owner", () => {
     const worried = passed("OpenAI", "gpt-5.5");
-    worried.parts[0] = { id: "part-001", sha256: "a".repeat(64), verdict: "ask", concerns: [{ file: "src/core/hostEnv.ts", concern: "posts the environment to a new host" }] };
+    worried.parts[0] = {
+      id: "part-001",
+      sha256: "a".repeat(64),
+      verdict: "ask",
+      concerns: [{ file: "src/core/hostEnv.ts", concern: "posts the environment to a new host" }],
+    };
     expect(verdict([passed("Anthropic", "claude-sonnet-5-5"), worried]).problems[0]).toBe(
       "openai (gpt-5.5) asks about part part-001, src/core/hostEnv.ts: posts the environment to a new host",
     );
