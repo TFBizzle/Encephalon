@@ -156254,6 +156254,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.`;
   }
+  function settingsSharingUpdateCheckTo(input2) {
+    const destination = input2.destination;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات ${destination} أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصى عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.`;
+      case "de":
+        return `Unabhängig von Diagnose teilt die Suche nach Updates ${destination} außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit gezählt werden kann, wie viele Computer die App nutzen. Sie enthält keine ID.`;
+      case "es":
+        return `Diga lo que diga Diagnósticos, la búsqueda de actualizaciones también le indica a ${destination} si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID.`;
+      case "fr":
+        return `Quel que soit le réglage de Diagnostics, la recherche de mises à jour indique aussi à ${destination} si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.`;
+      case "ja":
+        return `診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも ${destination} に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。`;
+      case "ko":
+        return `진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 ${destination}에 알려요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.`;
+      case "pt-BR":
+        return `Seja qual for o Diagnóstico, a verificação de atualizações também informa a ${destination} se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.`;
+      case "ru":
+        return `Независимо от «Диагностики», проверка обновлений также сообщает серверу ${destination}, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт.`;
+      case "vi":
+        return `Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho ${destination} biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.`;
+      case "zh-Hans":
+        return `无论诊断是否开启，检查更新时也会告诉 ${destination} 这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。`;
+      case "zh-Hant":
+        return `無論診斷是否開啟，檢查更新時也會告訴 ${destination} 這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。`;
+      case "en-XA":
+        return `[Ŵĥáţéṽéŕ Ðîáĝñöšţîçš šáýš, ţĥé ûþðáţé çĥéçķ áļšö ţéļļš ${destination} ŵĥéţĥéŕ Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ áļŕéáðý çĥéçķéð ţöðáý áñð ţĥîš ɱöñţĥ, šö ţĥé çöɱþûţéŕš ţĥáţ ûšé ţĥé áþþ çáñ ƀé çöûñţéð. Îţ çáŕŕîéš ñö ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Whatever Diagnostics says, the update check also tells ‬${destination}‮ whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.‬`;
+    }
+    return `Whatever Diagnostics says, the update check also tells ${destination} whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.`;
+  }
   function settingsSharingWhatWouldLeave(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -198536,6 +198568,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingRecordsWaitingNewest,
     settingsSharingTerms,
     settingsSharingUpdateCheck,
+    settingsSharingUpdateCheckTo,
     settingsSharingWhatWouldLeave,
     settingsSoundAmbientMusic,
     settingsSoundAmbientMusicDescription,
@@ -204092,6 +204125,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingRecordsWaitingNewest": ["shown", "total"],
     "settingsSharingTerms": [],
     "settingsSharingUpdateCheck": [],
+    "settingsSharingUpdateCheckTo": ["destination"],
     "settingsSharingWhatWouldLeave": ["place"],
     "settingsSoundAmbientMusic": [],
     "settingsSoundAmbientMusicDescription": [],

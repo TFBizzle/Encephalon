@@ -1772,6 +1772,7 @@
   "settingsSharingRecordsWaitingNewest": "Decision records waiting to send (newest {shown} of {total})",
   "settingsSharingTerms": "The terms",
   "settingsSharingUpdateCheck": "Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.",
+  "settingsSharingUpdateCheckTo": "Whatever Diagnostics says, the update check also tells {destination} whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.",
   "settingsSharingWhatWouldLeave": "What would leave {place}",
   "settingsSoundAmbientMusic": "Ambient music",
   "settingsSoundAmbientMusicDescription": "Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.",

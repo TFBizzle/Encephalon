@@ -6309,6 +6309,7 @@
     <string name="settingsSharingRecordsWaitingNewest">Decision records waiting to send (newest %1$s of %2$s)</string>
     <string name="settingsSharingTerms">The terms</string>
     <string name="settingsSharingUpdateCheck">Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.</string>
+    <string name="settingsSharingUpdateCheckTo">Whatever Diagnostics says, the update check also tells %1$s whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.</string>
     <string name="settingsSharingWhatWouldLeave">What would leave %1$s</string>
     <string name="settingsSoundAmbientMusic">Ambient music</string>
     <string name="settingsSoundAmbientMusicDescription">Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.</string>

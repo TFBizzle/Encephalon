@@ -19,6 +19,19 @@ export const LINK_UPSTREAM_SITE = false;
  */
 export const DOWNLOADS_PAGE: string = releaseSource.releasePage;
 /**
+ * The host a release source's update feed answers from, or null while the source keeps no feed: a download address
+ * under the reserved `.invalid` top-level name never resolves, so nothing an update check sends reaches anyone.
+ */
+export function updateFeedHostOf(downloadBase: string): string | null {
+  const host = new URL(downloadBase).hostname;
+  return host.endsWith(".invalid") ? null : host;
+}
+/**
+ * This build's own update feed host, which is who the update check's active mark reaches (docs/sharing.md, "The update
+ * check's active mark"), or null while the build has no feed.
+ */
+export const UPDATE_FEED_HOST: string | null = updateFeedHostOf(releaseSource.downloadBase);
+/**
  * Whether the desktop offers the phone app: Settings -> Devices -> + A phone, `link --phone` and the first mate's
  * Connect your phone card. Off in Encephalon while its phone apps are parked, since the store pages below are
  * Infinitary's and that app refuses an Encephalon link (docs/encephalon/4-conversion-and-interface.md, A10 and B4).

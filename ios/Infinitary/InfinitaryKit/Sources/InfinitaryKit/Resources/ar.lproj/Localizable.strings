@@ -5487,6 +5487,7 @@
 "settingsSharingRecordsWaitingNewest" = "سجلات القرارات بانتظار الإرسال (أحدث %1$@ من %2$@)";
 "settingsSharingTerms" = "الشروط";
 "settingsSharingUpdateCheck" = "أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات Infinitary Labs أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي تُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.";
+"settingsSharingUpdateCheckTo" = "أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات %1$@ أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصى عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.";
 "settingsSharingWhatWouldLeave" = "ما الذي سيخرج من %1$@";
 "settingsSoundAmbientMusic" = "موسيقى هادئة";
 "settingsSoundAmbientMusicDescription" = "موسيقى هادئة تُولَّد إجرائيًا على حاسوبك أثناء تشغيلها، فلا تتكرر أبدًا. تتبع الطاقم وترن نغمة عندما ينتظرك شيء.";

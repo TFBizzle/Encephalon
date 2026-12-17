@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-sharing-update-check",
+      "reason": "Encephalon fork conversion: Settings, Sharing says nothing about an update check while the build has no update feed, and once it has one names the feed's own host as who is told instead of Infinitary's maker; Encephalon starts its own release notes separately."
+    }
+  ]
+}

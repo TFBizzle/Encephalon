@@ -5697,6 +5697,7 @@ public enum PhoneMessages {
     public static func `settingsSharingRecordsWaitingNewest`(`shown`: String, `total`: String) -> String { PhoneWords.format("settingsSharingRecordsWaitingNewest", [`shown`, `total`]) }
     public static func `settingsSharingTerms`() -> String { PhoneWords.format("settingsSharingTerms", []) }
     public static func `settingsSharingUpdateCheck`() -> String { PhoneWords.format("settingsSharingUpdateCheck", []) }
+    public static func `settingsSharingUpdateCheckTo`(`destination`: String) -> String { PhoneWords.format("settingsSharingUpdateCheckTo", [`destination`]) }
     public static func `settingsSharingWhatWouldLeave`(`place`: String) -> String { PhoneWords.format("settingsSharingWhatWouldLeave", [`place`]) }
     public static func `settingsSoundAmbientMusic`() -> String { PhoneWords.format("settingsSoundAmbientMusic", []) }
     public static func `settingsSoundAmbientMusicDescription`() -> String { PhoneWords.format("settingsSoundAmbientMusicDescription", []) }
@@ -12532,6 +12533,7 @@ extension PhoneWords {
         "settingsSharingRecordsWaitingNewest": ["shown", "total"],
         "settingsSharingTerms": [],
         "settingsSharingUpdateCheck": [],
+        "settingsSharingUpdateCheckTo": ["destination"],
         "settingsSharingWhatWouldLeave": ["place"],
         "settingsSoundAmbientMusic": [],
         "settingsSoundAmbientMusicDescription": [],

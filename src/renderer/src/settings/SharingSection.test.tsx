@@ -8,6 +8,7 @@ import {
   renderTerms,
   SharingAskView,
   SharingSectionView,
+  type SharingSectionViewProps,
   sharingRowDescription,
 } from "./SharingSection";
 
@@ -84,7 +85,7 @@ function render(
   preview: SharingPreview | null,
   viewerOpen = false,
   termsOpen = false,
-  privacyPage?: string,
+  build: Pick<SharingSectionViewProps, "privacyPage" | "updateFeedHost"> = {},
 ) {
   return renderToStaticMarkup(
     <SharingSectionView
@@ -95,7 +96,7 @@ function render(
       onSwitch={noop}
       onViewer={noop}
       onTerms={noop}
-      {...(privacyPage ? { privacyPage } : {})}
+      {...build}
     />,
   );
 }
@@ -143,11 +144,29 @@ describe("SharingSectionView", () => {
 
   // INF-4956's approved plan, piece 3: the update check's daily and monthly
   // mark leaves whatever the switches say, so the section says so beside them.
-  it("says the update check marks this computer's first check of a day and month, with Diagnostics on or off", () => {
+  // ENCE-74's goal: the mark reaches the build's own feed, so the line names
+  // that feed's host and never Infinitary's maker.
+  it("says the update check marks this computer's first check of a day and month to the build's feed, with Diagnostics on or off", () => {
+    for (const view of [OFF, ON, null]) {
+      const html = render(view, null, false, false, {
+        updateFeedHost: "updates.encephalon.example",
+      });
+      expect(html).toMatch(
+        /data-sharing-update-check[^>]*>Whatever Diagnostics says, the update check also tells updates\.encephalon\.example whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted\. It carries no ID\.</,
+      );
+      expect(html).not.toContain("Labs");
+    }
+  });
+
+  // ENCE-74's goal: this build has no update feed (`packaging/release-source.json`
+  // names a host under .invalid), so no update check reaches anyone and the
+  // section says nothing about one.
+  it("says nothing about an update check in this build, with Diagnostics on or off", () => {
     for (const view of [OFF, ON, null]) {
       const html = render(view, null);
-      expect(html).toContain("data-sharing-update-check");
-      expect(html).toContain(m.settingsSharingUpdateCheck().replaceAll("'", "&#x27;"));
+      expect(html).not.toContain("data-sharing-update-check");
+      expect(html).not.toContain("update check");
+      expect(html).not.toContain("Labs");
     }
   });
 
@@ -155,7 +174,9 @@ describe("SharingSectionView", () => {
   // privacy policy, whatever the switches say, in a build that has one to link.
   it("offers the privacy policy beside the switches, with Diagnostics on or off", () => {
     for (const view of [OFF, ON, null]) {
-      const html = render(view, null, false, false, "https://example.com/privacy/");
+      const html = render(view, null, false, false, {
+        privacyPage: "https://example.com/privacy/",
+      });
       expect(html).toMatch(
         new RegExp(`data-sharing-privacy[^>]*><button[^>]*>${m.settingsSharingPrivacyPolicy()}<`),
       );
