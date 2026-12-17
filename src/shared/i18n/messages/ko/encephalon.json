@@ -1,5 +1,7 @@
 {
   "encephalonCrewClosedEvent": "크루 작업이 닫힘",
+  "encephalonCrewClosedInvalidKinds": "작업 종류를 쉼표로 구분해 입력하세요: {kinds}.",
   "encephalonCrewClosedKind": "종류",
-  "encephalonCrewClosedProject": "프로젝트"
+  "encephalonCrewClosedProject": "프로젝트",
+  "encephalonCrewClosedUnknownProject": "이름이 ‘{project}’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요."
 }

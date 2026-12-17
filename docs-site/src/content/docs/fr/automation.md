@@ -26,6 +26,8 @@ source:
     "09b619aef95c8a72"
   "#the-automation-panel":
     "1b9072414d50d0fb"
+  "#a-crew-task-closes":
+    "0a6cab33d2464407"
 title: Automatisation
 description: Donnez à votre second une consigne qui s’exécute selon un horaire ou quand quelque chose se produit, et mettez en pause, modifiez ou relisez chacune dans les Réglages.
 ---
@@ -178,6 +180,6 @@ Il liste l’état et la prochaine exécution de chaque automatisation.
 Cliquez sur l’une d’elles pour l’ouvrir dans les Réglages.
 Voir [Panneaux](/fr/panels/).
 
-## Une tâche de membre d’équipage se termine
+## Une tâche de membre d’équipage se termine {#a-crew-task-closes}
 
 **Une tâche de membre d’équipage se termine** lance une automatisation à la clôture d’une tâche ayant eu une session de membre d’équipage. Vous pouvez filtrer par clé de projet ou types de tâches séparés par des virgules. Les autres clôtures rejoignent une livraison en attente.

@@ -1,5 +1,7 @@
 {
   "encephalonCrewClosedEvent": "クルーのタスクが終了する",
+  "encephalonCrewClosedInvalidKinds": "タスクの種類をカンマで区切って指定してください: {kinds}。",
   "encephalonCrewClosedKind": "種類",
-  "encephalonCrewClosedProject": "プロジェクト"
+  "encephalonCrewClosedProject": "プロジェクト",
+  "encephalonCrewClosedUnknownProject": "「{project}」というプロジェクトはありません。プロジェクトキーを指定してください。"
 }

@@ -1,5 +1,7 @@
 {
   "encephalonCrewClosedEvent": "تُغلق مهمة للطاقم",
+  "encephalonCrewClosedInvalidKinds": "أدخل أنواع المهام مفصولة بفواصل: {kinds}.",
   "encephalonCrewClosedKind": "النوع",
-  "encephalonCrewClosedProject": "المشروع"
+  "encephalonCrewClosedProject": "المشروع",
+  "encephalonCrewClosedUnknownProject": "لا يوجد مشروع باسم «{project}». أدخل مفتاح المشروع."
 }

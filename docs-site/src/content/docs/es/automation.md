@@ -26,6 +26,8 @@ source:
     "09b619aef95c8a72"
   "#the-automation-panel":
     "1b9072414d50d0fb"
+  "#a-crew-task-closes":
+    "0a6cab33d2464407"
 title: Automatización
 description: Dale a tu primer oficial una indicación que se ejecuta según un horario o cuando pasa algo, y pausa, cambia o vuelve a leer cualquiera de ellas en Configuración.
 ---
@@ -178,6 +180,6 @@ Enumera el estado y la próxima ejecución de cada automatización.
 Haz clic en una para abrirla en Configuración.
 Consulta [Paneles](/es/panels/).
 
-## Se cierra una tarea de la tripulación
+## Se cierra una tarea de la tripulación {#a-crew-task-closes}
 
 **Se cierra una tarea de la tripulación** inicia una automatización al cerrar una tarea que tuvo una sesión de un miembro de la tripulación. Puedes filtrar por clave de proyecto o tipos de tarea separados por comas. Los cierres posteriores se suman a una entrega pendiente.

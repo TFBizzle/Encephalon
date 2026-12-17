@@ -1773,8 +1773,10 @@
 "displayXvfbSilent" = "Xvfb s’est arrêté sans dire pourquoi.";
 "displayXvfbSlow" = "Xvfb démarrait encore quand Infinitary a cessé de l’attendre.";
 "encephalonCrewClosedEvent" = "Une tâche de membre d’équipage se termine";
+"encephalonCrewClosedInvalidKinds" = "Indiquez les types de tâches séparés par des virgules : %1$@.";
 "encephalonCrewClosedKind" = "Type";
 "encephalonCrewClosedProject" = "Projet";
+"encephalonCrewClosedUnknownProject" = "Aucun projet ne s’appelle « %1$@ ». Indiquez sa clé.";
 "feedAmbientMusicOff" = "%3$@musique d’ambiance désactivée, volume %2$@ %%, style %1$@";
 "feedAmbientMusicOffThere" = "%4$@musique d’ambiance désactivée, volume %3$@ %%, style %2$@ sur %1$@";
 "feedAmbientMusicOn" = "%3$@musique d’ambiance activée, volume %2$@ %%, style %1$@";

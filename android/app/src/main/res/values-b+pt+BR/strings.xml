@@ -2135,8 +2135,10 @@
     <string name="displayXvfbSilent">O Xvfb parou sem dizer por quê.</string>
     <string name="displayXvfbSlow">O Xvfb ainda estava iniciando quando o Infinitary parou de esperar por ele.</string>
     <string name="encephalonCrewClosedEvent">Uma tarefa da tripulação é encerrada</string>
+    <string name="encephalonCrewClosedInvalidKinds">Informe os tipos de tarefa separados por vírgulas: %1$s.</string>
     <string name="encephalonCrewClosedKind">Tipo</string>
     <string name="encephalonCrewClosedProject">Projeto</string>
+    <string name="encephalonCrewClosedUnknownProject">Não há projeto chamado “%1$s”. Informe a chave do projeto.</string>
     <string name="feedAmbientMusicOff">%3$smúsica ambiente desligada, volume %2$s%%, estilo %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$smúsica ambiente desligada, volume %3$s%%, estilo %2$s em %1$s</string>
     <string name="feedAmbientMusicOn">%3$smúsica ambiente ligada, volume %2$s%%, estilo %1$s</string>

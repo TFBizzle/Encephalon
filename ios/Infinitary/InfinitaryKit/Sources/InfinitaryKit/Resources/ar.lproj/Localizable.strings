@@ -1773,8 +1773,10 @@
 "displayXvfbSilent" = "توقف Xvfb من دون أن يذكر السبب.";
 "displayXvfbSlow" = "كان Xvfb لا يزال يبدأ عندما توقف Infinitary عن انتظاره.";
 "encephalonCrewClosedEvent" = "تُغلق مهمة للطاقم";
+"encephalonCrewClosedInvalidKinds" = "أدخل أنواع المهام مفصولة بفواصل: %1$@.";
 "encephalonCrewClosedKind" = "النوع";
 "encephalonCrewClosedProject" = "المشروع";
+"encephalonCrewClosedUnknownProject" = "لا يوجد مشروع باسم «%1$@». أدخل مفتاح المشروع.";
 "feedAmbientMusicOff" = "%3$@الموسيقى الهادئة متوقفة، مستوى الصوت %2$@%%، النمط %1$@";
 "feedAmbientMusicOffThere" = "%4$@الموسيقى الهادئة متوقفة، مستوى الصوت %3$@%%، النمط %2$@ على %1$@";
 "feedAmbientMusicOn" = "%3$@الموسيقى الهادئة تعمل، مستوى الصوت %2$@%%، النمط %1$@";

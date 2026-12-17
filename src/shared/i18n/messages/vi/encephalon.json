@@ -1,5 +1,7 @@
 {
   "encephalonCrewClosedEvent": "Một tác vụ của thành viên đội ngũ đóng lại",
+  "encephalonCrewClosedInvalidKinds": "Nhập các loại tác vụ, cách nhau bằng dấu phẩy: {kinds}.",
   "encephalonCrewClosedKind": "Loại",
-  "encephalonCrewClosedProject": "Dự án"
+  "encephalonCrewClosedProject": "Dự án",
+  "encephalonCrewClosedUnknownProject": "Không có dự án nào tên “{project}”. Hãy nhập khóa dự án."
 }

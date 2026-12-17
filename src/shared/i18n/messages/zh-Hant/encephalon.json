@@ -1,5 +1,7 @@
 {
   "encephalonCrewClosedEvent": "船員任務關閉",
+  "encephalonCrewClosedInvalidKinds": "請以逗號分隔任務類型：{kinds}。",
   "encephalonCrewClosedKind": "類型",
-  "encephalonCrewClosedProject": "專案"
+  "encephalonCrewClosedProject": "專案",
+  "encephalonCrewClosedUnknownProject": "沒有名為「{project}」的專案。請輸入專案鍵。"
 }

@@ -6,12 +6,12 @@ import {
   TASK_TAGGED_EVENT as TASK_TAGGED_SPEC,
 } from "../integrations/appEvents";
 import type { IntegrationEventSpec } from "../integrations/binding";
-import type { IntegrationsService } from "../integrations/service";
 import { CREW_CLOSED_SPEC } from "../integrations/crewClosedEvent";
-import type { CrewClosedEvents } from "./crewClosedEvents";
+import type { IntegrationsService } from "../integrations/service";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closedIn } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
+import type { CrewClosedEvents } from "./crewClosedEvents";
 import type { EventLook, EventReading, ListenedEvent, SchedulerEvents } from "./scheduler";
 import type { TagWaits } from "./tagWaits";
 

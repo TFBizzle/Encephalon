@@ -26,6 +26,8 @@ source:
     "09b619aef95c8a72"
   "#the-automation-panel":
     "1b9072414d50d0fb"
+  "#a-crew-task-closes":
+    "0a6cab33d2464407"
 title: Automação
 description: Dê ao seu imediato um pedido que roda em um horário marcado ou quando algo acontece, e pause, mude ou releia qualquer um deles em Ajustes.
 ---
@@ -178,6 +180,6 @@ Ele lista o estado e a próxima execução de cada automação.
 Clique em uma para abri-la em Ajustes.
 Veja [Painéis](/pt-br/panels/).
 
-## Uma tarefa da tripulação é encerrada
+## Uma tarefa da tripulação é encerrada {#a-crew-task-closes}
 
 **Uma tarefa da tripulação é encerrada** inicia uma automação quando uma tarefa que teve uma sessão de tripulante é encerrada. Você pode filtrar pela chave do projeto ou por tipos de tarefa separados por vírgulas. Encerramentos posteriores se juntam a uma entrega pendente.

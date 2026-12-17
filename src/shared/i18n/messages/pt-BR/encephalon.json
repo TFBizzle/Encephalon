@@ -1,5 +1,7 @@
 {
   "encephalonCrewClosedEvent": "Uma tarefa da tripulação é encerrada",
+  "encephalonCrewClosedInvalidKinds": "Informe os tipos de tarefa separados por vírgulas: {kinds}.",
   "encephalonCrewClosedKind": "Tipo",
-  "encephalonCrewClosedProject": "Projeto"
+  "encephalonCrewClosedProject": "Projeto",
+  "encephalonCrewClosedUnknownProject": "Não há projeto chamado “{project}”. Informe a chave do projeto."
 }
