@@ -42,20 +42,20 @@ The journeys' `pnpm build` leaves it off, so Kun's tests check Kun's words.
 
 Kun's repository has 45 workflow files (upstream `main`, 2026-12-09), not about 50.
 Encephalon's copy, from `v0.8.16`, has 42; `android.yml`, `android-cache.yml` and `android-release.yml` arrive with the next stable sync.
-GitHub Actions stays off in the private repo until the runners are set up (see 03).
+GitHub Actions is on, with each workflow Encephalon does not use disabled by name ("Switching on" below).
 
 **Decided (12):** merge path A, one pull request per change with merge commits only.
 So the batch workflows stay off.
 
 | Phase | Workflows | Why |
 | --- | --- | --- |
-| Now | `ci.yml` | Starts itself on each push of a task branch (`inf/**`) and on each pull request. Every job is Linux and follows `LINUX_RUNNER`. |
+| Now | `ci.yml` | Starts itself on each push of a task branch (`inf/**`) and on each pull request. Every job is Linux. |
 | Now, on request | `journeys.yml`, which calls `source-journeys.yml` | Kun's testing rules have a task request the journeys its change reaches ("What a task branch requests"). From Kun's next stable, `ci.yml`'s last job holds the change red until that request passes. |
 | Now, on request (rare) | `replay.yml` | Requested only when a change touches the replay harness's triggers. |
 | Later, with release work | `main.yml`, `alpha-wait.yml`, `release.yml`, `verify.yml`, `linux-startup.yml`, `windows.yml`, `mac-installer.yml`, `mac-update.yml`, `linux-packages.yml` | `main.yml` checks every push to `main` and then starts Kun's alpha cut, so it stays off until releases are adapted (07). `linux-packages.yml` is also requested once by the conversion change that renames the Linux package (11, A3 and A9), since Kun's rules ask for it when `electron-builder.yml`, `electron-builder.linux.yml` or `packaging/linux/` change. |
 | Never: batches (path A) | `batch-pull-request.yml`, `batch-checks.yml`, `unplaced-jobs.yml`, `test-times.yml` | Used only with batched pull requests. |
 | Never: phones and App Store | `phone.yml`, `ios-release.yml`, `app-store.yml`, `app-store-preflight.yml`, `app-store-watch.yml`, `android.yml`, `android-cache.yml`, `android-release.yml` | Phones are parked (12). |
-| Never: outside contributors and issue intake | `contributors.yml`, `contributor-agreement.yml`, `contributor-stop.yml`, `careful-review-check.yml`, `check-file-flag.yml`, `failed-checks.yml`, `triage-mark.yml`, `feedback-labels.yml`, `waiting-on-author.yml` | Encephalon takes no outside pull requests. Revisit `feedback-labels.yml` only if `/feedback` keeps filing into the private repo (11, C1). |
+| Never: outside contributors and issue intake | `contributors.yml`, `contributor-agreement.yml`, `contributor-stop.yml`, `careful-review-check.yml`, `check-file-flag.yml`, `failed-checks.yml`, `triage-mark.yml`, `feedback-labels.yml`, `waiting-on-author.yml` | Encephalon takes no outside pull requests. Revisit `feedback-labels.yml` only if `/feedback` keeps filing into Encephalon's repo (11, C1). |
 | Never: Kun's site, Homebrew, announcements | `docs-site.yml`, `docs-site-publish.yml`, `republish-casks.yml`, `release-announce.yml` | Kun's public services. `docs-site.yml` would also start on every Encephalon branch that edits the design skill's tokens. |
 | Never: Kun's housekeeping and probes | `agent-memory.yml`, `prompt-budget.yml`, `size-warning.yml`, `mac-placement-probe.yml`, `mac-placement-probe-leg.yml`, `windows-feasibility.yml`, `wsl.yml` | After-merge warnings that feed Kun's own automation rules, and one-off investigations. `ci.yml` already refuses a change that grows a file past the size warning line. |
 
@@ -64,42 +64,30 @@ Turning Actions on enables every workflow at once, including scheduled ones (`ap
 Disable each Later and Never workflow by name first (`gh workflow disable <file>`), which edits no file.
 A workflow file that arrives with an upstream sync starts enabled, so each sync's card lists any new file under `.github/workflows/`.
 
-#### Pointing them at your own machines
+#### Which machines run them
 
-Repository variables move `ci.yml` and the Linux journeys without file edits.
-Several other jobs ignore them.
+**Decided:** every check runs on GitHub's hosted machines, which are free on a public repository.
+Encephalon has no self-hosted runner, and one must never be added to this repository.
+The repository is public, and a pull request from outside brings its own copy of the workflow files, so it can choose a self-hosted runner's label and run its own code on that computer.
+GitHub holds the workflow runs of every outside contributor's pull request until the captain approves them, but one approval given by mistake would be enough.
 
-| Job | Where it runs | What moves it |
-| --- | --- | --- |
-| `ci.yml`, every job | `LINUX_RUNNER`, else GitHub's `ubuntu-24.04` | `LINUX_RUNNER` (or `LINUX_QUEUES` kinds `typecheck`, `light_gate`, `ci`) |
-| `journeys.yml`, Linux parts | `LINUX_RUNNER` | Its chooser also asks for a runner labelled `<LINUX_RUNNER>-gate`, or the `gate` kind in `LINUX_QUEUES` |
-| `journeys.yml`, Mac round (each edited journey file, and the tests tagged as needing a Mac) | At `v0.8.16`, `MAC_RUNNER`. From Kun's next stable, GitHub's `macos-15` | From Kun's next stable, only the request's `mac_runner` input, or a part holding one of five named journeys (`PROJECT_MAC_JOURNEYS` in `tests/e2e/lanes.ts`), which takes `MAC_RUNNER` |
-| `linux-startup.yml` | Always GitHub's `ubuntu-24.04` (needs systemd and Docker) | Nothing |
-| Batch checks | In Kun's batch of 2026-12-09, 64 of the 68 jobs that ran used GitHub's machines, 18 of them Macs | Nothing: `hosted: true` and `macos-15` are written into `batch-checks.yml` |
-| `windows.yml`, fresh Windows 11 check | `WINDOWS_CLEAN_RUNNER`, else Kun's `shell-pc-win11` labels, which no Encephalon runner serves | `WINDOWS_CLEAN_RUNNER` |
-| Release Mac jobs (`release.yml`, `mac-installer.yml`, `mac-update.yml`) | `MAC_QUEUES` kinds `build`, `light`, `sign`, else Kun's `mini-mac-virtual` label | `MAC_QUEUES`, `REAL_MAC_RUNNER` |
-| `linux-packages.yml`, ARM64 legs | Always GitHub's `ubuntu-24.04-arm` | Nothing; its Ubuntu 26.04 leg asks for `<LINUX_RUNNER>-2604` |
+| Job | Where it runs |
+| --- | --- |
+| `ci.yml`, every job | `ubuntu-24.04` |
+| `journeys.yml`, Linux parts | `ubuntu-24.04` |
+| `journeys.yml`, Mac round (each edited journey file, and the tests tagged as needing a Mac) | `macos-15` |
+| `linux-packages.yml` | `ubuntu-24.04` and `ubuntu-26.04`; its ARM64 legs `ubuntu-24.04-arm` |
 
-- A job whose label no runner serves waits in GitHub's queue; it never falls back to GitHub's machines.
-- On path A, a task branch with an open pull request runs `ci.yml` twice per push, once for the push and once for the pull request, so the Linux runner takes about twice the jobs.
-- Kun's Linux jobs assume a fresh machine per job: they install packages with `sudo`, install Chromium's sandbox helper as root, and wipe the workspace.
-  Run each self-hosted Linux runner as a throwaway container or virtual machine per job, never on the work computer's own system.
-- A few small jobs always use GitHub's hosted Ubuntu.
-  Self-hosted runners are free on private repositories; GitHub postponed its planned charge for them.
-
-**Decided (SCR-130):** Linux runner TFB-PS5_Linux now, Oracle server later once it runs Ubuntu 24.04; Mac Mini and gaming desktop once Mac and Windows checks are switched on.
-
-| Runner | Machine | Note |
-| --- | --- | --- |
-| Linux | PS5 (x64) now; Oracle server (ARM64) later | Confirmed 2026-12-09: Kun's Linux check jobs run on ARM64 Ubuntu 24.04. Six SSH journeys need an SSH server inside the runner's container. `linux-startup.yml` and the ARM64 package legs stay on GitHub's machines |
-| Mac | Mac Mini | Also the home; runner jobs share its time |
-| Windows | Gaming desktop | Needs `WINDOWS_CLEAN_RUNNER` for the fresh Windows 11 check |
+- The runner variables Kun's workflows read (`LINUX_RUNNER`, `LINUX_QUEUES`, `MAC_RUNNER`, `MAC_QUEUES`, `REAL_MAC_RUNNER`, `WINDOWS_RUNNER`, `WINDOWS_CLEAN_RUNNER`) stay unset in the repository's settings.
+  Unset, each job in the table takes GitHub's machine.
+- A few of Kun's release and Windows jobs name his own runner labels when their variable is unset.
+  No runner serves those labels here, so such a job waits in GitHub's queue and never falls back to GitHub's machines: the release Mac jobs (`mini-mac-virtual`) and the fresh Windows 11 check (`shell-pc-win11`).
+- On path A, a task branch with an open pull request runs `ci.yml` twice per push, once for the push and once for the pull request.
 
 #### Open tasks
 
 - [x] Confirm Kun's Linux check jobs run on ARM64 (SCR-133: yes).
 - [x] Sort the remaining workflows (SCR-133: table above).
-- [ ] Decide where the journeys Mac round runs once journey requests start: the Mac Mini through the request's `mac_runner`, GitHub's hosted Mac (billed minutes on a private repo), or no Mac round, which departs from Kun's testing rules.
 
 
 ## §06 · Development and test machines
@@ -110,11 +98,11 @@ Status: **Decided**, except the Oracle server's operating system · Last updated
 
 | Machine | Role in Encephalon | Connection |
 | --- | --- | --- |
-| Mac Mini | **Home.** Runs the official Infinitary, which builds Encephalon (12); main development, Mac builds and signing; Mac runner (05), once Mac checks are switched on. Always on. | Local |
-| Oracle server (24 GB, ARM) | **Work computer.** Runs the daily upstream sync tasks. Linux self-hosted runner for checks later, once it runs Ubuntu 24.04 (05). Builds Linux ARM64. | Tailscale (built into Infinitary), on both the server and the Mac |
-| Gaming desktop (Windows 11) | **Work computer.** Windows tasks, Windows builds and tests; Windows runner (05), once Windows checks are switched on. | Home network |
+| Mac Mini | **Home.** Runs the official Infinitary, which builds Encephalon (12); main development, Mac builds and signing. Always on. | Local |
+| Oracle server (24 GB, ARM) | **Work computer.** Runs the daily upstream sync tasks. Builds Linux ARM64. | Tailscale (built into Infinitary), on both the server and the Mac |
+| Gaming desktop (Windows 11) | **Work computer.** Windows tasks, Windows builds and tests. | Home network |
 | Gaming laptop (Windows 11) | **View of the Mac**, plus a second Windows machine for testing fresh installs. | Home network |
-| PS5 (Linux) | **Linux x64** test and build machine; the Linux self-hosted runner for checks now (05). | Home network, no Tailscale needed |
+| PS5 (Linux) | **Linux x64** test and build machine. | Home network, no Tailscale needed |
 
 ### Facts this layout relies on (checked in the code)
 
@@ -150,15 +138,15 @@ Before changing anything:
 
 - [ ] Mac Mini: official Infinitary as home (12); Encephalon run from source on its own data folder until renamed
 - [ ] Every machine that runs work: Claude Code installed and signed in to the captain's Claude account (12)
-- [ ] Oracle server: Ubuntu 24.04, Tailscale on, joined as a work computer, GitHub runner installed later (05)
+- [ ] Oracle server: Ubuntu 24.04, Tailscale on, joined as a work computer
 - [ ] Gaming desktop: joined with a new link as a work computer
 - [ ] Gaming laptop: joined as a view
-- [ ] PS5: joined as a work computer for Linux x64 builds and tests, GitHub runner installed (05)
+- [ ] PS5: joined as a work computer for Linux x64 builds and tests
 
 
 ## §07 · Signing and releases
 
-Status: **Decided for the private phase**; revisit before any release · Last updated: 2026-12-17
+Status: **Decided until a release**; revisit before any release · Last updated: 2026-12-17
 
 ### Mac signing
 
@@ -225,13 +213,13 @@ Copying over an existing bundle keeps its old files, which the signature does no
 
 ### Windows signing
 
-**Decided:** unsigned while private.
+**Decided:** unsigned until a release.
 Kun's Windows installer is not signed either, so Windows shows two warnings on install; click through them on the captain's own PCs.
 Buy a Windows code-signing certificate before any release.
 
 ### Update feed
 
-**Decided:** no automatic update feed while private.
+**Decided:** no automatic update feed until a release.
 The Mac Mini builds and signs each version, and it is installed by hand on the captain's machines.
 Set up Encephalon's own feed before any release.
 
@@ -243,9 +231,9 @@ It must point at Encephalon's own feed before any installed copy checks for upda
 
 Questions for later, before a release:
 
-- Where builds are published (GitHub Releases on the private repo, or another host).
+- Where builds are published (GitHub Releases on Encephalon's repo, or another host).
 - Whether Encephalon keeps alpha and stable channels like Kun's, or ships stable only.
-- How the Mac Mini, Windows and Linux machines install new Encephalon builds while it is private.
+- How the Mac Mini, Windows and Linux machines install new Encephalon builds until then.
 
 ### Kun's hosted services to replace or switch off
 

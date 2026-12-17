@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import { COMPUTER } from "@shared/deviceNames";
 import { UNKNOWN_VERSION } from "@shared/localYes";
 import { computerName } from "../devices/computerName";
@@ -53,6 +54,7 @@ export function startWorkLocalYes(options: WorkLocalYesOptions): {
     folder: options.dataDir,
     yes,
     crewShell: (group) => shellGroups.of(group),
+    userData: dirname(options.dataDir),
     // The home's update over Remote Login asks as its update order over the connection does.
     update: (to) => {
       const home = options.home();

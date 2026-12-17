@@ -14,6 +14,7 @@ import { EventJournal, type JournalEntry, type JournalLimits } from "../connecti
 import { type CoreDispatch, VIEWER_CHANNELS } from "../dispatcher";
 import type { CoreEventBus } from "../events";
 import { INFINITARY_COMMAND, type Inbox } from "../integrations";
+import type { AppPaths } from "../paths";
 import { loopbackCaller } from "../placed/loopbackCaller";
 import type { ShellGroup, ShellGroups } from "../placed/shellGroups";
 import { type AxiChannel, CaptainInvalid, type CaptainTool } from "./channel";
@@ -41,7 +42,8 @@ import type { CaptainOpInput } from "./protocol";
  * started - a crewmate's agent, its shell, a script it ran - is refused
  * whatever that shell carries, and so is one from a program a crewmate
  * shell the app started left running in its process group, with `&` or
- * nohup, until that shell's task closes. Both are read from the system's
+ * nohup, until that shell's task closes. The official Infinitary's crew on
+ * the same computer is refused as this app's is. All are read from the system's
  * process table (`loopbackCaller`). A program that starts a group of its
  * own, as setsid and tmux do, is not caught; a request whose caller cannot
  * be read is refused.
@@ -190,6 +192,8 @@ export type CommandDoorOptions = {
   appPid?: number;
   /** The crewmate shell that started a process group, while its task is open (`ShellGroups`). */
   crewShell?: (group: number) => ShellGroup | undefined;
+  /** This app's data folder, beside which the official Infinitary, whose crew is refused too, keeps its own. */
+  userData?: string;
   now?: () => number;
 };
 
@@ -252,17 +256,21 @@ export class CommandDoor {
 
   /**
    * The refusal for a request the crew made, whatever its shell carries -
-   * a program this app started, or one left in a crewmate shell's group
-   * while its task is open - or for one whose caller the system could not
+   * a program this app or the official Infinitary started, or one left in a
+   * crewmate shell's group while its task is open - or for one whose caller the system could not
    * name. A system the app cannot read callers on leaves the launcher's own
    * check, of a task shell's key, as the only one.
    */
   private async crewRefusal(request: IncomingMessage): Promise<Refusal | undefined> {
     const { remotePort, localPort } = request.socket;
-    const { crewShell } = this.options;
+    const { appPid, crewShell, userData } = this.options;
     const reading = await loopbackCaller(
       { clientPort: Number(remotePort), serverPort: Number(localPort) },
-      { appPid: this.options.appPid ?? process.pid, ...(crewShell ? { shells: crewShell } : {}) },
+      {
+        appPid: appPid ?? process.pid,
+        ...(crewShell ? { shells: crewShell } : {}),
+        ...(userData ? { userData } : {}),
+      },
     );
     if (reading.status === "checked") return reading.crew ? { refused: CREW_REFUSED } : undefined;
     return reading.status === "unreadable" ? UNREAD : undefined;
@@ -407,6 +415,7 @@ export function openCommandDoor(
   core: {
     dispatch: CoreDispatch;
     events: Pick<CoreEventBus, "subscribe">;
+    paths?: Pick<AppPaths, "userData">;
     services: {
       taskCommands?: Pick<AxiChannel, "person">;
       integrationInbox: Pick<Inbox, "on" | "kept" | "door">;
@@ -424,6 +433,7 @@ export function openCommandDoor(
         events: core.events,
         inbox: core.services.integrationInbox,
         ...(groups ? { crewShell: (group: number) => groups.of(group) } : {}),
+        ...(core.paths ? { userData: core.paths.userData } : {}),
         ...options,
       })
     : undefined;

@@ -624,6 +624,13 @@ export const RETURN_CONTROL_NOTICE =
 export type FirstMatePlace = { readonly this: string };
 /** The Electron partition that is a computer's kept profile for the built-in engine (docs/task-browser.md, "Signed-in sites"). */
 export const KEPT_PARTITION = "persist:task-browser-kept";
+/** Where Electron keeps that partition, under the folder it was given as the app's data. */
+export const KEPT_PARTITION_FOLDER = `Partitions/${KEPT_PARTITION.slice("persist:".length)}`;
+/** Each installed engine's kept profile folder, under the same folder. */
+export const KEPT_BROWSER_FOLDERS = {
+  chrome: "task-browser-chrome-kept",
+  edge: "task-browser-edge-kept",
+} as const;
 /** The return question's legend: the sign-in stays on the computer, and later tasks follow the rule picked. */
 export function signInRuleLegend(site: string, place: FirstMatePlace = HERE): string {
   return `Your ${site} sign-in stays on ${place.this}. Later tasks:`;

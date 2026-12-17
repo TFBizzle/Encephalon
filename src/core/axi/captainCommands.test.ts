@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { request as httpsRequest } from "node:https";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { secretsChannels } from "@shared/channels/secrets";
 import { COMMAND_PATH, LOCAL_DOOR_KEY_HEADER } from "@shared/connection";
 import { CORE_INVOKE_CHANNELS, invokeContract, PROGRAM_ONLY_CHANNELS } from "@shared/ipc";
@@ -27,6 +27,7 @@ import { type Core, startCore } from "../index";
 import { INBOX_COMMAND, INFINITARY_COMMAND } from "../integrations/commandWords";
 import { INBOX_ID } from "../integrations/providers/inbox";
 import { catalogRefreshesSettled } from "../pi/modelRuntime";
+import { beginRunNote } from "../runNote";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { openDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
@@ -88,7 +89,9 @@ const stuck = [
 
 beforeAll(async () => {
   const entry = await bundleAxiProcess();
-  userDataDir = scratchDir("infinitary-axi-captain-");
+  // Named as the app names it, so the official Infinitary's folder can sit beside it.
+  userDataDir = join(scratchDir("infinitary-axi-captain-"), "encephalon");
+  mkdirSync(userDataDir);
   quotaFixture("infinitary-axi-captain-quota-");
   process.env.PI_OFFLINE = "1";
   // Crewmates idle for an hour and a half, nudged and woken twice: each
@@ -616,6 +619,41 @@ describe("encephalon-axi", () => {
     const pressed = await run(["card", "act", cardId, button.id]);
     expect(pressed.exitCode).toBe(0);
     expect(core.services.supervisor.cards.snapshot().map((one) => one.id)).not.toContain(cardId);
+  });
+
+  it("refuses a program the official Infinitary beside it started, until that app stops", async () => {
+    // ENCE-85's finding: both apps run as one account, and each one's crew
+    // counted as the person at the other's door. A shell stands for the
+    // official app, with the note that app writes in its own folder; what it
+    // runs is its crew's, and this app started none of it.
+    const official = spawn("/bin/sh", ["-s"], { stdio: ["pipe", "pipe", "ignore"] });
+    const folder = join(dirname(userDataDir), "infinitary");
+    mkdirSync(folder);
+    const note = beginRunNote(folder, { pid: official.pid });
+    const asks = (): Promise<string> =>
+      new Promise((done) => {
+        let out = "";
+        const read = (chunk: Buffer) => {
+          out += String(chunk);
+          if (!out.includes("[exit ")) return;
+          official.stdout.off("data", read);
+          done(out);
+        };
+        official.stdout.on("data", read);
+        official.stdin.write(
+          `env -u INFINITARY_AXI_KEY ENCEPHALON_DATA='${userDataDir}' '${join(BIN_DIR, INFINITARY_COMMAND)}' note 'Deploy finished'; echo "[exit $?]"\n`,
+        );
+      });
+    try {
+      expect(await asks()).toBe(`error: ${CREW_REFUSED}\ncode: REFUSED\n[exit 1]\n`);
+      // The person's own shell is still answered while both apps run.
+      expect((await run(["note", "Deploy finished"])).exitCode).toBe(0);
+      note.end();
+      expect(await asks()).toContain("[exit 0]");
+    } finally {
+      note.end();
+      official.kill();
+    }
   });
 
   it("refuses a command a crewmate's shell left running with & or nohup, until its task closes", async () => {

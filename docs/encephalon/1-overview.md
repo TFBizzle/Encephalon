@@ -9,7 +9,7 @@ Sections are numbered §01 to §12; a reference such as "see 03" or "(11, A)" me
 
 Status: living index · Last updated: 2026-12-09
 
-Encephalon is a private fork of Infinitary (Kun Chen's MIT-licensed first-mate app).
+Encephalon is a fork of Infinitary (Kun Chen's MIT-licensed first-mate app).
 It keeps Infinitary's back end and behavior and replaces the visual layer with Max's own design.
 These files record every decision made so far, so any agent or crewmate starting work on Encephalon has the full context.
 
@@ -28,7 +28,7 @@ These files record every decision made so far, so any agent or crewmate starting
 | --- | --- | --- |
 | 1-overview.md | §01 Project brief<br>§02 Upstream and licenses<br>§10 Checkpoint | Decided<br>Decided<br>Living |
 | 2-fork-and-workflow.md | §03 Fork setup<br>§04 Update factory<br>§12 Ways of working | Decided<br>Decided<br>Decided |
-| 3-infrastructure.md | §05 Builds and checks<br>§06 Development and test machines<br>§07 Signing and releases | Decided; journeys Mac round open<br>Decided; Oracle OS to confirm<br>Decided for the private phase |
+| 3-infrastructure.md | §05 Builds and checks<br>§06 Development and test machines<br>§07 Signing and releases | Decided<br>Decided; Oracle OS to confirm<br>Decided until a release |
 | 4-conversion-and-interface.md | §11 Conversion inventory: everything that still points at Kun or Infinitary<br>§08 Interface map: logic to keep, visuals to replace<br>§09 Design direction | Strategy decided; some items open<br>Reference<br>Open |
 | .infinitary/rules/upstream-sync.* | The daily update rule, committed in the repo (04) | Committed; arrives turned off until the captain turns it on after the baseline |
 
@@ -48,7 +48,7 @@ Status: **Decided** · Last updated: 2026-12-08
 
 ### What Encephalon is
 
-A private fork of Infinitary with a new look.
+A fork of Infinitary with a new look.
 Infinitary's orchestration (the first mate, crew, tasks, cards, devices, sign-in, cross-platform support) stays exactly as it is.
 Only the visuals, UI and UX change.
 
@@ -86,8 +86,9 @@ Cards keep their structure; only how they are presented changes.
   Kun's originals stay in the tree, unused, so upstream changes merge cleanly (see 08).
 - **Change only what points at Kun's accounts.**
   Signing, update feed, usage stats, push relay, iPhone app ID and the user-facing name.
-- **Private until ready.**
-  The repository stays private until the captain decides to release.
+- **Public source, no release yet.**
+  The repository is public, so nothing secret or personal goes into a commit, a pull request, an issue or these docs.
+  Builds stay on the captain's own computers until the captain decides to release.
 - **Decisions live in the repo.**
   Automation rules and these docs are committed, versioned and readable.
 
@@ -145,7 +146,7 @@ None of these forces Encephalon's own changes to be open-sourced.
 
 `@anthropic-ai/claude-agent-sdk` is governed by Anthropic's Commercial Terms of Service, not an open-source license.
 Anthropic also does not allow third-party products to offer claude.ai subscription login without approval.
-This does not matter for private, personal use.
+This does not matter while Encephalon is only for personal use.
 It must be reviewed before Encephalon is ever offered to other people.
 
 ### To do before any release
@@ -164,9 +165,9 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 | --- | --- | --- | --- |
 | 1 | Fork setup | Decided | 03 |
 | 2 | Update factory | Decided | 04 |
-| 3 | Builds and checks | Decided; journeys Mac round open | 05 |
+| 3 | Builds and checks | Decided | 05 |
 | 4 | Development and test machines | Decided; Oracle OS to confirm | 06 |
-| 5 | Signing and releases | Decided for the private phase | 07 |
+| 5 | Signing and releases | Decided until a release | 07 |
 | 6 | Conversion: make the fork Encephalon's own | Strategy and run decided; three items open | 11 |
 | 7 | Ways of working | Decided | 12 |
 | 8 | Design direction | Not started, deliberately after conversion | 09 |
@@ -175,7 +176,7 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 
 **Fork (03)**
 - Name **Encephalon**, a fresh start reusing the name.
-- Private copy of Infinitary, Kun's repo as a pull-only `upstream`; `main` plus Infinitary's own task branches (each sync too; no fixed sync branch, corrected in round two).
+- A public copy of Infinitary, Kun's repo as a pull-only `upstream`; `main` plus Infinitary's own task branches (each sync too; no fixed sync branch, corrected in round two).
 - Keep Kun's `LICENSE` and `NOTICE`; add Encephalon's copyright line.
 
 **Update factory (04)**
@@ -188,8 +189,8 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 - Workers run `pnpm check:changed` on the captain's machines before every push.
 - Builds: Mac on the Mac Mini, Windows on the gaming desktop, Linux ARM64 on the Oracle server, Linux x64 on the PS5.
   Mac only at first.
-- GitHub: `ci.yml` and requested `journeys.yml` runs now (merge path A), on self-hosted runners chosen through repository variables; release workflows later; batch, phone, contributor and Kun-service workflows never (05).
-- Runner machines (decision 3): the PS5 for Linux now, the Oracle server later once it runs Ubuntu 24.04; the Mac Mini and the gaming desktop once Mac and Windows checks are switched on.
+- GitHub: `ci.yml` and requested `journeys.yml` runs now (merge path A), on GitHub's hosted machines, free on a public repository; release workflows later; batch, phone, contributor and Kun-service workflows never (05).
+- No self-hosted runners: the repository is public, and a pull request from outside could run its own code on one (05).
 
 **Machines (06)**
 - Mac Mini home, always on.
@@ -214,8 +215,8 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 
 **Signing and releases (07)**
 - Mac signing with the captain's existing Apple Developer account.
-- No automatic update feed while private; builds installed by hand.
-- Windows installer unsigned while private.
+- No automatic update feed until a release; builds installed by hand.
+- Windows installer unsigned until a release.
 
 **Ways of working (12)**
 - Work exactly Kun's way: his rules and checks unchanged.
@@ -247,10 +248,10 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
   Resolved by decision 2: each task has its own Merging setting that overrides the project's, so the sync task merges on its own while the project asks first (12).
 - **Kun's batches rely on GitHub checks:** Under merge path A only `ci.yml` and requested `journeys.yml` runs happen, all on Linux except a Mac round for each edited journey file and for tests tagged as needing a Mac.
   A batch would have run most of its jobs on GitHub's own machines whatever the variables say: 64 of 68 in Kun's batch of 2026-12-09, 18 of them Macs.
-- **Runner choice needs no file edits:** Kun's workflows read `LINUX_RUNNER`, `MAC_RUNNER` and `WINDOWS_RUNNER` (and their queue variables) from repository settings, except `linux-startup.yml`, the batch, most of the journeys Mac round from Kun's next stable, and the ARM64 package legs.
-  An unset variable falls back to paid GitHub machines, except 8 jobs in Kun's Mac installer, Mac update, Windows, release, phone and iPhone release workflows.
+- **Runner choice needs no file edits:** Encephalon sets no runner variable, so its checks run on GitHub's machines (05).
+  Kun's workflows read `LINUX_RUNNER`, `MAC_RUNNER` and `WINDOWS_RUNNER` (and their queue variables) from repository settings, except `linux-startup.yml`, the batch, most of the journeys Mac round from Kun's next stable, and the ARM64 package legs.
+  An unset variable falls back to GitHub's hosted machines, free on a public repository, except 8 jobs in Kun's Mac installer, Mac update, Windows, release, phone and iPhone release workflows.
   Those fall back to Kun's own runner labels and wait in the queue.
-  Two more names are needed: a `<LINUX_RUNNER>-gate` runner label and `WINDOWS_CLEAN_RUNNER`.
 - **File 06 said to install Encephalon as home.**
   Corrected: the official Infinitary is home for now.
 - **File 03 named a non-existent builder file.**
@@ -275,10 +276,10 @@ Then: design direction (09).
 
 ### First actions once planning is done
 
-1. The private repo is created; disable Actions, copy main at v0.8.16 and all tags, add a pull-only upstream (03).
+1. The repo is created; disable Actions, copy main at v0.8.16 and all tags, add a pull-only upstream (03).
 2. Commit these docs to `docs/encephalon/`, without `repo-files/`.
 3. In the official Infinitary: add Encephalon as a project and set the merge path and merge permission (12).
 4. Conversion step 1: identity, data folders, release target and signing team in one change; snapshot the Mac Mini's records, then verify on the Mac Mini beside Infinitary (11).
 5. Switch off what reports to or promotes Kun, then the build-time word substitution.
 6. Baseline, after a fresh snapshot: all checks pass, the app runs, machines connect, one trial upstream sync succeeds.
-7. Rebuild the Oracle server on Ubuntu 24.04, join it over Tailscale, sign in Claude Code on every work machine, set up the Linux runner on the PS5 (decision 3, 05), set the runner variables, then switch on the core workflows.
+7. Rebuild the Oracle server on Ubuntu 24.04, join it over Tailscale, sign in Claude Code on every work machine, then switch on the core workflows, with no runner variable set (05).

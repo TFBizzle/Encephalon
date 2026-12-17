@@ -46,6 +46,7 @@ export function openHomeConnection(
       const reading = await loopbackCaller(ends, {
         appPid: process.pid,
         ...(groups ? { shells: (group: number) => groups.of(group) } : {}),
+        userData: core.paths.userData,
       });
       if (reading.status === "checked") return reading.crew ? LOCAL_YES_CREW_REFUSED : undefined;
       return reading.status === "unreadable" ? LOCAL_YES_CALLER_UNREAD : undefined;

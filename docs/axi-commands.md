@@ -232,6 +232,10 @@ On a Mac it finds the connection's owner with lsof, on Linux in `/proc/net/tcp` 
 On Windows a shell's group is a Windows job the app makes for it, since Windows has none: a crewmate's Pi shell leads one from its start, and `infinitary-crew-shell` tells the app its Windows process number, which Git Bash reads from `/proc/$$/winpid`, so the app makes it lead one before it runs a Claude crewmate's command or, for a Windows `.cmd` task command launcher, runs `infinitary-win-launch` (`--exec`; `docs/heavy-runs.md`, "On Windows").
 There `infinitary-crew-shell` runs the command as its child rather than replacing itself, so its number stays its own while the command runs, and a program is in a crew shell's job by the birth the app kept for that job, never by which program holds the leader's number later.
 A request whose caller the system could not name is refused too, with help to run the command again.
+
+A program the official Infinitary started is the crew's as well, where that app runs on the same computer under the same account: its crew can read this app's door key like any program there (`askedByCrew` in `src/core/placed/loopbackCaller.ts`).
+The app finds it by the note each running Infinitary keeps in its data folder and in the folder it runs work from (`run-note.json`; `infinitaryRunsBeside`, `src/core/placed/infinitaryBeside.ts`), and refuses that app's own process and every program it started, directly or through others.
+A note a crash left counts for nothing once its process is gone, or once another program born after the note holds its number.
 The yes at a computer (`docs/managed-policy.md`, "A yes on this computer") follows the same rule: `infinitary-axi` never reaches its answer and end requests (`PERSON_HERE_CHANNELS`), the local door refuses them to the crew's programs, and the work commands that answer it, `work allow` and `work end`, go through a door of the running work's own that reads the caller the same way (`LocalYesDoorServer`).
 
 The account stays the only boundary on the computer (`docs/connection.md`, "Reading the key is the permission"), and a crewmate's shell runs with no sandbox (the captain's decision in `src/core/pi/bashTool.ts`), so the door cannot refuse:
@@ -239,13 +243,16 @@ The account stays the only boundary on the computer (`docs/connection.md`, "Read
 - a program that starts a process group of its own, as setsid and tmux do, once the program that started it has ended;
 - a program a crewmate hands to the system to start, such as through launchd or another app;
 - a program left running from before the app last started, whose shell's group the app no longer keeps;
+- a program the official Infinitary's crew left running after the shell that started it ended, since only that app knows its shells' groups;
+- the crew of an official Infinitary that keeps no such note, as one before v0.8.17 does, or whose note a program removed or rewrote;
 - on Windows, a program a shell started when Windows had given the shell a number whose earlier job still held a program, since the app makes no second job under that number (`docs/heavy-runs.md`, "On Windows");
 - a program a Claude crewmate's shell left running when the person set their own `CLAUDE_CODE_SHELL_PREFIX`, which the app keeps, or when the program could not tell the app in time, since the command runs either way;
 - the local door's connection path, which the window uses and which admits by the door's key alone.
 
-The first two and the last take a deliberate way round.
-The other three can happen in ordinary work: a program still running when the app restarted, a Windows number given again while its earlier job still runs, or a Claude crewmate's command on a computer whose own Claude setup names a prefix.
+The first two, a removed or rewritten note and the last take a deliberate way round.
+The others can happen in ordinary work: a program still running when the app restarted, one the official Infinitary's crew left running, an older Infinitary beside this app, a Windows number given again while its earlier job still runs, or a Claude crewmate's command on a computer whose own Claude setup names a prefix.
 Nothing a crewmate is given points it at the command (`docs/personal-resources.md`), and the door refuses it from a crewmate's own shell, through another script, by hand or with a cleared variable.
+The official Infinitary's own doors do not know this app's crew, so they can still take a program this app started for the person.
 
 ## The Secrets foundation command
 
