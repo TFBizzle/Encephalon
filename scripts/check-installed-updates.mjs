@@ -11,6 +11,7 @@ import { checkInstalledHomebrew } from "./check-installed-homebrew.mjs";
 import { detachDiskImage, runInstallerCommand } from "./installer-command.ts";
 import { installerHomebrewEnvironment, prepareInstallerHomebrew } from "./installer-homebrew.ts";
 import { installStageRecorder, keepShipItLogs } from "./installer-update-trace.ts";
+import { allowDebugging, endDebugging } from "./installer-debugging.ts";
 import { answeredHere, resolverAnswers, restoreHosts, routeHostsHere } from "./installer-hosts.ts";
 import { removeScratchHome } from "./installer-app.ts";
 import { makeTamperedCopy } from "./installer-tampered-copy.ts";
@@ -244,6 +245,7 @@ try {
   // security's successful dump, including certificate labels, is written to stdout.
   assert(run("/usr/bin/security", ["dump-trust-settings", "-d"]).includes("Infinitary isolated installer verification"), "Chromium's admin trust listing must include the fixture root");
   const rerouted = ["downloads.getinfinitary.com", "github.com", "raw.githubusercontent.com"];
+  allowDebugging(run);
   routeHostsHere(rerouted, work, run, () => { hostsChanged = true; });
   await expect.poll(() => resolverAnswers(rerouted), { timeout: 60_000, message: "The system resolver must answer every rerouted address with this Mac before a feed is read" }).toEqual(answeredHere(rerouted));
   for (const [name, value] of Object.entries(launchValues)) {
@@ -383,6 +385,7 @@ try {
       if (value) run("/bin/launchctl", ["setenv", name, value]); else run("/bin/launchctl", ["unsetenv", name]);
     });
   }
+  await cleanup("Ending the debugging allowance", () => endDebugging(run));
   await cleanup("Restoring hosts", () => { if (hostsChanged) restoreHosts(work, run); });
   // Removing the last admin trust record prompts for a password even as root. Delete only
   // this certificate; its admin record disappears when the entire hosted Mac is discarded.

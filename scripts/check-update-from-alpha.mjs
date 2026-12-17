@@ -10,6 +10,7 @@ import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import { userDataFolderOf } from "../src/shared/userDataFolders.ts";
 import { detachDiskImage, runInstallerCommand } from "./installer-command.ts";
 import { installStageRecorder, keepShipItLogs } from "./installer-update-trace.ts";
+import { allowDebugging, endDebugging } from "./installer-debugging.ts";
 import { answeredHere, resolverAnswers, restoreHosts, routeHostsHere } from "./installer-hosts.ts";
 import { virtualMacSwitches } from "../tests/e2e/virtualMac.ts";
 import { assertInstallerEnvironment, installerAppEnvironment, installerServerEnvironment } from "./installer-environment.ts";
@@ -177,6 +178,7 @@ try {
   run("/usr/bin/sudo", ["/usr/bin/security", "add-trusted-cert", "-d", "-r", "trustRoot", "-k", systemKeychain, certificate]);
   // The real feed and disk image were read from this name moments ago (scripts/installer-hosts.ts).
   const rerouted = [new URL(source.downloadBase).hostname];
+  allowDebugging(run);
   routeHostsHere(rerouted, work, run, () => { hostsChanged = true; });
   await expect.poll(() => resolverAnswers(rerouted), { timeout: 60_000, message: "The system resolver must answer the download address with this Mac before a feed is read" }).toEqual(answeredHere(rerouted));
   for (const [name, value] of Object.entries(launchValues)) {
@@ -289,6 +291,7 @@ try {
       if (value) run("/bin/launchctl", ["setenv", name, value]); else run("/bin/launchctl", ["unsetenv", name]);
     });
   }
+  await cleanup("Ending the debugging allowance", () => endDebugging(run));
   await cleanup("Restoring hosts", () => { if (hostsChanged) restoreHosts(work, run); });
   // Delete only this certificate; its admin record disappears with the disposable Mac.
   await cleanup("Deleting the local certificate", () => { if (fixtureSha1) run("/usr/bin/sudo", ["/usr/bin/security", "delete-certificate", "-Z", fixtureSha1, systemKeychain]); });

@@ -28,8 +28,16 @@
 // the run's own answer to a click (src/main/runReopen.ts) still opens the
 // window; where the background file cannot take the app's info, it hands the
 // start back to the main executable, which keeps it there.
+//
+// Before any of that, each refuses a start that asks to be debugged and
+// drops a compile cache another program names (docs/architecture.md, "Only
+// its own code"). macOS grants the app its Keychain items by its signature,
+// so code another program puts into it would hold those grants too.
+// Electron acts on both before the app's own code runs, so only a check
+// here, before Electron loads, comes in time.
 
 #import <Foundation/Foundation.h>
+#include <ctype.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <limits.h>
@@ -60,6 +68,25 @@ static const char *const WINDOWLESS_WORDS[] = {
 // else, so nothing the start runs later inherits it.
 #define HANDED_BACK "INFINITARY_LAUNCHER_HANDED_BACK"
 
+// The switches that let another program read or run code in the app, or run
+// in place of one of its own processes: Chromium's debugging and process
+// switches and Node's inspector. A name ending in * covers every switch that
+// begins with it.
+static const char *const REFUSED_SWITCHES[] = {
+    "remote-debugging-*", "remote-allow-origins", "inspect*",      "debug",
+    "debug-*",            "wait-for-debugger*",   "*-cmd-prefix",  "browser-subprocess-path",
+    "gpu-launcher",
+};
+
+// A Mac made for a check may let a packaged app be debugged: this file,
+// which only an administrator can make, since its folder is root's. The
+// installed-update checks make it on their disposable Macs
+// (scripts/installer-debugging.ts); no Mac a person uses needs it.
+#define ALLOWS_DEBUGGING "/Library/Application Support/com.tfbizzle.encephalon.allow-debugging"
+
+// The exit code of a refused start: EX_NOPERM, which no start of the app's own uses.
+#define REFUSED_EXIT 77
+
 // As Electron's FixStdioStreams: a stream started closed reads and writes
 // /dev/null, so no file the app opens later takes its number.
 static void steady_standard_streams(void) {
@@ -78,6 +105,44 @@ static bool shows_no_window(int argc, char *argv[]) {
   for (size_t word = 0; word < sizeof WINDOWLESS_WORDS / sizeof *WINDOWLESS_WORDS; word += 1)
     if (strcmp(argv[index], WINDOWLESS_WORDS[word]) == 0) return true;
   return false;
+}
+
+static bool is_switch(const char *name, size_t length, const char *refused) {
+  size_t wanted = strlen(refused);
+  if (refused[0] == '*')
+    return length >= wanted - 1 && strncasecmp(name + length - (wanted - 1), refused + 1, wanted - 1) == 0;
+  if (refused[wanted - 1] == '*') return length >= wanted - 1 && strncasecmp(name, refused, wanted - 1) == 0;
+  return length == wanted && strncasecmp(name, refused, wanted) == 0;
+}
+
+// Whether a word of the command line is a refused switch, read as Chromium
+// reads one: spaces around it dropped, one or two dashes, its value after an
+// equals sign.
+static bool asks_to_be_debugged(const char *word) {
+  while (isspace((unsigned char)*word)) word += 1;
+  if (*word != '-') return false;
+  word += word[1] == '-' ? 2 : 1;
+  size_t length = strcspn(word, "=");
+  while (length > 0 && isspace((unsigned char)word[length - 1])) length -= 1;
+  for (size_t index = 0; index < sizeof REFUSED_SWITCHES / sizeof *REFUSED_SWITCHES; index += 1)
+    if (is_switch(word, length, REFUSED_SWITCHES[index])) return true;
+  return false;
+}
+
+static bool debugging_allowed(void) {
+  struct stat st;
+  return lstat(ALLOWS_DEBUGGING, &st) == 0 && S_ISREG(st.st_mode) && st.st_uid == 0;
+}
+
+// Ends a start that asks to be debugged, wherever on the command line the
+// switch stands: a word the app would only read as text is refused too, so
+// no difference between this reading and Electron's lets one through.
+static void refuse_debugging(int argc, char *argv[]) {
+  for (int index = 1; index < argc; index += 1) {
+    if (!asks_to_be_debugged(argv[index]) || debugging_allowed()) continue;
+    fprintf(stderr, "Infinitary does not start with %s: it would let another program control it.\n", argv[index]);
+    exit(REFUSED_EXIT);
+  }
 }
 
 static bool own_file(char out[PATH_MAX]) {
@@ -168,6 +233,10 @@ static void run_from_own_file(int argc, char *argv[]) {
 
 int main(int argc, char *argv[]) {
   steady_standard_streams();
+  refuse_debugging(argc, argv);
+  // Node runs a cache's compiled code in place of the app's own files, and no
+  // fuse of Electron's turns this variable off.
+  unsetenv("NODE_COMPILE_CACHE");
   run_from_own_file(argc, argv);
 
   void *framework = dlopen("@executable_path/../Frameworks/Electron Framework.framework/Electron Framework",

@@ -56,7 +56,10 @@ describe("nativeSecrets", () => {
     for (const platform of ["darwin", "linux", "win32"] as const)
       for (const flavor of ["release", "dev"] as const)
         expect(
-          nativeSecrets({ platform, choice: own(flavor), keychainFile: noFile }, stand),
+          nativeSecrets(
+            { platform, choice: own(flavor), packaged: true, keychainFile: noFile },
+            stand,
+          ),
         ).toBeDefined();
     expect(composed).toEqual([
       `darwin:${SECRETS_CUSTODY_NAMES.release}`,
@@ -81,7 +84,7 @@ describe("nativeSecrets", () => {
     const seen: (() => Promise<boolean>)[] = [];
     const screen = async () => false;
     nativeSecrets(
-      { platform: "linux", choice: own("release"), keychainFile: noFile, screen },
+      { platform: "linux", choice: own("release"), packaged: true, keychainFile: noFile, screen },
       {
         ...stand,
         linux: (name, host) => {
@@ -98,9 +101,14 @@ describe("nativeSecrets", () => {
     const elsewhere: UserDataChoice[] = [{ kind: "isolated", dir: "/scratch" }, { kind: "switch" }];
     for (const platform of ["darwin", "linux", "win32"] as const)
       for (const choice of elsewhere)
-        expect(nativeSecrets({ platform, choice, keychainFile: noFile }, stand)).toBe(undefined);
+        expect(
+          nativeSecrets({ platform, choice, packaged: true, keychainFile: noFile }, stand),
+        ).toBe(undefined);
     expect(
-      nativeSecrets({ platform: "freebsd", choice: own("release"), keychainFile: noFile }, stand),
+      nativeSecrets(
+        { platform: "freebsd", choice: own("release"), packaged: true, keychainFile: noFile },
+        stand,
+      ),
     ).toBe(undefined);
     expect(composed).toEqual([]);
   });

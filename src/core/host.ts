@@ -731,8 +731,9 @@ export type HostCapabilities = {
    */
   readonly keychain: HostKeychain;
   /**
-   * Native Secrets capabilities: the app supplies them on macOS and Linux for the
-   * person's own data folder (src/main/host/nativeSecrets.ts); absent elsewhere.
+   * Native Secrets capabilities: a packaged app supplies them on macOS, Linux
+   * and Windows for the person's own data folder
+   * (src/main/host/nativeSecrets.ts); absent elsewhere.
    */
   readonly secrets?: {
     custody: SecretCustody;
