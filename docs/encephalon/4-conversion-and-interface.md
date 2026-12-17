@@ -75,6 +75,7 @@ Must be done **before Encephalon first runs on a Mac that also has Infinitary**.
 | B10 | Security and support contact | `.github/ISSUE_TEMPLATE/*`, Linux `maintainer` (`help@getinfinitary.com`) | Kun's address | Captain's address |
 | B11 | Release announcements | `scripts/release-announce.ts`, `x-announcement.ts`, `release-announce.yml` (X and Discord secrets) | Kun's channels | Off for good |
 | B12 | App Store listing and review | `packaging/app-store/` (13 languages), `app-store*.yml`, `kunchenguid/app-review-submit` | Kun's listing | Off: phones parked (12) |
+| B13 | Release notice in cask caveats and release notes | `packaging/alpha-notice.txt` | Encephalon's own: it names TFBizzle as the maker, Encephalon's repository as the public home and that repository's issues as the contact, and says the build sends nothing back while it has no Diagnostics destination and no update feed (`docs/alpha.md`, "The alpha notice") | Done. Reword it in the change that names a feed (B1) or a Diagnostics destination (B5) |
 
 The scan of every web address in the app's code found no other service Kun controls: everything else is a model provider, a code host, an integration or a test example.
 

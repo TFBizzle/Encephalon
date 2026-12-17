@@ -19,7 +19,7 @@ import { buildFseventsdRestartHelper } from "../scripts/build-load-supervisor.ts
 import { ARCHES, manifestEntry } from "../scripts/ensure-bundled-git.ts";
 import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
 import { publishedAssetName } from "../src/core/devices/publishedBuilds";
-import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
+import { PUBLIC_RELEASE_NAMES, releaseSource } from "../src/core/update/releaseSource";
 import { BUNDLE_ID, HOMEPAGE, renderCask } from "../src/core/update/tapPublication";
 import {
   buildDownloadUrl,
@@ -1336,45 +1336,57 @@ describe("the alpha (roadmap 1.2)", () => {
     expect(HOMEPAGE).toBe("https://github.com/TFBizzle/Encephalon");
   });
 
+  // Folded for the terminal, but the same words in the same order.
+  const disclosureOf = (cask: string) => {
+    const caveats = /caveats <<~EOS\n([\s\S]*?)\n {2}EOS/.exec(cask)?.[1] ?? "";
+    const [first, ...channel] = caveats.split("\n\n");
+    return { disclosure: (first ?? "").replace(/\s+/g, " ").trim(), channel: channel.join(" ") };
+  };
+
   it("carries the one-paragraph alpha notice as the cask's caveats, before the channel paragraph", () => {
+    // Where a report about this build goes: the issues of the repository its
+    // releases come from, which is also where /feedback files (docs/feedback.md).
+    const contact = `https://github.com/${releaseSource.repository}/issues`;
     for (const cask of [stableCask, alphaCask]) {
-      const caveats = /caveats <<~EOS\n([\s\S]*?)\n {2}EOS/.exec(cask)?.[1] ?? "";
-      const [first, ...channel] = caveats.split("\n\n");
-      // Folded for the terminal, but the same words in the same order.
-      expect((first ?? "").replace(/\s+/g, " ").trim()).toBe(notice.replace(/\s+/g, " "));
-      expect(channel.join(" ")).toMatch(/This is the (stable|alpha) channel/);
-      // Approved company-operator wording: people reading either cask see
-      // the company, not its founder, and the product's feedback channel.
-      const disclosure = (first ?? "").replace(/\s+/g, " ").trim();
-      expect(disclosure).toContain("so Infinitary Labs, Inc. can see");
-      expect(disclosure).toMatch(
-        /Feedback is welcome on Discord: https:\/\/discord\.gg\/Wsy2NpnZDu$/,
-      );
+      const { disclosure, channel } = disclosureOf(cask);
+      expect(disclosure).toBe(notice.replace(/\s+/g, " "));
+      expect(channel).toMatch(/This is the (stable|alpha) channel/);
+      // The contact comes last, with no trailing punctuation riding into the link.
+      const ending = `open an issue: ${contact}`;
+      expect(disclosure.slice(-ending.length)).toBe(ending);
     }
-    expect(notice).toMatch(/^Infinitary is in alpha: a pre-release build/);
-    expect(notice).toContain(
-      "The public home for Infinitary’s source code and releases is https://github.com/infinitary-labs/infinitary-apps.",
-    );
-    expect(notice).toContain("https://getinfinitary.com/privacy");
+    expect(notice).toMatch(/^Encephalon is in alpha: a pre-release build/);
     expect(notice).toContain("no warranty");
-    // Diagnostics is disclosed - the events, the install ID and its reset -
-    // with its opt-out (docs/sharing.md).
+    // The maintainer's ask: the notice names this build's own maker, home and
+    // contact, and nobody else's. The maker is the name the packages carry.
+    const maker = (JSON.parse(read("package.json")) as { author: string }).author;
+    expect(notice).toContain(`a pre-release build made by ${maker},`);
     expect(notice).toContain(
-      "the app opening, a first mate turn finishing or failing, and how far first-time setup has come",
+      `The public home for Encephalon’s source code and releases is ${HOMEPAGE}.`,
     );
-    // A paired phone's events go through its computer (INF-2631, the captain:
-    // "update the notice, Settings summary, alpha notice and draft terms").
-    expect(notice).toContain(
-      "from an iPhone, iPad or Android phone paired to it, the phone app opening, being set up, sending a message and answering a card",
-    );
-    expect(notice).toContain(
-      "a random install ID that is tied to nothing about you and resets whenever Diagnostics is turned off and back on",
-    );
-    expect(notice).toContain("never anything you typed");
-    expect(notice).toContain("the Diagnostics switch in Settings turns it off");
+    expect(notice).not.toMatch(/Infinitary|discord|privacy policy/i);
     expect(notice).toContain("MIT-licensed builds include their license in the app bundle.");
-    // The rendered disclosure above keeps the feedback invite at the end,
-    // with no trailing punctuation riding into the link.
+  });
+
+  // The maintainer's ask: the notice says only what this build sends. What an
+  // update check sends goes to the build's own feed and no one else
+  // (docs/sharing.md, "The update check's active mark"), so the notice follows
+  // the feed packaging/release-source.json names.
+  it("says nothing is sent back exactly while the build has no update feed, and names the feed's host once it has one", () => {
+    const feedHost = new URL(releaseSource.downloadBase).hostname;
+    const passes = releaseSource.hasFeed
+      ? `packaging/release-source.json names the update feed ${feedHost}: packaging/alpha-notice.txt must say that a copy checking ${feedHost} for updates also tells it whether it already checked that day and that month, with no ID, and must stop saying that it sends nothing back and that its update check reaches no one`
+      : `packaging/release-source.json names no update feed: packaging/alpha-notice.txt must say that it sends nothing back to its maker and that its update check reaches no one, and must not name ${feedHost}`;
+    for (const cask of [stableCask, alphaCask]) {
+      const { disclosure } = disclosureOf(cask);
+      for (const words of [
+        "It sends nothing back to its maker",
+        "its update check reaches no one",
+      ]) {
+        expect(disclosure.includes(words), passes).toBe(!releaseSource.hasFeed);
+      }
+      expect(disclosure.includes(feedHost), passes).toBe(releaseSource.hasFeed);
+    }
   });
 
   const brew = (() => {

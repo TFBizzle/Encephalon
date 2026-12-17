@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-release-notice",
+      "reason": "The notice a release carries in its cask caveats and release notes now describes Encephalon instead of Infinitary; nothing in the app changes, and this is release work only."
+    }
+  ]
+}

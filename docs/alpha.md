@@ -941,7 +941,10 @@ Reuse neither waives an installed check nor establishes a new signed pass until 
 ## The alpha notice
 
 `packaging/alpha-notice.txt` remains the one home of the alpha notice and appears on every release's notes.
-Its Diagnostics disclosure and opt-out remain unchanged (`docs/sharing.md`).
+It is Encephalon's own: it names TFBizzle as the maker, Encephalon's repository as the public home and that repository's issues as the contact, and it says only what an Encephalon build sends back (`docs/sharing.md`).
+A build with no Diagnostics destination and no update feed sends nothing back, and the notice says so.
+Naming an update feed in `packaging/release-source.json`, or a Diagnostics destination in the repository variables a release build reads, moves the notice in the same change: it then names the feed's host as who an update check tells, or lists what Diagnostics sends and where.
+`tests/release-contract.test.ts` holds the notice against the feed.
 A reviewed wording change reaches new releases; historical releases are never silently rewritten.
 
 ## Versions
