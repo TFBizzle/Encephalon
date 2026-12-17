@@ -75,8 +75,9 @@ key leaf
 openssl req -new -key leaf.key -out leaf.csr -config ca.cnf -subj "/CN=$host" 2>/dev/null
 printf 'basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:%s\nauthorityKeyIdentifier=keyid\n' \
   "$host" >leaf.ext
-openssl x509 -req -in leaf.csr -CA root.pem -CAkey root.key -set_serial 2 -out leaf.pem \
-  -days 30 -extfile leaf.ext 2>/dev/null
+# Without -sha256, LibreSSL 3.3.6 signs with SHA-1, which Node's TLS refuses.
+openssl x509 -req -sha256 -in leaf.csr -CA root.pem -CAkey root.key -set_serial 2 \
+  -out leaf.pem -days 30 -extfile leaf.ext 2>/dev/null
 
 # The shapes people choose.
 {
