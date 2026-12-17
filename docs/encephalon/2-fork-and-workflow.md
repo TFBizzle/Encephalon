@@ -193,6 +193,7 @@ The sync runs the gate from `main`'s copy, and the GitHub check starts on `pull_
   A well-hidden change in ordinary app code can wait three days, trip no rule and pass two reviewers.
 - With the rule list as chosen, most releases ask: each of upstream's last four stable releases changed `.claude/`, `electron-builder*.yml`, `packaging/` and `src/core/update/`, and three of the four changed `AGENTS.md`.
   Narrowing a rule is the captain's decision.
+- The review is large: upstream's v0.8.19 changes 2,331 files and makes a packet of 89 parts and 265,000 lines, read twice.
 - The review's makers and verdicts are what the reviewer tasks report.
   `gate.mjs review` checks that the reading was complete for the exact commit, never the reading itself.
 - The fixed rules read the npm lockfile only.
