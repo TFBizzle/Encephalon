@@ -252,7 +252,7 @@ The account stays the only boundary on the computer (`docs/connection.md`, "Read
 The first two, a removed or rewritten note and the last take a deliberate way round.
 The others can happen in ordinary work: a program still running when the app restarted, one the official Infinitary's crew left running, an older Infinitary beside this app, a Windows number given again while its earlier job still runs, or a Claude crewmate's command on a computer whose own Claude setup names a prefix.
 Nothing a crewmate is given points it at the command (`docs/personal-resources.md`), and the door refuses it from a crewmate's own shell, through another script, by hand or with a cleared variable.
-The official Infinitary's own doors do not know this app's crew, so they can still take a program this app started for the person.
+A known limit stays: the official Infinitary's own doors do not know this app's crew, so they can still take a program this app started for the person, and nothing in this app can change that.
 
 ## The Secrets foundation command
 

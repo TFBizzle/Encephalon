@@ -283,6 +283,32 @@ describe("one computer's files", () => {
       expect(await reach.answer("inf:files:snapshot", [{ path }]), path).toMatchObject({ size: 2 });
   });
 
+  // The release signing keychain holds the key that signs Encephalon's releases
+  // (docs/encephalon/3-infrastructure.md, "The release keychain").
+  it("refuses the release signing keychain, and still copies a file beside its folder", async () => {
+    const { home, reach, stagingDir } = computer();
+    const signing = join(home, ".encephalon", "release-signing");
+    mkdirSync(signing, { recursive: true });
+    writeFileSync(join(signing, "encephalon-release.keychain-db"), "key");
+    writeFileSync(join(home, ".encephalon", "notes.txt"), "hello");
+    await expect(
+      reach.answer("inf:files:snapshot", [
+        { path: "~/.encephalon/release-signing/encephalon-release.keychain-db" },
+      ]),
+    ).rejects.toThrow(
+      "holds the app's own sign-ins or keys, which the files command never copies.",
+    );
+    expect(existsSync(stagingDir) ? readdirSync(stagingDir) : []).toEqual([]);
+    const listing = await reach.answer("inf:files:list", [{ path: "~/.encephalon" }]);
+    expect(listing.entries.map(({ name, kind }) => ({ name, kind }))).toEqual([
+      { name: "notes.txt", kind: "file" },
+      { name: "release-signing", kind: "protected" },
+    ]);
+    expect(
+      await reach.answer("inf:files:snapshot", [{ path: "~/.encephalon/notes.txt" }]),
+    ).toMatchObject({ size: 5 });
+  });
+
   // The review of the several first mates change: a computer with no first mate of its own keeps
   // the shell's address sign-in (its own SSH key and host yeses) in sign-in/ (docs/devices.md).
   it("refuses the shell's own SSH key and host yeses in the sign-in folder", async () => {

@@ -140,7 +140,9 @@ export function privateFolders(home: string): string[] {
  * The places the files command never reads on this computer: the app's own
  * sign-ins and keys, in its data folder of either flavor, in the official
  * Infinitary's beside it and in the folder it runs work from, the backups of
- * those folders, Pi's own folder, and the system's saved passwords.
+ * those folders, Encephalon's release signing keychain
+ * (`scripts/encephalon-release-keychain.mjs`), Pi's own folder, and the
+ * system's saved passwords.
  * `userData` is the app's data folder here; `workDir`, the folder it runs
  * work from when it is not `userData/work`.
  */
@@ -162,6 +164,7 @@ export function protectedPlaces(input: {
   places.push(
     ...backupPlaces(input.home),
     join(input.home, ".pi"),
+    join(input.home, ".encephalon", "release-signing"),
     join(input.home, "Library", "Keychains"),
     join(input.home, ".local", "share", "keyrings"),
   );
