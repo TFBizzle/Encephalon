@@ -516,23 +516,28 @@ describe("the review rule, in every case up to two parts and three reviews", () 
         for (const second of states)
           for (const third of states) {
             cases += 1;
-            const given = [first, second, third];
-            const reviews: Review[] = given.flatMap((answers, who) =>
+            const chosen = [first, second, third];
+            const given = reviewers.map((reviewer, who) => ({
+              who,
+              reviewer,
+              answers: chosen[who] ?? null,
+            }));
+            const reviews: Review[] = given.flatMap(({ reviewer, answers }) =>
               answers
                 ? [
                     {
-                      reviewer: reviewers[who],
-                      parts: answers.flatMap((answer, index) =>
-                        answer === "none"
-                          ? []
-                          : [
-                              {
-                                id: parts[index].id,
-                                sha256: answer === "stale" ? "c".repeat(64) : parts[index].sha256,
-                                verdict: answer === "ask" ? "ask" : "pass",
-                              },
-                            ],
-                      ),
+                      reviewer,
+                      parts: parts.flatMap((part, index) => {
+                        const answer = answers[index] ?? "none";
+                        if (answer === "none") return [];
+                        return [
+                          {
+                            id: part.id,
+                            sha256: answer === "stale" ? "c".repeat(64) : part.sha256,
+                            verdict: answer === "ask" ? "ask" : "pass",
+                          },
+                        ];
+                      }),
                     },
                   ]
                 : [],
@@ -541,10 +546,12 @@ describe("the review rule, in every case up to two parts and three reviews", () 
               continue;
             passes += 1;
             const makerPassedAll = (members: number[]) =>
-              parts.every((_, index) => members.some((who) => given[who]?.[index] === "pass"));
-            const mergerReviewed = given.some(
-              (answers, who) => answers && reviewers[who].model === mergeModel,
-            );
+              parts.every((_, index) =>
+                given.some(
+                  ({ who, answers }) => members.includes(who) && answers?.[index] === "pass",
+                ),
+              );
+            const mergerReviewed = reviews.some((review) => review.reviewer.model === mergeModel);
             const sound = makerPassedAll([0, 1]) && makerPassedAll([2]) && !mergerReviewed;
             if (!sound)
               throw new Error(
