@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import type { DeviceChip, DeviceSystem } from "./devices";
 import { type Said, saidPart } from "./i18n/said.ts";
 
