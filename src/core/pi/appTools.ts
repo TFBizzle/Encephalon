@@ -61,6 +61,8 @@ export type AppToolsDelegate = {
   ) => ((saved: KnowledgeDirectionChanged) => string) | undefined;
   /** The home's system, for an offer whose words name its settings; a Mac's unless named. */
   platform?: string;
+  /** Whether the home's run offers the phone app (`offersPhoneApp`); absent, the build's own switch decides. */
+  phoneApp?: boolean;
   /** The window's installed keys, which `keyboard.keys` reads; null or absent with no window open, which reads the saved keys. */
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent reads that none are connected. */
@@ -103,6 +105,7 @@ export async function handoverOffer(
   action: ActionName,
   raw: unknown,
   platform = "darwin",
+  phoneApp?: boolean,
 ): Promise<HandoverOffer> {
   const line: ActionLine = ACTIONS[action];
   if (!line.offer)
@@ -121,7 +124,11 @@ export async function handoverOffer(
   >;
   const current = line.current ? await dispatch(line.current as CoreInvokeChannel, []) : null;
   const also = line.offerReads ? await dispatch(line.offerReads, []) : undefined;
-  return line.offer(value, current, { platform, ...(also === undefined ? {} : { also }) });
+  return line.offer(value, current, {
+    platform,
+    ...(phoneApp === undefined ? {} : { phoneApp }),
+    ...(also === undefined ? {} : { also }),
+  });
 }
 
 /**
@@ -305,7 +312,8 @@ export function createAppTools(delegate: AppToolsDelegate) {
                       ...delegate.actor(),
                       evidence: "permission preview",
                     }),
-                  line: line.lineOn?.(delegate.platform ?? "darwin") ?? line.line,
+                  line:
+                    line.lineOn?.(delegate.platform ?? "darwin", delegate.phoneApp) ?? line.line,
                   valueSchema: line.value.toJSONSchema(),
                   // A window's own setting: app_change's computer names which window.
                   ...(line.change && isWindowChannel(line.change) ? { window: true } : {}),
@@ -396,6 +404,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                 action,
                 params.value,
                 delegate.platform,
+                delegate.phoneApp,
               );
               return { text: delegate.handover(line.handover, offer) };
             }

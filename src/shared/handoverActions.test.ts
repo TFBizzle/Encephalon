@@ -29,11 +29,17 @@ const MINI: DeviceView = {
 /** A Mac that only controls the first mate. */
 const AIR: DeviceView = { id: "air", kind: "view", name: "MacBook Air", pairedAt: 1 };
 
-function offer(action: keyof typeof ACTIONS, value: unknown, current: unknown, also?: unknown) {
+function offer(
+  action: keyof typeof ACTIONS,
+  value: unknown,
+  current: unknown,
+  also?: unknown,
+  here: { platform: string; phoneApp?: boolean } = HERE,
+) {
   const make = ACTIONS[action].offer;
   if (!make) throw new Error(`${action} offers no card`);
   return make(ACTIONS[action].value.parse(value) as Record<string, unknown>, current, {
-    ...HERE,
+    ...here,
     ...(also === undefined ? {} : { also }),
   });
 }
@@ -184,8 +190,11 @@ describe("the other acts that stay the captain's", () => {
     }
   });
 
+  // The card is a run's that offers the phone app; where a run offers none it is refused
+  // (ENCE-73, ./deviceInvite.test.ts).
   it("opens the phone panel from its own card", () => {
-    expect(offer("device-invite", { how: "phone" }, [])).toMatchObject({
+    const offersPhone = { ...HERE, phoneApp: true };
+    expect(offer("device-invite", { how: "phone" }, [], undefined, offersPhone)).toMatchObject({
       title: "Connect your phone",
       label: "Show the code",
       arrival: { phone: true },

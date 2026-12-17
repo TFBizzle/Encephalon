@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-first-mate-phone-card",
+      "reason": "Encephalon fork conversion: while Encephalon has no phone apps the first mate is told that this build pairs no phone, and asking it to connect one raises no Connect your phone card; a build that offers the phone app is unchanged; Encephalon starts its own release notes separately."
+    }
+  ]
+}

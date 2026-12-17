@@ -11,16 +11,22 @@ import { showCard, shownCard } from "./stack";
  * devices-ssh and view-home-only-cards.
  */
 
-/** The card a hands line offers for this value, as the host words it; throws its refusal. */
+/**
+ * The card a hands line offers for this value, as the host words it; throws its refusal.
+ * `phoneApp` says the launch offers the phone app (`PHONE_APP_OFFERED`, ./launch.ts), where the
+ * build's own switch would not.
+ */
 export function offeredCard(
   action: keyof typeof ACTIONS,
   value: unknown,
   current: unknown,
   also?: unknown,
+  phoneApp?: boolean,
 ) {
   const parsed = ACTIONS[action].value.parse(value) as Record<string, unknown>;
   const offer = ACTIONS[action].offer?.(parsed, current, {
     platform: process.platform,
+    ...(phoneApp === undefined ? {} : { phoneApp }),
     ...(also === undefined ? {} : { also }),
   });
   if (!offer) throw new Error(`${action} offers a card`);

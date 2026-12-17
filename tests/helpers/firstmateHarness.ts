@@ -397,6 +397,8 @@ export function setup(
     integrations?: (supervisor: CrewSupervisor) => IntegrationsService;
     /** The home's system, whose words an offered card and a served line follow; a Mac's unless named. */
     platform?: string;
+    /** Whether the home's run offers the phone app; absent, the build's own switch decides. */
+    phoneApp?: boolean;
   } = {},
 ) {
   const paths = appPathsFor(scratchDir("infinitary-agent-"));
@@ -510,6 +512,7 @@ export function setup(
       ...(options.scheduler ? { scheduler: options.scheduler } : {}),
       ...(options.forges ? { forges: options.forges } : {}),
       ...(options.platform ? { platform: options.platform } : {}),
+      ...(options.phoneApp === undefined ? {} : { phoneApp: options.phoneApp }),
       ...(options.integrations ? { integrations: options.integrations(supervisor) } : {}),
       flagDuplicate: (input) => supervisor.flagDuplicate(input),
       broadcastEvent: (event) => events.push(event),

@@ -980,6 +980,11 @@ function HomeDevicesTab() {
       if (takeArrival()) void make(arrival.make);
       return;
     }
+    // A phone card put up where the phone app was offered opens no panel on a page that offers none.
+    if ("make" in arrival && !pageOffersPhone()) {
+      takeArrival();
+      return;
+    }
     if ("add" in arrival) {
       if (!takeArrival()) return;
       setReveal(parseRemoteLoginAddress(arrival.add) ?? arrival.add);

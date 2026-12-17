@@ -787,6 +787,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
     ),
     ...createAppTools({
       ...(host.options.platform ? { platform: host.options.platform } : {}),
+      ...(host.options.phoneApp === undefined ? {} : { phoneApp: host.options.phoneApp }),
       ...(host.options.installedKeys ? { installedKeys: host.options.installedKeys } : {}),
       ...(host.options.runbooks ? { runbooks: host.options.runbooks } : {}),
       dispatch: (channel, args, actor) => {

@@ -19,14 +19,15 @@ export const LINK_UPSTREAM_SITE = false;
  */
 export const DOWNLOADS_PAGE: string = releaseSource.releasePage;
 /**
- * Whether the desktop offers the phone app: Settings -> Devices -> + A phone and `link --phone`. Off in Encephalon
- * while its phone apps are parked, since the store pages below are Infinitary's and that app refuses an Encephalon
- * link (docs/encephalon/4-conversion-and-interface.md, A10 and B4).
+ * Whether the desktop offers the phone app: Settings -> Devices -> + A phone, `link --phone` and the first mate's
+ * Connect your phone card. Off in Encephalon while its phone apps are parked, since the store pages below are
+ * Infinitary's and that app refuses an Encephalon link (docs/encephalon/4-conversion-and-interface.md, A10 and B4).
  */
 export const OFFER_PHONE_APP = false;
 /**
  * Whether this run offers the phone app. A development or end-to-end run may name `INFINITARY_OFFER_PHONE_APP=1`, so
- * the journeys of the phone panel and of `link --phone` keep running on every change while the build's switch is off.
+ * the journeys of the phone panel, of the first mate's phone card and of `link --phone` keep running on every change
+ * while the build's switch is off.
  * A packaged app follows the build's switch alone, whatever the environment says.
  */
 export function offersPhoneApp(
