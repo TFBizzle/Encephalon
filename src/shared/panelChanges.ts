@@ -90,6 +90,7 @@ export const PANEL_CHANGES = {
   "delete-outside": ["destructive", "Deletes saved Google content"],
   "integration-settings": true,
   "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+  hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
   "integration-key": ["credential", "An integration's key"],
   "integration-check": true,
   "forge-commit-identity": [
@@ -139,6 +140,10 @@ export const PANEL_CHANGES = {
   "project-batch-control": true,
   "cost-limit": true,
   "summary-point": true,
+  "crew-actions": [
+    "consent",
+    "Crew actions is the captain's choice of how much the crew does without a yes",
+  ],
   notifications: true,
   runbook: true,
   "runbook-copy": true,

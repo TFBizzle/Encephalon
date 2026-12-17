@@ -432,7 +432,10 @@ export function modelRefusalWords(refused: { category?: string }): string {
  */
 export function turnRefusalWords(
   error: string,
-  typed: { refused?: { category?: string } | undefined; bypassWithheld?: true | undefined },
+  typed: {
+    refused?: { category?: string } | undefined;
+    bypassWithheld?: true | undefined;
+  },
 ): string | undefined {
   if (typed.bypassWithheld) return "permission_mode:bypass_withheld";
   if (typed.refused) return modelRefusalWords(typed.refused);

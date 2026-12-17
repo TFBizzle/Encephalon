@@ -3,6 +3,8 @@ title: Your other computers
 description: Add your other computers so you can control your first mate from any of them, let them run your projects' work, and keep a copy that can take over.
 ---
 
+If your organization turns off remote access on a managed computer, only its own window and command line can reach its first mate and crew. Paired devices stay listed and can reconnect when the policy lifts.
+
 Your first mate lives on one computer.
 Its tasks, cards and conversation stay there.
 From any computer you add, you can control your first mate, and any computer you add can run a project's work.
@@ -68,6 +70,8 @@ Each computer keeps its own Appearance, Keyboard and Panels.
 Your own themes and music styles are the exception: every computer shows the same ones, kept on the computer where your first mate lives, and each computer still picks which one it wears and plays.
 When you ask your first mate to change one of those settings from a computer, it reads and changes it on that computer unless you name another.
 Other Settings sections are read and changed on the computer where your first mate lives.
+A panel that changes settings, such as **Batches**, works there too: your first mate's settings change on the computer where it lives, and this computer's own look changes on this computer.
+Settings only the computer where your first mate lives has, such as starting at login, are left out there.
 
 To stop, open Settings → **Devices** on that computer and press **Leave**.
 To cut a computer off from the computer where your first mate lives, open its menu, the three dots on its row, and choose **Remove**.
@@ -85,7 +89,8 @@ With more than one, the top left of the window names the first mate shown.
 Press it, or ⌘I (Ctrl+I on Linux and Windows), to switch: the menu lists each first mate and whether it answers from here, then **Add another first mate** and **Manage first mates**.
 Every first mate you keep that is not shown sends its cards here as notifications, each named for its first mate; click one to show that first mate and its card.
 
-**Leave** acts on the first mate shown, and the window then shows the one you showed before it.
+Each first mate's row in Settings → **Devices** offers **Leave**, whether it is shown or not.
+Leaving the one shown shows the one you showed before it.
 
 ## Rename a computer
 
@@ -185,9 +190,12 @@ Each copy adds one line to the task's Activity, naming the file and the computer
 Turn on **Runs your first mate** on the row of a computer that runs work to move your first mate there.
 A list first shows anything that stands in the way, and only **Move now** starts the move.
 The list also checks that your other devices could reach your first mate there: that computer listens a moment at each address it would give them, and this one dials there.
-With built-in Tailscale on there, it listens on Tailscale too, and this computer tries that address through its own built-in Tailscale, as your devices would; once an address answers, the list names it and says when it answered over Tailscale.
+With built-in Tailscale on there, it listens on Tailscale too, and this computer tries that address through its own built-in Tailscale; once an address answers, the list names it and says when it answered over Tailscale.
 When none answers, the list names each address and why, and **Move now** stays off; if that computer's firewall may keep your devices out, the list shows the command that lets them in.
+If you know another address for that computer, such as a forwarded port, choose **Give another address**, enter it, and select **Check**.
+If the new computer answers there, your devices try that address first after the move.
 On a Mac where macOS has not let Infinitary use your local network, the list says so and names where to allow it: System Settings › Privacy & Security › Local Network.
+Your other computers, windows and phones that are connected dial there too, each through its own built-in Tailscale when it is on, and the list names those that reached it; one that could not is named with each address it tried, as a warning, and **Move now** still goes, since you may reach your first mate another way after the move.
 Once it runs there, that computer can control and run your first mate.
 The computer it left keeps taking work, and keeps **Can control your first mate** and **Can run your first mate** on, unless you turned one of them off to start the move.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there to your subscriptions.

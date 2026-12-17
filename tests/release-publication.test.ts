@@ -922,9 +922,14 @@ describe("the Homebrew-free feed publication", () => {
       const temp = join(dir, `attempt-${++attempt}`);
       const folder = join(temp, "public-verify");
       mkdirSync(folder, { recursive: true });
-      const windowsName = `Infinitary-${version}-windows-x64-setup.exe`;
+      const windowsName = `Encephalon-${version}-windows-x64-setup.exe`;
+      const windowsZipName = `Encephalon-${version}-windows-x64.zip`;
       const installer = join(folder, windowsName);
-      if (windows) writeFileSync(installer, bytes);
+      const windowsZip = join(folder, windowsZipName);
+      if (windows) {
+        writeFileSync(installer, bytes);
+        writeFileSync(windowsZip, Buffer.concat([bytes, Buffer.from("zip")]));
+      }
       const zipName = `Infinitary-${version}-universal.zip`;
       const dmgName = `Infinitary-${version}-mac-universal.dmg`;
       const zip = join(folder, zipName);
@@ -955,6 +960,7 @@ describe("the Homebrew-free feed publication", () => {
         ZIP_NAME: zipName,
         DMG_NAME: dmgName,
         WINDOWS_NAME: windows ? windowsName : "",
+        WINDOWS_ZIP_NAME: windows ? windowsZipName : "",
       };
       // Each publisher runs as its job's step declares it, in that job's workspace.
       const step = (workspace: string, command: string, more: Record<string, string> = {}) =>
@@ -968,6 +974,7 @@ describe("the Homebrew-free feed publication", () => {
           ZIP: zip,
           DMG: dmg,
           WINDOWS: windows ? installer : "",
+          WINDOWS_ZIP: windows ? windowsZip : "",
           LINUX: folder,
         });
         if (upload.status !== 0) return { ...upload, work };
@@ -979,6 +986,7 @@ describe("the Homebrew-free feed publication", () => {
               DIST_ZIP: zip,
               DIST_DMG: dmg,
               DIST_WINDOWS: windows ? installer : "",
+              DIST_WINDOWS_ZIP: windows ? windowsZip : "",
             });
       expect(existsSync(brewCalled)).toBe(false);
       return { ...result, work };
@@ -1050,18 +1058,28 @@ describe("the Homebrew-free feed publication", () => {
     const rehearsed = JSON.parse(
       readFileSync(join(rehearsal.work, "feeds", PUBLIC_RELEASE_NAMES.buildsFile), "utf8"),
     );
-    const name = "Infinitary-0.5.0-alpha.9-windows-x64-setup.exe";
+    const name = "Encephalon-0.5.0-alpha.9-windows-x64-setup.exe";
+    const zipName = "Encephalon-0.5.0-alpha.9-windows-x64.zip";
     const key = `releases/v0.5.0-alpha.9/${name}`;
+    const zipKey = `releases/v0.5.0-alpha.9/${zipName}`;
     expect(rehearsed.channels.alpha.systems.windows.x64.exe.url).toBe(
       `${releaseSource.downloadBase}${key}`,
+    );
+    expect(rehearsed.channels.alpha.systems.windows.x64.zip.url).toBe(
+      `${releaseSource.downloadBase}${zipKey}`,
     );
     const live = f.publish("0.5.0-alpha.9", "live", false, true);
     expect(live.status, live.stderr).toBe(0);
     const exe = f.read(PUBLIC_RELEASE_NAMES.buildsFile).channels.alpha.systems.windows.x64.exe;
     expect(exe).toEqual(rehearsed.channels.alpha.systems.windows.x64.exe);
     expect(exe.sha256).toBe(sha256Of(Buffer.from(f.object(key).bytes, "base64")));
+    const zip = f.read(PUBLIC_RELEASE_NAMES.buildsFile).channels.alpha.systems.windows.x64.zip;
+    expect(zip.sha256).toBe(sha256Of(Buffer.from(f.object(zipKey).bytes, "base64")));
     expect(Buffer.from(f.object(`${key}.sha256`).bytes, "base64").toString()).toBe(
       `${exe.sha256}  ${name}\n`,
+    );
+    expect(Buffer.from(f.object(`${zipKey}.sha256`).bytes, "base64").toString()).toBe(
+      `${zip.sha256}  ${zipName}\n`,
     );
     expect(
       parseBuilds(f.read(PUBLIC_RELEASE_NAMES.buildsFile), PUBLIC_RELEASE_NAMES),
@@ -1076,7 +1094,7 @@ describe("the Homebrew-free feed publication", () => {
     expect(alpha.status, alpha.stderr).toBe(0);
     const stable = f.publish("0.5.0", "live", false, true);
     expect(stable.status, stable.stderr).toBe(0);
-    const name = "Infinitary-0.5.0-windows-x64-setup.exe";
+    const name = "Encephalon-0.5.0-windows-x64-setup.exe";
     const key = `releases/v0.5.0/${name}`;
     const builds = f.read(PUBLIC_RELEASE_NAMES.buildsFile);
     expect(builds.channels.stable.systems.windows.x64.exe).toEqual({
@@ -1102,7 +1120,7 @@ describe("the Homebrew-free feed publication", () => {
     );
     const prefix = `${origin}releases/v0.5.0-alpha.9/`;
     expect(builds.channels.alpha.systems.windows.x64.exe.url).toBe(
-      `${prefix}Infinitary-0.5.0-alpha.9-windows-x64-setup.exe`,
+      `${prefix}Encephalon-0.5.0-alpha.9-windows-x64-setup.exe`,
     );
     expect(builds.channels.alpha.systems.macos.arm64.zip.url.startsWith(prefix)).toBe(true);
   });

@@ -19,6 +19,8 @@ class PhoneCard private constructor(val value: JsonObject) {
         }
     val author: String get() = value["author"].text!!
     val meta: String? get() = value["meta"].text
+    /** INF-2714: the first mate's own answer, whose head says first mate and names no task, as the Mac's `firstmateOwnCard`. */
+    val isFirstmateOwn: Boolean get() = author == "firstmate" && meta == "firstmate"
     val body: String get() = value["body"].text!!
     val taskId: String? get() = value["taskId"].text
     val reviewTaskId: String? get() = value["reviewTaskId"].text
@@ -76,5 +78,31 @@ class PhoneCard private constructor(val value: JsonObject) {
         fun list(value: JsonElement): List<PhoneCard> = (value as? JsonArray ?: throw PhoneError.InvalidReply).map(::read)
 
         fun canSendReply(text: String): Boolean = text.isNotBlank() && text.length <= PhoneLimits.reply
+
+        /**
+         * A plan card's Critique (#426): its press starts a critique and leaves the card up for its choice, so it is
+         * never the card's answer and the card stays on the stage (`PhoneSession.pressInPlace`), as the Mac keeps it.
+         */
+        fun isCritique(action: JsonElement): Boolean = action["critique"].flag
+    }
+}
+
+/**
+ * Where one of a card's parts that opens live, such as the architecture map, stands (`docs/ios.md`, "Cards", INF-3881):
+ * its index among the body's parts and the part's own state, which its cover opens at and hands back to the card.
+ */
+data class PhoneCardPlace(val index: Int, val state: String) {
+    val json: JsonObject get() = PhoneJson.obj("index" to JsonPrimitive(index), "state" to JsonPrimitive(state))
+
+    companion object {
+        /** The most a part's state may hold, in bytes of UTF-8, as the iPhone's host takes it. */
+        const val STATE_BYTES = 4_096
+
+        /** The place a body's `expand` names: a whole index from zero and a state of at most [STATE_BYTES]; null otherwise. */
+        fun of(message: JsonElement?): PhoneCardPlace? {
+            val index = message["index"].whole?.takeIf { it >= 0 } ?: return null
+            val state = message["state"].text?.takeIf { it.toByteArray(Charsets.UTF_8).size <= STATE_BYTES } ?: return null
+            return PhoneCardPlace(index, state)
+        }
     }
 }

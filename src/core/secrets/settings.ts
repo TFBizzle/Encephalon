@@ -322,11 +322,46 @@ export class SecretsSettings {
       options: this.options,
       ready: () => this.ready(),
       offering: (group) => this.offering(group),
+      offers: (group, pass, task) => {
+        const offer = this.offers.get(pass);
+        return (
+          offer?.group === group &&
+          offer.place === "card" &&
+          offer.kind === (task ? "allow-task" : "allow-once")
+        );
+      },
       enrollments: this.enrollments,
       useCards: this.useCards,
       ask: (owner, request) => this.ask(owner, request),
       withdrawUseCard: (receipt) => this.withdrawUseCard(receipt),
+      answerCard: (card, run) => this.answerCard(card, run),
     });
+  }
+
+  /**
+   * A device's one answer on a use card (`SecretRemoteDecisions.decideRows`):
+   * the card's passes are spent first, so no press on this drawing runs
+   * beside it, and once it is done the card is drawn again with new passes
+   * for any row still waiting, or taken down. False while a press on the card
+   * is already being answered.
+   */
+  private async answerCard(card: string, run: () => Promise<void>): Promise<boolean> {
+    const group = cardGroupOf(card);
+    if (this.deciding.has(group)) return false;
+    for (const [id, offer] of this.offers) if (offer.group === group) this.offers.delete(id);
+    const running = run().catch(() => {
+      this.message = SECRETS_WORDS.unavailable;
+    });
+    this.deciding.set(group, running);
+    try {
+      await running;
+    } finally {
+      if (this.deciding.get(group) === running) this.deciding.delete(group);
+    }
+    const owner = this.owner;
+    if (owner) await this.settleCard(owner, card, this.useCards.on(card));
+    else this.options.changed();
+    return true;
   }
 
   /**
@@ -1473,6 +1508,7 @@ export class SecretsSettings {
       status: async (request: string) => (await this.ready())?.requests.status(request),
       ask: (input: SecretAskInput) => this.askToKeep(context.task, input),
       cancelAsk: (id: string) => this.cancelAsk(context.task, id),
+      askStatus: (id: string) => this.asks.askStatus(context.task, id),
       cancel: async (request: string) => {
         const owner = await this.ready();
         // The caller receives its cancellation directly; other requesters still need the result.
@@ -1514,6 +1550,7 @@ export class SecretsSettings {
    */
   async askElsewhere(task: string, input: PlacedSecretAskInput): Promise<PlacedSecretAskAnswer> {
     if (input.op === "cancel") return { withdrawn: this.cancelAsk(task, input.id) };
+    if (input.op === "status") return { status: this.asks.askStatus(task, input.id) ?? null };
     const { op: _op, ...ask } = input;
     return { ask: await this.askToKeep(task, ask) };
   }

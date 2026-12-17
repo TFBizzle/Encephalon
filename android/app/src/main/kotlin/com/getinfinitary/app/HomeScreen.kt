@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
@@ -51,6 +52,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,7 +63,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -70,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDrafts
+import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardRequest
 import com.getinfinitary.kit.PhoneCatchUp
 import com.getinfinitary.kit.PhoneDraftSync
@@ -86,6 +93,9 @@ import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import com.getinfinitary.app.scene.CharacterReactions
+import com.getinfinitary.app.scene.CrewSceneHost
+import com.getinfinitary.app.scene.CrewStage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -96,73 +106,37 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.util.concurrent.atomic.AtomicReference
 
-/** Home once a computer is joined: the top bar, the reach line, the row of cards and the change notice. */
+/** Home once a computer is joined: the workspace, in the plain look the screen tests draw. */
 @Composable
-fun HomeScreen(home: PhoneHome, session: PhoneSession) {
-    val palette = LocalPalette.current
-    val view = LocalView.current
-    val reach by session.reach.collectAsState()
-    val cards by session.cards.collectAsState()
-    val notice by session.changeNotice.collectAsState()
-    val haze = remember { HazeState() }
-    // Each kept body's height in pixels: the frost stays only while every one fits the GPU's largest texture (PhoneGpu).
-    val bodies = remember { mutableStateMapOf<String, Int>() }
-    val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
-    val frosted = rememberFrost() && PhoneGpu.bodiesFit(bodies.values, largest)
-    var settings by rememberSaveable { mutableStateOf(false) }
+fun HomeScreen(home: PhoneHome, session: PhoneSession) = PhoneWorkspace(home, session, appearance = null)
 
+/**
+ * Home's stage: the row of cards the stage's rule keeps, or the crew when it keeps none. `bodies` holds each kept body's height in pixels, which the
+ * workspace reads to keep the frost only while every one fits the GPU's largest texture (`PhoneGpu`).
+ */
+@Composable
+fun HomeStage(session: PhoneSession, stage: List<PhoneCard>, bodies: MutableMap<String, Int>, scene: CrewSceneHost, focus: String?, modifier: Modifier) {
+    val view = LocalView.current
     LaunchedEffect(session) {
         session.taps.collect {
             view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
         }
     }
-
-    // The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row.
-    val stage = cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.minimized && !it.isPast }
-
-    Box(Modifier.fillMaxSize().background(palette.background)) {
-        Column(Modifier.fillMaxSize().hazeSource(haze).safeDrawingPadding()) {
-            Spacer(Modifier.height(TOP_BAR))
-            ReachLine(session, reach) { settings = true }
-            CardRow(session, stage, bodies, Modifier.weight(1f))
-        }
-        // The top bar floats over the content, frosted where the phone keeps up.
-        Row(
-            Modifier.safeDrawingPadding().fillMaxWidth().height(TOP_BAR).padding(horizontal = PhoneTheme.space2),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(
-                onClick = { settings = true },
-                modifier = Modifier.size(48.dp).floating(haze, CircleShape, palette, frosted).testTag("settings-button")
-                    .semantics { contentDescription = PhoneMessages.`phoneCommonSettings`() },
-            ) {
-                Icon(PhoneIcons.settings, contentDescription = null, tint = palette.text, modifier = Modifier.size(20.dp))
-            }
-        }
-        notice?.let { change ->
-            LaunchedEffect(change.id) {
-                delay(4_000)
-                session.noticeShown(change)
-            }
-            Box(
-                Modifier.safeDrawingPadding().padding(top = TOP_BAR + PhoneTheme.space2).align(Alignment.TopCenter)
-                    .widthIn(max = 520.dp).padding(horizontal = PhoneTheme.space4)
-                    .floating(haze, RoundedCornerShape(22.dp), palette, frosted).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
-                    .testTag("change-notice"),
-            ) {
-                Text(change.words, style = PhoneFonts.callout, color = palette.text)
-            }
-        }
-    }
-    if (settings) ComputerSheet(home, session, onClose = { settings = false })
+    // An empty stage is the crew's: the scene draws under the whole window and this frame lines it up (`CrewStage`).
+    if (stage.isEmpty()) CrewStage(session, scene, focus, modifier.fillMaxWidth()) else CardRow(session, stage, bodies, modifier)
 }
 
-private val TOP_BAR = 56.dp
+/** The stage's rule: cards awaiting their author leave it unless sent back, and cards put aside wait on their task's row. */
+fun onStage(cards: List<PhoneCard>): List<PhoneCard> =
+    cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.minimized && !it.isPast }
+
+internal val TOP_BAR = 56.dp
 
 /** Frosted surfaces need Android 12 and window blur on; Battery Saver and the developer option turn it off. */
 @Composable
-private fun rememberFrost(): Boolean {
+internal fun rememberFrost(): Boolean {
     val context = LocalContext.current
     if (Build.VERSION.SDK_INT < 31) return false
     val windows = context.getSystemService(WindowManager::class.java)
@@ -180,7 +154,7 @@ private fun rememberFrost(): Boolean {
  * reaches, and Out of reach with its dot and since time. A press while out of reach opens Your computer.
  */
 @Composable
-private fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> Unit) {
+internal fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> Unit) {
     val palette = LocalPalette.current
     val context = LocalContext.current
     val catchingUp by session.catchingUp.collectAsState()
@@ -205,8 +179,32 @@ private fun ReachLine(session: PhoneSession, reach: PhoneReach, onPress: () -> U
     }
 }
 
+/**
+ * The sample says so on the line under the bar, on every tab, with Leave the sample beside it, so leaving is one press;
+ * on a narrow window the button goes under the words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SampleLine(onLeave: () -> Unit) {
+    val palette = LocalPalette.current
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).testTag("sample-line"),
+        horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(PhoneMessages.`phoneSampleBand`(), style = PhoneFonts.micro, color = palette.secondary, textAlign = TextAlign.Center)
+        Text(
+            PhoneMessages.`phoneSampleLeave`(), style = PhoneFonts.micro, color = palette.accent,
+            modifier = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(PhoneTheme.controlRadius))
+                .clickable(role = Role.Button, onClick = onLeave).padding(horizontal = PhoneTheme.space2, vertical = PhoneTheme.space3)
+                .wrapContentHeight(Alignment.CenterVertically).testTag("leave-sample"),
+        )
+    }
+}
+
 /** The last-heard time, with its day when that was not today. */
-private fun since(context: Context, at: Long): String {
+internal fun since(context: Context, at: Long): String {
     val time = DateFormat.getTimeFormat(context).format(java.util.Date(at))
     return if (DateUtils.isToday(at)) time else DateUtils.formatDateTime(context, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH) + " " + time
 }
@@ -221,15 +219,16 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
     val palette = LocalPalette.current
     val context = LocalContext.current
     val shown by session.shownCard.collectAsState()
-    if (stage.isEmpty()) { Box(modifier.fillMaxWidth()); return }
     val neighbours = remember {
         // A phone with less memory for the app keeps only the card shown; one with more keeps its neighbours drawn too.
         if (context.getSystemService(ActivityManager::class.java).memoryClass >= 192) 1 else 0
     }
     val pager = rememberPagerState { stage.size }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(shown) {
-        val index = stage.indexOfFirst { it.id == shown }
+    // A card brought back at the tap joins the stage a moment after it is shown, so its arrival turns the pager too.
+    val shownOnStage = shown?.let { s -> stage.any { it.id == s.card } } == true
+    LaunchedEffect(shown, shownOnStage) {
+        val index = stage.indexOfFirst { it.id == shown?.card }
         if (index >= 0) pager.animateScrollToPage(index)
     }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -272,6 +271,7 @@ private fun CardRow(session: PhoneSession, stage: List<PhoneCard>, bodies: Mutab
 private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, keepsBody: Boolean, bodies: MutableMap<String, Int>) {
     val palette = LocalPalette.current
     val dark = LocalDark.current
+    val colorTheme = LocalColorTheme.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val drafts: PhoneCardDrafts = session.drafts
@@ -280,6 +280,11 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     var height by remember { mutableIntStateOf(0) }
     var reading by remember { mutableStateOf<JsonElement?>(null) }
     var busy by remember { mutableStateOf(false) }
+    // A picture, diagram, recording or proof log the body asked to open.
+    var presentation by remember { mutableStateOf<JsonElement?>(null) }
+    // A part of the body, such as the map, opened live in its cover where it stood; the body it hands its place back to.
+    var expansion by remember { mutableStateOf<PhoneCardPlace?>(null) }
+    val drawnBody = remember { AtomicReference<CardBody?>() }
     val density = LocalDensity.current.density
     // The body's height reaches Home's frost in the same change that grows the WebView, so no frame draws a body
     // taller than the GPU's largest texture under the frost.
@@ -290,10 +295,17 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         onDispose { bodies.remove(card.id) }
     }
     val bodyRead: (JsonElement) -> Unit = { reading = it }
+    // The body is built once for its offer, so its presses read whether the card is at the front now.
+    val front by rememberUpdatedState(shown)
+    val opens: (JsonElement) -> Unit = { if (front) presentation = it }
+    val expands: (PhoneCardPlace) -> Unit = { if (front) expansion = it }
     val reply = words[card.id].orEmpty()
     val refusal by session.changesOff.collectAsState()
 
     val inReach = session.reach.collectAsState().value == PhoneReach.InReach
+    // Its sound clip stops when the card leaves the front, ends or goes.
+    LaunchedEffect(shown, card.isPast) { if (!shown || card.isPast) CardSound.stop(card.id) }
+    DisposableEffect(card.id) { onDispose { CardSound.stop(card.id) } }
     // As on the iPhone, a card shown while out of reach reads its thread and is marked seen once the computer is back.
     LaunchedEffect(shown, inReach) {
         if (!shown || !inReach) return@LaunchedEffect
@@ -319,12 +331,14 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         }
         busy = true
         val words = reply
+        CharacterReactions.pressed(card.id)
+        val args = listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
+            PhoneJson.obj("answers" to JsonArray(answers())), submission())
         session.launch {
             try {
-                session.change(
-                    PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
-                    listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("chrome"),
-                        PhoneJson.obj("answers" to JsonArray(answers())), submission()),
+                if (PhoneCard.isCritique(action)) session.pressInPlace(PhoneCardRequest.`act`, args, card.id, taps = true)
+                else session.change(
+                    PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`, args,
                     restore = { drafts.type(card.id, words) }, taps = true,
                 )
                 drafts.type(card.id, "")
@@ -342,6 +356,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
             "name" to JsonPrimitive(PhoneCardWords.anythingElse), "values" to JsonArray(emptyList()),
             "changed" to JsonPrimitive(true), "written" to JsonPrimitive(words),
         ))))
+        CharacterReactions.pressed(card.id)
         session.launch {
             try {
                 session.change(PhoneIntent.Kind.Close(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`noteDone`, args,
@@ -370,6 +385,7 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
     }
 
     fun putAside() {
+        CharacterReactions.pressed(card.id)
         session.launch {
             runCatching {
                 session.change(
@@ -406,10 +422,10 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
         // ending or marks build the body again; the drafts' fill carries the answers already given across.
         // A card past the cap holds its body's last height with no page, so the row keeps its place without a WebView.
         if (!keepsBody) Box(Modifier.fillMaxWidth().height(bodyHeight).testTag("card-body-held"))
-        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"]) { AndroidView(
+        else if (CardBody.supported) key(card.offerId, card.lifecycleId, card.body, card.actions, card.isPast, card.value["changes"], dark, colorTheme) { AndroidView(
             modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4).testTag("card-body"),
             factory = { viewContext ->
-                CardBody(viewContext, card, dark, drafts.fill(card.id), object : CardBody.Events {
+                CardBody(viewContext, card, dark, colorTheme, drafts.fill(card.id), object : CardBody.Events {
                     override fun drawn(height: Int) { bodyDrawn(height) }
                     override fun answers(reading: JsonElement) {
                         bodyRead(reading)
@@ -418,21 +434,38 @@ private fun CardPage(session: PhoneSession, card: PhoneCard, shown: Boolean, kee
                     override fun draft(text: String) { drafts.type(card.id, text) }
                     override fun link(uri: android.net.Uri) { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) } }
                     override fun notice(words: String) { session.say(words, card.id) }
-                    override suspend fun action(id: String, value: JsonElement): JsonElement = session.change(
-                        PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
-                        listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
-                    )
-                }, scope).also { body ->
+                    override fun present(presentation: JsonElement) { opens(presentation) }
+                    override fun sound(clip: JsonElement) {
+                        if (front && !card.isPast) CardSound.play(context, card.id, clip, CardBody.assets(context, session))
+                    }
+                    override fun expand(place: PhoneCardPlace) { expands(place) }
+                    override suspend fun action(id: String, value: JsonElement): JsonElement {
+                        CharacterReactions.pressed(card.id)
+                        return session.change(
+                            PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId), PhoneCardRequest.`act`,
+                            listOf(JsonPrimitive(card.id), JsonPrimitive(id), JsonPrimitive("frame"), value, submission()),
+                        )
+                    }
+                }, scope, CardBody.assets(viewContext, session)).also { body ->
                     // Every body of a live card writes its answers to the card's draft and takes another screen's picks.
                     if (!card.isPast) body.detach = drafts.attach(card.id) { body.fill(it) }
+                    drawnBody.set(body)
                 }
             },
-            onRelease = { it.detach?.invoke(); it.close() },
+            onRelease = { drawnBody.compareAndSet(it, null); it.detach?.invoke(); it.close() },
         ) }
+        if (!card.isPast && CardSound.clip?.cardId == card.id) CardSoundStrip()
         CardChoices(card, reading, enabled = !busy && refusal == null, onChoose = ::choose, onNoteDone = ::noteDone)
         ReplyRow(reply, refusal, onType = { drafts.type(card.id, it) }, onSend = ::send)
         threads[card.id]?.let { Thread(it) }
         Spacer(Modifier.height(PhoneTheme.space3))
+    }
+    presentation?.let { CardPresentation(it, session) { presentation = null } }
+    expansion?.let { opened ->
+        CardDiagramCover(card, opened, session) { place ->
+            expansion = null
+            place?.let { drawnBody.get()?.handBack(it) }
+        }
     }
 }
 
@@ -517,17 +550,56 @@ private fun Thread(thread: JsonElement) {
 /** Your computer: the computer shown, its reach and the address reached, and Leave, or Forget while it is out of reach. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ComputerSheet(home: PhoneHome, session: PhoneSession, onClose: () -> Unit) {
+internal fun ComputerSheet(home: PhoneHome, session: PhoneSession, frosted: Boolean, onClose: () -> Unit) {
+    PhoneSheet(frosted, onClose, onEnter = if (session.isSample) home::leaveSample else null) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space5)) {
+            Text(PhoneMessages.`phoneComputerTitle`(), style = PhoneFonts.headline, color = LocalPalette.current.text)
+            Spacer(Modifier.height(PhoneTheme.space3))
+            ComputerPanel(home, session)
+        }
+    }
+}
+
+/**
+ * The sample is not kept, so its page lists only itself, with Leave the sample as its one control. The control takes
+ * focus as the page opens, so from a keyboard Enter or Space leaves at once.
+ */
+@Composable
+private fun SamplePanel(home: PhoneHome) {
+    val palette = LocalPalette.current
+    val leave = remember { FocusRequester() }
+    // Asked once the sheet's window is focused, since a focus asked before then is lost.
+    val window = LocalWindowInfo.current
+    LaunchedEffect(window.isWindowFocused) { if (window.isWindowFocused) runCatching { leave.requestFocus() } }
+    Row(
+        Modifier.fillMaxWidth().background(palette.raised, RoundedCornerShape(PhoneTheme.cardRadius)).border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius))
+            .padding(PhoneTheme.space3).testTag("computer-row"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(PhoneIcons.computer, contentDescription = null, tint = palette.text, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.size(PhoneTheme.space3))
+        Column(Modifier.weight(1f)) {
+            Text(PhoneMessages.`phoneSampleComputer`(), style = PhoneFonts.headline, color = palette.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("home-name"))
+            Text(PhoneMessages.`phoneSampleReach`(), style = PhoneFonts.micro, color = palette.secondary)
+        }
+        Box(Modifier.focusRequester(leave)) {
+            PhoneButton(PhoneMessages.`phoneSampleLeave`(), tag = "computer-leave-sample", onClick = home::leaveSample)
+        }
+    }
+}
+
+/** The computer shown, its reach and address, and Leave or Forget behind one question; Settings shows it too. */
+@Composable
+internal fun ComputerPanel(home: PhoneHome, session: PhoneSession) {
+    if (session.isSample) { SamplePanel(home); return }
     val palette = LocalPalette.current
     val mac by session.mac.collectAsState()
     val reach by session.reach.collectAsState()
     var asking by remember { mutableStateOf(false) }
     var refused by remember { mutableStateOf<String?>(null) }
     val inReach = reach == PhoneReach.InReach
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = palette.panel) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space5)) {
-            Text(PhoneMessages.`phoneComputerTitle`(), style = PhoneFonts.headline, color = palette.text)
-            Spacer(Modifier.height(PhoneTheme.space3))
+    Column(Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().background(palette.raised, RoundedCornerShape(PhoneTheme.cardRadius)).border(1.dp, palette.line, RoundedCornerShape(PhoneTheme.cardRadius))
                     .padding(PhoneTheme.space3).testTag("computer-row"),
@@ -555,7 +627,6 @@ private fun ComputerSheet(home: PhoneHome, session: PhoneSession, onClose: () ->
                 ) { asking = true }
             }
             refused?.let { Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.padding(top = PhoneTheme.space2)) }
-        }
     }
     if (asking) {
         AlertDialog(

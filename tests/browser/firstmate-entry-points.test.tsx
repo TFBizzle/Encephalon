@@ -29,7 +29,7 @@ test("Settings -> Projects and command search offer no kunchenguid/firstmate mig
     .not.toBeInTheDocument();
 
   bridge.push("inf:keyboard:command", { command: "commands.search" });
-  const search = page.getByRole("combobox", { name: "Search commands and cards" });
+  const search = page.getByRole("combobox", { name: m.shellCommandSearchLabel() });
   await expect.element(search).toBeVisible();
   await userEvent.fill(search, "kunchenguid/firstmate");
   await expect
