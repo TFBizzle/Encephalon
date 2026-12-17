@@ -60,7 +60,8 @@ Days and months are Pacific, the stats page's own day, so a copy counts at most 
   The project's own checks that open a packaged copy with a fresh data folder (`scripts/check-app-launch.sh`, `scripts/check-user-data-dir.sh` and the Linux package checks' `tests/installed/installedApp.ts`) write today's `active-mark.json` there first, so they are never counted.
 - `src/core/update/activeMark.test.ts`, `src/core/update/updateChecker.test.ts` and `src/main/host/macUpdateFeed.test.ts` hold the days, the months, the read it rides and the reads it never rides.
 
-Settings → General → Sharing says it in a line under the switches, and the alpha notice and the privacy policy say it too.
+Settings → General → Sharing says it in a line under the switches, and the privacy policy says it too.
+The alpha notice names the feed's host as who is told once the build has a feed, and until then says the update check reaches no one (`docs/alpha.md`, "The alpha notice").
 
 ### The events
 
@@ -157,7 +158,7 @@ The address a request comes from is the endpoint's configuration to drop, not th
    If that re-read fails too, the notice says so and offers another attempt here; it never presents the last confirmed state as newly verified.
    A successful retry dismisses the notice, and saved sharing pushes still update whether it is owed.
    Opening the payload viewer in Settings stamps it too.
-   The cask's caveats and every public release's notes carry the same disclosure before the first launch (`packaging/alpha-notice.txt`).
+   The cask's caveats and every public release's notes say before the first launch what the build sends back, which is nothing while it has no Diagnostics destination and no update feed (`packaging/alpha-notice.txt`).
 2. **Only what was shown, in order, until accepted.**
    `record` puts an event on the row's `pending` list; one send is on the wire at a time, and an event leaves the list only once the endpoint accepted it.
    A refusal (offline, the endpoint down) stops the run until the next event or the hourly retry (`DIAGNOSTICS_RETRY_MS`), across relaunches.

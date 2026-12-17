@@ -1343,38 +1343,12 @@ describe("the alpha (roadmap 1.2)", () => {
       // Folded for the terminal, but the same words in the same order.
       expect((first ?? "").replace(/\s+/g, " ").trim()).toBe(notice.replace(/\s+/g, " "));
       expect(channel.join(" ")).toMatch(/This is the (stable|alpha) channel/);
-      // Approved company-operator wording: people reading either cask see
-      // the company, not its founder, and the product's feedback channel.
-      const disclosure = (first ?? "").replace(/\s+/g, " ").trim();
-      expect(disclosure).toContain("so Infinitary Labs, Inc. can see");
-      expect(disclosure).toMatch(
-        /Feedback is welcome on Discord: https:\/\/discord\.gg\/Wsy2NpnZDu$/,
-      );
     }
-    expect(notice).toMatch(/^Infinitary is in alpha: a pre-release build/);
-    expect(notice).toContain(
-      "The public home for Infinitary’s source code and releases is https://github.com/infinitary-labs/infinitary-apps.",
-    );
-    expect(notice).toContain("https://getinfinitary.com/privacy");
+    // Whose build the notice says this is and what it says the build sends
+    // back are held in tests/release-notice.test.ts.
+    expect(notice).toMatch(/^Encephalon is in alpha: a pre-release build/);
     expect(notice).toContain("no warranty");
-    // Diagnostics is disclosed - the events, the install ID and its reset -
-    // with its opt-out (docs/sharing.md).
-    expect(notice).toContain(
-      "the app opening, a first mate turn finishing or failing, and how far first-time setup has come",
-    );
-    // A paired phone's events go through its computer (INF-2631, the captain:
-    // "update the notice, Settings summary, alpha notice and draft terms").
-    expect(notice).toContain(
-      "from an iPhone, iPad or Android phone paired to it, the phone app opening, being set up, sending a message and answering a card",
-    );
-    expect(notice).toContain(
-      "a random install ID that is tied to nothing about you and resets whenever Diagnostics is turned off and back on",
-    );
-    expect(notice).toContain("never anything you typed");
-    expect(notice).toContain("the Diagnostics switch in Settings turns it off");
     expect(notice).toContain("MIT-licensed builds include their license in the app bundle.");
-    // The rendered disclosure above keeps the feedback invite at the end,
-    // with no trailing punctuation riding into the link.
   });
 
   const brew = (() => {
