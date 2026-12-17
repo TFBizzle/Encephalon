@@ -114,10 +114,15 @@ const APP_FOLDER_NAMES = [
 ];
 
 /**
- * Where `scripts/encephalon/backup-now.sh` keeps its snapshots, in the home
- * folder. Each is a whole data folder, its sign-ins and keys included.
+ * Where `scripts/encephalon/backup-now.sh` keeps its snapshots, each a whole
+ * data folder with its sign-ins and keys: the plain folder it seals, its
+ * encrypted image, and that image opened by hand to restore. The script's own
+ * run opens the image at a random temporary path, which no list can name.
  */
-const BACKUPS_FOLDER = "Encephalon-backups";
+function backupPlaces(home: string): string[] {
+  const name = "Encephalon-backups";
+  return [join(home, name), join(home, `${name}.sparsebundle`), join("/Volumes", name)];
+}
 
 /**
  * A user's private folders, which another macOS user on the same computer
@@ -155,7 +160,7 @@ export function protectedPlaces(input: {
   const { workDir } = input;
   if (workDir) places.push(...WORK_SECRET_PLACES.map((name) => join(workDir, name)));
   places.push(
-    join(input.home, BACKUPS_FOLDER),
+    ...backupPlaces(input.home),
     join(input.home, ".pi"),
     join(input.home, "Library", "Keychains"),
     join(input.home, ".local", "share", "keyrings"),

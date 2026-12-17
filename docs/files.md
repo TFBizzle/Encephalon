@@ -77,8 +77,8 @@ A hard link to a refused file, such as `home.json`, is refused the same way, but
 
 - In each app data folder, of either flavor under every name the app has had (`USER_DATA_FOLDERS`), the Firstmate 3000 folders the one-time move leaves in place included: `auth`, `accounts`, `forges`, `integrations`, `devices`, `sign-in`, `web-sign-ins`, `task-channel`, the phone's door folder, `local-door`, `tailscale`, `firstmate/antigravity`, `pi-agent`, `joined` and `decisions`, and the kept browser profiles, which hold the captain's website sign-ins (`docs/task-browser.md`, "Signed-in sites"): `task-browser-chrome-kept`, `task-browser-edge-kept` and `Partitions/task-browser-kept`.
 - The same places in the official Infinitary's data folders beside the app's own (`INFINITARY_USER_DATA_FOLDERS`), and in the folder it runs work from there.
-- `~/Encephalon-backups`, whole: each snapshot `scripts/encephalon/backup-now.sh` keeps there is a data folder with its sign-ins and keys.
-  A snapshot written to another folder the script was given is not refused.
+- The backups `scripts/encephalon/backup-now.sh` keeps, since each snapshot is a data folder with its sign-ins and keys: the plain folder `~/Encephalon-backups`, the encrypted image `~/Encephalon-backups.sparsebundle`, and that image opened by hand at `/Volumes/Encephalon-backups`.
+  An image kept elsewhere (`ENCEPHALON_BACKUP_IMAGE`), the image while the script itself has it open at a temporary path, and a data folder moved aside for a restore are not refused.
 - In the folder a computer runs work from: `home.json`, `accounts`, `claude-login.json`, `claude-accounts`, `forges`, `pi-agent`, `task-channel`, `display.auth`, `local-yes-door.json` and `chromium`.
 - Pi's own folder (`~/.pi`), the system's saved passwords (`~/Library/Keychains`, `~/.local/share/keyrings`), and any file named `.credentials.json`.
 

@@ -264,6 +264,7 @@ describe("one computer's files", () => {
       join(userData, "work", "local-yes-door.json"),
       join(snapshot, "firstmate.db"),
       join(snapshot, "tailscale", "tailscaled.state"),
+      join(home, "Encephalon-backups.sparsebundle", "bands", "0"),
     ];
     const readable = [
       join(userData, "firstmate", "sessions", "one.jsonl"),
@@ -470,6 +471,8 @@ describe("one computer's files", () => {
         "/Volumes/Work/infinitary-work/claude-login.json",
         "/Users/me/.pi",
         "/Users/me/Library/Keychains",
+        // The backup image opened by hand, as its restore steps open it.
+        "/Volumes/Encephalon-backups",
       ]),
     );
     // The record and the crewmates' folders stay readable.
