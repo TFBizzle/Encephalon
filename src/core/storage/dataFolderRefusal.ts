@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { MOVE_LOCK_MESSAGE, MOVE_LOCK_TITLE, moveLockHeld, moveLockPathFor } from "./moveLock";
 import type { DataFolderPrivacy } from "./ownerOnly";
 import { isProfileRetired, RETIRED_PROFILE_MESSAGE, RETIRED_PROFILE_TITLE } from "./retiredProfile";
@@ -10,21 +11,15 @@ import { isProfileRetired, RETIRED_PROFILE_MESSAGE, RETIRED_PROFILE_TITLE } from
  */
 export type DataRefusal = { title: string; message: string; next: string; offersReset?: true };
 
-export const UNSAFE_FOLDER_TITLE = "Infinitary could not keep this folder private";
-export const UNSAFE_FOLDER_MESSAGE =
-  "Other accounts on this PC could read your saved work here, and Infinitary could not change that. Nothing here has been changed.";
-export const UNSAFE_FOLDER_NEXT =
-  "Move the folder to a drive formatted for Windows (NTFS) that your account owns, then open Infinitary again.";
-export const UNCHECKED_FOLDER_TITLE = "Infinitary could not check this folder";
-export const UNCHECKED_FOLDER_MESSAGE =
-  "Windows did not let Infinitary check who can read your saved work here, so Infinitary did not open it. Nothing here has been changed.";
-export const UNCHECKED_FOLDER_NEXT =
-  "Open Infinitary again. If this keeps happening, ask whoever manages this PC whether Windows PowerShell is blocked: Infinitary uses it for this check.";
-export const UNFINISHED_FOLDER_TITLE = "Infinitary could not finish keeping this folder private";
-export const UNFINISHED_FOLDER_MESSAGE =
-  "Infinitary started making your saved work here readable by your account alone, but Windows stopped before every file was done. Infinitary tries again each time it opens.";
-export const UNFINISHED_FOLDER_NEXT =
-  "Close any other program using files in this folder, then open Infinitary again.";
+export const UNSAFE_FOLDER_TITLE = `${OWN_APP_NAME} could not keep this folder private`;
+export const UNSAFE_FOLDER_MESSAGE = `Other accounts on this PC could read your saved work here, and ${OWN_APP_NAME} could not change that. Nothing here has been changed.`;
+export const UNSAFE_FOLDER_NEXT = `Move the folder to a drive formatted for Windows (NTFS) that your account owns, then open ${OWN_APP_NAME} again.`;
+export const UNCHECKED_FOLDER_TITLE = `${OWN_APP_NAME} could not check this folder`;
+export const UNCHECKED_FOLDER_MESSAGE = `Windows did not let ${OWN_APP_NAME} check who can read your saved work here, so ${OWN_APP_NAME} did not open it. Nothing here has been changed.`;
+export const UNCHECKED_FOLDER_NEXT = `Open ${OWN_APP_NAME} again. If this keeps happening, ask whoever manages this PC whether Windows PowerShell is blocked: ${OWN_APP_NAME} uses it for this check.`;
+export const UNFINISHED_FOLDER_TITLE = `${OWN_APP_NAME} could not finish keeping this folder private`;
+export const UNFINISHED_FOLDER_MESSAGE = `${OWN_APP_NAME} started making your saved work here readable by your account alone, but Windows stopped before every file was done. ${OWN_APP_NAME} tries again each time it opens.`;
+export const UNFINISHED_FOLDER_NEXT = `Close any other program using files in this folder, then open ${OWN_APP_NAME} again.`;
 
 /**
  * Why this data folder is not opened, or null when it is. A folder that moved

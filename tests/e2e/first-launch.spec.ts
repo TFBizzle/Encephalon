@@ -97,6 +97,11 @@ test("first-launch cards stay reachable with collapsed, expanded or one-sided pa
   // Captain, INF-417: the first screen's heading and the first mate's introduction.
   await expect(gate.locator("[data-gate-title]")).toHaveText(GATE_HOME_TITLE);
   await expect(gate.locator("[data-mac-choice]")).toHaveText(gateIntro());
+  // ENCE-129: the window's native caption, which the taskbar and task switcher show, is the
+  // display name of an unpackaged build and never the page's own title.
+  expect(
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getTitle()),
+  ).toBe("Encephalon Dev");
   await connectThroughGate(page);
   await committedStageGreeting(page);
   await promptInput(page).fill(`Where should I begin? ${ANSWER_PROMPT_MARKER}`);

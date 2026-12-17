@@ -11,8 +11,6 @@
  * Pure: nothing here reads git, the network or a sign-in.
  */
 
-import { OWN_APP_NAME } from "./codeNames.ts";
-
 /** The kinds whose proposed change is a numbered request, in the order the app lists their servers' sign-ins. */
 export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"] as const;
 
@@ -44,8 +42,8 @@ export type SignInHost = {
   holdsOnlyKnownHosts: boolean;
   /** A useful sample address for the kind's key form. */
   addressExample: string;
-  /** The page on a host where the person makes the key the app signs in with. */
-  keyPage: (host: string) => string;
+  /** The page on a host where the person makes the key the app signs in with, suggesting `label` as the key's name. */
+  keyPage: (host: string, label: string) => string;
   /**
    * The account the key page belongs to, where it is not the host itself
    * (Atlassian's, for Bitbucket); the key form names it.
@@ -136,8 +134,8 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     holdsOnlyKnownHosts: false,
     addressExample: "github.example.com",
     // The same `repo workflow read:org` the code asks for on github.com.
-    keyPage: (host) =>
-      `https://${host}/settings/tokens/new?scopes=repo,workflow,read:org&description=${encodeURIComponent(OWN_APP_NAME)}`,
+    keyPage: (host, label) =>
+      `https://${host}/settings/tokens/new?scopes=repo,workflow,read:org&description=${encodeURIComponent(label)}`,
     batches: true,
   },
   gitlab: {
@@ -157,8 +155,8 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
     quickActions: true,
     holdsOnlyKnownHosts: true,
     addressExample: "gitlab.com",
-    keyPage: (host) =>
-      `https://${host}/-/user_settings/personal_access_tokens?name=${encodeURIComponent(OWN_APP_NAME)}&scopes=api`,
+    keyPage: (host, label) =>
+      `https://${host}/-/user_settings/personal_access_tokens?name=${encodeURIComponent(label)}&scopes=api`,
     batches: true,
   },
   /**

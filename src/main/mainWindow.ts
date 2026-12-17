@@ -76,7 +76,7 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     hidden: hideWindow,
   });
   const { additionalArguments, ...material } = windowMaterialOptions(windowMaterial);
-  const title = APP_IDENTITIES[OWN_IDENTITY].app[isDev ? "dev" : "release"];
+  const title = APP_IDENTITIES[OWN_IDENTITY].app[isRelease ? "release" : "dev"];
   const win = new BrowserWindow({
     title,
     width: 1200,

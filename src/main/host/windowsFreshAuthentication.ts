@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import koffi from "koffi";
 import { hostPlatform } from "../../core/platform";
 import type { FreshAuthentication } from "../../core/secrets/approvals";
@@ -411,7 +412,7 @@ function bindPassword(): Pick<WindowsAuthenticationApi, "passwordConfirm"> {
           cbSize: koffi.sizeof(Info),
           hwndParent: window && window.length >= 8 ? window.readBigUInt64LE(0) : 0,
           pszMessageText: reason,
-          pszCaptionText: "Infinitary",
+          pszCaptionText: OWN_APP_NAME,
           hbmBanner: null,
         },
         0,

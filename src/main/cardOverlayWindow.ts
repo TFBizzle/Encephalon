@@ -74,6 +74,8 @@ export type CardOverlayWindowOptions = {
   absent: CardOverlayAbsence | null;
   isDev: boolean;
   devTools: boolean;
+  /** Whether this is the release flavor; a packaged development build keeps its own window name. */
+  isRelease: boolean;
   /** One line per open, for a timing check (`INFINITARY_OVERLAY_MARKS`). */
   mark?: (line: string) => void;
 };
@@ -117,7 +119,7 @@ export function startCardOverlay(options: CardOverlayWindowOptions): CardOverlay
     const displayNow = () => screen.getDisplayNearestPoint(screen.getCursorScreenPoint());
     const display = displayNow();
     const win = new BrowserWindow({
-      title: APP_IDENTITIES[OWN_IDENTITY].app[options.isDev ? "dev" : "release"],
+      title: APP_IDENTITIES[OWN_IDENTITY].app[options.isRelease ? "release" : "dev"],
       // On a Mac, a nonactivating panel on every Space, full-screen ones
       // included: it takes the keys while the game stays the front app
       // (INF-7063's plan). On Windows a tool window, with no taskbar button

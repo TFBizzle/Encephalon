@@ -211,15 +211,15 @@ start_box() {
 # GPU process cannot start again, and Chromium aborts with "GPU process
 # isn't usable", sometimes before the app writes its stop line, where it
 # reads as an abort at start.
-SANDBOX_OFF_WORDS="Infinitary cannot turn its sandbox on here."
-RUNNING_WORDS="Infinitary is running here with no window, started by a command."
+SANDBOX_OFF_WORDS="Encephalon cannot turn its sandbox on here."
+RUNNING_WORDS="Encephalon is running here with no window, started by a command."
 judge_container_without_sandbox() {
   local out="$1" before_stop
   grep -qx "unshare: none" "$out" || fail "the container with Docker's defaults made a user namespace, so it checks nothing"
   ! grep -qx "version exit: 133" "$out" || fail "encephalon --version aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
   grep -qx "version exit: 0" "$out" || fail "encephalon --version did not exit 0"
   grep -qxF "Encephalon $VERSION" "$out" || fail "encephalon --version did not answer Encephalon $VERSION"
-  before_stop="$(sed '/^Infinitary stopped\.$/q' "$out")"
+  before_stop="$(sed '/^Encephalon stopped\.$/q' "$out")"
   ! grep -q "FATAL" <<< "$before_stop" || fail "Chromium aborted in a container with Docker's defaults: $(grep -m1 FATAL <<< "$before_stop")"
   grep -qxF "$SANDBOX_OFF_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not say its sandbox is off"
   grep -qxF "$RUNNING_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not start"

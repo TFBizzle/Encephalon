@@ -1,5 +1,5 @@
 import type { MachineLoginOutcome } from "@shared/accounts";
-import { OWN_COMMAND } from "@shared/codeNames";
+import { OWN_APP_NAME, OWN_COMMAND } from "@shared/codeNames";
 import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, COMPUTER, HERE } from "@shared/deviceNames";
 import { type LeftReason, PAIRING_LINK_TTL_MS, userDisplayName } from "@shared/devices";
@@ -56,15 +56,15 @@ export type InBackground = "running" | "at-login" | "failed" | "none" | "unavail
 
 export const helperWords = {
   usage: [
-    `Joins ${HERE.this}, or this user on it, to Infinitary on another ${COMPUTER.one} and runs its work.`,
+    `Joins ${HERE.this}, or this user on it, to ${OWN_APP_NAME} on another ${COMPUTER.one} and runs its work.`,
     "",
-    "  join <link>   join with the link in a command from Infinitary (asks you first)",
-    "  run           stay in reach of Infinitary and take its work",
+    `  join <link>   join with the link in a command from ${OWN_APP_NAME} (asks you first)`,
+    `  run           stay in reach of ${OWN_APP_NAME} and take its work`,
     "  status        say what this user has joined, and any device that asks for a yes here",
     "  allow [name]  let the device that asks, or the one so named, drive this computer",
     "  allow --update [name]  let the update it asks for run here, once",
     "  end [name]    end the yes given to the device so named, or every yes",
-    "  version       say the version of Infinitary here",
+    `  version       say the version of ${OWN_APP_NAME} here`,
   ],
 
   /** A device waits for a yes here (docs/managed-policy.md, "A yes on this computer"). */

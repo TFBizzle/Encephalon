@@ -43,6 +43,7 @@ import {
   APP_UPDATE_LIVE,
   appUpdateAskSchema,
 } from "@shared/appFollow";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import {
   type FoldedInto16,
   hasSince16,
@@ -1729,9 +1730,9 @@ export async function answerOwnApp(
  * mate's computer: what happened, and the way through Settings.
  */
 function returnLostPage(why: string): string {
-  const words = `${why} If Infinitary is still waiting, copy this page's address and paste it in Settings, Integrations.`;
+  const words = `${why} If ${OWN_APP_NAME} is still waiting, copy this page's address and paste it in Settings, Integrations.`;
   const escaped = words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-  return `<!doctype html><meta charset="utf-8"><title>Infinitary</title><body style="font:15px system-ui;margin:3em">${escaped}</body>`;
+  return `<!doctype html><meta charset="utf-8"><title>${OWN_APP_NAME}</title><body style="font:15px system-ui;margin:3em">${escaped}</body>`;
 }
 
 /** Whether the two Firstmates are too far apart for this Mac to make changes, and which is newer. */

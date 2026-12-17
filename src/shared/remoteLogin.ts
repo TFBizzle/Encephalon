@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { fileSizeWords } from "./attachments";
 import { abilityGrantSchema } from "./deviceAbilities";
@@ -9,6 +10,7 @@ import {
   noBuildWords,
   userDisplayName,
 } from "./devices";
+
 import * as m from "./i18n/messages.generated.ts";
 import { type Said, said } from "./i18n/said";
 
@@ -686,39 +688,39 @@ export const remoteLoginWords = {
    */
   passwordQuestion: (address: string): [string, string] => [
     `${address} did not let your SSH key in.`,
-    "Infinitary can let its own key in with that user's password. It uses the password once and keeps none of it.",
+    `${OWN_APP_NAME} can let its own key in with that user's password. It uses the password once and keeps none of it.`,
   ],
   /** The same aside, when the password installs Firstmate on an Ubuntu computer. */
   passwordInstallQuestion: (address: string): [string, string] => [
-    `Infinitary will install itself on ${address}.`,
+    `${OWN_APP_NAME} will install itself on ${address}.`,
     "It uses that account's password once, and keeps none of it.",
   ],
   /** The same aside, when Update installs a newer package there. */
   passwordUpdateQuestion: (address: string): [string, string] => [
-    `Infinitary will update itself on ${address}.`,
+    `${OWN_APP_NAME} will update itself on ${address}.`,
     "It uses that account's password once, and keeps none of it.",
   ],
   /** The password field's name, which its placeholder says too. */
   passwordField: (user: string | undefined) =>
     user ? `${user}'s password on that ${COMPUTER.one}` : `The password on that ${COMPUTER.one}`,
-  lettingIn: (address: string) => `Letting Infinitary's own key in on ${address}.`,
-  settingUp: (name: string) => `Preparing Infinitary for ${name}.`,
+  lettingIn: (address: string) => `Letting ${OWN_APP_NAME}'s own key in on ${address}.`,
+  settingUp: (name: string) => `Preparing ${OWN_APP_NAME} for ${name}.`,
   /**
    * Getting the Firstmate published for a computer of another system, at this
    * computer's version, before the copy goes (docs/devices.md, "Firstmate for
    * another system").
    */
   gettingBuild: (name: string) =>
-    `Getting Infinitary for ${name}'s system from its published release, and checking it.`,
+    `Getting ${OWN_APP_NAME} for ${name}'s system from its published release, and checking it.`,
   /** The copy's line, which says the bytes sent so far and never a share of a total. */
   sending: (name: string, sent: number) =>
-    `Sending Infinitary to ${name}: ${fileSizeWords(sent)} sent.`,
+    `Sending ${OWN_APP_NAME} to ${name}: ${fileSizeWords(sent)} sent.`,
   downloading: (name: string, received: number, total?: number) =>
-    `${name} is downloading Infinitary… ${fileSizeWords(received)}${total === undefined ? " so far" : ` of ${fileSizeWords(total)}`}`,
+    `${name} is downloading ${OWN_APP_NAME}… ${fileSizeWords(received)}${total === undefined ? " so far" : ` of ${fileSizeWords(total)}`}`,
   downloadFallback: (name: string, mismatch: boolean) =>
     mismatch
       ? `${name}'s download did not match, so ${HERE.this} is sending its copy.`
-      : `${name} could not download Infinitary, so ${HERE.this} is sending its copy.`,
+      : `${name} could not download ${OWN_APP_NAME}, so ${HERE.this} is sending its copy.`,
   /**
    * What stopped an add or update before Infinitary started there: two
    * minutes with nothing moving (`inactive`), or its time limit (`timeout`),
@@ -729,7 +731,7 @@ export const remoteLoginWords = {
     doing: RemoteLoginDoing,
     why: "inactive" | "timeout",
   ): readonly [string, string] => [
-    `${doing === "update" ? "Updating Infinitary on" : "Preparing Infinitary for"} ${name} ${
+    `${doing === "update" ? `Updating Infinitary on` : `Preparing Infinitary for`} ${name} ${
       why === "inactive"
         ? "stopped after two minutes with nothing moving"
         : `stopped at its ${REMOTE_LOGIN_TIME_LIMIT_MS / 60_000}-minute time limit`
@@ -737,24 +739,24 @@ export const remoteLoginWords = {
     "Nothing changed there. Ask again.",
   ],
   uncertain: (name: string): readonly [string, string] => [
-    `${name} may already have updated Infinitary.`,
+    `${name} may already have updated ${OWN_APP_NAME}.`,
     "Check Devices for its version. Do not start another update while it may still be running.",
   ],
-  starting: (name: string) => `Starting Infinitary on ${name}.`,
+  starting: (name: string) => `Starting ${OWN_APP_NAME} on ${name}.`,
   /** The Ubuntu package is being installed there, after the copy was checked. */
-  installing: (name: string) => `Installing Infinitary on ${name}.`,
+  installing: (name: string) => `Installing ${OWN_APP_NAME} on ${name}.`,
   /** A computer on the list, out of reach since this Mac's address changed (docs/devices.md, "Finding the home again"). */
   finding: (device: Named) => `Telling ${deviceLabel(device)} where ${HERE.this} is now.`,
   updateLocalCopyOffer: () =>
-    `${HERE.This} copies its own Infinitary there over Remote Login, with your own SSH key, and starts it again.`,
+    `${HERE.This} copies its own ${OWN_APP_NAME} there over Remote Login, with your own SSH key, and starts it again.`,
   updateDownloadOffer: () =>
-    `It downloads ${HERE.this}'s version of Infinitary, or ${HERE.this} sends its own copy, with a count. Remote Login uses your own SSH key.`,
+    `It downloads ${HERE.this}'s version of ${OWN_APP_NAME}, or ${HERE.this} sends its own copy, with a count. Remote Login uses your own SSH key.`,
   /** A Mac a command added, which downloads its update itself over its own connection (docs/devices.md, "Downloading over the connection"). */
   updateConnectionDownloadOffer: () =>
-    `It downloads ${HERE.this}'s version of Infinitary, or ${HERE.this} sends its own copy over your network, with a count.`,
-  updating: (device: Named) => `Updating Infinitary on ${deviceLabel(device)}.`,
+    `It downloads ${HERE.this}'s version of ${OWN_APP_NAME}, or ${HERE.this} sends its own copy over your network, with a count.`,
+  updating: (device: Named) => `Updating ${OWN_APP_NAME} on ${deviceLabel(device)}.`,
   removing: (device: Named) =>
-    `Removing what Infinitary set up on ${deviceLabel(device)}, ${overSsh(device)}.`,
+    `Removing what ${OWN_APP_NAME} set up on ${deviceLabel(device)}, ${overSsh(device)}.`,
 
   /** Settings -> Devices' row while it works. */
   reachingRow: (address: string) => `Reaching ${address} with your SSH key…`,

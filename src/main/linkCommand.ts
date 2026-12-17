@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { firewallKeepsOut, windowsFirewallKeepsOut } from "@core/devices/firewall";
 import { minutesWords } from "@core/helper/words";
 import { hostPlatform } from "@core/platform";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import { firewallWords, type HomeFirewall, LINK_SAY, phoneRouteWords } from "@shared/devices";
@@ -18,6 +19,7 @@ import {
   PHONE_DOOR_FOLDER,
   PHONE_DOOR_KEY_HEADER,
 } from "@shared/phoneLink";
+
 import { NETWORK_KINDS, type RemotePolicy, someRemoteAllowed } from "@shared/remoteAccess";
 import { remotePolicyLine } from "@shared/remoteAccessWords";
 import { OFFER_PHONE_APP, phoneAppStores } from "@shared/sitePages";
@@ -40,25 +42,25 @@ import { commandWords } from "./workCommand";
 export const LINK_WORDS = {
   usage: [
     "Usage: infinitary link [--phone] [--json]",
-    `Prints a one-use link for another ${COMPUTER.one}, or with --phone a code for a phone, from Infinitary running here.`,
+    `Prints a one-use link for another ${COMPUTER.one}, or with --phone a code for a phone, from ${OWN_APP_NAME} running here.`,
   ],
   /** The usage of a build that offers no phone app (`OFFER_PHONE_APP`), which takes no --phone. */
   usageWithoutPhone: () => ["Usage: infinitary link [--json]", m.settingsDevicesLinkCommandUsage()],
   /** How long the link works, from when it expires. */
   lasts: (ms: number) => `It works once, for ${minutesWords(ms)}.`,
   notRunning: [
-    "Infinitary is not running here, as this user.",
+    `${OWN_APP_NAME} is not running here, as this user.`,
     "Start it with infinitary run, or open it, then run this again.",
   ],
   noAnswer: [
-    "Infinitary is open here, but it did not answer this command.",
+    `${OWN_APP_NAME} is open here, but it did not answer this command.`,
     "Quit it and start it again, then run this again.",
   ],
   controls: [
-    `Infinitary here controls your first mate on another ${COMPUTER.one}.`,
+    `${OWN_APP_NAME} here controls your first mate on another ${COMPUTER.one}.`,
     `Make the link on that ${COMPUTER.one} instead.`,
   ],
-  refused: (reason: string) => [`Infinitary here could not make a link: ${reason}`],
+  refused: (reason: string) => [`${OWN_APP_NAME} here could not make a link: ${reason}`],
 } as const;
 
 export function linkCommand(argv: readonly string[], defaultApp: boolean): string[] | null {

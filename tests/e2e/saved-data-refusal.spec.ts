@@ -2,12 +2,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
-import {
-  SAVED_DATA_REFUSAL_MESSAGE,
-  SAVED_DATA_REFUSAL_TITLE,
-} from "../../src/core/storage/savedDataCompatibility";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { recordNewerMigration } from "../helpers/database";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
@@ -42,9 +39,9 @@ for (const reason of ["database", "persisted-format"] as const) {
     });
     try {
       await expect(
-        launched.page.getByRole("heading", { name: SAVED_DATA_REFUSAL_TITLE }),
+        launched.page.getByRole("heading", { name: m.refuseSavedDataTitle() }),
       ).toBeVisible();
-      await expect(launched.page.getByRole("main")).toContainText(SAVED_DATA_REFUSAL_MESSAGE);
+      await expect(launched.page.getByRole("main")).toContainText(m.refuseSavedDataMessage());
       expect(await launched.page.evaluate(() => typeof window.infinitary)).toBe("undefined");
       await launched.page.screenshot({
         path: test.info().outputPath(`${reason}.png`),
@@ -73,7 +70,7 @@ for (const throughVersion of [1, undefined]) {
         .poll(() => launched.page.evaluate(() => window.infinitary.app.healthcheck()))
         .toMatchObject({ ok: true });
       await expect(
-        launched.page.getByRole("heading", { name: SAVED_DATA_REFUSAL_TITLE }),
+        launched.page.getByRole("heading", { name: m.refuseSavedDataTitle() }),
       ).toHaveCount(0);
       const health = await launched.page.evaluate(() => window.infinitary.app.healthcheck());
       writeFileSync(

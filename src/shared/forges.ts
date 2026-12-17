@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames";
 import { HERE } from "./deviceNames";
 import { CHANGE_REQUEST_HOSTS, type SignInKind, serverFactsAt, signInHost } from "./forgeKinds";
 import * as m from "./i18n/messages.generated.ts";
@@ -409,7 +410,7 @@ export function serverHostName(host: string, server: ForgeServerView): string {
  * github.com. A kind of server with no such page opens the host itself.
  */
 export function forgeKeyPage(kind: string, host: string): string {
-  return signInHost(kind)?.keyPage(host) ?? `https://${host}/`;
+  return signInHost(kind)?.keyPage(host, OWN_APP_NAME) ?? `https://${host}/`;
 }
 
 /** Where the key page is, by its address's host: the host itself, or Atlassian's for Bitbucket. */

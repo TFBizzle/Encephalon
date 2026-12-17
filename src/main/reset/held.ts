@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { removeAll } from "@core/removeWhole";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import { languageOverride, startLanguage } from "@shared/i18n/start";
 
@@ -30,7 +31,7 @@ export async function showResetHeld(): Promise<void> {
     answer = (
       await dialog.showMessageBox({
         type: "warning",
-        title: "Infinitary",
+        title: OWN_APP_NAME,
         message: m.resetHeldMessage(),
         detail: m.resetHeldDetail(),
         buttons: [m.resetHeldTryAgain(), m.resetHeldQuit()],

@@ -1,3 +1,4 @@
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import {
   hostOfServerIntegration,
@@ -5,6 +6,7 @@ import {
   SERVER_INTEGRATION_KINDS,
   type SignInKind,
 } from "./forgeKinds";
+
 import { forgeSignInStateSchema, isForgeHostName } from "./forges";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
@@ -728,7 +730,7 @@ export const INBOX_WORDS = {
     ran: (name: string, when: string, cwd: string) =>
       `Something ran ${name} on ${when}, in ${cwd}.`,
     change: (name: string) =>
-      `The next version of Infinitary will remove that name, and the script will stop working. Change the name to ${name} in the script; nothing else changes.`,
+      `The next version of ${OWN_APP_NAME} will remove that name, and the script will stop working. Change the name to ${name} in the script; nothing else changes.`,
     gotIt: "Got it",
   },
   /** A turned-on rule listens. */
@@ -742,7 +744,7 @@ export const INBOX_WORDS = {
   ruleName: "Infinitary Inbox events",
   rulePrompt:
     "New events arrived in your Infinitary Inbox from programs on this computer. Read each one, decide what it needs, and act with your usual judgment: answer on a card, start a task, or do nothing.\n\n{{events}}",
-  deleteTitle: "Delete Infinitary Inbox notes",
+  deleteTitle: `Delete ${OWN_APP_NAME} Inbox notes`,
   deleteLead: "Removes every note your scripts sent and the inbox's key, and turns the inbox off.",
   delete: "Delete",
   confirm: "Confirm delete",
