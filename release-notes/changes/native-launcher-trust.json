@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "native-launcher-trust",
+      "reason": "Updates the upstream gate and sync guidance; no app behavior changes."
+    }
+  ]
+}
