@@ -14,12 +14,13 @@ host="${2:-gateway.example.test}"
 mkdir -p "$dir"
 cd "$dir"
 
+# Each `req` names its certificate with -subj. `prompt=no` stays out of this
+# file: with it, LibreSSL 3.3.6, macOS's own openssl, takes the name from [dn]
+# and ignores -subj.
 cat >ca.cnf <<'EOF'
 [req]
 distinguished_name=dn
-prompt=no
 [dn]
-CN=unused
 [ca_ext]
 basicConstraints=critical,CA:TRUE
 keyUsage=critical,keyCertSign,cRLSign
