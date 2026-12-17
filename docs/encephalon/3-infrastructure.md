@@ -158,7 +158,7 @@ Before changing anything:
 
 ## §07 · Signing and releases
 
-Status: **Decided for the private phase**; revisit before any release · Last updated: 2026-12-08
+Status: **Decided for the private phase**; revisit before any release · Last updated: 2026-12-17
 
 ### Mac signing
 
@@ -171,9 +171,57 @@ Setup:
 - [ ] Set Encephalon's own bundle ID, `com.tfbizzle.encephalon` (decided, 11 A1; see 03).
 - [ ] Replace Kun's team in `packaging/release-identity.json` (`teamId`, `acceptedTeamIds`, `signer`, `bundleId`) with the captain's.
   The in-app updater only accepts updates signed by the teams listed there.
-- [ ] Set up notarization credentials (an app-specific password or App Store Connect API key) on the Mac Mini, kept out of the repository.
 - [ ] For local development, Kun's local signing setup (`docs/local-code-signing.md`) covers `pnpm dev` and `pnpm package:mac`.
   Keychain access needs the captain's consent on a card before a worker uses it.
+
+#### The release keychain
+
+**Decided (2026-12-17):** the Developer ID key and the notarization credentials live in one keychain of their own on the Mac Mini, `~/.encephalon/release-signing/encephalon-release.keychain-db`.
+It is locked and off the user keychain search list except while a release signs.
+The login keychain holds no signing key: it is open whenever the captain is signed in, and with codesign allowed on a key there, any program running as the captain could sign as Encephalon without a question.
+
+`scripts/encephalon-release-mac.mjs` is the one way to use that keychain (`scripts/encephalon-release-keychain.mjs` holds its rules, `tests/encephalon-release-keychain.test.ts` checks them):
+
+| Command | What it does |
+| --- | --- |
+| `setup` | `create-keychain`, then `store-notary-profile`, in one run. |
+| `create-keychain` | Makes the keychain under its password, set to lock on sleep and after an idle hour, and leaves it locked and off the search list. |
+| `move-identity` | Moves the Developer ID identity out of the login keychain. macOS asks for the login password once, for the export. It refuses a keychain that holds any other identity, and deletes the key from the login keychain only after the release keychain has signed a file with it. |
+| `import-identity <bundle.p12>` | Imports the identity from a PKCS#12 bundle instead, for a new certificate. Its password arrives in `ENCEPHALON_RELEASE_P12_PASSWORD`. |
+| `store-notary-profile` | Saves the App Store Connect API key (`NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `NOTARY_PRIVATE_KEY`) as the notarytool profile `encephalon-notary` inside the keychain. notarytool checks the key with Apple first. |
+| `release <version> [--source <folder>] [--rehearse]` | Builds, then opens the keychain, packages and signs with `electron-builder.yml`, checks the signature and its team, notarizes through the profile, staples, closes the keychain and asks Gatekeeper. `--source` builds another checkout, such as a tag's fresh clone, with this checkout's steps. `--rehearse` packages unsigned into `dist-rehearsal` and opens no keychain. |
+| `close` | Takes the keychain off the search list and locks it, after a run that was killed. |
+
+The rules it keeps:
+
+- **The password stays out of reach.**
+  It arrives in `ENCEPHALON_RELEASE_KEYCHAIN_PASSWORD` and is taken out of the environment before any other program starts, so the build, which runs the project's and its packages' code, never holds it.
+  It reaches `security` on standard input (`security -i`), never on a command line, which every program of the same user can read.
+  With the variable unset, `release` lets `security` ask for the password on the terminal.
+- **Open only to sign.**
+  The build finishes first; the keychain is open for packaging, the signature check and notarization.
+  However a run ends, the keychain comes off the search list and is locked, and a run never reports success when either step failed.
+  A run killed outright leaves it to the idle lock; `close` puts it right at once.
+- **Lookups stay inside it.**
+  `CSC_KEYCHAIN` names the keychain to electron-builder, so its identity lookup never reads the captain's other certificates (`docs/local-code-signing.md`, "In a crewmate's working copy").
+- **Notarization holds no key file.** notarytool reads the profile from the keychain (`--keychain-profile encephalon-notary --keychain <file>`), so a release sets no `APPLE_*` variable and writes no `.p8` file.
+- **Search-list edits share the lock** of local signing (`scripts/local-codesign.mjs`), so a release beside a `pnpm dev` loses neither edit.
+
+The password is kept in the app's Secrets on the Mac Mini as "Encephalon release keychain password", made there by `openssl rand -base64 32` so that nobody has seen it.
+A release runs through `infinitary-secrets-axi inject`, which hands it to the script alone after the captain's approval:
+
+```
+infinitary-secrets-axi inject \
+  --env '{"ENCEPHALON_RELEASE_KEYCHAIN_PASSWORD":"<its reference>"}' \
+  --reason 'Sign and notarize Encephalon <version>' --id <a name for this run> \
+  -- node scripts/encephalon-release-mac.mjs release <version> --source <a fresh clone of the tag>
+```
+
+The captain's approval of that run is what lets the key sign: one approval for one run, or a standing approval for an automatic release.
+While the keychain is open, a program already running as the captain could still sign with it; the lock narrows that to the minutes a release takes and does not remove it.
+
+Installing a build on the Mac Mini is a whole replacement, never a copy over the old app: move `~/Applications/Encephalon.app` to the Trash, then `ditto` the new `Encephalon.app` there.
+Copying over an existing bundle keeps its old files, which the signature does not cover, and `codesign --verify --deep --strict` then fails with "a sealed resource is missing or invalid".
 
 ### Windows signing
 

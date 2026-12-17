@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-release-keychain",
+      "reason": "Release work: the Mac that signs Encephalon keeps the Developer ID key and the notary profile in a locked keychain of their own, and a script builds, signs and notarizes from it; no app behavior change."
+    }
+  ]
+}

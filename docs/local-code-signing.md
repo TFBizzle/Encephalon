@@ -38,6 +38,7 @@ A scratch `HOME` does not move macOS's keychain search list.
   Only `-c.mac.identity=null` skips signing before any lookup.
   Such a package is for reading its metadata (`Info.plist`, the archive's `package.json`) and is never launched: its fuses are flipped, and Apple Silicon kills a fuse-flipped binary that is not re-signed.
   A signed release package comes from the release workflow's dry run (`docs/alpha.md`, "The signed channel workflow").
+  Encephalon's own signed package comes from `scripts/encephalon-release-mac.mjs`, which the captain approves run by run and which names its own keychain to electron-builder, so that lookup reads nothing else (`docs/encephalon/3-infrastructure.md`, "The release keychain").
 
 ## The problem this solves
 
