@@ -438,7 +438,14 @@ jobs:
         timeout-minutes: 10
         env:
           IMAGE: ${{ matrix.image }}
-        run: node .release-tooling/scripts/fetch-container-image.ts "$IMAGE"
+        run: |
+          node .release-tooling/scripts/fetch-container-image.ts "$IMAGE"
+          digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$IMAGE" | sed -n 's/.*@\(sha256:[0-9a-f]\{64\}\)$/\1/p' | head -n 1)
+          if [ -z "$digest" ]; then
+            echo "::error title=Container image has no verified digest::$IMAGE has no registry SHA-256 digest after pull" >&2
+            exit 1
+          fi
+          echo "Verified $IMAGE registry digest $digest"
       # The runner itself needs only Xvfb, which GitHub's hosted Ubuntu images
       # hold, so the helper downloads nothing there and a stalled mirror
       # cannot fail the check; the AppImage check takes its screen tools from
