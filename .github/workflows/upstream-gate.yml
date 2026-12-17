@@ -1,0 +1,57 @@
+name: upstream-gate
+
+# The upstream gate's fixed rules as a check on every pull request
+# (docs/encephalon/2-fork-and-workflow.md, "The upstream gate"). A pull request
+# that brings in no upstream release passes at once. One that does passes only
+# when the release waited out its days and trips no rule, or when the owner
+# put the label for that exact version on the pull request.
+#
+# It judges code it must not trust, so it runs from the default branch
+# (pull_request_target) rather than from the pull request's own files: this
+# file and the gate's script are the default branch's copies, the pull
+# request's commits are fetched as data and never checked out, installed or
+# run, the token only reads, there is no secret, and it runs on GitHub's own
+# machines.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+# A newer version of the pull request replaces an older run.
+concurrency:
+  group: upstream-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    # The rule set on the default branch requires this check by this name.
+    name: Pull request · Upstream gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Only the gate's own folder reaches the disk, at the base commit; the
+      # whole history comes along so both sides can be compared as data.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          sparse-checkout: .infinitary/gate
+          persist-credentials: false
+      - name: Fetch the pull request's commits as data
+        env:
+          PULL: ${{ github.event.pull_request.number }}
+        run: git fetch --quiet --no-tags origin "+refs/pull/${PULL}/head:refs/gate/pull-head"
+      - name: Run the fixed rules
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          test "$(git rev-parse refs/gate/pull-head)" = "$HEAD"
+          node .infinitary/gate/gate.mjs rules --base "$BASE" --head "$HEAD" --pull "$PULL" --repo "$GITHUB_REPOSITORY"

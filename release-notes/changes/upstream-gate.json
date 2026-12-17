@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "upstream-gate",
+      "reason": "Repository rule only: adds the gate an upstream release passes before it merges (.infinitary/gate, the sync rule, a pull request check and their docs); nothing in the app's code changes."
+    }
+  ]
+}
