@@ -17,6 +17,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { crewRunbooks } from "../../../tests/helpers/crewRunbook";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { queryTasks } from "../tasks/taskQuery";
 import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
@@ -180,6 +181,24 @@ describe("moving work and naming its crew in one update", () => {
       repoId: "meter",
       shape: { crew: "meter-tuning", intelligence: "high" },
     });
+  });
+});
+
+describe("where a crew shows", () => {
+  it("is read by key and by the crews.on read, and a task with none shows none", () => {
+    const { books } = crewRunbooks();
+    const h = setup(fakeCrewmate(), { runbooks: books });
+    const crewed = h.supervisor.intake.plan({
+      title: "Fix the red check",
+      intent: intentOf("fix the red check"),
+      shape: { crew: "test-and-ci-fix" },
+    });
+    const plain = h.supervisor.intake.plan({ title: "Tune", intent: intentOf("tune it") });
+    const read = (id: string) =>
+      queryTasks(h.tasks, { key: h.tasks.get(id)?.key ?? id }, () => undefined).rows[0];
+    expect(read(crewed.id)?.crew).toBe("test-and-ci-fix");
+    expect(read(plain.id)?.crew).toBeUndefined();
+    expect(books.crewsFor(undefined).map((crew) => crew.id)).toEqual(["test-and-ci-fix"]);
   });
 });
 
