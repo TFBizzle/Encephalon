@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-caption-probe-diagnostics",
+      "reason": "The opt-in hosted Windows caption probe now keeps the app's overlay log and presses the shortcut again, and the display-name module is imported relatively so plain-Node scripts load it; both are build, check and test plumbing, and nothing a person sees in the app changes."
+    }
+  ]
+}
