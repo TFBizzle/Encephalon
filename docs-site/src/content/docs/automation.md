@@ -150,3 +150,7 @@ Once you have an automation, the **Automation** panel shows on the side of the w
 It lists each automation's state and next run.
 Click one to open it in Settings.
 See [Panels](/panels/).
+
+## A crew task closes
+
+**A crew task closes** starts an automation when a task that had a crewmate session closes. Optionally filter by project key or comma-separated task kinds. Closes arriving while a delivery waits join it.

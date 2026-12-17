@@ -17,6 +17,7 @@ import {
 import { APP_EVENTS, TASK_CLOSED_EVENT, TASK_EVENTS_ID, TASK_TAGGED_EVENT } from "./appEvents";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationOutcomeUnknown } from "./binding";
+import { CREW_CLOSED_SPEC } from "./crewClosedEvent";
 import { OLDER_BUILD_OFF_MAX } from "./store";
 
 /**
@@ -304,6 +305,15 @@ describe("IntegrationsService", () => {
             filters: [{ name: "task", label: "Task" }],
           },
           {
+            name: CREW_CLOSED_SPEC.name,
+            label: "A crew task closes",
+            every: 1,
+            filters: [
+              { name: "project", label: "Project" },
+              { name: "kind", label: "Kind" },
+            ],
+          },
+          {
             name: TASK_TAGGED_EVENT.name,
             label: "Work reaches a tag",
             every: 5,
@@ -319,7 +329,7 @@ describe("IntegrationsService", () => {
       name: "Tasks",
       id: TASK_EVENTS_ID,
       kind: "app",
-      events: [TASK_CLOSED_EVENT.name, TASK_TAGGED_EVENT.name],
+      events: [TASK_CLOSED_EVENT.name, CREW_CLOSED_SPEC.name, TASK_TAGGED_EVENT.name],
     });
     expect(service.show("tasks")).toMatchObject({
       integration: "Tasks",
@@ -328,6 +338,10 @@ describe("IntegrationsService", () => {
         expect.objectContaining({
           label: "A task closes",
           listen: expect.stringContaining(`"${TASK_EVENTS_ID}/${TASK_CLOSED_EVENT.name}"`),
+        }),
+        expect.objectContaining({
+          label: "A crew task closes",
+          listen: expect.stringContaining(`"${TASK_EVENTS_ID}/${CREW_CLOSED_SPEC.name}"`),
         }),
         expect.objectContaining({
           label: "Work reaches a tag",

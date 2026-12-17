@@ -1,0 +1,7 @@
+{
+  "encephalonCrewClosedEvent": "Se cierra una tarea de la tripulación",
+  "encephalonCrewClosedInvalidKinds": "Indica los tipos de tarea separados por comas: {kinds}.",
+  "encephalonCrewClosedKind": "Tipo",
+  "encephalonCrewClosedProject": "Proyecto",
+  "encephalonCrewClosedUnknownProject": "No hay ningún proyecto llamado «{project}». Indica su clave."
+}

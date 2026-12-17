@@ -1,0 +1,7 @@
+{
+  "encephalonCrewClosedEvent": "Задача участника экипажа закрыта",
+  "encephalonCrewClosedInvalidKinds": "Укажите виды задач через запятую: {kinds}.",
+  "encephalonCrewClosedKind": "Тип",
+  "encephalonCrewClosedProject": "Проект",
+  "encephalonCrewClosedUnknownProject": "Проект «{project}» не найден. Укажите ключ проекта."
+}

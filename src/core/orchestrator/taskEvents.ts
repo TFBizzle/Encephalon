@@ -6,10 +6,12 @@ import {
   TASK_TAGGED_EVENT as TASK_TAGGED_SPEC,
 } from "../integrations/appEvents";
 import type { IntegrationEventSpec } from "../integrations/binding";
+import { CREW_CLOSED_SPEC } from "../integrations/crewClosedEvent";
 import type { IntegrationsService } from "../integrations/service";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closedIn } from "../tasks/taskCloses";
 import { TaskService } from "../tasks/taskService";
+import type { CrewClosedEvents } from "./crewClosedEvents";
 import type { EventLook, EventReading, ListenedEvent, SchedulerEvents } from "./scheduler";
 import type { TagWaits } from "./tagWaits";
 
@@ -47,7 +49,11 @@ function taggedFilterRefusal(
   return tagExpressionRefusal(filter?.tag);
 }
 
-function taskEvent(tasks: TaskReader, spec: IntegrationEventSpec): ListenedEvent {
+function taskEvent(
+  tasks: TaskReader,
+  spec: IntegrationEventSpec,
+  crew?: CrewClosedEvents,
+): ListenedEvent {
   return {
     integration: TASK_EVENTS_ID,
     connection: TASK_EVENTS_ID,
@@ -61,6 +67,7 @@ function taskEvent(tasks: TaskReader, spec: IntegrationEventSpec): ListenedEvent
     ...(spec === TASK_TAGGED_SPEC ? { once: true as const } : {}),
     // A task key that names no task could only fire at once: refuse it.
     checkFilter: (filter) => {
+      if (spec.name === CREW_CLOSED_SPEC.name) return crew?.checkFilter(filter);
       if (spec.name === TASK_TAGGED_SPEC.name) return taggedFilterRefusal(tasks, filter);
       const ref = filter?.task?.trim() ?? "";
       return tasks.resolve(ref)
@@ -70,7 +77,7 @@ function taskEvent(tasks: TaskReader, spec: IntegrationEventSpec): ListenedEvent
   };
 }
 
-const TASK_EVENT_SPECS = [TASK_CLOSED_SPEC, TASK_TAGGED_SPEC];
+const TASK_EVENT_SPECS = [TASK_CLOSED_SPEC, CREW_CLOSED_SPEC, TASK_TAGGED_SPEC];
 
 /**
  * The task events as an event rule reaches them. A close look answers the
@@ -82,14 +89,20 @@ const TASK_EVENT_SPECS = [TASK_CLOSED_SPEC, TASK_TAGGED_SPEC];
  * holds every merged part of the named tasks (`TagWaits.holding`), read
  * again from git on every look; its rule completes after that one run.
  */
-export function taskEvents(tasks: TaskReader, tagged?: Pick<TagWaits, "holding">): SchedulerEvents {
+export function taskEvents(
+  tasks: TaskReader,
+  tagged?: Pick<TagWaits, "holding">,
+  crew?: CrewClosedEvents,
+): SchedulerEvents {
   return {
     find: (integration, event) => {
       const spec = TASK_EVENT_SPECS.find((known) => known.name === event);
-      if (spec === TASK_TAGGED_SPEC && !tagged) return undefined;
-      return isTaskEvents(integration) && spec ? taskEvent(tasks, spec) : undefined;
+      if ((spec === TASK_TAGGED_SPEC && !tagged) || (spec === CREW_CLOSED_SPEC && !crew))
+        return undefined;
+      return isTaskEvents(integration) && spec ? taskEvent(tasks, spec, crew) : undefined;
     },
     look: async (_integration, event, _cursor, filter): Promise<EventLook> => {
+      if (event === CREW_CLOSED_SPEC.name && crew) return crew.look(_cursor, filter);
       if (event === TASK_TAGGED_EVENT) {
         const named = taggedTaskRefs(filter).map((ref) => tasks.resolve(ref));
         const known = named.filter((task): task is TaskRecord => task !== undefined);
@@ -169,8 +182,9 @@ export function withTaskEvents(
   tasks: TaskReader,
   others?: SchedulerEvents,
   tagged?: Pick<TagWaits, "holding">,
+  crew?: CrewClosedEvents,
 ): SchedulerEvents {
-  const own = taskEvents(tasks, tagged);
+  const own = taskEvents(tasks, tagged, crew);
   const across = (theirs: EventReading | undefined): EventReading => ({
     find: (integration, event) => own.find(integration, event) ?? theirs?.find(integration, event),
     look: (integration, event, cursor, filter, connection, task) =>

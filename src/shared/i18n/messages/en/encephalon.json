@@ -1,0 +1,7 @@
+{
+  "encephalonCrewClosedEvent": "A crew task closes",
+  "encephalonCrewClosedInvalidKinds": "Name task kinds separated by commas: {kinds}.",
+  "encephalonCrewClosedKind": "Kind",
+  "encephalonCrewClosedProject": "Project",
+  "encephalonCrewClosedUnknownProject": "No project is named “{project}”. Name a project by its key."
+}

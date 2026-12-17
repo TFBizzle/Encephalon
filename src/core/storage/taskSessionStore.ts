@@ -44,10 +44,12 @@ export class TaskSessionStore {
 
   private observationTable: boolean | undefined;
 
+  private hasTable(name: string): boolean {
+    return Boolean(this.db.prepare("SELECT 1 FROM sqlite_master WHERE name = ?").get(name));
+  }
+
   private hasObservations(): boolean {
-    this.observationTable ??= Boolean(
-      this.db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'task_session_observations'").get(),
-    );
+    this.observationTable ??= this.hasTable("task_session_observations");
     return this.observationTable;
   }
 
@@ -99,6 +101,8 @@ export class TaskSessionStore {
   }
 
   list(taskId: string): TaskSession[] {
+    // A database migrated from before the table existed reads as no sessions.
+    if (!this.hasTable("task_sessions")) return [];
     return this.db
       .prepare(`
       SELECT conversation, resume_token, file, computer, device_id, provider, model, account_id, opened_at, last_at, began

@@ -1,0 +1,7 @@
+{
+  "encephalonCrewClosedEvent": "Eine Crew-Aufgabe wird geschlossen",
+  "encephalonCrewClosedInvalidKinds": "Gib Aufgabenarten durch Kommas getrennt an: {kinds}.",
+  "encephalonCrewClosedKind": "Art",
+  "encephalonCrewClosedProject": "Projekt",
+  "encephalonCrewClosedUnknownProject": "Es gibt kein Projekt mit dem Namen „{project}“. Gib den Projektschlüssel an."
+}

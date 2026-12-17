@@ -1772,6 +1772,11 @@
 "displayXvfbSaid" = "Xvfb báo: %1$@";
 "displayXvfbSilent" = "Xvfb đã dừng mà không nêu lý do.";
 "displayXvfbSlow" = "Xvfb vẫn đang khởi chạy khi Infinitary ngừng chờ.";
+"encephalonCrewClosedEvent" = "Một tác vụ của thành viên đội ngũ đóng lại";
+"encephalonCrewClosedInvalidKinds" = "Nhập các loại tác vụ, cách nhau bằng dấu phẩy: %1$@.";
+"encephalonCrewClosedKind" = "Loại";
+"encephalonCrewClosedProject" = "Dự án";
+"encephalonCrewClosedUnknownProject" = "Không có dự án nào tên “%1$@”. Hãy nhập khóa dự án.";
 "feedAmbientMusicOff" = "%3$@nhạc nền tắt, âm lượng %2$@%%, phong cách %1$@";
 "feedAmbientMusicOffThere" = "%4$@nhạc nền tắt, âm lượng %3$@%%, phong cách %2$@ trên %1$@";
 "feedAmbientMusicOn" = "%3$@nhạc nền bật, âm lượng %2$@%%, phong cách %1$@";

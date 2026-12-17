@@ -1,0 +1,7 @@
+{
+  "encephalonCrewClosedEvent": "Une tâche de membre d’équipage se termine",
+  "encephalonCrewClosedInvalidKinds": "Indiquez les types de tâches séparés par des virgules : {kinds}.",
+  "encephalonCrewClosedKind": "Type",
+  "encephalonCrewClosedProject": "Projet",
+  "encephalonCrewClosedUnknownProject": "Aucun projet ne s’appelle « {project} ». Indiquez sa clé."
+}

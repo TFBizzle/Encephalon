@@ -1849,6 +1849,11 @@ public enum PhoneMessages {
     public static func `displayXvfbSaid`(`said`: String) -> String { PhoneWords.format("displayXvfbSaid", [`said`]) }
     public static func `displayXvfbSilent`() -> String { PhoneWords.format("displayXvfbSilent", []) }
     public static func `displayXvfbSlow`() -> String { PhoneWords.format("displayXvfbSlow", []) }
+    public static func `encephalonCrewClosedEvent`() -> String { PhoneWords.format("encephalonCrewClosedEvent", []) }
+    public static func `encephalonCrewClosedInvalidKinds`(`kinds`: String) -> String { PhoneWords.format("encephalonCrewClosedInvalidKinds", [`kinds`]) }
+    public static func `encephalonCrewClosedKind`() -> String { PhoneWords.format("encephalonCrewClosedKind", []) }
+    public static func `encephalonCrewClosedProject`() -> String { PhoneWords.format("encephalonCrewClosedProject", []) }
+    public static func `encephalonCrewClosedUnknownProject`(`project`: String) -> String { PhoneWords.format("encephalonCrewClosedUnknownProject", [`project`]) }
     public static func `feedAmbientMusicOff`(`style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOff", [`style`, `volume`, `who`]) }
     public static func `feedAmbientMusicOffThere`(`computer`: String, `style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOffThere", [`computer`, `style`, `volume`, `who`]) }
     public static func `feedAmbientMusicOn`(`style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOn", [`style`, `volume`, `who`]) }
@@ -9212,6 +9217,11 @@ extension PhoneWords {
         "displayXvfbSaid": ["said"],
         "displayXvfbSilent": [],
         "displayXvfbSlow": [],
+        "encephalonCrewClosedEvent": [],
+        "encephalonCrewClosedInvalidKinds": ["kinds"],
+        "encephalonCrewClosedKind": [],
+        "encephalonCrewClosedProject": [],
+        "encephalonCrewClosedUnknownProject": ["project"],
         "feedAmbientMusicOff": ["style", "volume", "who"],
         "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
         "feedAmbientMusicOn": ["style", "volume", "who"],

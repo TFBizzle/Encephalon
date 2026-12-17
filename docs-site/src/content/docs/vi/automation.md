@@ -26,6 +26,8 @@ source:
     "09b619aef95c8a72"
   "#the-automation-panel":
     "1b9072414d50d0fb"
+  "#a-crew-task-closes":
+    "0a6cab33d2464407"
 title: Tự động hóa
 description: Giao cho thuyền phó một yêu cầu chạy theo lịch hoặc khi có sự kiện xảy ra, và tạm dừng, thay đổi hoặc xem lại bất kỳ yêu cầu nào trong Cài đặt.
 ---
@@ -177,3 +179,7 @@ Khi bạn có một tự động hóa, bảng **Tự động hóa** hiện ở b
 Bảng liệt kê trạng thái và lần chạy tiếp theo của từng tự động hóa.
 Nhấn vào một tự động hóa để mở nó trong Cài đặt.
 Xem [Bảng](/vi/panels/).
+
+## Một tác vụ của thành viên đội ngũ đóng lại {#a-crew-task-closes}
+
+**Một tác vụ của thành viên đội ngũ đóng lại** bắt đầu tự động hóa khi một tác vụ từng có phiên của thành viên đội ngũ đóng lại. Bạn có thể lọc theo khóa dự án hoặc các loại tác vụ cách nhau bằng dấu phẩy. Các tác vụ đóng trong khi chờ gửi được gộp vào cùng lượt gửi.

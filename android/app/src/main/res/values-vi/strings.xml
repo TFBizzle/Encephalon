@@ -1990,6 +1990,11 @@
     <string name="displayXvfbSaid">Xvfb báo: %1$s</string>
     <string name="displayXvfbSilent">Xvfb đã dừng mà không nêu lý do.</string>
     <string name="displayXvfbSlow">Xvfb vẫn đang khởi chạy khi Infinitary ngừng chờ.</string>
+    <string name="encephalonCrewClosedEvent">Một tác vụ của thành viên đội ngũ đóng lại</string>
+    <string name="encephalonCrewClosedInvalidKinds">Nhập các loại tác vụ, cách nhau bằng dấu phẩy: %1$s.</string>
+    <string name="encephalonCrewClosedKind">Loại</string>
+    <string name="encephalonCrewClosedProject">Dự án</string>
+    <string name="encephalonCrewClosedUnknownProject">Không có dự án nào tên “%1$s”. Hãy nhập khóa dự án.</string>
     <string name="feedAmbientMusicOff">%3$snhạc nền tắt, âm lượng %2$s%%, phong cách %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$snhạc nền tắt, âm lượng %3$s%%, phong cách %2$s trên %1$s</string>
     <string name="feedAmbientMusicOn">%3$snhạc nền bật, âm lượng %2$s%%, phong cách %1$s</string>

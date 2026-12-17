@@ -1772,6 +1772,11 @@
 "displayXvfbSaid" = "Xvfb dijo: %1$@";
 "displayXvfbSilent" = "Xvfb se detuvo sin decir por qué.";
 "displayXvfbSlow" = "Xvfb todavía se estaba iniciando cuando Infinitary dejó de esperarlo.";
+"encephalonCrewClosedEvent" = "Se cierra una tarea de la tripulación";
+"encephalonCrewClosedInvalidKinds" = "Indica los tipos de tarea separados por comas: %1$@.";
+"encephalonCrewClosedKind" = "Tipo";
+"encephalonCrewClosedProject" = "Proyecto";
+"encephalonCrewClosedUnknownProject" = "No hay ningún proyecto llamado «%1$@». Indica su clave.";
 "feedAmbientMusicOff" = "%3$@música ambiental desactivada, volumen %2$@ %%, estilo %1$@";
 "feedAmbientMusicOffThere" = "%4$@música ambiental desactivada, volumen %3$@ %%, estilo %2$@ en %1$@";
 "feedAmbientMusicOn" = "%3$@música ambiental activada, volumen %2$@ %%, estilo %1$@";

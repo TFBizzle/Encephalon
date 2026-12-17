@@ -63969,6 +63969,163 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Xvfb was still starting when Infinitary stopped waiting for it.`;
   }
+  function encephalonCrewClosedEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُغلق مهمة للطاقم`;
+      case "de":
+        return `Eine Crew-Aufgabe wird geschlossen`;
+      case "es":
+        return `Se cierra una tarea de la tripulación`;
+      case "fr":
+        return `Une tâche de membre d’équipage se termine`;
+      case "ja":
+        return `クルーのタスクが終了する`;
+      case "ko":
+        return `크루 작업이 닫힘`;
+      case "pt-BR":
+        return `Uma tarefa da tripulação é encerrada`;
+      case "ru":
+        return `Задача участника экипажа закрыта`;
+      case "vi":
+        return `Một tác vụ của thành viên đội ngũ đóng lại`;
+      case "zh-Hans":
+        return `船员任务关闭`;
+      case "zh-Hant":
+        return `船員任務關閉`;
+      case "en-XA":
+        return `[Å çŕéŵ ţášķ çļöšéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮A crew task closes‬`;
+    }
+    return `A crew task closes`;
+  }
+  function encephalonCrewClosedInvalidKinds(input2) {
+    const kinds = input2.kinds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل أنواع المهام مفصولة بفواصل: ${kinds}.`;
+      case "de":
+        return `Gib Aufgabenarten durch Kommas getrennt an: ${kinds}.`;
+      case "es":
+        return `Indica los tipos de tarea separados por comas: ${kinds}.`;
+      case "fr":
+        return `Indiquez les types de tâches séparés par des virgules : ${kinds}.`;
+      case "ja":
+        return `タスクの種類をカンマで区切って指定してください: ${kinds}。`;
+      case "ko":
+        return `작업 종류를 쉼표로 구분해 입력하세요: ${kinds}.`;
+      case "pt-BR":
+        return `Informe os tipos de tarefa separados por vírgulas: ${kinds}.`;
+      case "ru":
+        return `Укажите виды задач через запятую: ${kinds}.`;
+      case "vi":
+        return `Nhập các loại tác vụ, cách nhau bằng dấu phẩy: ${kinds}.`;
+      case "zh-Hans":
+        return `请用逗号分隔任务类型：${kinds}。`;
+      case "zh-Hant":
+        return `請以逗號分隔任務類型：${kinds}。`;
+      case "en-XA":
+        return `[Ñáɱé ţášķ ķîñðš šéþáŕáţéð ƀý çöɱɱáš: ${kinds}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Name task kinds separated by commas: ‬${kinds}‮.‬`;
+    }
+    return `Name task kinds separated by commas: ${kinds}.`;
+  }
+  function encephalonCrewClosedKind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النوع`;
+      case "de":
+        return `Art`;
+      case "es":
+        return `Tipo`;
+      case "fr":
+        return `Type`;
+      case "ja":
+        return `種類`;
+      case "ko":
+        return `종류`;
+      case "pt-BR":
+        return `Tipo`;
+      case "ru":
+        return `Тип`;
+      case "vi":
+        return `Loại`;
+      case "zh-Hans":
+        return `类型`;
+      case "zh-Hant":
+        return `類型`;
+      case "en-XA":
+        return `[Ķîñð ~~]`;
+      case "ar-XB":
+        return `‮Kind‬`;
+    }
+    return `Kind`;
+  }
+  function encephalonCrewClosedProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع`;
+      case "de":
+        return `Projekt`;
+      case "es":
+        return `Proyecto`;
+      case "fr":
+        return `Projet`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `프로젝트`;
+      case "pt-BR":
+        return `Projeto`;
+      case "ru":
+        return `Проект`;
+      case "vi":
+        return `Dự án`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `專案`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Project‬`;
+    }
+    return `Project`;
+  }
+  function encephalonCrewClosedUnknownProject(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد مشروع باسم «${project}». أدخل مفتاح المشروع.`;
+      case "de":
+        return `Es gibt kein Projekt mit dem Namen „${project}“. Gib den Projektschlüssel an.`;
+      case "es":
+        return `No hay ningún proyecto llamado «${project}». Indica su clave.`;
+      case "fr":
+        return `Aucun projet ne s’appelle « ${project} ». Indiquez sa clé.`;
+      case "ja":
+        return `「${project}」というプロジェクトはありません。プロジェクトキーを指定してください。`;
+      case "ko":
+        return `이름이 ‘${project}’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.`;
+      case "pt-BR":
+        return `Não há projeto chamado “${project}”. Informe a chave do projeto.`;
+      case "ru":
+        return `Проект «${project}» не найден. Укажите ключ проекта.`;
+      case "vi":
+        return `Không có dự án nào tên “${project}”. Hãy nhập khóa dự án.`;
+      case "zh-Hans":
+        return `没有名为“${project}”的项目。请输入项目键。`;
+      case "zh-Hant":
+        return `沒有名為「${project}」的專案。請輸入專案鍵。`;
+      case "en-XA":
+        return `[Ñö þŕöĵéçţ îš ñáɱéð “${project}”. Ñáɱé á þŕöĵéçţ ƀý îţš ķéý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No project is named “‬${project}‮”. Name a project by its key.‬`;
+    }
+    return `No project is named “${project}”. Name a project by its key.`;
+  }
   function feedAmbientMusicOff(input2) {
     const style = input2.style;
     const volume2 = input2.volume;
@@ -212011,6 +212168,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    encephalonCrewClosedEvent,
+    encephalonCrewClosedInvalidKinds,
+    encephalonCrewClosedKind,
+    encephalonCrewClosedProject,
+    encephalonCrewClosedUnknownProject,
     feedAmbientMusicOff,
     feedAmbientMusicOffThere,
     feedAmbientMusicOn,
@@ -218062,6 +218224,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "encephalonCrewClosedEvent": [],
+    "encephalonCrewClosedInvalidKinds": ["kinds"],
+    "encephalonCrewClosedKind": [],
+    "encephalonCrewClosedProject": [],
+    "encephalonCrewClosedUnknownProject": ["project"],
     "feedAmbientMusicOff": ["style", "volume", "who"],
     "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
     "feedAmbientMusicOn": ["style", "volume", "who"],

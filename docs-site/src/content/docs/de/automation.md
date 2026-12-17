@@ -26,6 +26,8 @@ source:
     "09b619aef95c8a72"
   "#the-automation-panel":
     "1b9072414d50d0fb"
+  "#a-crew-task-closes":
+    "0a6cab33d2464407"
 title: Automatisierung
 description: Gib deinem ersten Offizier eine Nachricht, die nach Zeitplan oder bei einem Ereignis läuft, und pausiere, ändere oder lies jede davon in den Einstellungen nach.
 ---
@@ -177,3 +179,7 @@ Sobald du eine Automatisierung hast, erscheint das Panel **Automatisierung** am 
 Es listet den Zustand und den nächsten Lauf jeder Automatisierung auf.
 Klick auf eine, um sie in den Einstellungen zu öffnen.
 Siehe [Panels](/de/panels/).
+
+## Eine Crew-Aufgabe wird geschlossen {#a-crew-task-closes}
+
+**Eine Crew-Aufgabe wird geschlossen** startet eine Automation beim Abschluss einer Aufgabe mit Crew-Sitzung. Optional filterst du nach Projektschlüssel oder kommagetrennten Aufgabenarten. Weitere Abschlüsse werden einer wartenden Zustellung hinzugefügt.

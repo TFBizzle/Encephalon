@@ -2350,6 +2350,11 @@
     <string name="displayXvfbSaid">قال Xvfb: %1$s</string>
     <string name="displayXvfbSilent">توقف Xvfb من دون أن يذكر السبب.</string>
     <string name="displayXvfbSlow">كان Xvfb لا يزال يبدأ عندما توقف Infinitary عن انتظاره.</string>
+    <string name="encephalonCrewClosedEvent">تُغلق مهمة للطاقم</string>
+    <string name="encephalonCrewClosedInvalidKinds">أدخل أنواع المهام مفصولة بفواصل: %1$s.</string>
+    <string name="encephalonCrewClosedKind">النوع</string>
+    <string name="encephalonCrewClosedProject">المشروع</string>
+    <string name="encephalonCrewClosedUnknownProject">لا يوجد مشروع باسم «%1$s». أدخل مفتاح المشروع.</string>
     <string name="feedAmbientMusicOff">%3$sالموسيقى الهادئة متوقفة، مستوى الصوت %2$s%%، النمط %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sالموسيقى الهادئة متوقفة، مستوى الصوت %3$s%%، النمط %2$s على %1$s</string>
     <string name="feedAmbientMusicOn">%3$sالموسيقى الهادئة تعمل، مستوى الصوت %2$s%%، النمط %1$s</string>

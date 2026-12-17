@@ -117,6 +117,13 @@ Its name, schedule, prompt and project change only in its files: `automation-edi
 Turning it on, pausing and resuming work as for any rule; `automation-apply` takes a waiting change, and is the captain's alone.
 Its runs keep the commit they took their text from, and the first mate's prompt for a run names the repository, the file and that commit.
 
+## A crew task closes
+
+Encephalon offers `tasks/crew_task_closed`, “A crew task closes”, for every task that had a crewmate session when it closed.
+Its optional Project filter takes a project key, and its optional Kind filter takes comma-separated task kinds; both are checked when the rule is saved.
+A rule starts at its first cursor and receives each later matching task once, with its key, title and close reason; closes arriving while a delivery waits fold into it.
+The close captures those facts before a later move or rename, and the task timeline keeps the close for rules that have not yet looked.
+
 ## A task closes
 
 The app's own tasks tell one event an event rule can listen for beside the integrations' (`taskEvents` in `src/core/orchestrator/taskEvents.ts`): `tasks/task_closed`, "A task closes", with a required `task` filter naming the task by key or id.

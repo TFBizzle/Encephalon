@@ -1,0 +1,7 @@
+{
+  "encephalonCrewClosedEvent": "船员任务关闭",
+  "encephalonCrewClosedInvalidKinds": "请用逗号分隔任务类型：{kinds}。",
+  "encephalonCrewClosedKind": "类型",
+  "encephalonCrewClosedProject": "项目",
+  "encephalonCrewClosedUnknownProject": "没有名为“{project}”的项目。请输入项目键。"
+}

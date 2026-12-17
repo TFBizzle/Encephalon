@@ -1096,4 +1096,5 @@ export class TaskEventStore {
 // The partial index excludes provenance and replay journals before a read
 // visits any payload. A candidate another task reads still stays verbatim.
 const COMPACTABLE = `${COMPACTION_CANDIDATE}
-  AND id NOT IN (SELECT event_id FROM task_event_concerns)`;
+  AND id NOT IN (SELECT event_id FROM task_event_concerns)
+  AND CASE WHEN json_valid(data_json) THEN COALESCE(json_extract(data_json, '$.crewClose.session'), 0) != 1 ELSE 1 END`;

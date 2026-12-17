@@ -18,6 +18,7 @@ import { UsageStore } from "../storage/usageStore";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { localTimeZone } from "./calendar";
+import { CrewClosedEvents } from "./crewClosedEvents";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { heartbeatBeat } from "./heartbeat";
 import type { OfferAnswers } from "./offerAnswers";
@@ -91,7 +92,12 @@ export function startHomeAutomation({
     inbox,
     broadcastEvent,
     now,
-    events: withTaskEvents(tasks, integrationEvents(integrations), supervisor.inPlaceWork.tagWaits),
+    events: withTaskEvents(
+      tasks,
+      integrationEvents(integrations),
+      supervisor.inPlaceWork.tagWaits,
+      new CrewClosedEvents(db),
+    ),
     raise: (cardId) => void supervisor.cards.putOffs.raiseCard(cardId),
     // A hold's event rule ends its task's hold (docs/automation.md, "A rule that ends a hold").
     endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),

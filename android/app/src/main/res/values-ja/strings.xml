@@ -1990,6 +1990,11 @@
     <string name="displayXvfbSaid">Xvfb のメッセージ: %1$s</string>
     <string name="displayXvfbSilent">Xvfb は理由を示さずに停止しました。</string>
     <string name="displayXvfbSlow">Infinitary が待つのをやめた時点で、Xvfb はまだ起動中でした。</string>
+    <string name="encephalonCrewClosedEvent">クルーのタスクが終了する</string>
+    <string name="encephalonCrewClosedInvalidKinds">タスクの種類をカンマで区切って指定してください: %1$s。</string>
+    <string name="encephalonCrewClosedKind">種類</string>
+    <string name="encephalonCrewClosedProject">プロジェクト</string>
+    <string name="encephalonCrewClosedUnknownProject">「%1$s」というプロジェクトはありません。プロジェクトキーを指定してください。</string>
     <string name="feedAmbientMusicOff">%3$sアンビエント音楽オフ、音量 %2$s%%、スタイル %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s のアンビエント音楽オフ、音量 %3$s%%、スタイル %2$s</string>
     <string name="feedAmbientMusicOn">%3$sアンビエント音楽オン、音量 %2$s%%、スタイル %1$s</string>
