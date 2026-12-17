@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-release-lines",
+      "reason": "The title and the fixed lines a release's notes carry beside the notice now name Encephalon and promise no update a build with no update feed can get; nothing in the app changes, and this is release work only."
+    }
+  ]
+}

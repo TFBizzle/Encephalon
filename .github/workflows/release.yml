@@ -2304,7 +2304,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTIFACT: ${{ steps.handoff-check.outputs.zip }}
           ARTIFACT_SHA256: ${{ needs.release.outputs.sha256 }}
-          TITLE: infinitary ${{ needs.resolve.outputs.version }}
+          TITLE: Encephalon ${{ needs.resolve.outputs.version }}
           TARGET: ${{ needs.resolve.outputs.source_commit }}
           LATEST: ${{ needs.resolve.outputs.prerelease == 'true' && 'false' || '' }}
         run: |
@@ -2312,10 +2312,14 @@ jobs:
           WORK="$RUNNER_TEMP/private-release"
           rm -rf "$WORK" && mkdir -p "$WORK"
           export WORK NOTES_FILE="$WORK/notes.md"
+          # These lines promise only the update an Encephalon copy can get:
+          # packaging/release-source.json names no update feed, so no copy
+          # offers one, and no tap is published, so they name no Homebrew
+          # (docs/alpha.md "The lines beside the notice").
           {
             cat packaging/alpha-notice.txt
-            printf '\nOn Mac, open the disk image and drag Infinitary into Applications. Open that copy, then choose Stable or Alpha in Settings → General. Use Update and restart for later versions; Homebrew is not needed.\n'
-            printf '\nHomebrew installation remains supported. Homebrew copies keep updating through Homebrew; disk-image copies use in-app updates. See docs/mac-installation.md to switch installation methods while keeping saved work.\n'
+            printf '\nOn Mac, open the disk image, drag Encephalon into Applications and open that copy.\n'
+            printf '\nEncephalon has no update feed yet, so a copy on any system offers no update of its own. For a later version, download its file from the releases of this repository and install it over the copy you have; your saved work stays.\n'
             printf '\nLinux downloads and the universal ZIP for paired computers are included below. Check downloads against their checksum files.\n'
             if [[ "$CHANNEL" == alpha ]]; then
               printf '\nOn Windows 11 (x64), %s is an unsigned early build: Windows warns before it runs, and a PC with Smart App Control on blocks it until the signed build.\n' "$WINDOWS_NAME"
@@ -2364,7 +2368,7 @@ jobs:
           ZIP_SHA256: ${{ steps.private.outputs.sha256 }}
           DMG: ${{ steps.adopt.outputs.dmg }}
           WINDOWS: ${{ steps.adopt.outputs.windows }}
-          TAP_TITLE: Infinitary ${{ needs.resolve.outputs.version }} (private alpha${{ needs.resolve.outputs.channel == 'alpha' && ', alpha channel' || '' }})
+          TAP_TITLE: Encephalon ${{ needs.resolve.outputs.version }} (private alpha${{ needs.resolve.outputs.channel == 'alpha' && ', alpha channel' || '' }})
           OLD_TAP_TITLE: Infinitary ${{ needs.resolve.outputs.version }} for Firstmate 3000's ${{ needs.resolve.outputs.channel }} cask
         run: |
           set -euo pipefail
@@ -2394,7 +2398,7 @@ jobs:
               printf '\nInstall or upgrade with Homebrew:\n\n    brew install --cask TFBizzle/tap/%s\n    brew upgrade --cask %s\n\nsha256 of the universal zip: %s\nBuilt from source commit %s.\n' \
                 "$CASK_TOKEN" "$CASK_TOKEN" "$ZIP_SHA256" "$SOURCE_COMMIT"
               [[ -z "$PROMOTED_FROM" ]] || printf 'Promoted from alpha %s: the same code, rebuilt as stable.\n' "$PROMOTED_FROM"
-              printf '\nOn Linux (x64 and ARM64), download the file for your system and processor below and check it against SHA256SUMS: the .deb for Ubuntu, the .rpm for Fedora, the .AppImage for any other Linux, the .PKGBUILD for Arch and Omarchy (makepkg -si beside it) and the .nix package for NixOS. Infinitary then updates itself from its update notice.\n'
+              printf '\nOn Linux (x64 and ARM64), download the file for your system and processor below and check it against SHA256SUMS: the .deb for Ubuntu, the .rpm for Fedora, the .AppImage for any other Linux, the .PKGBUILD for Arch and Omarchy (makepkg -si beside it) and the .nix package for NixOS. Encephalon has no update feed yet, so it offers no update of its own: for a later version, install its file the same way.\n'
             } > "$NOTES_FILE"
             put tap "$TAP_REPO" "$PUBLIC_TAG" "$ZIP"
             while IFS= read -r NAME; do put tap "$TAP_REPO" "$PUBLIC_TAG" "$LINUX/$NAME"; done < "$LINUX/assets.txt"
