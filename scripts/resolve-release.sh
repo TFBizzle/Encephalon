@@ -256,8 +256,8 @@ fi
 ZIP_NAME="Infinitary-${VERSION}-universal.zip"
 
 # Whether this channel's release also switches Firstmate 3000's cask: the
-# switch file lists the channels that do, and none until the captain's step
-# 13 (alpha) and 14 (stable) of the rename. A missing or unreadable file
+# switch file lists the channels that do, and none here: Firstmate 3000
+# became Infinitary, never Encephalon. A missing or unreadable file
 # switches nothing.
 OLD_CASK=false
 if [[ -f "$SWITCH" ]] && node -e '

@@ -50,8 +50,8 @@ name: release
 # virtual Mac uploads nothing.
 #
 # The old-cask switch (docs/alpha.md "The old-cask switch"): for each channel
-# packaging/old-cask-switch.json lists - alpha since the rename's step 13,
-# stable since step 14 - the release also publishes the same signed zip and
+# packaging/old-cask-switch.json lists - none here: Firstmate 3000 became
+# Infinitary, never Encephalon - the release also publishes the same signed zip and
 # Linux files under Firstmate 3000's names on its tap, and moves Firstmate
 # 3000's cask and frozen-schema update files to it, so the usual Firstmate
 # 3000 update installs Infinitary. A rehearsal writes what that switch would, always.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-old-cask-switch-off",
+      "reason": "Release work: the old-cask switch lists no channel, so an Encephalon release publishes nothing under Firstmate 3000's names on the tap of Infinitary's maintainer. Nothing in the app changes."
+    }
+  ]
+}

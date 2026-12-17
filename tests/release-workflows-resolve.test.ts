@@ -696,11 +696,35 @@ describe("resolving a release", () => {
     expect(alpha.outputs).toMatchObject({ old_cask: "true", ...oldNames("0.1.26-alpha.7") });
     expect(alpha.outputs.old_public_tag).toBe("firstmate-3000-alpha-v0.1.26-alpha.7");
     expect(resolve(clone, { CHANNEL: "stable", DRY_RUN: "true" }).outputs.old_cask).toBe("false");
-    // The repository's own switch file lists alpha (step 13, INF-35) and
-    // stable (step 14, INF-36): both of Firstmate 3000's casks move to Infinitary.
-    expect(
-      JSON.parse(readFileSync(join(root, "packaging", "old-cask-switch.json"), "utf8")),
-    ).toEqual({ schemaVersion: 1, channels: ["alpha", "stable"] });
+  });
+
+  // ENCE-81: Firstmate 3000 became Infinitary, never Encephalon, and its tap
+  // is another maintainer's. With the switch file this repository commits,
+  // the one the resolve job's checkout reads, no channel's release publishes
+  // under Firstmate 3000's names.
+  it("switches neither of Firstmate 3000's casks with the repository's own switch file", () => {
+    const { clone, head } = fixture();
+    mkdirSync(join(clone, "packaging"), { recursive: true });
+    writeFileSync(
+      join(clone, "packaging", "old-cask-switch.json"),
+      read("packaging/old-cask-switch.json"),
+    );
+    const releases = {
+      alpha: resolve(clone, { CANDIDATE: head }),
+      stable: resolve(clone, {
+        CHANNEL: "stable",
+        PROMOTE: "0.1.26-alpha.13",
+        HIGHLIGHTS: "lead-change",
+      }),
+    };
+    for (const [channel, released] of Object.entries(releases)) {
+      expect(released.status, released.stderr).toBe(0);
+      expect(released.outputs.channel).toBe(channel);
+      expect(
+        released.outputs.old_cask,
+        `packaging/old-cask-switch.json lists ${channel}: an Encephalon ${channel} release would publish under Firstmate 3000's names on ${release.env.OLD_TAP_REPO}`,
+      ).toBe("false");
+    }
   });
 
   it("promotes a published alpha newer than the latest stable on the alpha's own commit, with the captain's picks and no pull request", () => {

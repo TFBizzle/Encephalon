@@ -269,7 +269,9 @@ Optional Homebrew ownership cleanup happens before copying the new app and never
 For channels activated in `packaging/old-cask-switch.json`, the release also mirrors the finalized ZIP and Linux assets to the old tap, verifies their public downloads, and advances its casks and frozen-schema metadata.
 People who keep their Homebrew installation continue upgrading the same cask; the app's offered command names its tap explicitly so it also works after Homebrew begins requiring tap trust.
 Moving to a disk image remains optional.
-The switch lists `alpha` and `stable`; releases of either channel also update the corresponding older cask.
+The switch lists no channel: Firstmate 3000 became Infinitary, never Encephalon, and its tap belongs to Infinitary's maintainer, so an Encephalon release of either channel resolves `old_cask=false`, uploads nothing to the old tap and leaves both older casks as they are.
+The code of the switch stays as Infinitary wrote it, so Infinitary's later changes to it still merge in cleanly; only the list is empty.
+`tests/release-workflows-resolve.test.ts` runs the resolver on the repository's own switch file for both channels.
 
 ## The signed channel workflow
 
@@ -955,7 +957,7 @@ While `packaging/release-source.json` names no update feed, a copy on any system
 The record's notes name no Homebrew, since no tap is published (`docs/encephalon/4-conversion-and-interface.md`, B8).
 Naming an update feed moves these lines in the same change: they then say how a copy updates from it.
 `tests/release-workflows-handoff.test.ts` runs the upload job's own steps and holds the titles and the lines against the feed.
-The release the old-cask switch puts on Firstmate 3000's tap keeps the title and the line Infinitary gave it ("The old-cask switch").
+The release the old-cask switch would put on Firstmate 3000's tap keeps the title and the line Infinitary gave it; the switch lists no channel, so no release carries them ("The old-cask switch").
 
 ## Versions
 
