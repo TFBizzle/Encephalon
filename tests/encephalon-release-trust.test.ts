@@ -9,9 +9,9 @@ import { RELEASE_REQUIREMENT } from "../src/shared/releaseRequirement";
 // here is typed, so moving one is a deliberate edit of this file.
 describe("whose releases an installed copy of Encephalon trusts", () => {
   it("takes updates signed by Encephalon's team and no other", () => {
-    const teams = [...RELEASE_REQUIREMENT.matchAll(/certificate leaf\[subject\.OU\] = "([^"]+)"/g)].map(
-      (match) => match[1],
-    );
+    const teams = [
+      ...RELEASE_REQUIREMENT.matchAll(/certificate leaf\[subject\.OU\] = "([^"]+)"/g),
+    ].map((match) => match[1]);
     expect(teams).toEqual(["5LX3D99YFX"]);
     expect(RELEASE_REQUIREMENT).toContain('identifier "com.tfbizzle.encephalon"');
   });
