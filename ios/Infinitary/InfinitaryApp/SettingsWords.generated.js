@@ -20718,6 +20718,18 @@ ${events}` : prompt;
       })
     )
   });
+  const OWN_IDENTITY = "inf";
+  const APP_IDENTITIES = {
+    fm: {
+      bundleId: "com.kunchenguid.firstmate3000",
+      app: { release: "Firstmate 3000", dev: "Firstmate 3000 Dev" }
+    },
+    inf: {
+      bundleId: "com.tfbizzle.encephalon",
+      app: { release: "Encephalon", dev: "Encephalon Dev" }
+    }
+  };
+  const OWN_APP_NAME = APP_IDENTITIES[OWN_IDENTITY].app.release;
   const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"];
   const CHANGE_REQUEST_HOSTS = {
     github: {
@@ -20737,7 +20749,7 @@ ${events}` : prompt;
       holdsOnlyKnownHosts: false,
       addressExample: "github.example.com",
       // The same `repo workflow read:org` the code asks for on github.com.
-      keyPage: (host) => `https://${host}/settings/tokens/new?scopes=repo,workflow,read:org&description=Infinitary`,
+      keyPage: (host) => `https://${host}/settings/tokens/new?scopes=repo,workflow,read:org&description=${encodeURIComponent(OWN_APP_NAME)}`,
       batches: true
     },
     gitlab: {
@@ -20757,7 +20769,7 @@ ${events}` : prompt;
       quickActions: true,
       holdsOnlyKnownHosts: true,
       addressExample: "gitlab.com",
-      keyPage: (host) => `https://${host}/-/user_settings/personal_access_tokens?name=Infinitary&scopes=api`,
+      keyPage: (host) => `https://${host}/-/user_settings/personal_access_tokens?name=${encodeURIComponent(OWN_APP_NAME)}&scopes=api`,
       batches: true
     },
     /**
