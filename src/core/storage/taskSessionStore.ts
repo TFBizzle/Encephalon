@@ -99,6 +99,9 @@ export class TaskSessionStore {
   }
 
   list(taskId: string): TaskSession[] {
+    // A database migrated from before the table existed reads as no sessions.
+    if (!this.db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'task_sessions'").get())
+      return [];
     return this.db
       .prepare(`
       SELECT conversation, resume_token, file, computer, device_id, provider, model, account_id, opened_at, last_at, began
