@@ -6406,20 +6406,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function datetime(params) {
     return /* @__PURE__ */ _isoDateTime(ZodISODateTime, params);
   }
-  const SPELLINGS = ["fm", "inf"];
-  const OWN_SPELLING = "inf";
-  const OWN_IDENTITY = "inf";
-  const APP_IDENTITIES = {
-    fm: {
-      bundleId: "com.kunchenguid.firstmate3000",
-      app: { release: "Firstmate 3000", dev: "Firstmate 3000 Dev" }
-    },
-    inf: {
-      bundleId: "com.tfbizzle.encephalon",
-      app: { release: "Encephalon", dev: "Encephalon Dev" }
-    }
-  };
-  const OWN_APP_NAME = APP_IDENTITIES[OWN_IDENTITY].app.release;
   const PANEL_CHANGES = {
     "project-setup": [
       "ruling",
@@ -6600,7 +6586,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "copy-stop": true,
     "device-fix-work": true,
     "device-try-again": true,
-    "device-restart": ["other-computer", `Restarts ${OWN_APP_NAME} on another computer`],
+    "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
     "kept-job-check": true
   };
   const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
@@ -225747,6 +225733,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     text: string().trim().min(1).max(4e3),
     action: findingActionSchema
   });
+  const SPELLINGS = ["fm", "inf"];
+  const OWN_SPELLING = "inf";
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);
   function isReadyDecision(card) {

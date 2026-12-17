@@ -1,4 +1,3 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import type { ActionException } from "./actionCoverage";
 import type { ActionName } from "./actions";
 
@@ -207,7 +206,7 @@ export const PANEL_CHANGES = {
   "copy-stop": true,
   "device-fix-work": true,
   "device-try-again": true,
-  "device-restart": ["other-computer", `Restarts ${OWN_APP_NAME} on another computer`],
+  "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
   "kept-job-check": true,
 } as const satisfies { [N in ActionName]: true | ActionException };
 

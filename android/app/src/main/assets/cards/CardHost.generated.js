@@ -223262,7 +223262,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   const SPELLINGS = ["fm", "inf"];
   const OWN_SPELLING = "inf";
-  const OWN_IDENTITY = "inf";
   function hookAttributes(name) {
     return [OWN_SPELLING, ...SPELLINGS.filter((spelling) => spelling !== OWN_SPELLING)].map(
       (spelling) => `data-${spelling}-${name}`
@@ -223277,17 +223276,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (Object.hasOwn(attribs, attribute)) return attribs[attribute];
     return void 0;
   }
-  const APP_IDENTITIES = {
-    fm: {
-      bundleId: "com.kunchenguid.firstmate3000",
-      app: { release: "Firstmate 3000", dev: "Firstmate 3000 Dev" }
-    },
-    inf: {
-      bundleId: "com.tfbizzle.encephalon",
-      app: { release: "Encephalon", dev: "Encephalon Dev" }
-    }
-  };
-  const OWN_APP_NAME = APP_IDENTITIES[OWN_IDENTITY].app.release;
   function splitSettleFacts(body) {
     const at = Math.max(
       ...SPELLINGS.map((spelling) => body.lastIndexOf(`<div class="${spelling}-facts" data-facts>`))
@@ -231018,7 +231006,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "copy-stop": true,
     "device-fix-work": true,
     "device-try-again": true,
-    "device-restart": ["other-computer", `Restarts ${OWN_APP_NAME} on another computer`],
+    "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
     "kept-job-check": true
   };
   const PANEL_CHANGE_NAMES = Object.keys(PANEL_CHANGES).filter((name) => PANEL_CHANGES[name] === true);
