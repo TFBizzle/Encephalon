@@ -95,6 +95,9 @@ permissions:
   contents: read
   actions: read
 
+env:
+  npm_config_verify_store_integrity: "true"
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

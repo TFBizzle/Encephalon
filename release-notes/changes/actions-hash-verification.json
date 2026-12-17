@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "actions-hash-verification",
+      "reason": "Tightens repository CI and Actions settings; people using the app notice no change."
+    }
+  ]
+}

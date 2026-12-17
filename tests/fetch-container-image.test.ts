@@ -105,7 +105,10 @@ const MIRROR_REFUSAL =
  * daemon refuses with; `tag` works. `calls` reads each command it was given,
  * in order.
  */
-function standInDocker(answers: Record<string, string>) {
+function standInDocker(
+  answers: Record<string, string>,
+  digest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+) {
   const dir = scratchDir("fetch-container-image-");
   writeFileSync(join(dir, "calls"), "");
   writeFileSync(
@@ -119,6 +122,10 @@ function standInDocker(answers: Record<string, string>) {
     join(dir, "bin/docker"),
     `#!/bin/bash
 echo "$*" >> "$STAND_IN_CALLS"
+if [ "$1" = image ] && [ "$2" = inspect ]; then
+  [ -n "$STAND_IN_DIGEST" ] && echo "$5@$STAND_IN_DIGEST"
+  exit 0
+fi
 [ "$1" = pull ] || exit 0
 answer="$(awk -F'\\t' -v name="$2" '$1 == name { print $2 }' "$STAND_IN_ANSWERS")"
 case "$answer" in
@@ -134,6 +141,7 @@ esac
       PATH: `${join(dir, "bin")}:${dirname(process.execPath)}:${process.env.PATH}`,
       STAND_IN_CALLS: join(dir, "calls"),
       STAND_IN_ANSWERS: join(dir, "answers"),
+      STAND_IN_DIGEST: digest,
     },
     calls: () => readFileSync(join(dir, "calls"), "utf8").split("\n").filter(Boolean),
   };
@@ -317,9 +325,35 @@ describe.each(CHECKS)("linux-packages.yml's %s job", (name) => {
       expect([leg.label, ran.status], ran.stderr).toEqual([leg.label, 0]);
       expect([leg.label, docker.calls()]).toEqual([
         leg.label,
-        [`pull ${image}`, `pull ${second}`, `tag ${second} ${image}`],
+        [
+          `pull ${image}`,
+          `pull ${second}`,
+          `tag ${second} ${image}`,
+          `image inspect --format {{range .RepoDigests}}{{println .}}{{end}} ${image}`,
+        ],
       ]);
     }
+  });
+
+  it("fails when the fetched image has no SHA-256 registry digest", () => {
+    const image = legsOf(name).find((leg) => leg.image)?.image;
+    expect(image).toBeDefined();
+    if (!image) throw new Error("This job must include a container leg");
+    const docker = standInDocker({ [image]: "serves" }, "");
+    const fetch = fetchOf(name);
+    const job = jobs[name];
+    expect(job).toBeDefined();
+    if (!job) throw new Error("The job must exist");
+    const { workspace } = runJob(job);
+    const ran = spawnSync("bash", ["-e", "-c", String(fetch?.run)], {
+      cwd: workspace,
+      encoding: "utf8",
+      env: { ...docker.env, IMAGE: image },
+    });
+    expect([ran.status, ran.stderr]).toEqual([
+      1,
+      expect.stringContaining("has no verified digest"),
+    ]);
   });
 
   it("installs nothing once the fetch failed", () => {
