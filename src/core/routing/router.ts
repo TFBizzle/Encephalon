@@ -958,6 +958,8 @@ function shapeReasons(shape: WorkShape): string[] {
   if (shape.basis) {
     lines.push(`basis ${shape.basis} ${shape.basis_verified ? "verified" : "unverified"}`);
   }
+  // i18n-exempt: a routing reason line, read by the first mate
+  if (shape.crew) lines.push(`crew ${shape.crew}`);
   if (shape.escalation) {
     lines.push(`escalation attempt ${shape.escalation.attempt} from ${shape.escalation.from}`);
   }

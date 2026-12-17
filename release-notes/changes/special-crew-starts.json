@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "special-crew-starts",
+      "reason": "Lets the first mate start work with a named crew that sets level, reasoning and a preferred model; it adds tool words and a published view column, and no screen a person sees changes."
+    }
+  ]
+}

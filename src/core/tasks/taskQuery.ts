@@ -724,6 +724,7 @@ function toRow(
     ...(record.goal ? { goal: record.goal } : {}),
     ...(record.shape?.override_speed ? { crew_speed: record.shape.override_speed } : {}),
     ...(record.shape?.override_reasoning ? { reasoning: record.shape.override_reasoning } : {}),
+    ...(record.shape?.crew ? { crew: record.shape.crew } : {}),
     ...(record.shape?.basis ? { basis: record.shape.basis } : {}),
     ...(builtOnBy.length > 0 ? { built_on_by: builtOnBy } : {}),
     ...(record.shape?.branch_from ? { branch_from: record.shape.branch_from } : {}),

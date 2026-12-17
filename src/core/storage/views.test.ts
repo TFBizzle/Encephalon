@@ -56,6 +56,7 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "started_at",
     "closed_at",
     "basis",
+    "crew",
   ],
   v_task_events_v1: ["task_id", "key", "at", "kind", "text", "feed"],
   v_usage_v1: [

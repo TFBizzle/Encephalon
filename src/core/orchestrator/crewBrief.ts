@@ -37,6 +37,7 @@ import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
+import { crewBriefLine } from "./crewLine";
 import { programsWithheld } from "./crewmatePrograms";
 import { type CrewmateProcedureFacts, crewmateProcedureFor } from "./crewSession";
 import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
@@ -477,6 +478,8 @@ export class CrewBrief {
         ? inheritedOverride(this.options.tasks, record)
         : undefined;
     if (inherited) sections.push([inheritedOverrideWords(inherited.override, inherited.from)]);
+    const crewLine = crewBriefLine(this.options.runbooks, record);
+    if (crewLine) sections.push([crewLine]);
     const deliverable = deliverableOf(record);
     // A brief another task's turn filed for this one is read in this one's words.
     let base = await this.carryPreviousWork(taskId, record, renderKeptAppToolMentions(brief));
@@ -960,6 +963,7 @@ export class CrewBrief {
       ...(record?.repoId ? { project: record.repoId } : {}),
       sideEffect: record?.shape?.side_effect === true,
       reader: record?.shape?.unsafe_data_reader === true,
+      ...(record?.shape?.crew ? { crew: record.shape.crew } : {}),
     };
   }
 

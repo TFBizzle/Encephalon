@@ -70,6 +70,13 @@ const BASIS_FROM_REFERENCES =
 const BASIS_FROM_SHAPE = "json_extract(t.shape_json, '$.basis')";
 const DELIVERABLE_COLUMN = "/* task deliverable */";
 const RIGOR_COLUMN = "/* task rigor */";
+// i18n-exempt: SQL, never shown to a person
+const CREW_COLUMN = "/* task crew */";
+// i18n-exempt: SQL, never shown to a person
+const CREW_FROM_REQUESTS =
+  "(SELECT json_extract(value_json, '$.crew') FROM task_routing_requests WHERE task_id = t.id)";
+// i18n-exempt: SQL, never shown to a person
+const CREW_FROM_SHAPE = "json_extract(t.shape_json, '$.crew')";
 
 /**
  * `v_placements_v1`'s source, written in place of these markers when the
@@ -170,6 +177,7 @@ export const PUBLISHED_VIEWS: readonly PublishedView[] = [
       "started_at",
       "closed_at",
       "basis",
+      "crew",
     ],
     select: `SELECT
   t.id AS task_id,
@@ -196,7 +204,8 @@ export const PUBLISHED_VIEWS: readonly PublishedView[] = [
   t.updated_at AS updated_at,
   t.started_at AS started_at,
   t.closed_at AS closed_at,
-  ${BASIS_COLUMN} AS basis
+  ${BASIS_COLUMN} AS basis,
+  ${CREW_COLUMN} AS crew
 FROM tasks t
 LEFT JOIN projects p ON p.id = t.project_id
 LEFT JOIN repos r ON r.id = t.repo_id
@@ -606,6 +615,10 @@ function publishedViews(db: SchemaReader): PublishedView[] {
         hasTable(db, "task_routing_requests")
           ? "(SELECT json_extract(value_json, '$.rigor') FROM task_routing_requests WHERE task_id = t.id)"
           : "json_extract(t.shape_json, '$.rigor')",
+      )
+      .replace(
+        CREW_COLUMN,
+        hasTable(db, "task_routing_requests") ? CREW_FROM_REQUESTS : CREW_FROM_SHAPE,
       )
       .replace(TIME_TABLE, hasTable(db, "task_time_totals") ? "task_time_totals" : NO_TIME_TOTALS)
       .replace(PLACEMENT_TABLE, executing ? "task_execution" : "tasks")

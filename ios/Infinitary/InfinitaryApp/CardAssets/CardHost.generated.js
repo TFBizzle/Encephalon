@@ -242698,6 +242698,13 @@ ${startersHtml()}`;
      * why; nothing ever waits for it.
      */
     review_model: string().optional(),
+    /**
+     * The special crew the work started with (docs/special-crews.md). Its level
+     * and reasoning are stamped into `intelligence` and `override_reasoning`
+     * unless the first mate named its own, and its preferred model rides
+     * `review_model`, so a crew never makes a start wait.
+     */
+    crew: string().optional(),
     /** Only the captain requests a faster speed; absent inherits the model default. */
     override_speed: crewSpeedSchema.optional(),
     /**
@@ -243022,6 +243029,8 @@ ${startersHtml()}`;
     override_model_id: true,
     override_speed: true,
     override_reasoning: true,
+    crew: true,
+    review_model: true,
     escalate_from: true,
     rigor_ask: true,
     delivery_ask: true,

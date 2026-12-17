@@ -43,6 +43,7 @@ import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import { briefCarriesPictures } from "./crewBrief";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
+import { crewedInput } from "./crewStart";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import {
   assertDeliverableConstraints,
@@ -280,6 +281,7 @@ export class TaskIntake {
     review?: ReviewAssigned;
   }> {
     assertDeliverableConstraints(input.intent, input.shape?.in_folder === true);
+    input = crewedInput(this.options, input, "start");
     // An independent review (delivery rigor phase 2) is its own commission:
     // the host briefs it from the record and holds nothing on the builder
     // (INF-1876).
@@ -1037,6 +1039,7 @@ export class TaskIntake {
     // crewmate's start_program: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new TaskGraphRefusal(`Nothing was filed. ${titleRefused}`);
+    input = crewedInput(this.options, input, "filing");
     const placement = this.resolveGraphPlacement(input);
     const brief = renderIntentBrief(
       input.intent,

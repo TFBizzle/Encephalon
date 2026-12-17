@@ -123,6 +123,8 @@ export type TaskToolsDelegate = {
     speed?: import("@shared/crewSpeed").CrewSpeed | null;
     /** The reasoning effort the user named (override_reasoning); null inherits Models. */
     reasoning?: ReasoningChoice | null;
+    /** The special crew the work moves to; empty takes it off its crew. */
+    crew?: string;
     /** Where the captain said it runs: a device id or `this-mac`; null follows its parent's or project's again. */
     runsOn?: string | null;
     placementRequirements?: PlacementRequirements | null;
@@ -264,6 +266,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       priority: PRIORITY,
       ongoing: Type.Optional(Type.Boolean({ description: "As spawn_crewmate shape.ongoing." })),
       intelligence: Type.Optional(stringEnum(["low", "medium", "high", "premium"])),
+      crew: Type.Optional(Type.String({ description: "As spawn_crewmate's crew." })),
       kind: Type.Optional(stringEnum([...CLASSIFIABLE_KINDS, "unclear"])),
       basis: Type.Optional(Type.String({ description: "As spawn_crewmate's shape.basis." })),
       placement_requirements: Type.Optional({
@@ -342,6 +345,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(basis ? { basis } : {}),
         ...(params.ongoing !== undefined ? { ongoing: params.ongoing } : {}),
         ...(params.intelligence ? { intelligence: params.intelligence } : {}),
+        ...(params.crew?.trim() ? { crew: params.crew.trim() } : {}),
         ...(params.kind ? { kind: params.kind } : {}),
         // Read by presence, as spawn_crewmate's (INF-7712 part 1).
         ...(params.internal_step !== undefined ? { internal_step: params.internal_step } : {}),
@@ -505,6 +509,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           maxLength: 2000,
           description:
             "With unstick move, on any started task whose report you read as its provider refusing the account (a suspension, a disabled service): the provider's words, quoted. Holds that account, so no new crew work starts there and crew work already on it waits, until the captain resumes it on the card that quotes them, except the account you run on; never pauses a sign-in.",
+        }),
+      ),
+      crew: Type.Optional(
+        Type.String({
+          description:
+            "As spawn_crewmate's crew, on open work no crewmate has taken: its level, reasoning and model follow unless you named your own. Empty takes the work off its crew.",
         }),
       ),
       reasoning: Type.Optional(
@@ -898,6 +908,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.unstick !== undefined ? { unstick: params.unstick } : {}),
         ...(params.refusal !== undefined ? { refusal: params.refusal } : {}),
         ...(params.reasoning !== undefined ? { reasoning: params.reasoning } : {}),
+        ...(params.crew !== undefined ? { crew: params.crew.trim() } : {}),
         ...(params.placement_requirements !== undefined
           ? { placementRequirements: params.placement_requirements }
           : {}),

@@ -1,4 +1,5 @@
 import type { ChangeRecord } from "@shared/change";
+import type { Crew } from "@shared/crews";
 import { type DecisionCards, decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import type { OverridableHold } from "@shared/holds";
 import type { ReasoningChoice } from "@shared/modelSlots";
@@ -226,6 +227,12 @@ export type UpdateTaskPatch = {
    * at it in place of the Settings → Models choice. Null clears it.
    */
   reasoning?: ReasoningChoice | null;
+  /**
+   * The special crew open work moves to, or off with an empty id: its crews
+   * are the ones on for the task's project, which the first mate's tool reads
+   * from the runbooks (`shapeWithCrew`, docs/special-crews.md).
+   */
+  crew?: { id: string; crews: readonly Crew[] };
   /**
    * Where the task runs, on the captain's words before it starts
    * (docs/helper.md, "A task's own Runs on"): stored as the shape's

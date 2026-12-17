@@ -365,6 +365,14 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
             ...(input.speed !== undefined ? { speed: input.speed } : {}),
             ...(input.model !== undefined && !moveTo && !keepModel ? { model: input.model } : {}),
             ...(input.reasoning !== undefined ? { reasoning: input.reasoning } : {}),
+            ...(input.crew !== undefined
+              ? {
+                  crew: {
+                    id: input.crew,
+                    crews: host.options.runbooks?.crewsFor(record.repoId ?? undefined) ?? [],
+                  },
+                }
+              : {}),
             ...(input.placementRequirements !== undefined
               ? { placementRequirements: input.placementRequirements }
               : {}),

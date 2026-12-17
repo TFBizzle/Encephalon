@@ -1,4 +1,5 @@
 import { formatUsd } from "@shared/costLimit";
+import { CREW_PARAM_DESCRIPTION } from "@shared/crews";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
 import { type ReasoningChoice, reasoningChoiceSchema } from "@shared/modelSlots";
@@ -751,6 +752,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         ),
       ),
       from_card: Type.Optional(Type.String({ description: FROM_CARD_DESCRIPTION })),
+      crew: Type.Optional(Type.String({ description: CREW_PARAM_DESCRIPTION })),
     }),
     run: async (raw) => {
       // Grouped since v4.12; a flat call from before it reads the same.
@@ -792,6 +794,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       const { repairs_batch: repairsBatch, ...shapeRest } = shapeParams;
       const shape = shapeAskFrom({
         ...shapeRest,
+        ...(params.crew ? { crew: params.crew } : {}),
         ...(params.placement_requirements
           ? { placement_requirements: params.placement_requirements }
           : {}),
@@ -1147,6 +1150,7 @@ function shapeAskFrom(params: {
   override_model_id?: string;
   override_speed?: import("@shared/crewSpeed").CrewSpeed;
   override_reasoning?: ReasoningChoice;
+  crew?: string;
   escalate_from?: string;
   rigor_ask?: Rigor;
   delivery_ask?: RepoDelivery;
@@ -1179,6 +1183,7 @@ function shapeAskFrom(params: {
     ...(override ? { override_model_id: override } : {}),
     ...(params.override_speed ? { override_speed: params.override_speed } : {}),
     ...(params.override_reasoning ? { override_reasoning: params.override_reasoning } : {}),
+    ...(params.crew?.trim() ? { crew: params.crew.trim() } : {}),
     ...(escalateFrom ? { escalate_from: escalateFrom } : {}),
     ...(params.rigor_ask ? { rigor_ask: params.rigor_ask } : {}),
     ...(params.delivery_ask ? { delivery_ask: params.delivery_ask } : {}),
