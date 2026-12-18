@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "copilot-sign-in-journey-allowance-stand-in",
+      "reason": "The Copilot sign-in journey now answers the app's Copilot allowance read from a local stand-in that refuses a lapsed GitHub sign-in, so its sign-in-again case no longer depends on what a real GitHub Enterprise address answers a made-up sign-in; this is test work and nothing a person sees in the app changes."
+    }
+  ]
+}
