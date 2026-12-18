@@ -50,8 +50,6 @@ try {
   $env:INFINITARY_OVERLAY_MARKS = '1'
   $appLog = Join-Path $evidence 'app-output.txt'
   $appErr = Join-Path $evidence 'app-error.txt'
-  # The app hands its PowerShell folder check this session's module path; a Start-menu launch carries Windows PowerShell's own, and PowerShell 7's cannot load Get-Acl, which makes the app refuse its data folder.
-  $env:PSModulePath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\Modules'
   $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$profile`"" -PassThru -RedirectStandardOutput $appLog -RedirectStandardError $appErr
   $deadline = (Get-Date).AddSeconds(90)
   $main = $null
