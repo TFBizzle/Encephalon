@@ -1,6 +1,13 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { connect, createServer } from "node:net";
 import { userInfo } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -44,7 +51,11 @@ import {
 } from "../../src/core/helper/windowsTask";
 import { helperWords } from "../../src/core/helper/words";
 import { readWindowsTable, resumeWindowsRun } from "../../src/core/placed/windowsProcesses";
-import { onlyOwnerReaches, readAccessList } from "../../src/core/storage/ownerOnly";
+import {
+  onlyOwnerReaches,
+  powerShellAccess,
+  readAccessList,
+} from "../../src/core/storage/ownerOnly";
 import { GIT_FOR_WINDOWS } from "../../src/core/windowsGit";
 import { START_HERE_ARG } from "../../src/main/besideRun";
 import { LINK_WORDS } from "../../src/main/linkCommand";
@@ -135,6 +146,20 @@ const keep = (name: string, text: string) => {
   mkdirSync(evidence, { recursive: true });
   writeFileSync(join(evidence, name), text);
 };
+
+/**
+ * Whether only the account `sid` reaches `folder`, its list read as the app reads its own folders
+ * (`keepOwnerOnly`, `keptToOwner`): through the app's PowerShell reading, whose answer also says how
+ * Windows writes this account in a list. Windows writes the PC's built-in Administrator, the
+ * account GitHub's hosted Windows signs in as, by its own two-letter name `LA`, which a list read
+ * without that answer counts as another account.
+ */
+async function onlyThisAccountReaches(folder: string, sid: string, name: string): Promise<boolean> {
+  const answer = await powerShellAccess({ set: [], read: [folder] });
+  const [read] = answer.read;
+  keep(name, read?.sddl ?? read?.error ?? "");
+  return onlyOwnerReaches(readAccessList(read?.sddl ?? "", answer), sid);
+}
 
 /** Preserve the other readings if a wedged app cannot answer this one. */
 async function diagnosticReading<T>(read: Promise<T>): Promise<T | { error: string }> {
@@ -254,7 +279,10 @@ test.afterEach(() => {
  * "Automatic on a Windows home").
  */
 function nodeProject(git: string): string {
-  const dir = scratchDir("infinitary-windows-repo-");
+  // By its long name: GitHub's hosted Windows names the temporary folder by the profile folder's
+  // 8.3 short name (`RUNNER~1`) while git names the project's top by its long name, and the app
+  // refuses a folder git names otherwise as one inside another project.
+  const dir = realpathSync.native(scratchDir("infinitary-windows-repo-"));
   const origin = scratchDir("infinitary-windows-origin-");
   execFileSync(git, ["init", "--bare", "--initial-branch=main", origin]);
   const run = (...args: string[]) => execFileSync(git, ["-C", dir, ...args]);
@@ -617,13 +645,10 @@ test("the Windows installer installs for this person, offers Git, starts the com
         // Taken away with no press: the copy ended with its launch.
         await expect.poll(() => stillRunning([copy.pid]), { timeout: 30_000 }).toEqual([]);
         expect(readFileSync(kept, "utf8")).toBe("kept\n");
-        for (const folder of [profile, scratch]) {
-          const sddl = ps<string>("(Get-Acl -LiteralPath $env:WORD_DIR).Sddl", {
-            WORD_DIR: folder,
-          });
-          keep(`word-${basename(folder)}-access.txt`, sddl);
-          expect(onlyOwnerReaches(readAccessList(sddl), me.sid)).toBe(true);
-        }
+        for (const folder of [profile, scratch])
+          expect(
+            await onlyThisAccountReaches(folder, me.sid, `word-${basename(folder)}-access.txt`),
+          ).toBe(true);
         await expect.poll(() => showsWindow(window.pid), { timeout: 60_000 }).toBe(true);
         if (evidence) screenshot(join(evidence, "window-took-over.png"));
         expect(topAppProcesses().map((app) => app.pid)).toEqual([window.pid]);
@@ -1024,9 +1049,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
         JSON.stringify(await copyHello(home, device?.id ?? ""), null, 2),
       );
 
-      const sddl = ps<string>("(Get-Acl -LiteralPath $env:WORK_DIR).Sddl", { WORK_DIR: workDir });
-      keep("work-folder-access.txt", sddl);
-      expect(onlyOwnerReaches(readAccessList(sddl), me.sid)).toBe(true);
+      expect(await onlyThisAccountReaches(workDir, me.sid, "work-folder-access.txt")).toBe(true);
 
       // A run that crashed starts again on the task's next minute and reaches the home again.
       const [crashed] = workRunProcesses();
