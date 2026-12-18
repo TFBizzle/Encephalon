@@ -59,6 +59,7 @@ const STATES = [
   "a link into another folder whose name begins with this package's",
 ] as const;
 type State = (typeof STATES)[number];
+type Layout = Record<Command, State>;
 
 type Seen = { kind: "absent" } | { kind: "link"; to: string } | { kind: "file"; text: string };
 
@@ -83,9 +84,19 @@ const REMOVALS = [
 // Every pair of states for every two of the three paths, in 64 layouts:
 // the first path in state a, the second in b and the third in a + b, all
 // modulo the eight states.
-const LAYOUTS: State[][] = STATES.flatMap((_, a) =>
-  STATES.map((_, b) => [STATES[a], STATES[b], STATES[(a + b) % STATES.length]]),
+const LAYOUTS: Layout[] = STATES.flatMap((first, a) =>
+  STATES.map((second, b) => ({
+    "encephalon-axi": first,
+    "infinitary-axi": second,
+    "infinitary-inbox-axi": stateAt(a + b),
+  })),
 );
+
+function stateAt(index: number): State {
+  const state = STATES[index % STATES.length];
+  if (state === undefined) throw new Error(`no state at ${index}`);
+  return state;
+}
 
 function onPath(name: string): string {
   for (const dir of (process.env.PATH ?? "").split(delimiter)) {
@@ -123,8 +134,10 @@ function render(template: string): string {
     productFilename: linuxConfig.productName,
   };
   return readFileSync(template, "utf8").replace(/\$\{([a-zA-Z]+)\}/g, (_, name: string) => {
-    if (!(name in values)) throw new Error(`${template} names \${${name}}, which electron-builder refuses`);
-    return values[name];
+    const value = values[name];
+    if (value === undefined)
+      throw new Error(`${template} names \${${name}}, which electron-builder refuses`);
+    return value;
   });
 }
 
@@ -151,43 +164,56 @@ function place(root: string, name: Command, state: State): void {
   };
   switch (state) {
     case "absent":
-      return;
+      break;
     case "this package's link, its file there":
       ensure(target(PACKAGE_FOLDER));
-      return symlinkSync(target(PACKAGE_FOLDER), link);
+      symlinkSync(target(PACKAGE_FOLDER), link);
+      break;
     case "this package's link, its file gone":
       rmSync(target(PACKAGE_FOLDER), { force: true });
-      return symlinkSync(target(PACKAGE_FOLDER), link);
+      symlinkSync(target(PACKAGE_FOLDER), link);
+      break;
     case "Infinitary's link, its file there":
       ensure(target(INFINITARY_FOLDER));
-      return symlinkSync(target(INFINITARY_FOLDER), link);
+      symlinkSync(target(INFINITARY_FOLDER), link);
+      break;
     case "Infinitary's link, its file gone":
-      return symlinkSync(target(INFINITARY_FOLDER), link);
+      symlinkSync(target(INFINITARY_FOLDER), link);
+      break;
     case "a file of the person's own":
-      return writeFileSync(link, `#!/bin/sh\necho "${name}, my own"\n`, { mode: 0o755 });
+      writeFileSync(link, `#!/bin/sh\necho "${name}, my own"\n`, { mode: 0o755 });
+      break;
     case "a link elsewhere":
       ensure(join(root, "usr/local/lib", name));
-      return symlinkSync(join(root, "usr/local/lib", name), link);
+      symlinkSync(join(root, "usr/local/lib", name), link);
+      break;
     case "a link into another folder whose name begins with this package's":
       ensure(target(`${PACKAGE_FOLDER}-alpha`));
-      return symlinkSync(target(`${PACKAGE_FOLDER}-alpha`), link);
+      symlinkSync(target(`${PACKAGE_FOLDER}-alpha`), link);
+      break;
   }
 }
 
 // The installed package as its scripts find it: the command folder, the
 // launcher and the sandbox helper, with each path in its layout's state.
-function install(root: string, layout: State[]): void {
+function install(root: string, layout: Layout): void {
   for (const name of SHIPPED) {
     mkdirSync(join(root, PACKAGE_FOLDER, "resources/axi-bin"), { recursive: true });
-    writeFileSync(join(root, PACKAGE_FOLDER, "resources/axi-bin", name), "#!/bin/sh\n", { mode: 0o755 });
+    writeFileSync(join(root, PACKAGE_FOLDER, "resources/axi-bin", name), "#!/bin/sh\n", {
+      mode: 0o755,
+    });
   }
   mkdirSync(join(root, PACKAGE_FOLDER, "resources/launcher"), { recursive: true });
-  writeFileSync(join(root, PACKAGE_FOLDER, "resources/launcher", linuxConfig.linux.executableName), "#!/bin/sh\n", {
-    mode: 0o755,
-  });
+  writeFileSync(
+    join(root, PACKAGE_FOLDER, "resources/launcher", linuxConfig.linux.executableName),
+    "#!/bin/sh\n",
+    {
+      mode: 0o755,
+    },
+  );
   writeFileSync(join(root, PACKAGE_FOLDER, "chrome-sandbox"), "", { mode: 0o755 });
   mkdirSync(join(root, "usr/bin"), { recursive: true });
-  COMMANDS.forEach((name, index) => place(root, name, layout[index]));
+  for (const name of COMMANDS) place(root, name, layout[name]);
 }
 
 function see(root: string, name: Command): Seen {
@@ -204,19 +230,25 @@ function see(root: string, name: Command): Seen {
 
 const leadsHere = (state: State) => state.startsWith("this package's link");
 
-function run(template: string, args: readonly string[], layout: State[], dir: string) {
+function run(template: string, args: readonly string[], layout: Layout, dir: string) {
   // The scripts list some paths unquoted, so a space in the root would split them.
   if (/\s/.test(dir)) throw new Error(`the scratch root ${dir} holds a space`);
   mkdirSync(dir, { recursive: true });
   install(dir, layout);
-  const before = Object.fromEntries(COMMANDS.map((name) => [name, see(dir, name)])) as Record<Command, Seen>;
+  const before = Object.fromEntries(COMMANDS.map((name) => [name, see(dir, name)])) as Record<
+    Command,
+    Seen
+  >;
   const script = join(dir, "script.sh");
   writeFileSync(script, relocate(render(template), dir));
   const answer = spawnSync(BASH, [script, ...args], {
     encoding: "utf8",
     env: { PATH: standIns(dir) },
   });
-  const after = Object.fromEntries(COMMANDS.map((name) => [name, see(dir, name)])) as Record<Command, Seen>;
+  const after = Object.fromEntries(COMMANDS.map((name) => [name, see(dir, name)])) as Record<
+    Command,
+    Seen
+  >;
   return { before, after, answer };
 }
 
@@ -241,8 +273,8 @@ describe("Encephalon's Ubuntu and Fedora command links (docs/linux-packages.md, 
         const dir = join(root, `case-${index}`);
         const { before, after, answer } = run(AFTER_INSTALL, args, layout, dir);
         const expected = Object.fromEntries(
-          COMMANDS.map((name, at) => {
-            const state = layout[at];
+          COMMANDS.map((name) => {
+            const state = layout[name];
             if (name === OWN_COMMAND) {
               const free = state === "absent" || leadsHere(state);
               return [name, free ? own(dir) : before[name]];
@@ -268,7 +300,10 @@ describe("Encephalon's Ubuntu and Fedora command links (docs/linux-packages.md, 
         const dir = join(root, `case-${index}`);
         const { before, after, answer } = run(AFTER_REMOVE, args, layout, dir);
         const expected = Object.fromEntries(
-          COMMANDS.map((name, at) => [name, removal && leadsHere(layout[at]) ? { kind: "absent" } : before[name]]),
+          COMMANDS.map((name) => [
+            name,
+            removal && leadsHere(layout[name]) ? { kind: "absent" } : before[name],
+          ]),
         );
         if (answer.status !== 0 || JSON.stringify(after) !== JSON.stringify(expected)) {
           wrong.push({ layout, status: answer.status, stderr: answer.stderr, after, expected });
