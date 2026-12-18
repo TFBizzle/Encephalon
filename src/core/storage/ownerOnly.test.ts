@@ -21,6 +21,7 @@ import {
   ownerOnlyVerdict,
   PRIVATE_TEMP_DIR,
   readAccessList,
+  windowsPowerShellEnv,
 } from "./ownerOnly";
 
 // The piece of the Windows plan this serves: every private folder the app
@@ -453,5 +454,49 @@ describe("the data folder on Windows", () => {
     });
     expect(privacy).toEqual({ refused: null, temp: null });
     expect(asks).toEqual([]);
+  });
+});
+
+describe("the environment Windows' own PowerShell runs in", () => {
+  // As a PowerShell 7 session hands it to the programs it starts: its own
+  // module folders first, then Windows PowerShell's.
+  const FROM_POWERSHELL_7 = [
+    "C:\\Users\\pat\\Documents\\PowerShell\\Modules",
+    "C:\\Program Files\\PowerShell\\Modules",
+    "c:\\program files\\powershell\\7\\Modules",
+    "C:\\Program Files\\WindowsPowerShell\\Modules",
+    "C:\\WINDOWS\\system32\\WindowsPowerShell\\v1.0\\Modules",
+  ].join(";");
+
+  it("pins the module path to that PowerShell's own modules, whatever a PowerShell 7 session left", () => {
+    expect(
+      windowsPowerShellEnv({
+        SystemRoot: "D:\\Windows",
+        Path: "C:\\Program Files\\PowerShell\\7;C:\\Windows\\System32",
+        PSModulePath: FROM_POWERSHELL_7,
+        INFINITARY_ACCESS_ASK: "{}",
+      }),
+    ).toEqual({
+      SystemRoot: "D:\\Windows",
+      Path: "C:\\Program Files\\PowerShell\\7;C:\\Windows\\System32",
+      PSModulePath: "D:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+      INFINITARY_ACCESS_ASK: "{}",
+    });
+  });
+
+  it("leaves no other spelling of the module path beside the pin, since Windows reads either", () => {
+    const env = windowsPowerShellEnv(
+      { psmodulepath: FROM_POWERSHELL_7, PSMODULEPATH: FROM_POWERSHELL_7 },
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    );
+    expect(env).toEqual({
+      PSModulePath: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+    });
+  });
+
+  it("sets the pin where no module path was set at all", () => {
+    expect(windowsPowerShellEnv({ SystemRoot: "C:\\Windows" }).PSModulePath).toBe(
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+    );
   });
 });

@@ -1,7 +1,7 @@
 import type { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { RUN_INSTALLER_SCRIPT } from "@core/update/windowsInstall";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { restartOnWindows } from "./windowsRestart";
 
 /**
@@ -11,14 +11,18 @@ import { restartOnWindows } from "./windowsRestart";
  */
 
 function windows(exitCode: number) {
-  const asked: { command: readonly string[]; script: string }[] = [];
+  const asked: { command: readonly string[]; script: string; env: NodeJS.ProcessEnv }[] = [];
   const fake = ((
     _program: string,
     args: readonly string[],
     options: { env: NodeJS.ProcessEnv },
   ) => {
     const encoded = options.env.INFINITARY_UPDATE_HAND_OVER ?? "";
-    asked.push({ command: args, script: Buffer.from(encoded, "base64").toString("utf16le") });
+    asked.push({
+      command: args,
+      script: Buffer.from(encoded, "base64").toString("utf16le"),
+      env: options.env,
+    });
     const child = new EventEmitter();
     setImmediate(() => child.emit("exit", exitCode));
     return child;
@@ -46,6 +50,20 @@ describe("restarting after a reset on Windows", () => {
     expect(lines[2]).toBe(
       "Start-Process -FilePath 'C:\\Users\\someone\\AppData\\Local\\Programs\\Infinitary\\Infinitary.exe' -ArgumentList @('\"--user-data-dir=C:\\Data Folder\"')",
     );
+  });
+
+  it("starts Windows PowerShell with its own modules when a PowerShell 7 session opened the app", async () => {
+    vi.stubEnv("SystemRoot", "C:\\Windows");
+    vi.stubEnv("PSModulePath", "C:\\Program Files\\PowerShell\\7\\Modules");
+    try {
+      const at = windows(0);
+      await restartOnWindows({ pid: 4242, executable: "C:\\Infinitary.exe", args: [] }, at.fake);
+      expect(at.asked[0]?.env.PSModulePath).toBe(
+        "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("answers false when Windows refused to start it, so the app relaunches itself", async () => {

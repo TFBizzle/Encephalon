@@ -54,6 +54,7 @@ function installer(
     spawns?: Outcome;
     onSpawn?: (dataRoot: string) => void;
     openedOn?: string;
+    env?: NodeJS.ProcessEnv;
   } = {},
 ) {
   const dataRoot = join(scratchDir("inf-windows-install-"), "data");
@@ -72,7 +73,7 @@ function installer(
   const install = createWindowsInstaller({
     dataRoot,
     fetchImpl: vi.fn(async () => options.body?.() ?? new Response(INSTALLER)),
-    env: () => ({ SystemRoot: "C:\\Windows" }),
+    env: () => options.env ?? { SystemRoot: "C:\\Windows" },
     end,
     pid: 4242,
     currentVersion: RUNNING,
@@ -131,6 +132,27 @@ describe("the in-app Windows update", () => {
       channel: "alpha",
       version: VERSION,
     });
+  });
+
+  it("starts Windows PowerShell with its own modules when a PowerShell 7 session opened the app", async () => {
+    // The starter calls CimCmdlets, a module PowerShell 7 keeps a build of its own in its module folder.
+    const f = installer({
+      env: {
+        SystemRoot: "C:\\Windows",
+        PSModulePath:
+          "C:\\Users\\pat\\Documents\\PowerShell\\Modules;C:\\Program Files\\PowerShell\\7\\Modules",
+      },
+    });
+    await f.install(f.plan, f.saved);
+    const [, , spawned] = f.spawnImpl.mock.calls[0] as [
+      string,
+      string[],
+      { env: NodeJS.ProcessEnv },
+    ];
+    expect(spawned.env.PSModulePath).toBe(
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+    );
+    expect(spawned.env.SystemRoot).toBe("C:\\Windows");
   });
 
   it("hands over the data folder the copy was opened on, to open it again there", async () => {
