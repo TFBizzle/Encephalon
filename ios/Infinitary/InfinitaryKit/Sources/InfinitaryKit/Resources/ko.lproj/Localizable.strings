@@ -1777,6 +1777,9 @@
 "encephalonCrewClosedKind" = "종류";
 "encephalonCrewClosedProject" = "프로젝트";
 "encephalonCrewClosedUnknownProject" = "이름이 ‘%1$@’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.";
+"encephalonScoreLabel" = "점수";
+"encephalonScoreUseName" = "크루 작업 점수 매기기";
+"encephalonScoreUseReads" = "크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.";
 "feedAmbientMusicOff" = "%3$@앰비언트 음악 끔, 음량 %2$@%%, 스타일 %1$@";
 "feedAmbientMusicOffThere" = "%4$@%1$@에서 앰비언트 음악 끔, 음량 %3$@%%, 스타일 %2$@";
 "feedAmbientMusicOn" = "%3$@앰비언트 음악 켬, 음량 %2$@%%, 스타일 %1$@";

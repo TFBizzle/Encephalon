@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "Укажите виды задач через запятую: {kinds}.",
   "encephalonCrewClosedKind": "Тип",
   "encephalonCrewClosedProject": "Проект",
-  "encephalonCrewClosedUnknownProject": "Проект «{project}» не найден. Укажите ключ проекта."
+  "encephalonCrewClosedUnknownProject": "Проект «{project}» не найден. Укажите ключ проекта.",
+  "encephalonScoreLabel": "Оценка",
+  "encephalonScoreUseName": "Оценивать задачи команды",
+  "encephalonScoreUseReads": "После закрытия задачи команды оценивает её запись по включённой шкале."
 }

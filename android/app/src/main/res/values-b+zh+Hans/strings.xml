@@ -1995,6 +1995,9 @@
     <string name="encephalonCrewClosedKind">类型</string>
     <string name="encephalonCrewClosedProject">项目</string>
     <string name="encephalonCrewClosedUnknownProject">没有名为“%1$s”的项目。请输入项目键。</string>
+    <string name="encephalonScoreLabel">评分</string>
+    <string name="encephalonScoreUseName">为团队任务评分</string>
+    <string name="encephalonScoreUseReads">团队任务结束时，使用已启用的评分标准为任务记录评分。</string>
     <string name="feedAmbientMusicOff">%3$s环境音乐已关闭，音量 %2$s%%，风格 %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s 上的环境音乐已关闭，音量 %3$s%%，风格 %2$s</string>
     <string name="feedAmbientMusicOn">%3$s环境音乐已开启，音量 %2$s%%，风格 %1$s</string>

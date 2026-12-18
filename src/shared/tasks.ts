@@ -926,6 +926,12 @@ export type TaskCardRow = z.infer<typeof taskCardRowSchema>;
 
 /** One record in full: the view plus what the board leaves out. */
 const taskDetailObject = taskViewSchema.extend({
+  score: z
+    .object({
+      total: z.number(),
+      parts: z.array(z.object({ id: z.string(), name: z.string(), value: z.number() })),
+    })
+    .optional(),
   cost: taskCostViewSchema.optional(),
   /**
    * Its parts, each as its Tasks row reads it, in the order they were filed

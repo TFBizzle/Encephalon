@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "run-scores",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Finished crew tasks can be scored out of 10",
+      "body": "When a runbook you keep declares a scoring rubric, each finished crew task is scored against it by a model from a different company than the one that built it whenever one is signed in, and the score and its parts show on the task's record. Settings, Intelligence, Uses has a new switch, Score crew tasks, on by default. Nothing is scored until a runbook declares a rubric.",
+      "noPicture": "No runbook that comes with the app declares a rubric yet, so nothing new shows on a task until you add one.",
+      "noDocsSite": "The docs site has no page on how the first mate's models are used; the app's own docs describe run scores.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

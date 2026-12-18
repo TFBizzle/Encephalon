@@ -77,6 +77,8 @@ const CREW_FROM_REQUESTS =
   "(SELECT json_extract(value_json, '$.crew') FROM task_routing_requests WHERE task_id = t.id)";
 // i18n-exempt: SQL, never shown to a person
 const CREW_FROM_SHAPE = "json_extract(t.shape_json, '$.crew')";
+const SCORE_COLUMN = "/* task score */";
+const SCORE_PARTS_COLUMN = "/* task score parts */";
 
 /**
  * `v_placements_v1`'s source, written in place of these markers when the
@@ -178,6 +180,8 @@ export const PUBLISHED_VIEWS: readonly PublishedView[] = [
       "closed_at",
       "basis",
       "crew",
+      "score",
+      "score_parts",
     ],
     select: `SELECT
   t.id AS task_id,
@@ -205,7 +209,9 @@ export const PUBLISHED_VIEWS: readonly PublishedView[] = [
   t.started_at AS started_at,
   t.closed_at AS closed_at,
   ${BASIS_COLUMN} AS basis,
-  ${CREW_COLUMN} AS crew
+  ${CREW_COLUMN} AS crew,
+  ${SCORE_COLUMN} AS score,
+  ${SCORE_PARTS_COLUMN} AS score_parts
 FROM tasks t
 LEFT JOIN projects p ON p.id = t.project_id
 LEFT JOIN repos r ON r.id = t.repo_id
@@ -604,6 +610,20 @@ function publishedViews(db: SchemaReader): PublishedView[] {
         hasTable(db, "task_specifications") ? "JOIN task_records t" : "JOIN tasks t",
       )
       .replace(BASIS_COLUMN, basis)
+      .replace(
+        SCORE_COLUMN,
+        hasTable(db, "decisions")
+          ? // i18n-exempt: SQL, never shown to a person
+            "(SELECT json_extract(s.facts_json, '$.total') FROM decisions s WHERE s.kind = 'score' AND s.task_id = t.id ORDER BY s.id LIMIT 1)"
+          : "NULL",
+      )
+      .replace(
+        SCORE_PARTS_COLUMN,
+        hasTable(db, "decisions")
+          ? // i18n-exempt: SQL, never shown to a person
+            "(SELECT json_extract(s.facts_json, '$.parts') FROM decisions s WHERE s.kind = 'score' AND s.task_id = t.id ORDER BY s.id LIMIT 1)"
+          : "NULL",
+      )
       .replace(
         DELIVERABLE_COLUMN,
         hasTable(db, "task_contracts")

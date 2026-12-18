@@ -133,6 +133,19 @@ export function startHomeTaskProtocol({
       picture: (record, ref) => crewTranscripts.picture(record, ref),
       tail: (transcript, base) => crewTranscripts.tail(transcript, base),
     },
+    score: (taskId) => {
+      const score = ledger.score(taskId);
+      return (
+        score && {
+          total: score.total,
+          parts: Object.entries(score.parts).map(([id, value]) => ({
+            id,
+            name: score.partNames[id] ?? id,
+            value,
+          })),
+        }
+      );
+    },
     // And where a task runs, which the crew supervisor decides.
     cost: (record) => late.cost?.(record),
     time: (record, events) => timeOf(record, events),

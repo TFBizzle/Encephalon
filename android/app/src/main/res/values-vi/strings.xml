@@ -1995,6 +1995,9 @@
     <string name="encephalonCrewClosedKind">Loại</string>
     <string name="encephalonCrewClosedProject">Dự án</string>
     <string name="encephalonCrewClosedUnknownProject">Không có dự án nào tên “%1$s”. Hãy nhập khóa dự án.</string>
+    <string name="encephalonScoreLabel">Điểm</string>
+    <string name="encephalonScoreUseName">Chấm điểm việc của đội</string>
+    <string name="encephalonScoreUseReads">Khi việc của đội kết thúc, chấm điểm hồ sơ theo bảng tiêu chí đang bật.</string>
     <string name="feedAmbientMusicOff">%3$snhạc nền tắt, âm lượng %2$s%%, phong cách %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$snhạc nền tắt, âm lượng %3$s%%, phong cách %2$s trên %1$s</string>
     <string name="feedAmbientMusicOn">%3$snhạc nền bật, âm lượng %2$s%%, phong cách %1$s</string>

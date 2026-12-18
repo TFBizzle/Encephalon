@@ -1995,6 +1995,9 @@
     <string name="encephalonCrewClosedKind">종류</string>
     <string name="encephalonCrewClosedProject">프로젝트</string>
     <string name="encephalonCrewClosedUnknownProject">이름이 ‘%1$s’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.</string>
+    <string name="encephalonScoreLabel">점수</string>
+    <string name="encephalonScoreUseName">크루 작업 점수 매기기</string>
+    <string name="encephalonScoreUseReads">크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.</string>
     <string name="feedAmbientMusicOff">%3$s앰비언트 음악 끔, 음량 %2$s%%, 스타일 %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s에서 앰비언트 음악 끔, 음량 %3$s%%, 스타일 %2$s</string>
     <string name="feedAmbientMusicOn">%3$s앰비언트 음악 켬, 음량 %2$s%%, 스타일 %1$s</string>

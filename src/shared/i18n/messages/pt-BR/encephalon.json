@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "Informe os tipos de tarefa separados por vírgulas: {kinds}.",
   "encephalonCrewClosedKind": "Tipo",
   "encephalonCrewClosedProject": "Projeto",
-  "encephalonCrewClosedUnknownProject": "Não há projeto chamado “{project}”. Informe a chave do projeto."
+  "encephalonCrewClosedUnknownProject": "Não há projeto chamado “{project}”. Informe a chave do projeto.",
+  "encephalonScoreLabel": "Pontuação",
+  "encephalonScoreUseName": "Pontuar tarefas da equipe",
+  "encephalonScoreUseReads": "Ao encerrar uma tarefa da equipe, pontua seu registro usando uma rubrica de pontuação ativada."
 }

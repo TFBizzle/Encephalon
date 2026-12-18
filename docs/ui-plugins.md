@@ -436,6 +436,7 @@ A manifest naming a view this version does not publish mounts nothing, with the 
 1.1 appended `v_tasks_v1.basis`, the task the work builds on as the record names it (`docs/task-record.md`).
 1.4 appended `v_tasks_v1.crew`, the special crew the work started with (`docs/special-crews.md`).
 1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
+1.5 appended `v_tasks_v1.score` and `v_tasks_v1.score_parts`, a scored task's total and its parts as JSON (`docs/run-scores.md`).
 
 **The read**: catalog entry `sql` (`src/shared/reads.ts`), args `{ sql, params? }` strict (4 KB of SQL, 32 params) over `inf:sql:query` (`PROTOCOL_VERSION` 1.29.0).
 The views a query may reach are the plugin's GRANT, added by the host - `ReadGrant`, passed by the read executor to `toRequest` - never by the subscriber.

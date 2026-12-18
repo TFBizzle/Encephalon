@@ -1848,6 +1848,9 @@ encephalonCrewClosedInvalidKinds	kinds
 encephalonCrewClosedKind		
 encephalonCrewClosedProject		
 encephalonCrewClosedUnknownProject	project	
+encephalonScoreLabel		
+encephalonScoreUseName		
+encephalonScoreUseReads		
 feedAmbientMusicOff	style,volume,who	
 feedAmbientMusicOffThere	computer,style,volume,who	
 feedAmbientMusicOn	style,volume,who	

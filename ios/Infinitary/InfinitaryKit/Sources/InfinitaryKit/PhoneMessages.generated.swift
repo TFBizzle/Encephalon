@@ -1854,6 +1854,9 @@ public enum PhoneMessages {
     public static func `encephalonCrewClosedKind`() -> String { PhoneWords.format("encephalonCrewClosedKind", []) }
     public static func `encephalonCrewClosedProject`() -> String { PhoneWords.format("encephalonCrewClosedProject", []) }
     public static func `encephalonCrewClosedUnknownProject`(`project`: String) -> String { PhoneWords.format("encephalonCrewClosedUnknownProject", [`project`]) }
+    public static func `encephalonScoreLabel`() -> String { PhoneWords.format("encephalonScoreLabel", []) }
+    public static func `encephalonScoreUseName`() -> String { PhoneWords.format("encephalonScoreUseName", []) }
+    public static func `encephalonScoreUseReads`() -> String { PhoneWords.format("encephalonScoreUseReads", []) }
     public static func `feedAmbientMusicOff`(`style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOff", [`style`, `volume`, `who`]) }
     public static func `feedAmbientMusicOffThere`(`computer`: String, `style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOffThere", [`computer`, `style`, `volume`, `who`]) }
     public static func `feedAmbientMusicOn`(`style`: String, `volume`: String, `who`: String) -> String { PhoneWords.format("feedAmbientMusicOn", [`style`, `volume`, `who`]) }
@@ -9225,6 +9228,9 @@ extension PhoneWords {
         "encephalonCrewClosedKind": [],
         "encephalonCrewClosedProject": [],
         "encephalonCrewClosedUnknownProject": ["project"],
+        "encephalonScoreLabel": [],
+        "encephalonScoreUseName": [],
+        "encephalonScoreUseReads": [],
         "feedAmbientMusicOff": ["style", "volume", "who"],
         "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
         "feedAmbientMusicOn": ["style", "volume", "who"],

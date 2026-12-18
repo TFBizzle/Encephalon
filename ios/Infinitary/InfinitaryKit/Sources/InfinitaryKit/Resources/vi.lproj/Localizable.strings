@@ -1777,6 +1777,9 @@
 "encephalonCrewClosedKind" = "Loại";
 "encephalonCrewClosedProject" = "Dự án";
 "encephalonCrewClosedUnknownProject" = "Không có dự án nào tên “%1$@”. Hãy nhập khóa dự án.";
+"encephalonScoreLabel" = "Điểm";
+"encephalonScoreUseName" = "Chấm điểm việc của đội";
+"encephalonScoreUseReads" = "Khi việc của đội kết thúc, chấm điểm hồ sơ theo bảng tiêu chí đang bật.";
 "feedAmbientMusicOff" = "%3$@nhạc nền tắt, âm lượng %2$@%%, phong cách %1$@";
 "feedAmbientMusicOffThere" = "%4$@nhạc nền tắt, âm lượng %3$@%%, phong cách %2$@ trên %1$@";
 "feedAmbientMusicOn" = "%3$@nhạc nền bật, âm lượng %2$@%%, phong cách %1$@";

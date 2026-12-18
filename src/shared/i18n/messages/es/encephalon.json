@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "Indica los tipos de tarea separados por comas: {kinds}.",
   "encephalonCrewClosedKind": "Tipo",
   "encephalonCrewClosedProject": "Proyecto",
-  "encephalonCrewClosedUnknownProject": "No hay ningún proyecto llamado «{project}». Indica su clave."
+  "encephalonCrewClosedUnknownProject": "No hay ningún proyecto llamado «{project}». Indica su clave.",
+  "encephalonScoreLabel": "Puntuación",
+  "encephalonScoreUseName": "Puntuar tareas del equipo",
+  "encephalonScoreUseReads": "Al cerrar una tarea del equipo, puntúa su registro con una rúbrica de puntuación activada."
 }

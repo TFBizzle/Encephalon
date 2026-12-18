@@ -641,6 +641,23 @@ export class DecisionModels {
     return answers;
   }
 
+  async decideUsing(
+    model: DecisionModel,
+    caller: DecisionCaller & { use: DecisionUseId },
+    state: DecisionState,
+    questions: Record<string, DecisionQuestion>,
+    signal: AbortSignal,
+  ): Promise<Record<string, DecisionAnswer>> {
+    if (!this.allowsUse(caller.use))
+      return Object.fromEntries(
+        Object.entries(questions).map(([id, question]) => [
+          id,
+          failedAnswer(question, "use-off", questionVersion(question, question.instructions)),
+        ]),
+      );
+    return this.run(model, caller, state, questions, signal);
+  }
+
   /**
    * Whether a listed use may ask now: its switch, and the answering model's
    * approval (`decisionUseAllowed`). An unknown use asks nothing.

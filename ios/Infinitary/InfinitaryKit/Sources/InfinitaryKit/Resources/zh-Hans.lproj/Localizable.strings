@@ -1777,6 +1777,9 @@
 "encephalonCrewClosedKind" = "类型";
 "encephalonCrewClosedProject" = "项目";
 "encephalonCrewClosedUnknownProject" = "没有名为“%1$@”的项目。请输入项目键。";
+"encephalonScoreLabel" = "评分";
+"encephalonScoreUseName" = "为团队任务评分";
+"encephalonScoreUseReads" = "团队任务结束时，使用已启用的评分标准为任务记录评分。";
 "feedAmbientMusicOff" = "%3$@环境音乐已关闭，音量 %2$@%%，风格 %1$@";
 "feedAmbientMusicOffThere" = "%4$@%1$@ 上的环境音乐已关闭，音量 %3$@%%，风格 %2$@";
 "feedAmbientMusicOn" = "%3$@环境音乐已开启，音量 %2$@%%，风格 %1$@";

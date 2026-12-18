@@ -1995,6 +1995,9 @@
     <string name="encephalonCrewClosedKind">類型</string>
     <string name="encephalonCrewClosedProject">專案</string>
     <string name="encephalonCrewClosedUnknownProject">沒有名為「%1$s」的專案。請輸入專案鍵。</string>
+    <string name="encephalonScoreLabel">評分</string>
+    <string name="encephalonScoreUseName">為團隊任務評分</string>
+    <string name="encephalonScoreUseReads">團隊任務結束時，使用已啟用的評分標準為任務紀錄評分。</string>
     <string name="feedAmbientMusicOff">%3$s環境音樂已關閉，音量 %2$s%%，風格 %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s 上的環境音樂已關閉，音量 %3$s%%，風格 %2$s</string>
     <string name="feedAmbientMusicOn">%3$s環境音樂已開啟，音量 %2$s%%，風格 %1$s</string>

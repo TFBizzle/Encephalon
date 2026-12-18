@@ -2139,6 +2139,9 @@
     <string name="encephalonCrewClosedKind">Tipo</string>
     <string name="encephalonCrewClosedProject">Proyecto</string>
     <string name="encephalonCrewClosedUnknownProject">No hay ningún proyecto llamado «%1$s». Indica su clave.</string>
+    <string name="encephalonScoreLabel">Puntuación</string>
+    <string name="encephalonScoreUseName">Puntuar tareas del equipo</string>
+    <string name="encephalonScoreUseReads">Al cerrar una tarea del equipo, puntúa su registro con una rúbrica de puntuación activada.</string>
     <string name="feedAmbientMusicOff">%3$smúsica ambiental desactivada, volumen %2$s %%, estilo %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$smúsica ambiental desactivada, volumen %3$s %%, estilo %2$s en %1$s</string>
     <string name="feedAmbientMusicOn">%3$smúsica ambiental activada, volumen %2$s %%, estilo %1$s</string>

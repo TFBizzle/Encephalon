@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "Gib Aufgabenarten durch Kommas getrennt an: {kinds}.",
   "encephalonCrewClosedKind": "Art",
   "encephalonCrewClosedProject": "Projekt",
-  "encephalonCrewClosedUnknownProject": "Es gibt kein Projekt mit dem Namen „{project}“. Gib den Projektschlüssel an."
+  "encephalonCrewClosedUnknownProject": "Es gibt kein Projekt mit dem Namen „{project}“. Gib den Projektschlüssel an.",
+  "encephalonScoreLabel": "Bewertung",
+  "encephalonScoreUseName": "Crew-Aufgaben bewerten",
+  "encephalonScoreUseReads": "Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel."
 }

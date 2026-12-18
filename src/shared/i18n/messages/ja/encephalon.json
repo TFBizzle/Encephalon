@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "タスクの種類をカンマで区切って指定してください: {kinds}。",
   "encephalonCrewClosedKind": "種類",
   "encephalonCrewClosedProject": "プロジェクト",
-  "encephalonCrewClosedUnknownProject": "「{project}」というプロジェクトはありません。プロジェクトキーを指定してください。"
+  "encephalonCrewClosedUnknownProject": "「{project}」というプロジェクトはありません。プロジェクトキーを指定してください。",
+  "encephalonScoreLabel": "スコア",
+  "encephalonScoreUseName": "クルーのタスクを採点",
+  "encephalonScoreUseReads": "クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。"
 }

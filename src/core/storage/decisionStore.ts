@@ -1,5 +1,6 @@
 import type { QuotaBudget } from "@shared/budget";
 import { type DecisionAnswer, decisionAnswerSchema } from "@shared/decisions";
+import type { ScoringRubric } from "@shared/encephalonScoring";
 import type { CandidateOutcome, CrewDecidedBy, ReviewerOutcomeKind } from "@shared/modelChoice";
 import type { Slot } from "@shared/modelSlots";
 import type { SpendBand } from "@shared/quotaSignals";
@@ -8,6 +9,7 @@ import type { WakeFacts } from "../orchestrator/wakes";
 import type { ChargeFact } from "../routing/placedWork";
 import type { AppDatabase } from "./db";
 import { indexedBy } from "./indexReadiness";
+import { readScore, recordScore, type SavedScore } from "./scoreLedger";
 import { prepared } from "./statements";
 
 /**
@@ -34,7 +36,7 @@ import { prepared } from "./statements";
  * or new.
  */
 
-export type DecisionKind = "routing" | "account" | "sort" | "correction";
+export type DecisionKind = "routing" | "account" | "sort" | "correction" | "score";
 
 const correctionFactsSchema = z.object({
   version: z.literal(1),
@@ -357,6 +359,14 @@ const ROUTING_COLUMNS = `id, task_id, provider, model, bucket, rule, served, at,
 
 export class DecisionStore {
   constructor(private readonly db: AppDatabase) {}
+
+  score(taskId: string): SavedScore | undefined {
+    return readScore(this.db, taskId);
+  }
+
+  recordScore(taskId: string, score: SavedScore, rubric: ScoringRubric): boolean {
+    return recordScore(this.db, taskId, score, rubric);
+  }
 
   /** Run a decision + its effect atomically (the store-first guarantee). */
   transaction<T>(fn: () => T): T {
