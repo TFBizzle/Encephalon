@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-android-journeys-emulator-only",
+      "reason": "The Android journeys' runner now refuses any device but one pinned emulator, and off GitHub's hosted runners refuses while the Android app keeps the official package or push project; only how the project is tested changes, and the Android app ships nothing."
+    }
+  ]
+}
