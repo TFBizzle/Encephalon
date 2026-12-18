@@ -1,6 +1,6 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { fileSizeWords } from "./attachments";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { abilityGrantSchema } from "./deviceAbilities";
 import { COMPUTER, HERE } from "./deviceNames";
 import {

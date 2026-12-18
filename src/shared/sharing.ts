@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWN_APP_NAME } from "./codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import {
   DIAGNOSTIC_VERSION_PATTERN,
   PHONE_DEVICES,

@@ -1,7 +1,7 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import {
   abilityGrantSchema,
   type DeviceAbilities,

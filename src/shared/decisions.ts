@@ -1,5 +1,5 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import {
   DECISION_FIRST_APPROVAL_VERSION,
   type DecisionUseId,

@@ -1,6 +1,6 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import { batchRecordSchema } from "./batches";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
 import { costLimitSchema } from "./costLimit";

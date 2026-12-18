@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 /**
  * Terminal credential health (CD-3=A): the one user-visible state, reached
  * only from proof, sticky until a sign-in, and one-step recoverable.

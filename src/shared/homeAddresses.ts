@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWN_APP_NAME } from "./codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { COMPUTER, HERE } from "./deviceNames";
 import { dialAddressSchema } from "./dialAddress";
 import * as m from "./i18n/messages.generated.ts";

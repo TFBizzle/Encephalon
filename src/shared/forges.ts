@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OWN_APP_NAME } from "./codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { HERE } from "./deviceNames";
 import { CHANGE_REQUEST_HOSTS, type SignInKind, serverFactsAt, signInHost } from "./forgeKinds";
 import * as m from "./i18n/messages.generated.ts";

@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import * as m from "./i18n/messages.generated.ts";
 
 export const UPDATE_WORDS = {

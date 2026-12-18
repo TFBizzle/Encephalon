@@ -311,6 +311,7 @@ jobs:
             .github/actions/electron-builder-tools/
             scripts/fetch-without-credential.sh
             scripts/windows-caption-probe.ps1
+            scripts/windows-caption-ui.ps1
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
