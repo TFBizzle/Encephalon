@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { hostEnv } from "../hostEnv";
 
 /**
@@ -363,6 +363,28 @@ export function windowsPowerShell(env: NodeJS.ProcessEnv = process.env): string 
   return join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 }
 
+/**
+ * The environment Windows' own PowerShell runs in: `env` with its module
+ * path pinned to that PowerShell's own modules folder. A PowerShell 7 session
+ * that started this app puts its own module folders first in PSModulePath, and
+ * Windows PowerShell then finds PowerShell 7's build of a module it loads on
+ * first use, such as Microsoft.PowerShell.Security for `Get-Acl`, which it
+ * cannot load. Every script the app gives Windows PowerShell uses only
+ * modules Windows keeps in that folder.
+ */
+export function windowsPowerShellEnv(
+  env: NodeJS.ProcessEnv,
+  powershell: string = windowsPowerShell(env),
+): NodeJS.ProcessEnv {
+  const kept: NodeJS.ProcessEnv = {};
+  // Windows reads a variable's name in any case, so no other spelling may stay beside the pin.
+  for (const [name, value] of Object.entries(env))
+    if (name.toUpperCase() !== "PSMODULEPATH") kept[name] = value;
+  // i18n-exempt: a folder name Windows gives, never words shown to a person
+  kept.PSModulePath = win32.join(win32.dirname(powershell), "Modules");
+  return kept;
+}
+
 /** PowerShell's `-EncodedCommand`: the script in UTF-16LE, base64. */
 export function encodedCommand(script: string): string {
   return Buffer.from(script, "utf16le").toString("base64");
@@ -383,8 +405,9 @@ function asArray<T>(value: T | readonly T[] | null | undefined): T[] {
 
 export const powerShellAccess: AccessRun = (ask) =>
   new Promise((resolve, reject) => {
+    const powershell = windowsPowerShell();
     const child = spawn(
-      windowsPowerShell(),
+      powershell,
       [
         "-NoLogo",
         "-NoProfile",
@@ -395,7 +418,10 @@ export const powerShellAccess: AccessRun = (ask) =>
         encodedCommand(ACCESS_SCRIPT),
       ],
       {
-        env: { ...hostEnv(), INFINITARY_ACCESS_ASK: JSON.stringify(ask) },
+        env: {
+          ...windowsPowerShellEnv(hostEnv(), powershell),
+          INFINITARY_ACCESS_ASK: JSON.stringify(ask),
+        },
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
       },

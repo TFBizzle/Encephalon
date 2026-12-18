@@ -40,6 +40,7 @@ Windows' own cleanup never reaches `private-temp`, so the launch that holds the 
 ## How the lists are read and written
 
 Windows' own PowerShell (`%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`) reads each list with `Get-Acl` and writes only the access list, never the owner, with `Directory.SetAccessControl` (`powerShellAccess`).
+It starts with its module path pinned to its own modules folder, so a launch from a PowerShell 7 session, whose module path names PowerShell 7's modules first, still loads `Get-Acl` (`docs/windows.md`, "Windows PowerShell").
 Lists travel as security descriptor strings (SDDL), a closed form that names accounts by number, so the judgment never reads an account's name in the PC's language.
 The folders and lists travel to PowerShell as JSON in its environment, never quoted into its script.
 Its answer comes back as plain ASCII JSON, every other letter escaped, since Windows PowerShell prints in the console's old code page; each answer is matched to what was asked by its order, never by the path printed back.

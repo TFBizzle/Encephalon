@@ -14,7 +14,7 @@ import { OWN_APP_NAME } from "@shared/codeNames";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
-import { encodedCommand, windowsPowerShell } from "../storage/ownerOnly";
+import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
 import type { Launchctl, Launcher } from "./serviceLifecycle";
 
 /**
@@ -415,9 +415,10 @@ export function powerShellTaskLookup(
   env: NodeJS.ProcessEnv,
   label: string,
 ): Promise<"gone" | "there" | "unknown"> {
+  const powershell = windowsPowerShell(env);
   return new Promise((resolve) => {
     execFile(
-      windowsPowerShell(env),
+      powershell,
       [
         "-NoLogo",
         "-NoProfile",
@@ -425,7 +426,11 @@ export function powerShellTaskLookup(
         "-EncodedCommand",
         encodedCommand(TASK_LOOKUP_SCRIPT),
       ],
-      { env: { ...hostEnv(), INFINITARY_TASK_LABEL: label }, timeout: 15_000, windowsHide: true },
+      {
+        env: { ...windowsPowerShellEnv(hostEnv(), powershell), INFINITARY_TASK_LABEL: label },
+        timeout: 15_000,
+        windowsHide: true,
+      },
       (error, stdout) => {
         const answer = String(stdout).trim();
         resolve(!error && (answer === "gone" || answer === "there") ? answer : "unknown");
