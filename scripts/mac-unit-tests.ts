@@ -49,6 +49,8 @@ export const MAC_UNIT_FILES = [
   // The cleanup looks' process reads on a Mac: BSD ps, whose comm column shows a
   // program's own name, lsof's working folder, vmmap and footprint.
   "src/core/runbooks/cleanupProcessReads.integration.test.ts",
+  // A project's folder typed in other letter case, on the Mac's file system that folds it.
+  "src/core/workspace/repoRegistry.spelling.integration.test.ts",
   // A word's profile refused by a real macOS access list its mode does not show (chmod +a, ls -le).
   "src/main/personWord.integration.test.ts",
   // The run guard's real lsof readings, including unlinked scratch and /private/tmp.

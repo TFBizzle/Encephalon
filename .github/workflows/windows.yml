@@ -427,6 +427,15 @@ jobs:
       - name: Keep a data folder private on this Windows account
         if: ${{ !steps.reuse.outputs.run }}
         run: pnpm exec vitest run src/core/storage/ownerOnly.integration.test.ts
+      # A project's folder given by another spelling of its path
+      # (docs/fleet.md, "A folder inside a git checkout"): Windows names a
+      # folder with a long name by an 8.3 short name too, as it names the
+      # hosted machine's account folder RUNNER~1, and git names a checkout's
+      # top by the long one. It writes only throwaway git projects under the
+      # runner account's temporary folder.
+      - name: Add a project by its folder's short name
+        if: ${{ !steps.reuse.outputs.run }}
+        run: pnpm exec vitest run src/core/workspace/repoRegistry.spelling.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app
