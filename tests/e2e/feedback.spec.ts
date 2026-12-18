@@ -1,8 +1,11 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { FEEDBACK_RUNBOOK_ID } from "../../src/core/orchestrator/feedbackFromApp";
 import { FIRSTMATE_FAILURE_TITLE } from "../../src/core/orchestrator/hostCards";
 import { FEEDBACK_REQUEST_NOTE } from "../../src/core/orchestrator/wakes";
+import { openDatabase } from "../../src/core/storage/db";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { FEEDBACK_DRAFT, FEEDBACK_WORD } from "../../src/shared/feedback";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { submitFeedbackWords } from "../../src/shared/vocabulary";
@@ -39,6 +42,17 @@ import { pressKey, runFromSearch } from "./windowKeys";
 let launched: LaunchedApp | undefined;
 let github: GitHubStub | undefined;
 
+/**
+ * Encephalon ships the Feedback runbook off, and while it is off nothing
+ * starts a feedback task (docs/feedback.md); these journeys are a home that
+ * turned it on. The off case is `src/core/core.feedback.test.ts`'s.
+ */
+function feedbackRunbookOn(userDataDir: string): void {
+  const db = openDatabase(userDataDir);
+  new SettingsStore(db).setRunbookStates({ [FEEDBACK_RUNBOOK_ID]: true });
+  db.close();
+}
+
 test.afterEach(async () => {
   await launched?.close();
   await github?.close();
@@ -49,6 +63,7 @@ test.afterEach(async () => {
 test("a /feedback report shows its exact issue for review and publishes it once on the captain's click", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-feedback-");
+  feedbackRunbookOn(userDataDir);
   seedGitHubSignIn(userDataDir);
   const stub = await startGitHubStub();
   github = stub;
@@ -173,6 +188,7 @@ test("Send Feedback in the Help menu starts the message with /feedback", {
 test("a /feedback while the first mate's turns fail starts the feedback task from the app", async () => {
   test.setTimeout(180_000);
   const userDataDir = scratchDir("infinitary-feedback-stuck-");
+  feedbackRunbookOn(userDataDir);
   seedGitHubSignIn(userDataDir);
   const stub = await startGitHubStub();
   github = stub;
