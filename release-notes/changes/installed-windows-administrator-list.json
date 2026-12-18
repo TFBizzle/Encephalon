@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "installed-windows-administrator-list",
+      "reason": "The installed-Windows journey reads its folders' access lists as the app reads its own, so a run as the PC's built-in Administrator counts that account's own entries as its own; only how the project is checked changes."
+    }
+  ]
+}
