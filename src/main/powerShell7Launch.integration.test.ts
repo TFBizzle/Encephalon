@@ -70,7 +70,7 @@ describe.runIf(process.platform === "win32")("started from a PowerShell 7 sessio
   );
 
   it(
-    "judges the data folder as outside a PowerShell 7 session, reading its list in Windows PowerShell's own modules",
+    "keeps the data folder private as outside a PowerShell 7 session, reading its list in Windows PowerShell's own modules",
     async () => {
       /** A fresh data folder's list and the check's judgement of it, under `modulePath`. */
       const judged = async (modulePath: string) => {
@@ -99,10 +99,7 @@ describe.runIf(process.platform === "win32")("started from a PowerShell 7 sessio
       const outside = await judged(win32.join(win32.dirname(POWERSHELL), "Modules"));
       const fromPowerShell7 = await judged(powerShell7ModulePath());
       expect(fromPowerShell7.read).toEqual([{ listRead: true, error: null }]);
-      expect(fromPowerShell7.refused).not.toBe("unread");
-      // Compared with the judgement outside a session rather than expected to keep the folder: the
-      // Windows check's hosted machine signs in as Windows' built-in Administrator, whose folders
-      // the check refuses whatever the module path.
+      expect(fromPowerShell7.refused).toBeNull();
       expect(fromPowerShell7).toEqual(outside);
     },
     BUDGET,
