@@ -210,7 +210,6 @@ function option(args, name) {
 }
 
 async function main() {
-  if (process.platform !== "darwin") throw new Error("a release runs on the Mac mini that signs");
   const [command = "plan", ...args] = process.argv.slice(2);
   const source = JSON.parse(readFileSync(join(root, "packaging/release-source.json"), "utf8"));
   if (new URL(source.downloadBase).hostname.endsWith(".invalid")) {
@@ -268,6 +267,7 @@ async function main() {
     console.log("Nothing changed. Run again with --go to release.");
     return;
   }
+  if (process.platform !== "darwin") throw new Error("a release runs on the Mac mini that signs");
   const stage = stageRunner(work, state);
   const mac = join(work, "mac");
   const feedsNext = join(work, "feeds-next");

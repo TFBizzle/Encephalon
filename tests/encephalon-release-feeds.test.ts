@@ -132,7 +132,7 @@ describe("one release's feed files", () => {
  * only for the next version, tagged on the commit given, whose files match
  * their SHA256SUMS. A bare local repository stands in for the project's remote.
  */
-describe.skipIf(process.platform !== "darwin")("the release script's commands", () => {
+describe("the release script's commands", () => {
   let home: string;
   let remote: string;
   let first: string;
