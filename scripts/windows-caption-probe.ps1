@@ -46,11 +46,6 @@ try {
   $exe = Join-Path $env:LOCALAPPDATA 'Programs/encephalon/Encephalon.exe'
   if (!(Test-Path -LiteralPath $exe)) { throw 'The installed executable was not found.' }
   '{"on":true,"key":{"key":"o","ctrl":true,"shift":true}}' | Set-Content -Encoding utf8 -LiteralPath (Join-Path $profile 'card-overlay.json')
-  # A real launch makes its own data folder owner-only; the probe's folder sits in the runner's shared temp area, which lets other accounts in, and the app refused it ('not kept private (others)') on run 50253279334. Lock it to this account first and keep the lists to show what the app saw.
-  $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-  icacls.exe $profile | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'profile-acl-before.txt')
-  icacls.exe $profile /inheritance:r /grant:r "*${sid}:(OI)(CI)F" | Out-Null
-  icacls.exe $profile | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'profile-acl-locked.txt')
   $env:PI_OFFLINE = '1'
   $env:INFINITARY_OVERLAY_MARKS = '1'
   $appLog = Join-Path $evidence 'app-output.txt'
@@ -94,5 +89,11 @@ try {
   @{ expected = $env:EXPECTED_CAPTION; observations = @($records); limits = 'Visible window titles sampled after launch; taskbar, task switcher and first paint are not observed. app-output.txt holds the overlay timing lines.' } |
     ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'captions.json')
   if ($app -and !$app.HasExited) { & taskkill.exe /PID $app.Id /T /F | Out-Null }
+  # The app judges this descriptor string and this account's number when it decides whether the folder is private; keep both so a refusal ('not kept private') can be matched to the entry it read as another account.
+  try {
+    $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $sddl = [System.IO.FileSystemAclExtensions]::GetAccessControl([System.IO.DirectoryInfo]::new($profile)).GetSecurityDescriptorSddlForm('All')
+    @("account: $sid", "descriptor: $sddl") | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'profile-descriptor.txt')
+  } catch { "could not read: $($_.Exception.Message)" | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'profile-descriptor.txt') }
   Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
 }
