@@ -56036,36 +56036,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Runs here now: your first mate arrived on the computer that ran it and took its work over, with the same working copy and files`;
   }
-  function devicesHomeAccountAsk() {
+  function devicesHomeAccountAsk(input2) {
+    const account = input2.account;
     switch (currentLanguage()) {
       case "ar":
-        return `أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟`;
+        return `أأنشئ هناك حسابًا باسم ${account} لنائب القبطان؟`;
       case "de":
-        return `Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?`;
+        return `Dort ein Konto namens ${account} für deinen ersten Offizier anlegen?`;
       case "es":
-        return `¿Crear allí una cuenta llamada infinitary para tu primer oficial?`;
+        return `¿Crear allí una cuenta llamada ${account} para tu primer oficial?`;
       case "fr":
-        return `Créer là-bas un compte nommé infinitary pour votre second ?`;
+        return `Créer là-bas un compte nommé ${account} pour votre second ?`;
       case "ja":
-        return `一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？`;
+        return `一等航海士用に、そちらに ${account} という名前のアカウントを作りますか？`;
       case "ko":
-        return `일등항해사를 위해 그곳에 infinitary라는 계정을 만들까요?`;
+        return `일등항해사를 위해 그곳에 ${account}(이)라는 계정을 만들까요?`;
       case "pt-BR":
-        return `Criar lá uma conta chamada infinitary para o seu imediato?`;
+        return `Criar lá uma conta chamada ${account} para o seu imediato?`;
       case "ru":
-        return `Создать там для старпома аккаунт с именем infinitary?`;
+        return `Создать там для старпома аккаунт с именем ${account}?`;
       case "vi":
-        return `Tạo một tài khoản tên infinitary ở đó cho thuyền phó của bạn?`;
+        return `Tạo một tài khoản tên ${account} ở đó cho thuyền phó của bạn?`;
       case "zh-Hans":
-        return `要在那里为你的大副建一个名为 infinitary 的账户吗？`;
+        return `要在那里为你的大副建一个名为 ${account} 的账户吗？`;
       case "zh-Hant":
-        return `要在那裡為你的大副建立一個名為 infinitary 的帳號嗎？`;
+        return `要在那裡為你的大副建立一個名為 ${account} 的帳號嗎？`;
       case "en-XA":
-        return `[Ṁáķé áñ áççöûñţ ñáɱéð îñƒîñîţáŕý ţĥéŕé ƒöŕ ýöûŕ ƒîŕšţ ɱáţé? ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁáķé áñ áççöûñţ ñáɱéð ${account} ţĥéŕé ƒöŕ ýöûŕ ƒîŕšţ ɱáţé? ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Make an account named infinitary there for your first mate?‬`;
+        return `‮Make an account named ‬${account}‮ there for your first mate?‬`;
     }
-    return `Make an account named infinitary there for your first mate?`;
+    return `Make an account named ${account} there for your first mate?`;
   }
   function devicesHomeAccountMake() {
     switch (currentLanguage()) {
@@ -225489,7 +225490,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesFirstMatesThisComputer": [],
     "devicesHandOverRunsOn": [],
     "devicesHandOverTask": [],
-    "devicesHomeAccountAsk": [],
+    "devicesHomeAccountAsk": ["account"],
     "devicesHomeAccountMake": [],
     "devicesHomeAddressHead": [],
     "devicesHomeAskAgain": [],
