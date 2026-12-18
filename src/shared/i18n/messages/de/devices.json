@@ -75,7 +75,7 @@
   "devicesFirstMatesSwitch": "Ersten Offizier wechseln",
   "devicesFirstMatesSwitchNamed": "Ersten Offizier wechseln, gezeigt wird {name}",
   "devicesFirstMatesThisComputer": "Auf diesem Computer",
-  "devicesHomeAccountAsk": "Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?",
+  "devicesHomeAccountAsk": "Dort ein Konto namens {account} für deinen ersten Offizier anlegen?",
   "devicesHomeAccountMake": "Anlegen",
   "devicesHomeAddressHead": "Richte mich auf einem anderen Computer ein",
   "devicesHomeAskAgain": "Erneut fragen",

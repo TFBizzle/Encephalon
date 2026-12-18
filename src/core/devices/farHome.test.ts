@@ -1,9 +1,10 @@
 import { execFile } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { HOME_ACCOUNT } from "@shared/homeAt";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { HOME_ACCOUNT, MAKE_ACCOUNT } from "./farHome";
+import { MAKE_ACCOUNT } from "./farHome";
 
 /**
  * MAKE_ACCOUNT as root runs it after a root sign-in on Linux (docs/devices.md,

@@ -74,7 +74,7 @@
   "devicesFirstMatesSwitch": "일등항해사 전환",
   "devicesFirstMatesSwitchNamed": "일등항해사 전환, 지금 {name} 표시 중",
   "devicesFirstMatesThisComputer": "이 컴퓨터에 있어요",
-  "devicesHomeAccountAsk": "일등항해사를 위해 그곳에 infinitary라는 계정을 만들까요?",
+  "devicesHomeAccountAsk": "일등항해사를 위해 그곳에 {account}(이)라는 계정을 만들까요?",
   "devicesHomeAccountMake": "만들기",
   "devicesHomeAddressHead": "다른 컴퓨터에 나를 설정하기",
   "devicesHomeAskAgain": "다시 요청",

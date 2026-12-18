@@ -1528,7 +1528,7 @@
 "devicesFirstMatesSwitch" = "Cambiar de primer oficial";
 "devicesFirstMatesSwitchNamed" = "Cambiar de primer oficial; se muestra %1$@";
 "devicesFirstMatesThisComputer" = "En este ordenador";
-"devicesHomeAccountAsk" = "¿Crear allí una cuenta llamada infinitary para tu primer oficial?";
+"devicesHomeAccountAsk" = "¿Crear allí una cuenta llamada %1$@ para tu primer oficial?";
 "devicesHomeAccountMake" = "Crearla";
 "devicesHomeAddressHead" = "Configúrame en otra computadora";
 "devicesHomeAskAgain" = "Volver a pedirlo";

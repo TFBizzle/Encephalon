@@ -1810,7 +1810,7 @@
     <string name="devicesFirstMatesSwitch">Ersten Offizier wechseln</string>
     <string name="devicesFirstMatesSwitchNamed">Ersten Offizier wechseln, gezeigt wird %1$s</string>
     <string name="devicesFirstMatesThisComputer">Auf diesem Computer</string>
-    <string name="devicesHomeAccountAsk">Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?</string>
+    <string name="devicesHomeAccountAsk">Dort ein Konto namens %1$s für deinen ersten Offizier anlegen?</string>
     <string name="devicesHomeAccountMake">Anlegen</string>
     <string name="devicesHomeAddressHead">Richte mich auf einem anderen Computer ein</string>
     <string name="devicesHomeAskAgain">Erneut fragen</string>

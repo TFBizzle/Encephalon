@@ -2090,7 +2090,7 @@
     <string name="devicesFirstMatesSwitch">تبديل نائب القبطان</string>
     <string name="devicesFirstMatesSwitchNamed">تبديل نائب القبطان، المعروض الآن %1$s</string>
     <string name="devicesFirstMatesThisComputer">على هذا الكمبيوتر</string>
-    <string name="devicesHomeAccountAsk">أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟</string>
+    <string name="devicesHomeAccountAsk">أأنشئ هناك حسابًا باسم %1$s لنائب القبطان؟</string>
     <string name="devicesHomeAccountMake">أنشئه</string>
     <string name="devicesHomeAddressHead">أعدّني على حاسوب آخر</string>
     <string name="devicesHomeAskAgain">اطلب مجددًا</string>

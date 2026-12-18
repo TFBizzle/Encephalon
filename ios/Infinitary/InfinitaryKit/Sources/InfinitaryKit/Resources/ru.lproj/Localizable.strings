@@ -1528,7 +1528,7 @@
 "devicesFirstMatesSwitch" = "Сменить старпома";
 "devicesFirstMatesSwitchNamed" = "Сменить старпома, сейчас показан %1$@";
 "devicesFirstMatesThisComputer" = "На этом компьютере";
-"devicesHomeAccountAsk" = "Создать там для старпома аккаунт с именем infinitary?";
+"devicesHomeAccountAsk" = "Создать там для старпома аккаунт с именем %1$@?";
 "devicesHomeAccountMake" = "Создать";
 "devicesHomeAddressHead" = "Настройте меня на другом компьютере";
 "devicesHomeAskAgain" = "Спросить снова";

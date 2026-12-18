@@ -75,7 +75,7 @@
   "devicesFirstMatesSwitch": "Switch first mate",
   "devicesFirstMatesSwitchNamed": "Switch first mate, showing {name}",
   "devicesFirstMatesThisComputer": "On this computer",
-  "devicesHomeAccountAsk": "Make an account named infinitary there for your first mate?",
+  "devicesHomeAccountAsk": "Make an account named {account} there for your first mate?",
   "devicesHomeAccountMake": "Make it",
   "devicesHomeAddressHead": "Set me up on another computer",
   "devicesHomeAskAgain": "Ask again",

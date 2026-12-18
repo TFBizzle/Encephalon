@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { CONNECTION_PORT } from "@shared/connection";
-import type {
-  HomeAtAnswer,
-  HomeAtOptions,
-  HomeAtRefusal,
-  HomeAtRefused,
-  HomeStep,
+import {
+  HOME_ACCOUNT,
+  type HomeAtAnswer,
+  type HomeAtOptions,
+  type HomeAtRefusal,
+  type HomeAtRefused,
+  type HomeStep,
 } from "@shared/homeAt";
 import { COMPUTER_LINK_NONE, type ComputerLinkNone } from "@shared/phoneLink";
 import {
@@ -18,7 +19,7 @@ import {
 } from "@shared/remoteLogin";
 import { copyCount } from "./appArchive";
 import type { FarBuilds } from "./farBuilds";
-import { HOME_ACCOUNT, HOME_START, homeReceive, MAKE_ACCOUNT, readHomeStarted } from "./farHome";
+import { HOME_START, homeReceive, MAKE_ACCOUNT, readHomeStarted } from "./farHome";
 import { farSystemOf } from "./farSystems";
 import { placeLocalityChallenge } from "./locality";
 import {

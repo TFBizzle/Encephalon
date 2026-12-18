@@ -1603,7 +1603,7 @@ public enum PhoneMessages {
     public static func `devicesFirstMatesSwitch`() -> String { PhoneWords.format("devicesFirstMatesSwitch", []) }
     public static func `devicesFirstMatesSwitchNamed`(`name`: String) -> String { PhoneWords.format("devicesFirstMatesSwitchNamed", [`name`]) }
     public static func `devicesFirstMatesThisComputer`() -> String { PhoneWords.format("devicesFirstMatesThisComputer", []) }
-    public static func `devicesHomeAccountAsk`() -> String { PhoneWords.format("devicesHomeAccountAsk", []) }
+    public static func `devicesHomeAccountAsk`(`account`: String) -> String { PhoneWords.format("devicesHomeAccountAsk", [`account`]) }
     public static func `devicesHomeAccountMake`() -> String { PhoneWords.format("devicesHomeAccountMake", []) }
     public static func `devicesHomeAddressHead`() -> String { PhoneWords.format("devicesHomeAddressHead", []) }
     public static func `devicesHomeAskAgain`() -> String { PhoneWords.format("devicesHomeAskAgain", []) }
@@ -8977,7 +8977,7 @@ extension PhoneWords {
         "devicesFirstMatesSwitch": [],
         "devicesFirstMatesSwitchNamed": ["name"],
         "devicesFirstMatesThisComputer": [],
-        "devicesHomeAccountAsk": [],
+        "devicesHomeAccountAsk": ["account"],
         "devicesHomeAccountMake": [],
         "devicesHomeAddressHead": [],
         "devicesHomeAskAgain": [],

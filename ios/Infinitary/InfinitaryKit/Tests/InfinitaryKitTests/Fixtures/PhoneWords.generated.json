@@ -1595,7 +1595,7 @@
   {"said":{"m":"devicesFirstMatesSwitch"},"words":"Switch first mate"},
   {"said":{"m":"devicesFirstMatesSwitchNamed","a":{"name":"‹name›"}},"words":"Switch first mate, showing ‹name›"},
   {"said":{"m":"devicesFirstMatesThisComputer"},"words":"On this computer"},
-  {"said":{"m":"devicesHomeAccountAsk"},"words":"Make an account named infinitary there for your first mate?"},
+  {"said":{"m":"devicesHomeAccountAsk","a":{"account":"‹account›"}},"words":"Make an account named ‹account› there for your first mate?"},
   {"said":{"m":"devicesHomeAccountMake"},"words":"Make it"},
   {"said":{"m":"devicesHomeAddressHead"},"words":"Set me up on another computer"},
   {"said":{"m":"devicesHomeAskAgain"},"words":"Ask again"},

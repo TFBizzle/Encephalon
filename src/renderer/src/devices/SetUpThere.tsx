@@ -2,6 +2,7 @@ import { CONNECTION_PORT } from "@shared/connection";
 import { COMPUTER } from "@shared/deviceNames";
 import type { JoinOutcome } from "@shared/devices";
 import {
+  HOME_ACCOUNT,
   HOME_STEPS,
   type HomeAtAnswer,
   type HomeAtOptions,
@@ -403,7 +404,7 @@ export function SetUpThereView(props: SetUpThereViewProps) {
       {phase.at === "account" && (
         <div data-home-account="">
           <p className="fm-join-head">{m.devicesHomeRoot({ computer: phase.name })}</p>
-          <p className="fm-join-sub">{m.devicesHomeAccountAsk()}</p>
+          <p className="fm-join-sub">{m.devicesHomeAccountAsk({ account: HOME_ACCOUNT })}</p>
           <div className="fm-join-buttons">
             <Button variant="primary" size="sm" autoFocus onClick={props.onAccountYes}>
               {m.devicesHomeAccountMake()}
