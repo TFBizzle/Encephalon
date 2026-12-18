@@ -23,11 +23,36 @@
 // keychain; that package is for reading, never for launching.
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import {
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const self = fileURLToPath(import.meta.url);
+
+/**
+ * The checkout whose tooling this run loads. The app's Secrets starts a script
+ * named on its command line from a private copy of that one file
+ * (docs/secrets.md, "The recipient"), where the files it imports are missing.
+ * Such a copy takes them from the folder the command started in, and only when
+ * that folder's own copy of this file is the same, so what it loads is the
+ * tooling this file was written with.
+ */
+function findToolingRoot() {
+  const beside = resolve(dirname(self), "..");
+  if (existsSync(join(beside, "scripts", "encephalon-release-keychain.mjs"))) return beside;
+  const started = process.cwd();
+  const own = join(started, "scripts", "encephalon-release-mac.mjs");
+  if (existsSync(own) && readFileSync(own).equals(readFileSync(self))) return started;
+  console.error(
+    `refusing: start this from the root of the checkout it comes from; ${started} holds another scripts/encephalon-release-mac.mjs or none`,
+  );
+  process.exit(1);
+}
+
+const toolingRoot = findToolingRoot();
+const tooling = (file) => import(pathToFileURL(join(toolingRoot, "scripts", file)).href);
+const {
   BUNDLE_PASSWORD_VARIABLE,
   closeReleaseKeychain,
   createReleaseKeychain,
@@ -40,10 +65,8 @@ import {
   storeNotaryProfile,
   takeSecret,
   withReleaseKeychain,
-} from "./encephalon-release-keychain.mjs";
-import { notarizationRunner, notarizeArtifact } from "./notarize.ts";
-
-const toolingRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+} = await tooling("encephalon-release-keychain.mjs");
+const { notarizationRunner, notarizeArtifact } = await tooling("notarize.ts");
 
 async function step(source, command, args, env = {}) {
   console.log(`\n> ${[command, ...args].join(" ")}`);
