@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { FORGE_SECTION_WORDS } from "../../src/shared/forges";
@@ -27,6 +29,7 @@ import { pressKey, typeInto } from "./windowKeys";
 
 /** The code GitHub's stand-in hands out, and the token it grants once approved. */
 const USER_CODE = "WDJB-MJHT";
+const GRANTED = "gho_stand_in";
 const ENTERPRISE = "acme.ghe.com";
 const GITHUB = "GitHub";
 /** The GitHub username the stand-in's `/user` answers with. */
@@ -40,46 +43,50 @@ type StandIn = { approve: boolean; expiresIn: number; asked: string[]; opened: s
  * github.com or opens a page.
  */
 async function standInGitHub(launched: LaunchedApp) {
-  await launched.app.evaluate(({ shell }) => {
-    const g = globalThis as unknown as { fetch: typeof fetch; __copilot?: StandIn };
-    const real = g.fetch;
-    const state: StandIn = { approve: false, expiresIn: 900, asked: [], opened: [] };
-    g.__copilot = state;
-    shell.openExternal = async (url: string) => {
-      state.opened.push(url);
-    };
-    const json = (value: unknown) =>
-      new Response(JSON.stringify(value), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    g.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-      const url = new URL(input instanceof Request ? input.url : String(input));
-      if (url.pathname === "/login/device/code") {
-        state.asked.push(url.host);
-        return json({
-          device_code: "device-stand-in",
-          user_code: "WDJB-MJHT",
-          verification_uri: `https://${url.host}/login/device`,
-          expires_in: state.expiresIn,
-          interval: 1,
+  await launched.app.evaluate(
+    ({ shell }, grants) => {
+      const g = globalThis as unknown as { fetch: typeof fetch; __copilot?: StandIn };
+      const real = g.fetch;
+      const state: StandIn = { approve: false, expiresIn: 900, asked: [], opened: [] };
+      g.__copilot = state;
+      shell.openExternal = async (url: string) => {
+        state.opened.push(url);
+      };
+      const json = (value: unknown) =>
+        new Response(JSON.stringify(value), {
+          status: 200,
+          headers: { "content-type": "application/json" },
         });
-      }
-      if (url.pathname === "/login/oauth/access_token")
-        return json(
-          state.approve ? { access_token: "gho_stand_in" } : { error: "authorization_pending" },
-        );
-      if (url.pathname === "/copilot_internal/v2/token")
-        return json({
-          token: "tid=stand-in;exp=4000000000;proxy-ep=proxy.individual.githubcopilot.com",
-          expires_at: 4000000000,
-        });
-      if (url.pathname === "/user") return json({ login: "octocat", id: 583231, type: "User" });
-      if (url.pathname.endsWith("/models")) return json({ data: [] });
-      if (url.hostname === "127.0.0.1") return real(input, init);
-      return new Response("{}", { status: 404 });
-    }) as typeof fetch;
-  });
+      g.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+        const url = new URL(input instanceof Request ? input.url : String(input));
+        if (url.pathname === "/login/device/code") {
+          state.asked.push(url.host);
+          return json({
+            device_code: "device-stand-in",
+            user_code: grants.code,
+            verification_uri: `https://${url.host}/login/device`,
+            expires_in: state.expiresIn,
+            interval: 1,
+          });
+        }
+        if (url.pathname === "/login/oauth/access_token")
+          return json(
+            state.approve ? { access_token: grants.token } : { error: "authorization_pending" },
+          );
+        if (url.pathname === "/copilot_internal/v2/token")
+          return json({
+            token: "tid=stand-in;exp=4000000000;proxy-ep=proxy.individual.githubcopilot.com",
+            expires_at: 4000000000,
+          });
+        if (url.pathname === "/user")
+          return json({ login: grants.login, id: 583231, type: "User" });
+        if (url.pathname.endsWith("/models")) return json({ data: [] });
+        if (url.hostname === "127.0.0.1") return real(input, init);
+        return new Response("{}", { status: 404 });
+      }) as typeof fetch;
+    },
+    { code: USER_CODE, token: GRANTED, login: USERNAME },
+  );
 }
 
 function standIn(launched: LaunchedApp): Promise<StandIn> {
@@ -90,6 +97,56 @@ async function setStandIn(launched: LaunchedApp, change: Partial<StandIn>) {
   await launched.app.evaluate((_electron, next) => {
     Object.assign((globalThis as unknown as { __copilot: StandIn }).__copilot, next);
   }, change);
+}
+
+/**
+ * GitHub's `copilot_internal/user`, where the app reads a Copilot account's
+ * allowance with its stored GitHub sign-in (src/core/quota/providers/copilot.ts).
+ * That read does not go through the stand-in above, so without this one it
+ * reaches GitHub, or an Enterprise address, with a made-up sign-in. GitHub
+ * refuses any sign-in but the one it granted, which is the proof a row asks
+ * to sign in again on; the granted one reads as a seat that meters nothing.
+ */
+async function standInCopilotUsage(): Promise<{ server: Server; url: string }> {
+  const server = createServer((request, response) => {
+    const bearer = (request.headers.authorization ?? "").replace(/^Bearer /, "");
+    response.writeHead(bearer === GRANTED ? 200 : 401, { "content-type": "application/json" });
+    response.end(
+      JSON.stringify(
+        bearer === GRANTED
+          ? {
+              copilot_plan: "enterprise",
+              quota_snapshots: {
+                chat: { unlimited: true },
+                completions: { unlimited: true },
+                premium_interactions: { unlimited: true },
+              },
+            }
+          : { message: "Bad credentials" },
+      ),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return { server, url: `http://127.0.0.1:${port}/copilot_internal/user` };
+}
+
+let usage: { server: Server; url: string } | undefined;
+
+test.beforeEach(async () => {
+  usage = await standInCopilotUsage();
+});
+
+test.afterEach(async () => {
+  const server = usage?.server;
+  usage = undefined;
+  if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
+});
+
+/** The app's environment, with its Copilot allowance read sent to the stand-in. */
+function usageEnv(): Record<string, string> {
+  if (!usage) throw new Error("The Copilot allowance stand-in starts before each test.");
+  return { INFINITARY_COPILOT_USAGE_URL: usage.url };
 }
 
 /** A private clipboard stand-in: no test reads or changes the person's clipboard. */
@@ -113,7 +170,7 @@ const copied = (page: Page) =>
 
 test("the first screen's Copilot chip goes straight to the code, by keys, through every way it can end", async () => {
   test.setTimeout(180_000);
-  const launched = await launchApp({});
+  const launched = await launchApp({ env: usageEnv() });
   try {
     const { app, page } = launched;
     await standInGitHub(launched);
@@ -236,7 +293,7 @@ test("signing in again to a GitHub Enterprise Copilot account asks nothing it al
     {},
     { mode: 0o600 },
   );
-  const launched = await launchApp({ userDataDir });
+  const launched = await launchApp({ userDataDir, env: usageEnv() });
   try {
     const { page } = launched;
     await standInGitHub(launched);
@@ -259,7 +316,7 @@ test("signing in again to a GitHub Enterprise Copilot account asks nothing it al
     await expect(step).toHaveCount(0, { timeout: 20_000 });
     await expect(list.locator('[data-settings-error="sign-in"]')).toHaveCount(0);
     const stored = JSON.parse(readFileSync(authPath, "utf8"))[COPILOT_PROVIDER_ID];
-    expect(stored).toMatchObject({ refresh: "gho_stand_in", enterpriseUrl: ENTERPRISE });
+    expect(stored).toMatchObject({ refresh: GRANTED, enterpriseUrl: ENTERPRISE });
   } finally {
     await launched.close();
   }
