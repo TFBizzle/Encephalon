@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { releaseSource } from "../src/core/update/releaseSource";
+import { pathWithOwnPython } from "./helpers/ownPython";
 import { publicationCheckout } from "./helpers/publicationCheckout";
 import {
   loadYamlFile,
@@ -43,10 +44,7 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("the signed channel workflow", () => {
   const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
   const verify = loadYamlFile(".github/workflows/verify.yml") as Workflow;
-  const { jobOf, signingSteps, uploadSteps, publishSteps, steps, step } = signedChannel(
-    release,
-    verify,
-  );
+  const { jobOf, signingSteps, uploadSteps, publishSteps, step } = signedChannel(release, verify);
 
   // INF-1716, the captain's "After the disk-image check": the real Mac signs
   // through the checked disk image. INF-2498's plan, piece 2 (the captain's
@@ -267,6 +265,7 @@ describe("the signed channel workflow", () => {
       [`${prefix}APP_STORE_CONNECT_ISSUER_ID`]: "69a6de70-03db-47e3-e053-5b8c7c11a4d1",
       [`${prefix}APP_STORE_CONNECT_API_KEY`]: Buffer.from(pem).toString("base64"),
     };
+    const path = pathWithOwnPython(process.env.PATH);
     // A step with no `steps` context is one that runs after the restore
     // stopped before writing its output, as a cancel can leave it.
     const run = (found: Step) => {
@@ -284,7 +283,7 @@ describe("the signed channel workflow", () => {
         cwd: scratch,
         encoding: "utf8",
         env: {
-          PATH: process.env.PATH,
+          PATH: path,
           HOME: home,
           RUNNER_TEMP: temp,
           GITHUB_OUTPUT: output,

@@ -472,6 +472,7 @@ A use a saved decision starts at once sends no start: its first receipt already 
 Terminal requests invalidate their private offers and withdraw any obsolete approval card.
 The caller receives its own cancellation directly and hears neither the start nor the end, while other waiting requesters still hear the result.
 Pending approval and notification registrations remain process-local (`UseRequesters`); after a restart, the requester reads the durable receipt before continuing, never repeats an unknown effect and never reuses an old card.
+A use card an earlier run left on the stack comes down as Secrets starts (`endEarlierCards`, called from `startSecrets`), since its passes ended with that run and its use with the restart.
 A use the restart ended is told to the task its intent names, while that task is open, as Secrets opens again (`secrets-use-ended` with `restarted`, see "Journal and reconciliation").
 
 ### A waiting ask
@@ -598,7 +599,7 @@ The broker also names which entries the connection still uses (`keeps`); a marke
 When the protected owner opens, or the broker joins an open one, `SecretAppServices` forgets each such leftover; a connection file that cannot be read names nothing for certain, so nothing is forgotten until it reads again.
 A search service's key the person adds to Web search is the same consent: its `web-search` broker declares `signIn`, sends only to that service's own address, and the service's Remove forgets the entry.
 Its hidden entry carries the typed `consumer` `web-search`, so its row says Infinitary keeps it for a search service and offers Manage in Intelligence, and the broker's `keeps` names the entries the saved list still uses.
-A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing and is one line in Use history.
+A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing, and Use history counts it ("History").
 Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens the Decisions row's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
 
 ### Programs that keep running
@@ -650,6 +651,8 @@ Such a computer is a Linux AppImage install, a NixOS install only in a user prof
 Secrets stays on there, because its storage also keeps the app's own sign-ins, which need no confirmation ("App sign-ins"); only the crew's part turns off, and each answer reads the fact when it is asked.
 
 - Settings -> Secrets leads with a notice that no new secret use can be allowed on this computer, that saved Allows still run, and the way out, chosen by how the app was installed (`install` on the view, `secretsInstall` in `wiring.ts`): an AppImage or an install Infinitary cannot name names the .deb, .rpm and Arch packages, a NixOS user profile names the system configuration, a deb, rpm or Arch install says to start it from the desktop session at that computer, where polkit can ask, and where it already runs there to start polkit and the desktop's polkit authentication agent or reinstall it, and any other run says to start from the person's own desktop session.
+  A deb, rpm or Arch install whose own desktop polkit cannot reach names the route that works there instead (`desktop` on the view, read only for this notice by `linuxDesktop` in `linuxFreshAuthentication.ts`, from logind without a prompt): where no seat can show a desktop (`none`), setting up a phone, Mac or Windows PC to approve secret uses from a computer that controls the first mate ("Setting up from a computer that controls it"); where the session polkit asks for the app is remote (`remote`), as an SSH login or a remote desktop is, logging in to the desktop at that computer's own screen or that same setup.
+  It reads `CanGraphical` on each of logind's seats and `Remote` on its `auto` session, the session the agent check also reads; a reading logind does not answer keeps the install's own words.
   Add secret and Move from another tool, in Settings and as a command (`secretsMoveRefusal`; the window's store reads the fact from `inf:secrets:shown`'s `crewOff`, again on each Secrets change), are off with a note, the controller keeps no new secret (`put`), and the custody line says what is kept is for the sign-ins in Integrations; replacing and forgetting a kept secret still work.
 - The crew's `check` answers `confirmation` for a run only the captain's card could allow (`ProtectedSecrets.check`, given the asking task, refuses exactly what `offerUse` would); a run a saved decision allows still answers `allow` and runs, and one the task's own allowance covers, matched by `allowanceFor` against the checked program's digest, answers as before.
   `prepare` refuses such a use with the typed `UseRefused`, so `inject` answers `unavailable` with `reason: "confirmation"` on its receipt, the crew hears the same reason, and no card goes up.
@@ -657,7 +660,7 @@ Secrets stays on there, because its storage also keeps the app's own sign-ins, w
 - A new ask to keep a secret, from a crewmate, a computer that runs work or the first mate's `ask_secret`, and a new bring answer `unavailable` with words to say so in a report (`SECRET_ASK_WORDS.cannotConfirm`, `SECRET_BRING_WORDS.cannotConfirm`), and raise no card; asking again for one already waiting answers that it waits, since its card can still finish.
 - Settings -> Devices in this computer's own window turns off Approves secret uses with the same note, and Remove on a saved decision and Stop approvals are off too, because each saves under this computer's own confirmation; a phone's offered key raises no code card (`enroll`) unless a window on a computer that controls this one turned its switch on, and that computer then confirms it ("Setting up from a computer that controls it").
 - Where storage needs recovery (lost or tampered), Restore from backup and Start over each need this computer's own fresh confirmation, which no phone, Mac or Windows PC gives (`secretsRecoveryCannotConfirm`).
-  The recovery notice says so in place of offering them, followed by the same way out by install kind; both buttons are off with the same note, which in a window on another computer names the first mate's computer.
+  The recovery notice says so in place of offering them, followed by the same way out by install kind, never the approving device, which restores nothing; both buttons are off with the same note, which in a window on another computer names the first mate's computer.
   The controller refuses either one before it opens a file chooser or asks the system (`SECRETS_RECOVERY_WORDS.cannotConfirmRefused`), so nothing answers that the confirmation was not accepted.
 
 With an enrolled phone, Mac or Windows PC that may still approve (not a computer whose Can control your first mate is off), such as one a move carried over, every use can still be allowed once from that device: Settings names it in a quieter line, and Add secret, Move from another tool and the crew's asks stay on, while Approves secret uses stays off in this computer's own window.
@@ -697,6 +700,7 @@ A computer without the change hears no `inPlace` and keeps today's card.
 The journal (`<userData>/secrets/history.jsonl`) records each use's request, approval, consumption and end, one line per event, synced before the call returns.
 Each line carries a check chained to the line before it, so a forged or edited line ends what is read.
 Consumption is written before the recipient starts; a journal that cannot be written refuses the launch.
+Quitting Infinitary neither waits for a running recipient nor stops it: the program goes on with its values until it ends by itself, so the quit ends as promptly as one with nothing running (the restart journey in `tests/e2e/secrets.spec.ts` quits during a run and asserts it).
 At the next start, a use consumed with no recorded end is `unknown`, because its effect may have happened, and a use still waiting is `invalidated`.
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
@@ -704,6 +708,12 @@ Where custody is locked at start, they are told when it next opens.
 The same intent ID then answers its earlier receipt instead of running again, so a restart never replays a use.
 Private folders a previous process left are removed at start.
 Truncating the journal's last lines is not detected.
+A fold (`UseJournal.foldIfDue`) runs in the journal's writer turn, at open and after a line that ends a use, once `FOLD_SIGN_IN_USES_AT` uses wait to be counted ("History").
+It replaces the counted uses' lines with one `counted` line for each service, secrets, reason and day, adding up any such line already there, keeps every other line as written, and chains the checks again from the first line.
+It writes the result to `history.jsonl.folding`, syncs it and renames it over the journal, so a stop at any point leaves either the old journal or the new one whole, and the next open removes a left-over `history.jsonl.folding`.
+A fold that cannot be written leaves the journal as it was and is not tried again until the journal next opens, while uses go on being journaled.
+A counted use no longer answers its intent ID after a restart, and none needs to: an app service names each use with a new ID.
+A `counted` line names no request, so a build that predates it reads past it and lists only the whole uses; the counts come back when a build with them opens the journal again.
 
 ## Trusted approvals
 
@@ -784,6 +794,7 @@ Turning it on (`ask-phone`) asks that phone, and only that one, to offer its key
 The row then says it waits for the phone, then that the phone offered its key, with Compare codes, which shows the card.
 Turning it off before the card is confirmed (`cancel-phone`) stops asking and takes the card down; turning it off once the phone approves asks Stop approvals under the switch ("Asking in place").
 The asking is process-local, like the cards it leads to, and enrolls nothing by itself.
+A restart ends both: a code card an earlier run left on the stack comes down as Secrets starts (`SecretEnrollments.endEarlier`), so its Confirm and allow can never close as chosen with nothing saved, and turning the switch on again asks the device to offer its key anew.
 The home records the paired device whose request offered the key (`paired` on the enrolled device, named by the connection through `askingView`), so the switch reads on for that device’s row.
 For signed removals that binding limits eligible keys to the authenticated paired window; pairing is not a substitute for the enrolled key.
 The same key offered again from a paired phone the home has not linked it to, such as a key enrolled before the home recorded which phone it came from, raises the same card, and confirming it links the key at the next generation.
@@ -835,6 +846,7 @@ The phone names each secret by the `name` the computer sends with it, the one it
 When the title holds that exact phrase, the foot above the choices names no secret again, rather than saying them twice beside a title that runs to three lines on an iPhone.
 Otherwise, with three or more secrets or an older computer's title, the foot names each requested secret, one line each: its name, then its environment label, and its reference only when another secret of the use shares its name and environment.
 The system's confirmation names the same secrets and the task (`task`), or the recipient when no task is named.
+On Android the confirmation names a recipient that is a program's path by its file name, since on a phone 320 dp wide a long sentence leaves the system's confirmation without its PIN field; the card names the whole path.
 The shared approval body names each secret the same way, describes confirmation without assigning it to a particular device, except that a computer that cannot confirm names the enrolled devices that can, and labels temporary read access as available only on the computer.
 Like every card's choices, these take a press only once the card's body is revealed at its drawn height (`docs/ios.md`, INF-1574).
 The simulator has no Secure Enclave, so there the key is a software key behind the simulator's own Face ID.
@@ -870,7 +882,12 @@ History is the journal read as metadata: what was asked, which secrets, the boun
 A run a task's allowance covered (`forTask`) says so in place of an approval.
 A copy (`copied`) is the person's own and carries no program or reason.
 It never holds a value, an environment or a full request body.
-It stays until the captain deletes it, and the owner reports its storage use and exports it; deleting it refuses while a use is running.
+A use an app service makes on an app sign-in ("App sign-ins") is counted rather than listed once it is older than the newest ten of its kind: history keeps the newest `WHOLE_SIGN_IN_USES` (10) settled uses of each service, secrets and reason whole, and counts the older ones on one line per day in the home computer's time zone (`counted`, `historyCounts.ts`), saying how many ended each way and when the first and the newest were asked.
+Such uses run many times a day with no question - a decision, a search, a report batch, a renewal - so a line for each one would bury the uses the person decided on.
+Every other use stays whole: the crew's uses, copies, brings, and the starts of a program with the keys given with it ("Programs that keep running"), which are rarer and run a program the person added.
+A use still waiting or running is never counted, and a count never drops a use: the whole uses and the counts add up to every use asked, by how each ended; a recovery archive holds the whole uses alone ("Recovery boundary").
+The journal folds counted uses on disk once `FOLD_SIGN_IN_USES_AT` (100) wait ("Journal and reconciliation"); history counts them the same way meanwhile, so a fold changes nothing a person reads.
+It stays until the captain deletes it, counted lines included, and the owner reports its storage use and exports it, with each counted line's count by end; deleting it refuses while a use is running.
 It is local evidence, not an immutable audit log.
 
 ## Not yet proven
@@ -892,7 +909,7 @@ No real keychain or signing access occurs in a check without the captain's separ
 Rollout is staged: finish each migrated owner together with all readers and tests before the next cutover.
 Existing lock behavior stays unchanged; an approval request becomes a card waiting for the captain to return.
 The first protected rollout covers macOS and Linux together; Windows follows with the same owner.
-History stays until the captain deletes it, with export and a clear storage-use display, never an arbitrary record-count cutoff.
+History stays until the captain deletes it, with export and a clear storage-use display, never an arbitrary record-count cutoff; an app sign-in's uses past the newest ten of each service are counted by day, never dropped ("History").
 History records metadata, not values or full request bodies, and is not immutable audit evidence.
 Shell support includes exact one-off commands/scripts and reusable reviewed scripts, never implicit evaluation of an arbitrary command string.
 New secret policy is Ask; Never overrides Ask, then Allow, with all required secrets evaluated conjunctively.
@@ -943,6 +960,7 @@ The private archive codec in `src/core/secrets/recoveryArchive.ts` encrypts valu
 An archive an earlier version wrote with discovery links still opens; its links are dropped after authentication, and a new archive never carries them.
 The file header is authenticated, and both authentication and strict schema validation precede any restore staging.
 The archive contains no native root, rules, enrolled devices or live approvals.
+Its history holds the whole uses alone: a build that predates counted lines reads an archive strictly, and a computer that keeps a copy may run one, so the counts stay with this home's own journal, which a restore here keeps, while a restore, a copy or a move on another computer recovers the whole uses without them.
 Its separate key has no reset, and possession of both files permits reading every archived value.
 The owner seals this archive in `RecoverySealing` (`recoverySealing.ts`), for a backup and for a copy or a move below.
 `ProtectedSecrets.backupRecovery` asks for fresh native confirmation and delivers the archive and key only to a trusted native writer callback, never through a general IPC, agent command, card or return value.

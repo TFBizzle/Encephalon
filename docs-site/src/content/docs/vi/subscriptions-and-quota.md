@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "0a5175a6617a3ed8"
+    "477c93a7179ac950"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Gói đăng ký và hạn mức
@@ -133,7 +133,7 @@ Mỗi máy tính kết nối một tài khoản Antigravity, tài khoản này p
 Để dùng một tài khoản Google khác, hãy đăng nhập Antigravity CLI bằng tài khoản đó trên máy tính; Infinitary sẽ theo nó.
 Hãy dừng mọi công việc trên Antigravity ở máy tính đó trước, vì Antigravity CLI đang chạy có thể ghi lại tài khoản cũ.
 Nếu bạn đã kết nối nhiều hơn một tài khoản Antigravity trên một máy tính, Infinitary giữ tài khoản đang hoạt động, gỡ các tài khoản khác, xóa các đăng nhập Antigravity mà nó từng lưu và một thẻ sẽ báo điều đó.
-Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình Gemini nào khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
+Infinitary hỏi Antigravity xem gói của bạn cung cấp những mô hình Gemini nào ngay sau khi bạn đăng nhập, khi khởi động, vài giờ một lần và khi bạn mở **Trí tuệ** trong Cài đặt, mà không gửi tin nhắn nào, nên mô hình Google thêm vào gói của bạn sẽ tự xuất hiện.
 Các mô hình Orchestrator của Antigravity không được đưa vào vì chúng chỉ hoạt động bên trong Antigravity.
 Hạn mức của nó được đọc mỗi năm phút khi đội của bạn làm việc trên đó, và khi bạn mở **Trí tuệ** hoặc nhấn **Làm mới**.
 
@@ -205,6 +205,7 @@ Các cài đặt của tài khoản nằm đầu tiên, mỗi cài đặt có m�
 - **Đang tạm dừng** dừng mọi công việc trên tài khoản này trong lúc công tắc của nó bật.
 - **Dùng cho** đặt những dự án nào được dùng tài khoản này: **Tất cả dự án**, mặc định, hoặc **Dự án đã chọn**, được đánh dấu trong một danh sách mở ra dưới hàng.
   Một tài khoản bị giới hạn cho biết số dự án, chẳng hạn **2 dự án**.
+  Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
 - **Ngắt kết nối** gỡ tài khoản khỏi Infinitary.
 
 Công việc của một dự án chỉ dùng những tài khoản được đặt **Tất cả dự án** hoặc có liệt kê dự án đó, trên máy tính này và trên các máy tính khác của bạn.
@@ -403,14 +404,17 @@ Nếu dịch vụ từ chối khóa của bạn, hàng của nó sẽ báo: gỡ
 Dưới **Trí tuệ**, sau **Tìm kiếm trên web**, **Tạo hình ảnh** liệt kê những gì thủy thủ đoàn của bạn có thể dùng để tạo hình ảnh, mỗi mục có một công tắc.
 
 - **Codex** tạo hình ảnh bằng mô hình hình ảnh của OpenAI qua gói Codex của bạn và tính vào hạn mức của gói; câu lệnh của thủy thủ và các hình ảnh nó chỉ định được gửi tới OpenAI. Mục này hiện khi có một gói đăng ký Codex trả phí được kết nối, trên máy tính này hoặc trên một máy tính chạy công việc của bạn.
+- **Grok** tạo hình ảnh bằng Grok Imagine của xAI qua gói đăng ký Grok của bạn và tính vào hạn mức của gói; câu lệnh của thủy thủ và các hình ảnh nó chỉ định được gửi tới xAI. Mục này hiện khi có một gói đăng ký Grok được kết nối, trên máy tính này hoặc trên một máy tính chạy công việc của bạn; một khóa API Grok không bao giờ tạo hình ảnh.
 
-Ban đầu nó được bật.
-Thủy thủ tạo một hình ảnh khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa, và lưu nó thành một tệp PNG mới trong bản sao làm việc hoặc thư mục tác vụ, không bao giờ ghi đè lên một tệp.
+Ban đầu mỗi mục đều được bật.
+Thủy thủ tạo một hình ảnh khi công việc cần, chẳng hạn một biểu tượng, một sprite hay một hình minh họa, và lưu nó thành một tệp PNG hoặc JPEG mới trong bản sao làm việc hoặc thư mục tác vụ, không bao giờ ghi đè lên một tệp.
 Nó xem từng hình ảnh trước khi dùng.
-Thủy thủ làm việc trên một máy tính khác của bạn tạo hình ảnh ở đó, bằng gói đăng ký Codex được kết nối trên máy tính đó.
+Thủy thủ đoàn thử Codex trước, rồi đến Grok. Grok chỉ tạo hình ảnh JPEG không có nền trong suốt, nên một tệp PNG hay một hình ảnh trong suốt chỉ đến từ Codex.
+Thủy thủ làm việc trên một máy tính khác của bạn tạo hình ảnh ở đó, bằng các gói đăng ký được kết nối trên máy tính đó.
 Gói Codex Free không tạo hình ảnh, và khi hạn mức của một gói đã dùng hết, thủy thủ đoàn không tạo thêm bằng gói đó trừ khi **Tiếp tục dùng tín dụng** được bật cho tài khoản đó.
-Tắt công tắc thì thủy thủ đoàn không còn công cụ tạo hình ảnh.
-Tab tới công tắc, và Space bật hoặc tắt nó.
+Thủy thủ đoàn chỉ tạo hình ảnh bằng Grok khi đồng hồ Grok còn hiển thị tín dụng dùng chung.
+Tắt một công tắc thì thủy thủ đoàn không tạo hình ảnh bằng mục đó nữa.
+Tab tới từng công tắc, và Space bật hoặc tắt nó.
 
 ## Cuộc trò chuyện dài {#long-conversations}
 

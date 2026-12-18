@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "0a5175a6617a3ed8"
+    "477c93a7179ac950"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Abos und Kontingent
@@ -133,7 +133,7 @@ Jeder Computer verbindet ein Antigravity-Konto, das dein eigener Google-AI-Tarif
 Um ein anderes Google-Konto zu nutzen, melde Antigravity CLI auf dem Computer mit diesem Konto an; Infinitary folgt ihm.
 Beende vorher alle Antigravity-Arbeit auf diesem Computer, denn ein laufendes Antigravity CLI kann das vorherige Konto zurückschreiben.
 Hattest du auf einem Computer mehr als ein Antigravity-Konto verbunden, behält Infinitary das aktive, entfernt die anderen, löscht die Antigravity-Anmeldungen, die es gespeichert hatte, und eine Karte sagt das.
-Infinitary fragt Antigravity beim Start, alle paar Stunden und wenn du in den Einstellungen **Intelligenz** öffnest, welche Gemini-Modelle dein Tarif anbietet, ohne eine Nachricht zu senden, sodass ein Modell, das Google deinem Tarif hinzufügt, von selbst erscheint.
+Infinitary fragt Antigravity direkt nach deiner Anmeldung, beim Start, alle paar Stunden und wenn du in den Einstellungen **Intelligenz** öffnest, welche Gemini-Modelle dein Tarif anbietet, ohne eine Nachricht zu senden, sodass ein Modell, das Google deinem Tarif hinzufügt, von selbst erscheint.
 Die Orchestrator-Modelle von Antigravity werden ausgelassen, weil sie nur in Antigravity funktionieren.
 Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew damit arbeitet, und wenn du **Intelligenz** öffnest oder auf **Aktualisieren** drückst.
 
@@ -205,6 +205,7 @@ Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an i
 - **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
 - **Verwenden für** legt fest, welche Projekte dieses Konto nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.
   Ein eingeschränktes Konto zeigt, wie viele es sind, etwa **2 Projekte**.
+  Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
 - **Trennen** entfernt das Konto aus Infinitary.
 
 Die Arbeit eines Projekts nutzt nur Konten mit **Alle Projekte** oder solche, die das Projekt nennen, auf diesem Computer und auf deinen anderen Computern.
@@ -403,14 +404,17 @@ Um einen Dienst zu entfernen, wähle **Entfernen** in seiner Zeile und dann **Di
 Unter **Intelligenz** listet **Bilderzeugung** nach **Websuche** auf, womit deine Crew Bilder erstellen darf, jeweils mit einem Schalter.
 
 - **Codex** erstellt Bilder mit dem Bildmodell von OpenAI über deinen Codex-Tarif und zählt auf dessen Kontingent; der Prompt des Crewmitglieds und die Bilder, die es nennt, gehen an OpenAI. Es erscheint, solange ein Codex-Abo mit bezahltem Tarif verbunden ist, auf diesem Computer oder auf einem, der deine Arbeit ausführt.
+- **Grok** erstellt Bilder mit Grok Imagine von xAI über dein Grok-Abo und zählt auf dessen Kontingent; der Prompt des Crewmitglieds und die Bilder, die es nennt, gehen an xAI. Es erscheint, solange ein Grok-Abo verbunden ist, auf diesem Computer oder auf einem, der deine Arbeit ausführt; ein Grok-API-Schlüssel erstellt nie Bilder.
 
-Es ist anfangs an.
-Ein Crewmitglied erstellt ein Bild, wenn seine Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration, und speichert es als neue PNG-Datei in seiner Arbeitskopie oder seinem Aufgabenordner, nie über eine vorhandene Datei.
+Jeder Eintrag ist anfangs an.
+Ein Crewmitglied erstellt ein Bild, wenn seine Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration, und speichert es als neue PNG- oder JPEG-Datei in seiner Arbeitskopie oder seinem Aufgabenordner, nie über eine vorhandene Datei.
 Es sieht sich jedes Bild an, bevor es dieses verwendet.
-Ein Crewmitglied auf einem deiner anderen Computer erstellt seine Bilder dort, mit dem Codex-Abo, das auf diesem Computer verbunden ist.
+Deine Crew versucht es zuerst mit Codex, dann mit Grok. Grok erstellt nur JPEG-Bilder ohne transparenten Hintergrund, daher kommt ein PNG oder ein transparentes Bild nur von Codex.
+Ein Crewmitglied auf einem deiner anderen Computer erstellt seine Bilder dort, mit den Abos, die auf diesem Computer verbunden sind.
 Codex-Free-Tarife erstellen keine Bilder, und ist das Kontingent eines Tarifs aufgebraucht, erstellt deine Crew darauf keine mehr, außer **Mit Guthaben weitermachen** ist für dieses Konto an.
-Schalte den Schalter aus, und deine Crew hat kein Werkzeug für Bilder.
-Tab erreicht den Schalter, und die Leertaste schaltet ihn ein oder aus.
+Deine Crew erstellt Grok-Bilder nur, solange die Grok-Anzeige noch geteiltes Guthaben zeigt.
+Schalte einen Schalter aus, und deine Crew erstellt damit keine Bilder.
+Tab erreicht jeden Schalter, und die Leertaste schaltet ihn ein oder aus.
 
 ## Lange Unterhaltungen {#long-conversations}
 

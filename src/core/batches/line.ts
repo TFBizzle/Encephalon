@@ -18,6 +18,7 @@ import {
 } from "@shared/batches";
 import { BATCH_WAITING_WORDS } from "../forge";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
+import { behindNoteWords, type LineBehind, lineBehind } from "./lineBehind";
 import {
   awaitedJoins,
   clearMemberRefusal,
@@ -94,6 +95,8 @@ export type Standing =
        * can reach only through other waiting changes.
        */
       loop?: LineLoop;
+      /** The task out of the line this change waits behind (`lineBehind`). */
+      behind?: LineBehind;
     }
   /**
    * The only change of a batch whose checks failed, or a held batch's declared fix whose
@@ -127,8 +130,16 @@ export type Standing =
    */
   | { state: "refused"; reason: string; number?: number; url?: string | null };
 
-/** A change's place at `head`; undefined when the record holds none for that version. */
-export function standing(record: BatchRecord, taskId: string, head: string): Standing | undefined {
+/**
+ * A change's place at `head`; undefined when the record holds none for that version.
+ * `closed` says whether a task closed, merged or not; absent, none has.
+ */
+export function standing(
+  record: BatchRecord,
+  taskId: string,
+  head: string,
+  closed: (taskId: string) => boolean = () => false,
+): Standing | undefined {
   const receipt = record.receipts.find((entry) => entry.taskId === taskId && entry.head === head);
   if (receipt) return { state: "merged", receipt };
   const request = {
@@ -187,7 +198,9 @@ export function standing(record: BatchRecord, taskId: string, head: string): Sta
     // A rebuild that stands is not coming this turn, so it is not a wait.
     const waiting = record.line.filter((entry) => !rebuildStands(record, entry));
     const loop = lineLoops(waiting).get(taskId);
-    return { state: "waiting", place: "line", ...(loop ? { loop } : {}) };
+    if (loop) return { state: "waiting", place: "line", loop };
+    const behind = lineBehind(record, taskId, closed);
+    return { state: "waiting", place: "line", ...(behind ? { behind } : {}) };
   }
   const left = record.leftOut.find((entry) => entry.taskId === taskId && entry.head === head);
   if (left)
@@ -297,7 +310,14 @@ export function batchStatus(place: Standing): BatchStatus {
       };
     case "waiting":
       return place.place === "line"
-        ? { kind: "waiting", words: place.loop ? loopNoteWords(place.loop) : BATCH_WAITING_WORDS }
+        ? {
+            kind: "waiting",
+            words: place.loop
+              ? loopNoteWords(place.loop)
+              : place.behind
+                ? behindNoteWords(place.behind)
+                : BATCH_WAITING_WORDS,
+          }
         : place.place === "held"
           ? {
               kind: "paused",
@@ -480,7 +500,7 @@ export function placeOf(record: BatchRecord, taskId: string): LinePlace | undefi
  */
 export function reworded(
   record: BatchRecord,
-  change: Pick<BatchChange, "taskId" | "head" | "title" | "body">,
+  change: Pick<BatchChange, "taskId" | "head" | "title" | "squashSubject" | "body">,
 ): BatchRecord {
   const waits = (entry: BatchChange) =>
     entry.taskId === change.taskId && entry.head === change.head;
@@ -502,9 +522,14 @@ export function reworded(
     return withdraw(record, change.taskId);
   }
   const says = (entry: BatchChange) =>
-    !waits(entry) || (entry.title === change.title && entry.body === change.body);
+    !waits(entry) ||
+    (entry.title === change.title &&
+      entry.squashSubject === change.squashSubject &&
+      entry.body === change.body);
   const worded = <Entry extends BatchChange>(entry: Entry): Entry =>
-    says(entry) ? entry : { ...entry, title: change.title, body: change.body };
+    says(entry)
+      ? entry
+      : { ...entry, title: change.title, squashSubject: change.squashSubject, body: change.body };
   return {
     ...record,
     line: record.line.map(worded),
@@ -611,7 +636,8 @@ export function carried(
  * combine checks it builds on the version that merged, or leaves it out
  * while it carries the work of a task that closed without merging. The
  * rest wait in line, with no left-out note, since nothing is wrong with them.
- * A loop of those waits is not silent: `standing` names it (`lineLoops`).
+ * Two of those waits are not silent: `standing` names a loop of them (`lineLoops`)
+ * and a wait behind a task with no change in the line or the batch (`lineBehind`).
  */
 function inTurn(
   changes: readonly BatchChange[],

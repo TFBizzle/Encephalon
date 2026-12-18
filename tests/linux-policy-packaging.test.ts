@@ -38,9 +38,17 @@ it("stages both package inputs without inheriting group-write permission", async
   chmodSync(source, 0o664);
   const before = readFileSync(source);
   // The same hook stages the command launcher from its template; the package check owns what it answers.
-  const launcherTemplate = "packaging/linux/launcher/encephalon";
-  mkdirSync(dirname(join(projectDir, launcherTemplate)), { recursive: true });
-  copyFileSync(join(root, launcherTemplate), join(projectDir, launcherTemplate));
+  // It also stages the package's own updater from its template and the release source;
+  // the package check owns what they do.
+  for (const input of [
+    "packaging/linux/launcher/encephalon",
+    "packaging/linux/updater/encephalon-update",
+    "packaging/linux/updater/encephalon-allow-updates",
+    "packaging/release-source.json",
+  ]) {
+    mkdirSync(dirname(join(projectDir, input)), { recursive: true });
+    copyFileSync(join(root, input), join(projectDir, input));
+  }
   const { default: prepare } = await import(pathToFileURL(join(root, config.beforePack)).href);
   const context = {
     electronPlatformName: "linux",

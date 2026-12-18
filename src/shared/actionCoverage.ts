@@ -355,6 +355,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's own update-and-restart consent in the update panel; a model cannot grant it",
   ],
+  "inf:update:password-free-off": [
+    "consent",
+    "The captain's own Turn off of updates with no password on the Version row; a model cannot choose it",
+  ],
   "inf:update:later": [
     "consent",
     "The captain's own Update later in the update panel, which lets an update go; a model cannot choose it",
@@ -401,6 +405,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:plugins:update": [
     "crew-only",
     "The captain's Update panel on a panel whose background work the app refused; it tells the first mate, which starts the update, and nothing is set",
+  ],
+  "inf:settings:runbooks:remove": [
+    "destructive",
+    "Deletes an added runbook's files and its panels' saved data on the captain's Remove in Settings → Runbooks; the first mate removes one through the runbook installer's remove action",
   ],
   "inf:plugins:remove": [
     "destructive",

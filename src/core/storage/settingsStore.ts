@@ -62,6 +62,7 @@ import {
   ambientStyleSchema,
   ambientVolumeSchema,
   appearanceSchema,
+  crewLabelsOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_LAYOUT,
@@ -73,6 +74,7 @@ import {
   layoutSchema,
   type PersonalPanels,
   panelArrangementSchema,
+  panelProjectsSchema,
   personalPanelsSchema,
   splitSize,
   themeSchema,
@@ -151,6 +153,9 @@ const panelArrangementRowSchema = z.strictObject({
   morePick: z.string().min(1).max(64).optional(),
 });
 
+/** The `panel-projects` row: the projects each panel shows in (`src/shared/panelProjects.ts`). */
+const panelProjectsRowSchema = z.strictObject({ panels: panelProjectsSchema });
+
 /** The `card-maximize` row: whether Keep cards maximized is on, and whether cards are maximized now. */
 const cardMaximizeRowSchema = z.strictObject({
   keep: z.boolean(),
@@ -198,7 +203,10 @@ const savedWebSearchSchema = z.looseObject({
 type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
 
 /** The `image-generation` row: each row's switch, kept loose so a newer build's rows stay. */
-const savedImageGenerationSchema = z.looseObject({ codex: z.boolean().optional() });
+const savedImageGenerationSchema = z.looseObject({
+  codex: z.boolean().optional(),
+  grok: z.boolean().optional(),
+});
 
 /**
  * An added search service as saved under `web-search-services`: its key's
@@ -230,6 +238,14 @@ const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unk
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
+
+/**
+ * The `crew-labels` row's choice, Task key or Short title: Model and Off are
+ * the look's `showCrewModelNames`, and anything else in the row reads as none.
+ */
+function crewLabelsRow(saved: unknown): { crewLabels?: "key" | "short" } {
+  return saved === "key" || saved === "short" ? { crewLabels: saved } : {};
+}
 
 export class SettingsStore {
   private projection: Map<string, unknown> | undefined;
@@ -592,6 +608,7 @@ export class SettingsStore {
       ...(ambient.data?.on && this.get("ambient-paused") === true ? { ambientPaused: true } : {}),
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
+      ...crewLabelsRow(this.get("crew-labels")),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(ambient.success
@@ -624,7 +641,10 @@ export class SettingsStore {
    * (`ambient-music`), and a look without them keeps the saved ones; its
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
-   * project is `crew-grouping`, kept only while chosen, as the list view is
+   * project is `crew-grouping`, kept only while chosen. Crew labels showing
+   * a task's key or short title are `crew-labels`, kept only while chosen,
+   * and the look keeps `showCrewModelNames` false for Off and true for every
+   * other choice, which an older build reads (`crewLabelsOf`), as the list view is
    * `card-view`, and side-by-side views are `side-by-side-views`, kept only
    * while off. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
@@ -661,6 +681,7 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
+      crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
       usageWrapped,
@@ -672,7 +693,12 @@ export class SettingsStore {
       ...appearance,
     });
     const size = splitSize(chosenSize);
-    const look = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
+    const labels = crewLabelsOf({ ...was, ...appearance });
+    const look = {
+      ...rest,
+      showCrewModelNames: labels !== "off",
+      ...(size.look === undefined ? {} : { size: size.look }),
+    };
     if (ambientMusic !== undefined || ambientVolume !== undefined)
       this.set("ambient-music", {
         on: ambientMusic ?? false,
@@ -687,6 +713,8 @@ export class SettingsStore {
     else this.remove("ambient-away-plays");
     if (crewGrouping === "project") this.set("crew-grouping", "project");
     else this.remove("crew-grouping");
+    if (labels === "key" || labels === "short") this.set("crew-labels", labels);
+    else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);
@@ -747,12 +775,17 @@ export class SettingsStore {
     const {
       arrangement: _row,
       morePick: _pick,
+      panelProjects: _projects,
       ...layout
     } = parsed.success ? parsed.data : DEFAULT_LAYOUT;
+    const projects = panelProjectsRowSchema.safeParse(this.get("panel-projects"));
+    const withProjects: Layout = projects.success
+      ? { ...layout, panelProjects: projects.data.panels }
+      : layout;
     const arranged = panelArrangementRowSchema.safeParse(this.get("panel-arrangement"));
-    if (!arranged.success) return layout;
+    if (!arranged.success) return withProjects;
     return {
-      ...layout,
+      ...withProjects,
       arrangement: arranged.data.arrangement,
       ...(arranged.data.morePick ? { morePick: arranged.data.morePick } : {}),
     };
@@ -761,12 +794,17 @@ export class SettingsStore {
   /**
    * Saves the layout. One without an arrangement keeps the saved
    * arrangement and More pick; one with an arrangement saves both as given.
+   * Each panel's projects follow the same rule: a layout without them keeps
+   * the saved ones, and an empty record removes the row.
    */
   setLayout(layout: Layout): void {
-    const { arrangement, morePick, ...rest } = layout;
+    const { arrangement, morePick, panelProjects, ...rest } = layout;
     this.set("layout", rest);
     if (arrangement)
       this.set("panel-arrangement", { arrangement, ...(morePick ? { morePick } : {}) });
+    if (panelProjects === undefined) return;
+    if (Object.keys(panelProjects).length === 0) this.remove("panel-projects");
+    else this.set("panel-projects", { panels: panelProjects });
   }
 
   /**
@@ -960,8 +998,11 @@ export class SettingsStore {
    */
   getImageGeneration(): ImageGenerationChoice {
     const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
-    const codex = parsed.success ? parsed.data.codex : undefined;
-    return codex === undefined ? {} : { codex };
+    const saved = parsed.success ? parsed.data : {};
+    return {
+      ...(saved.codex !== undefined ? { codex: saved.codex } : {}),
+      ...(saved.grok !== undefined ? { grok: saved.grok } : {}),
+    };
   }
 
   setImageGenerationRow(row: ImageGenerationRow, allowed: boolean): ImageGenerationChoice {

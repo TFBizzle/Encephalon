@@ -3,6 +3,7 @@ package com.getinfinitary.app.scene
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,24 @@ class CrewSceneHost(context: Context, private val session: PhoneSession) {
     }
 
     val painter = CrewScenePainter()
+
+    /**
+     * Where the captain panned and pinched the scene. The stage leaves composition while a card holds it, so the place is
+     * kept here, with the host that lives as long as Home, and the stage comes back to it rather than to the center.
+     */
+    val pan = PanReading()
+    val scale = mutableStateOf(1.0)
+
+    /** Ctrl+Shift+C's asks to browse the crew, each counted once; the stage takes them while it is shown (`CrewStage`). */
+    internal val browseAsked = mutableIntStateOf(0)
+    internal var stageShown = false
+
+    /** Starts crew browsing on the stage, as the iPhone's Shift-Command-C does; false while no stage shows the crew. */
+    fun browse(): Boolean {
+        if (!stageShown) return false
+        browseAsked.intValue += 1
+        return true
+    }
 
     val renderer = SceneRenderer(context, painter, PreferencesLevelStore(context)) { level ->
         main.post { session.noteSceneLevel(level.wire, device) }

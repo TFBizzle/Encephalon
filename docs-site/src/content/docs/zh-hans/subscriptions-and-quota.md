@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "0a5175a6617a3ed8"
+    "477c93a7179ac950"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: 订阅和额度
@@ -133,7 +133,7 @@ Infinitary 在每台电脑上使用 Antigravity CLI 已登录的 Google 账户�
 要使用其他 Google 账户，请在这台电脑上用该账户登录 Antigravity CLI；Infinitary 会跟随它。
 请先停止那台电脑上的所有 Antigravity 工作，因为正在运行的 Antigravity CLI 可能会把之前的账户写回去。
 如果你在一台电脑上连接过多个 Antigravity 账户，Infinitary 会保留当前使用的那个，移除其他账户，删除它之前保存的 Antigravity 登录，并用一张卡片告诉你。
-Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的套餐提供哪些 Gemini 模型，不发送任何消息，因此 Google 添加到你套餐中的模型会自动出现。
+Infinitary 会在你登录后、启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的套餐提供哪些 Gemini 模型，不发送任何消息，因此 Google 添加到你套餐中的模型会自动出现。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 内使用，因此不包含在内。
 它的额度在你的船员使用它时每五分钟读取一次，你打开 **智能** 或按 **刷新** 时也会读取。
 
@@ -205,6 +205,7 @@ Amazon Bedrock 请求（包括直接发往 AWS 的请求）不再经过你电脑
 - **已暂停** 的开关打开时，这个账户上的所有工作都会停止。
 - **用于** 设置哪些项目可以使用这个账户：默认的 **所有项目**，或在行下方打开的列表里勾选的 **选定的项目**。
   受限的账户会显示数量，例如 **2 个项目**。
+  可按项目名称或键搜索，或使用“**全选显示的项目**”。
 - **断开连接** 把这个账户从 Infinitary 中移除。
 
 项目的工作只使用设为 **所有项目** 或列出了该项目的账户，在这台电脑和你的其他电脑上都是如此。
@@ -403,14 +404,17 @@ Infinitary 将密钥保存在 [机密](/zh-hans/secrets/) 中，每次搜索时�
 在 **智能** 下，**网页搜索** 之后的 **图像生成** 列出你的船员们可以用来生成图片的来源，每个都有一个开关。
 
 - **Codex** 通过你的 Codex 套餐用 OpenAI 的图像模型生成图片，计入其额度；船员的提示词和它指定的图片发送给 OpenAI。在这台电脑或运行你工作的电脑上连接了付费套餐的 Codex 订阅时才会显示。
+- **Grok** 通过你的 Grok 订阅用 xAI 的 Grok Imagine 生成图片，计入其额度；船员的提示词和它指定的图片发送给 xAI。在这台电脑或运行你工作的电脑上连接了 Grok 订阅时才会显示；Grok API 密钥永远不会生成图片。
 
-它默认开启。
-当工作需要图片时，例如图标、精灵图或插图，船员会生成一张，并在其工作副本或任务文件夹中保存为新的 PNG，绝不覆盖已有文件。
+每个都默认开启。
+当工作需要图片时，例如图标、精灵图或插图，船员会生成一张，并在其工作副本或任务文件夹中保存为新的 PNG 或 JPEG，绝不覆盖已有文件。
 使用前，它会先查看每张图片。
-在你另一台电脑上工作的船员会在那台电脑上，用那里连接的 Codex 订阅生成图片。
+你的船员们先试 Codex，再试 Grok。Grok 只生成没有透明背景的 JPEG 图片，所以 PNG 或透明图片只来自 Codex。
+在你另一台电脑上工作的船员会在那台电脑上，用那里连接的订阅生成图片。
 Codex 免费套餐不能生成图片；套餐额度用完后，除非该账户开启了 **用点数继续**，你的船员不会再用它生成图片。
-关闭开关后，你的船员就没有生成图片的工具。
-Tab 可移到开关，Space 可开启或关闭它。
+只有当 Grok 用量表显示还有共享点数时，你的船员才会用 Grok 生成图片。
+关闭某个开关后，你的船员就不会再用它生成图片。
+Tab 可移到每个开关，Space 可开启或关闭它。
 
 ## 长对话 {#long-conversations}
 

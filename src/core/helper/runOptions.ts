@@ -22,6 +22,7 @@ import type { SessionFactories } from "../session/session";
 import type { StandbyLockHost } from "../standby/lock";
 import type { ClientTailscaleDialer } from "../tailscale/clientDialer";
 import type { LeftBehindHere } from "../tasks/leftBehind";
+import type { RootUpdater } from "../update/rootUpdater";
 import type { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { ComputerAccounts } from "./accounts";
 import type { BackgroundContext } from "./background";
@@ -261,6 +262,13 @@ export type StartHelperOptions = {
   /** The program that runs the package install's root step; this system's `sudo` unless a test stands in its own. */
   sudo?: string;
   /**
+   * The deb's or rpm's own updater (docs/linux-packages.md, "Updates with no
+   * password"): where this account may run it with no password, the hello
+   * says no system package and the update order runs it. A packaged deb or
+   * rpm run reads the system's unless a test stands in its own.
+   */
+  rootUpdater?: RootUpdater;
+  /**
    * The program a download here checks its publisher with (`downloadHere`):
    * this Mac's own codesign unless a development run or a test stands in
    * its own.
@@ -270,6 +278,12 @@ export type StartHelperOptions = {
   downloadIdleSeconds?: number;
   /** How long a copy an update kept has to reach the home before it goes back; the update's wait unless a test says. */
   trialSeconds?: number;
+  /**
+   * The installed package's program a kept AppImage goes back to when it
+   * loses its sandbox (`giveWayBackToPackage`); the Linux packages' own
+   * unless a test says.
+   */
+  packageProgram?: string;
   /**
    * How the one-time move runs here when the home sends an app that keeps
    * its work in another folder (`updateHere`); this computer's own unless a

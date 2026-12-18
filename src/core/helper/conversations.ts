@@ -7,7 +7,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
-import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type { PlacedSpec } from "@shared/work";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
@@ -356,7 +356,7 @@ export async function startConversations(options: {
           ...(options.policy ? { policy: options.policy } : {}),
           // The signed-in sites this computer keeps for this home (docs/task-browser.md, "Signed-in sites").
           signInsDir: join(options.dataDir, "web-sign-ins"),
-          // The home's last disableBuiltInBrowserEngine answer, kept for when it is out of reach.
+          // The home's last disableBuiltInBrowserEngine and browser keys answer, kept for when it is out of reach.
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
@@ -475,9 +475,12 @@ export async function startConversations(options: {
       claudeLoginHere: CLAUDE_LOGIN_HERE,
       exaUrl: exaFreeUrl(options.packaged ?? false),
     },
-    // A crewmate's pictures are made here, on this computer's own Codex accounts (docs/image-generation.md).
+    // A crewmate's pictures are made here, on this computer's own Codex and Grok accounts (docs/image-generation.md).
     images: {
-      accounts: async () => (await options.signedIn?.())?.vault.list(CODEX_PROVIDER_ID) ?? [],
+      accounts: async () => {
+        const vault = (await options.signedIn?.())?.vault;
+        return vault ? [...vault.list(CODEX_PROVIDER_ID), ...vault.list(GROK_PROVIDER_ID)] : [];
+      },
       allowance: async () => (await options.signedIn?.())?.allowance?.() ?? undefined,
       refusals: new PlanRefusals(),
     },

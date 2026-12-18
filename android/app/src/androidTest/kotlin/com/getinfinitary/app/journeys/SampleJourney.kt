@@ -5,6 +5,7 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsFocused
@@ -20,10 +21,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.getinfinitary.app.JoinedStore
 import com.getinfinitary.app.MainActivity
 import com.getinfinitary.app.PhoneKeys
+import com.getinfinitary.kit.PhoneKeptMacs
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -68,7 +74,8 @@ class SampleJourney {
     fun testSample() {
         // The first screen says the app needs Infinitary on a computer, and links where to get it.
         compose.onNodeWithText("This app works with Infinitary on your computer.").assertExists()
-        // Every control is a Tab stop: the link first, which Enter opens, then the two ways in, then the sample.
+        // Every control is a Tab stop: the link first, which Enter opens, then scan, paste and join by its address, then the
+        // sample.
         val viewer = Viewing().also { viewing = it; instrumentation.addMonitor(it) }
         key(KeyEvent.KEYCODE_TAB)
         compose.onNodeWithTag("get-infinitary").assertIsFocused()
@@ -77,6 +84,8 @@ class SampleJourney {
         // src/shared/sitePages.ts, DOWNLOADS_PAGE.
         assertEquals("https://getinfinitary.com/downloads/", viewer.address)
         repeat(3) { key(KeyEvent.KEYCODE_TAB) }
+        compose.onNodeWithTag("join-by-address").assertIsFocused()
+        key(KeyEvent.KEYCODE_TAB)
         compose.onNodeWithTag("open-sample").assertIsFocused()
         key(KeyEvent.KEYCODE_ENTER)
 
@@ -92,18 +101,31 @@ class SampleJourney {
             exists(hasTestTag("last-turn-reply") and hasText("This is a sample, so your message stayed on this phone.", substring = true))
         }
 
-        // A reply under a card joins its thread with the same fixed answer.
+        // A reply under a card joins its thread with the same fixed answer, and the card turns over to that thread on its back.
+        // With the soft keyboard up this small phone leaves the card a strip of its face, and Send can sit just under the
+        // strip, where a press reaches nothing and nothing is sent. The keyboard can come up over a second after typing,
+        // and the card shrinks as it slides in, so once the keyboard is up and the card holds still, Send is scrolled into
+        // the card, as a person scrolls to it, and pressed once it shows and holds still.
         compose.onNode(hasTestTag("card-reply") and hasAnyAncestor(photo)).performTextInput("Which is brighter?")
-        compose.onNode(hasTestTag("card-send") and hasAnyAncestor(photo)).performClick()
+        val send = hasTestTag("card-send") and hasAnyAncestor(photo)
+        keyboardUp()
+        holdsStill("the photo card", photo)
+        compose.onNode(send).performScrollTo()
+        holdsStill("Send", send)
+        compose.onNode(send).performClick()
+        val back = hasTestTag("card-back")
         waitFor("the reply in the photo card's thread") {
-            exists(hasAnyAncestor(photo) and hasText("This is a sample, so your message stayed on this phone.", substring = true))
+            exists(hasAnyAncestor(back) and hasText("This is a sample, so your message stayed on this phone.", substring = true))
         }
 
-        // Answering a card takes it off the stack, and its task moves to Done. The card scrolls its own content, and on the
-        // check's 320 by 640 emulator the thread the reply opened leaves the choices scrolled out of view, so the journey
-        // scrolls to the choice as a person would.
-        compose.onNode(hasTestTag("card-action-sunflowers") and hasAnyAncestor(photo)).performScrollTo().performClick()
-        waitFor("the answered card to leave") { !exists(photo) }
+        // Answering a card takes it off the stack, and its task moves to Done. The back keeps the card's choices at its foot.
+        // Sending put the soft keyboard away, and the workspace follows its slide frame by frame (imePadding), so a press
+        // while it moves can land beside the choice and answer nothing: the choice is pressed only once it holds still.
+        val sunflowers = hasTestTag("card-action-sunflowers") and hasAnyAncestor(back)
+        hideKeyboard()
+        holdsStill("the choice", sunflowers)
+        compose.onNode(sunflowers).performClick()
+        waitFor("the answered card to leave") { !exists(back) && !exists(photo) }
         key(KeyEvent.KEYCODE_2, KeyEvent.META_CTRL_ON)
         waitFor("Tasks with the newsletter task") { exists(hasTestTag("task-sample-3")) }
         assertTrue("The newsletter row names its task", exists(hasAnyAncestor(hasTestTag("task-sample-3")) and hasText("Write the spring newsletter", substring = true)))
@@ -134,6 +156,9 @@ class SampleJourney {
         waitFor("the Settings sheet to hold focus") { exists(isFocused() and hasAnyDescendant(hasTestTag("settings-computer"))) }
         key(KeyEvent.KEYCODE_ESCAPE)
         waitFor("Settings to close") { !exists(hasTestTag("settings-computer")) }
+        // The sheet's window leaves a moment after its content does; a key sent before the workspace's window takes focus
+        // back goes to the leaving sheet and is lost.
+        waitFor("the workspace's window to hold focus again") { compose.runOnUiThread { compose.activity.hasWindowFocus() } }
 
         // Your computer shows only the sample; its Leave the sample has focus as it opens, so Enter leaves.
         key(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON)
@@ -164,7 +189,8 @@ class SampleJourney {
 
         // The sample kept no computer and made no key: a relaunch shows the first screen.
         val context = instrumentation.targetContext
-        assertFalse("No joined computer is kept", File(context.noBackupFilesDir, "joined.json").exists())
+        assertEquals("No joined computer is kept", PhoneKeptMacs(), JoinedStore(context.noBackupFilesDir).read())
+        assertFalse("No joined computers file is written", File(context.noBackupFilesDir, "kept.json").exists())
         val keys = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertFalse("No phone key is made", keys.containsAlias(PhoneKeys.ALIAS))
     }
@@ -182,6 +208,42 @@ class SampleJourney {
         }
     }
 
+    /** Puts the soft keyboard away and waits until the window no longer makes room for it. */
+    private fun hideKeyboard() {
+        val window = compose.activity.window
+        compose.runOnUiThread { WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime()) }
+        waitFor("the keyboard to close") {
+            compose.runOnUiThread { ViewCompat.getRootWindowInsets(window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) != true }
+        }
+    }
+
+    /**
+     * Waits until the window makes room for the soft keyboard, which it reports as the keyboard's slide begins, so a
+     * wait for stillness after it sees the whole slide.
+     */
+    private fun keyboardUp() {
+        val window = compose.activity.window
+        waitFor("the keyboard to come up") {
+            compose.runOnUiThread { ViewCompat.getRootWindowInsets(window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true }
+        }
+    }
+
+    /**
+     * Waits until `matcher`'s node shows and keeps one place on screen for [STILL_MS]: the window reports the keyboard's
+     * coming or going before its slide ends, and the emulator can drop a frame for over a second while the keyboard moves.
+     * A node scrolled out of its card has empty bounds, and a press there reaches nothing.
+     */
+    private fun holdsStill(what: String, matcher: SemanticsMatcher) {
+        var place: Rect? = null
+        var since = 0L
+        waitFor("$what to show and hold still") {
+            val now = SystemClock.uptimeMillis()
+            val bounds = compose.onNode(matcher, useUnmergedTree = true).fetchSemanticsNode().boundsInWindow
+            if (bounds != place) { place = bounds; since = now }
+            !bounds.isEmpty && now - since >= STILL_MS
+        }
+    }
+
     /** One key pressed on a hardware keyboard, through the system's input path to the focused window. */
     private fun key(code: Int, meta: Int = 0) {
         val now = SystemClock.uptimeMillis()
@@ -192,5 +254,7 @@ class SampleJourney {
 
     private companion object {
         const val WAIT_MS = 15_000L
+        /** Longer than the longest frame the emulator dropped while the keyboard slid in (about 1.4 s). */
+        const val STILL_MS = 2_000L
     }
 }

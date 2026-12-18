@@ -174,7 +174,7 @@ export async function updateHere(options: UpdateHereOptions): Promise<UpdatedHer
     chip &&
     options.background &&
     installed.service &&
-    (await canKeepPackageCopy(options.background.context, installed.service));
+    (await canKeepPackageCopy(options.background.context, installed.service, options.log));
   if (options.packageFallback && packageRun && !packageCopy)
     return { restarts: false, needsPackage: true };
   let afterRun: (() => Promise<void>) | undefined;

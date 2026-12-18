@@ -18,6 +18,7 @@ import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
 import { crewFilingStateOf, queueWaitOf } from "./queueWait";
 import type { ReportEntry } from "./reportEntry";
+import { servedHoldWords } from "./servedHold";
 import { TaskService } from "./taskService";
 import type { TaskTimeline } from "./taskTimeline";
 
@@ -199,7 +200,14 @@ export type TaskQueryRow = {
    */
   change?: { label?: string; url?: string };
   ready?: true;
+  /** Where its wait stands: for queued work, the screens' own queue line. */
   waiting?: string;
+  /**
+   * The time the first mate set, in the captain's time zone, with its reason
+   * (#1162; `servedHoldWords`): `waiting` names only when a timed wait began,
+   * or "a set time" for a started task's hold.
+   */
+  hold?: string;
   closed_reason?: string;
   goal?: string;
   /** The special crew the work started with (docs/special-crews.md). */
@@ -270,7 +278,7 @@ export type TaskQueryRow = {
   moment?: "tag" | "merge";
   /** A tag-moment task's tag name expression, when the first mate set one; any tag when absent. */
   moment_tag?: string;
-  /** The branch name the first mate wrote, which the app adds a code to when it starts. */
+  /** The final branch name the first mate requested. */
   branch?: string;
   /** The JSON Schema its report's result must fit (INF-799). By-key only. */
   result_schema?: Record<string, unknown>;
@@ -351,7 +359,7 @@ export function builtOnRows(tasks: TaskService, id: string): TaskQueryBuiltOn[] 
  */
 export type TaskListRow = Pick<
   TaskQueryRow,
-  "key" | "status" | "title" | "waiting" | "closed_reason"
+  "key" | "status" | "title" | "waiting" | "hold" | "closed_reason"
 >;
 
 export function taskListRow(row: TaskQueryRow): TaskListRow {
@@ -360,6 +368,7 @@ export function taskListRow(row: TaskQueryRow): TaskListRow {
     status: row.status,
     title: row.title,
     ...(row.waiting ? { waiting: row.waiting } : {}),
+    ...(row.hold ? { hold: row.hold } : {}),
     ...(row.closed_reason ? { closed_reason: row.closed_reason } : {}),
   };
 }
@@ -664,6 +673,7 @@ function toRow(
       : flags.blocked && blockedBy.length > 0
         ? `blocked by ${blockedBy.join(", ")}${flags.deadBlocker ? " (dropped - cannot clear)" : ""}`
         : undefined);
+  const hold = servedHoldWords(record);
   const policies = tasks.policiesOf(record);
   const pictures = cardBody ? picturesOf(tasks, record.id) : [];
   const builtOnBy = cardBody ? builtOnRows(tasks, record.id) : [];
@@ -725,6 +735,7 @@ function toRow(
       : {}),
     ...(flags.ready && record.kind === "work" ? { ready: true as const } : {}),
     ...(waiting ? { waiting } : {}),
+    ...(hold ? { hold } : {}),
     ...(record.closedReason ? { closed_reason: record.closedReason } : {}),
     ...(record.goal ? { goal: record.goal } : {}),
     ...(record.shape?.override_speed ? { crew_speed: record.shape.override_speed } : {}),
