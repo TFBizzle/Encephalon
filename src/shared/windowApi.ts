@@ -649,6 +649,8 @@ export type FirstmateApi = {
         leave?: MoveLeave,
         address?: string,
       ) => Promise<{ ok: boolean; text: string }>;
+      /** Where the running move stands, as its last push said; null with no move running. */
+      now: () => Promise<HomeMoveProgress | null>;
       /** Stops a move that has not stopped the first mate yet. */
       cancel: () => Promise<{ ok: boolean; text: string }>;
       /** Starts the first mate here again once the computer it moves to stayed out of reach. */
@@ -1049,6 +1051,7 @@ export type FirstmateApi = {
     openRunbooksFolder: () => Promise<{ ok: true }>;
     viewRunbook: (id: string) => Promise<{ ok: true }>;
     setRunbook: (id: string, enabled: boolean) => Promise<RunbookView[]>;
+    removeRunbook: (id: string) => Promise<RunbookView[]>;
     getPersonalResources: () => Promise<boolean>;
     setPersonalResources: (enabled: boolean) => Promise<boolean>;
     /** The app's own cost limit for each task (docs/usage.md, "The cost limit"). */
@@ -1152,6 +1155,8 @@ export type FirstmateApi = {
     install: (options?: UpdateInstallOptions) => Promise<UpdateInstallResult>;
     /** Update later: lets an update go while it saves the crew's work. */
     later: () => Promise<UpdateStatus>;
+    /** Turn off updates with no password (`inf:update:password-free-off`). */
+    passwordFreeOff: () => Promise<UpdateStatus>;
     /** A paired view started this computer's update (`inf:update:asked`): its name. */
     onAsked: (listener: (asked: UpdateAsked) => void) => () => void;
     /**

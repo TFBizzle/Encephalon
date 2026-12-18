@@ -356,6 +356,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             : leave
               ? invoke("inf:home-move:start", deviceId, leave)
               : invoke("inf:home-move:start", deviceId),
+        now: () => invoke("inf:home-move:now"),
         cancel: () => invoke("inf:home-move:cancel"),
         startHere: () => invoke("inf:home-move:start-here"),
         lookForSpace: (deviceId, line) => invoke("inf:home-move:look-for-space", deviceId, line),
@@ -609,6 +610,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:runbooks:set", () =>
           invoke("inf:settings:runbooks:set", id, enabled),
         ),
+      removeRunbook: (id) =>
+        readableRequest("inf:settings:runbooks:remove", () =>
+          invoke("inf:settings:runbooks:remove", id),
+        ),
       getPersonalResources: () => invoke("inf:settings:personal-resources:get"),
       setPersonalResources: (enabled) =>
         readableRequest("inf:settings:personal-resources:set", () =>
@@ -718,6 +723,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       openReleasePage: () => invoke("inf:update:open-release"),
       install: (options) => invoke("inf:update:install", options),
       later: () => invoke("inf:update:later"),
+      passwordFreeOff: () => invoke("inf:update:password-free-off"),
       onAsked: (listener) => subscribe("inf:update:asked", listener),
       unsent: (holds) => invoke("inf:update:unsent", holds),
       home: {

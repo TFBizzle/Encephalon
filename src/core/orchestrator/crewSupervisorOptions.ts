@@ -400,6 +400,13 @@ export type CrewSupervisorOptions = {
    * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
    */
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
+  /**
+   * The policy of the computer a task runs on, source by source: the home's
+   * own for a task at the home, null for a computer that said nothing.
+   * Its install sources are judged as the home's are (docs/managed-policy.md,
+   * "Install sources").
+   */
+  computerPolicyOf?: (taskId: string) => import("@shared/managedPolicy").ManagedPolicy | null;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /**
@@ -788,6 +795,8 @@ export type CrewSupervisorOptions = {
    */
   readRunBatch?: (taskId: string, run: WorkflowRun) => RunBatchFacts | undefined;
   stackDisposition?: import("../batches/batches").Batches["stackDisposition"];
+  /** A change's place in its project's batch line (`Batches.standing`); absent, none is read. */
+  batchStanding?: import("../batches/batches").Batches["standing"];
   /**
    * Extra work on the shared 60s tick. Credential-health is the fourth
    * rider (quiet watchdog, R1 gates, inbox ladder, then this): proactive
@@ -971,6 +980,11 @@ export type CrewSupervisorOptions = {
    * recommendation, and a question the captain picked keeps their pick.
    */
   prefillCard?: (cardId: string, lifecycle: string | undefined, answers: CardAnswer[]) => void;
+  /**
+   * Empties an open card's draft words and notes once a reply took them from
+   * the card's field, through the drafts' one writer (`CardDrafts.replied`).
+   */
+  emptyCardField?: (cardId: string) => void;
   presentationChanged?: () => void;
   crewSpeed?: (model: { provider: string; id: string }) => import("@shared/crewSpeed").CrewSpeed;
   /** A model by the name Settings → Models gives it (`ModelSlots.nameOf`); its id when absent. */
@@ -995,6 +1009,8 @@ export type PersonalLiveDelegate = {
   beginLiveTask: (taskId: string) => void;
   endLiveTask: (taskId: string) => void;
   commitTurn: (taskId: string, message: string) => Promise<LiveTurnCommit>;
+  /** A live task's own write or edit tool is writing `path`, relative to the workspace. */
+  wrote: (taskId: string, path: string) => void;
   lint: (input: { id?: string }) => Promise<string>;
   place: (input: { id?: string; taskId: string }) => Promise<PanelPlaceResult>;
   capture: (input: { id: string; taskId: string }) => Promise<PanelCaptureResult>;

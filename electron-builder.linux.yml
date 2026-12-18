@@ -41,7 +41,11 @@ linux:
   # system's own list to it; a top-level list here would replace it).
   asarUnpack:
     - node_modules/@koromix/koffi-linux-*/**
-  icon: packaging/build/icon.png
+  # One picture for each size the hicolor icon theme's index lists, which
+  # electron-builder installs as hicolor/NxN/apps/infinitary.png: a desktop
+  # finds the menu entry's icon only in a size folder that index lists
+  # (scripts/render-app-linux-icons.mjs, docs/linux-packages.md).
+  icon: packaging/build/linux-icons
   category: Development
   maintainer: TFBizzle <encephalon@localhost>
   vendor: TFBizzle
@@ -85,6 +89,13 @@ linux:
 # (src/core/update/linuxInstall.ts; electron-builder writes no such file
 # without a publish target). The AppImage is told by its runtime instead.
 #
+# Each package carries its own updater, which a person may let their
+# account run with no password, and the command that allows it
+# (packaging/linux/updater/, staged by prepare-policy.mjs). The updater is a
+# Python 3 program, so each package requires python3, which Ubuntu, Fedora
+# and openSUSE install by default (docs/linux-packages.md, "Updates with no
+# password").
+#
 # Each package is encephalon, and neither replaces, conflicts with nor
 # provides another app's package, so it installs beside the others'.
 # Its install script is electron-builder's own with steps added and its
@@ -110,11 +121,14 @@ deb:
   afterRemove: packaging/linux/scripts/after-remove.tpl
   fpm:
     - packaging/linux/package-type/deb=/opt/encephalon/resources/package-type
+    - packaging/generated/linux/updater/encephalon-update=/opt/encephalon/resources/updater/encephalon-update
+    - packaging/generated/linux/updater/encephalon-allow-updates=/opt/encephalon/resources/updater/encephalon-allow-updates
     - packaging/generated/linux/launcher/encephalon=/opt/encephalon/resources/launcher/encephalon
     - packaging/generated/linux/app.encephalon.secrets.approve.policy=/usr/share/polkit-1/actions/app.encephalon.secrets.approve.policy
   depends:
     - polkitd
     - git
+    - python3
     - xvfb
     - libgtk-3-0
     - libnotify4
@@ -139,12 +153,15 @@ rpm:
     - "--rpm-tag=Recommends: (gnome-keyring or kf6-kwallet or keepassxc)"
     - "--rpm-tag=Suggests: gnome-keyring"
     - packaging/linux/package-type/rpm=/opt/encephalon/resources/package-type
+    - packaging/generated/linux/updater/encephalon-update=/opt/encephalon/resources/updater/encephalon-update
+    - packaging/generated/linux/updater/encephalon-allow-updates=/opt/encephalon/resources/updater/encephalon-allow-updates
     - packaging/generated/linux/launcher/encephalon=/opt/encephalon/resources/launcher/encephalon
     - packaging/generated/linux/app.encephalon.secrets.approve.policy=/usr/share/polkit-1/actions/app.encephalon.secrets.approve.policy
   depends:
     - polkit
     - libsecret
     - git
+    - python3
     - xorg-x11-server-Xvfb
     - gtk3
     - libnotify

@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "0a5175a6617a3ed8"
+    "477c93a7179ac950"
   "#read-your-plans-allowance":
     "1ec09ec4907e7315"
   "#claude-code-access-through-a-hub":
@@ -17,7 +17,7 @@ source:
   "#amazon-bedrock-through-your-organization":
     "7018e53e6dc805ec"
   "#choose-which-account-does-what":
-    "8049cabb52c45143"
+    "6a1e6a723f6a7bfc"
   "#new-models":
     "b1f2cf4c64080fe7"
   "#when-an-allowance-runs-out":
@@ -45,7 +45,7 @@ source:
   "#web-search":
     "10c7499e6c2c21a0"
   "#image-generation":
-    "1809c6fdaa40e69e"
+    "c71828a1d99f3fb1"
   "#long-conversations":
     "f756a03c1df3f4c5"
 title: Suscripciones y asignación
@@ -133,7 +133,7 @@ Cada ordenador conecta una cuenta de Antigravity, que debe ser tu propio plan de
 Para usar otra cuenta de Google, inicia sesión en Antigravity CLI con esa cuenta en el ordenador; Infinitary la sigue.
 Detén antes cualquier trabajo de Antigravity en esa computadora, porque un Antigravity CLI en marcha puede volver a escribir la cuenta anterior.
 Si habías conectado más de una cuenta de Antigravity en un ordenador, Infinitary conserva la activa, quita las demás, borra los inicios de sesión de Antigravity que había guardado y una tarjeta lo indica.
-Infinitary pregunta a Antigravity qué modelos Gemini ofrece tu plan al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Ajustes, sin enviar ningún mensaje, así que un modelo que Google añada a tu plan aparece por sí solo.
+Infinitary pregunta a Antigravity qué modelos Gemini ofrece tu plan justo después de que inicias sesión, al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Ajustes, sin enviar ningún mensaje, así que un modelo que Google añada a tu plan aparece por sí solo.
 Los modelos Orchestrator de Antigravity se omiten porque solo funcionan dentro de Antigravity.
 Su cuota se lee cada cinco minutos mientras tu tripulación trabaja con ella, y cuando abres **Inteligencia** o pulsas **Actualizar**.
 
@@ -205,6 +205,7 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
 - **En pausa** detiene todo el trabajo en esta cuenta mientras su interruptor está activado.
 - **Usar en** fija qué proyectos pueden usar esta cuenta: **Todos los proyectos**, la opción predeterminada, o **Proyectos elegidos**, que marcas en una lista que se abre bajo la fila.
   Una cuenta limitada muestra cuántos son, por ejemplo **2 proyectos**.
+  Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
 - **Desconectar** quita la cuenta de Infinitary.
 
 El trabajo de un proyecto usa solo cuentas en **Todos los proyectos** o que lo incluyen, en este ordenador y en tus otros ordenadores.
@@ -403,14 +404,17 @@ Para quitar un servicio, elige **Quitar** en su fila y luego **Quitar servicio**
 En **Inteligencia**, después de **Búsqueda web**, **Generación de imágenes** enumera con qué puede crear imágenes tu tripulación, cada uno con un interruptor.
 
 - **Codex** crea imágenes con el modelo de imágenes de OpenAI a través de tu plan de Codex y cuenta para su asignación; la indicación del tripulante y las imágenes que nombra van a OpenAI. Aparece mientras haya una suscripción de Codex con un plan de pago conectada, en esta computadora o en una que ejecuta tu trabajo.
+- **Grok** crea imágenes con Grok Imagine de xAI a través de tu suscripción de Grok y cuenta para su asignación; la indicación del tripulante y las imágenes que nombra van a xAI. Aparece mientras haya una suscripción de Grok conectada, en esta computadora o en una que ejecuta tu trabajo; una clave de API de Grok nunca crea imágenes.
 
-Empieza activado.
-Un tripulante crea una imagen cuando su trabajo necesita una, como un icono, un sprite o una ilustración, y la guarda como un PNG nuevo en su copia de trabajo o en la carpeta de su tarea, nunca encima de un archivo.
+Cada uno empieza activado.
+Un tripulante crea una imagen cuando su trabajo necesita una, como un icono, un sprite o una ilustración, y la guarda como un PNG o JPEG nuevo en su copia de trabajo o en la carpeta de su tarea, nunca encima de un archivo.
 Mira cada imagen antes de usarla.
-Un tripulante que trabaja en otra de tus computadoras crea sus imágenes allí, con la suscripción de Codex conectada en esa computadora.
+Tu tripulación prueba primero con Codex y luego con Grok. Grok solo crea imágenes JPEG sin fondo transparente, así que un PNG o una imagen transparente sale solo de Codex.
+Un tripulante que trabaja en otra de tus computadoras crea sus imágenes allí, con las suscripciones conectadas en esa computadora.
 Los planes Free de Codex no crean imágenes, y cuando se agota la asignación de un plan tu tripulación no crea más con él, salvo que **Seguir con créditos** esté activado para esa cuenta.
-Desactiva el interruptor y tu tripulación no tiene herramienta de imágenes.
-Tab llega al interruptor y Espacio lo activa o desactiva.
+Tu tripulación crea imágenes con Grok solo mientras el medidor de Grok muestre créditos compartidos disponibles.
+Desactiva un interruptor y tu tripulación no crea imágenes con él.
+Tab llega a cada interruptor y Espacio lo activa o desactiva.
 
 ## Conversaciones largas {#long-conversations}
 

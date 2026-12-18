@@ -938,6 +938,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
 
   it("serves twenty top-level parameters, the two groups one level deep", () => {
     const properties = spawnSchema().properties ?? {};
+    // The twentieth is short_title (docs/task-record.md, "A task's short title").
     expect(Object.keys(properties)).toHaveLength(20);
     expect(Object.keys(properties.shape?.properties ?? {})).toEqual([
       "ongoing",
@@ -964,6 +965,7 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
       "after_task",
       "when_quota_resets",
       "at_time",
+      "reason",
     ]);
     // Since v4.13 every field's rule rides its group's own description, the
     // level a Claude seat's client serves, and no field keeps one of its own.

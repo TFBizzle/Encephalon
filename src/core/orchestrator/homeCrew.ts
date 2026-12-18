@@ -216,7 +216,7 @@ export function startHomeCrew({
   githubGateway: GithubGatewayService;
   panelAsks: HomeIntegrations["panelAsks"];
   workflowEvidence: WorkflowEvidenceService;
-  batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition">;
+  batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition" | "standing">;
   forgeFor: HomeForges["forgeFor"];
   leftoverPrograms: LeftoverPrograms;
   step: <T>(name: string, run: () => T) => T;
@@ -241,7 +241,7 @@ export function startHomeCrew({
   /** Late-bound like it: a crew change, whose counts the presentation's pass announces. */
   crewCountsPass: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
-  cardDrafts: Pick<CardDrafts, "prefill">;
+  cardDrafts: Pick<CardDrafts, "prefill" | "replied">;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -307,6 +307,11 @@ export function startHomeCrew({
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
+    computerPolicyOf: (taskId) =>
+      later
+        .port()
+        .at(tasks.get(taskId)?.deviceId ?? null)
+        .policy(),
     summaryPoint: () => settings.getSummaryPoint(),
     crewApproval,
     actionGate: (taskId, machineId, action, signal, approval) =>
@@ -498,6 +503,7 @@ export function startHomeCrew({
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
     stackDisposition: batches.stackDisposition.bind(batches),
+    batchStanding: batches.standing.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
     killJobs: (taskId) => jobs.killForOwner(taskId),
     leftovers: leftoverPrograms,
@@ -581,6 +587,7 @@ export function startHomeCrew({
     },
     onCardPlaced,
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
+    emptyCardField: (cardId) => cardDrafts.replied(cardId),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:
     // the captain is looking at the card he typed under.

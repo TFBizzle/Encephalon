@@ -23,6 +23,7 @@ import { readInMain, rememberApp } from "./mainProcess";
 import { type MockClaudeTurns, writeMockClaudeClient } from "./mockClaudeClient";
 import { mockModelsJson } from "./mockModels";
 import { type MockProviderServer, type Scenario, startMockProvider } from "./mockProvider";
+import { startOwnScreen } from "./ownScreen";
 import { virtualMacSwitches } from "./virtualMac";
 import { writeVoiceHelperStandIn } from "./voiceHelperStandIn";
 import { pickKeyPreset, untilWindowCommands } from "./windowKeys";
@@ -43,7 +44,7 @@ export type LaunchedApp = {
   connectionPort: number;
   mockProvider?: MockProviderServer;
   diagnosticsDir: string;
-  close: () => Promise<void>;
+  close: () => Promise<Closed>;
 };
 
 /**
@@ -226,6 +227,13 @@ export type LaunchOptions = {
   /** Keep the fake device but use the app permission handlers instead of Chromium auto-grant. */
   useAppMediaPermissions?: boolean;
   /**
+   * Open the app on a virtual screen of its own on the disposable Linux CI
+   * desktop, where the parallel lanes' apps otherwise share one screen and its
+   * one clipboard (`startOwnScreen`); a journey there that reads the system
+   * clipboard back asks for it. Elsewhere the app opens as it always does.
+   */
+  ownScreen?: boolean;
+  /**
    * Expose `chrome.gpuBenchmarking` (`slidePointer`, `restOnTaskKey`): a pointer
    * Chromium routes between the window and its frames the way a real mouse
    * is, where Playwright's mouse goes straight to the frame under the point.
@@ -304,8 +312,25 @@ export function defaultClaudeStubDir(userDataDir: string): string {
  */
 const CLOSE_GRACE_MS = 20_000;
 
+/**
+ * How long Playwright's close gets to finish once the app's process has
+ * ended, in load time (`budgetTimer`). That close also waits for every pipe
+ * to the process to close and for the app's debugging connection to drop. On
+ * Linux a program the app started inherits the app's own descriptors, those
+ * pipes and that connection among them, so a program left running, such as
+ * an approved Secrets run (docs/secrets.md, "Journal and reconciliation"),
+ * would hold the close until it ended by itself.
+ */
+const AFTER_EXIT_MS = 2_000;
+
+/**
+ * How a close ended: `quit` when the app's process ended within the grace,
+ * `killed` when it had not and the harness killed it.
+ */
+export type Closed = "quit" | "killed";
+
 /** A launched app's process, read while Playwright still holds the app, and its one close. */
-type Watched = { child: ChildProcess; closing?: Promise<void> };
+type Watched = { child: ChildProcess; closing?: Promise<Closed> };
 
 const watchedApps = new WeakMap<ElectronApplication, Watched>();
 
@@ -347,15 +372,17 @@ const SHELL_READY_MS = 30_000;
  * step's own failure is the one reported. An app that already quit by
  * itself has nothing left to close.
  */
-export function closeApp(app: ElectronApplication): Promise<void> {
+export function closeApp(app: ElectronApplication): Promise<Closed> {
   const watched = watch(app);
   watched.closing ??= quit(app, watched.child);
   return watched.closing;
 }
 
-async function quit(app: ElectronApplication, child: ChildProcess): Promise<void> {
-  if (ended(child)) return;
+async function quit(app: ElectronApplication, child: ChildProcess): Promise<Closed> {
+  if (ended(child)) return "quit";
   let settled = false;
+  // Playwright's close waits for more than the process (`AFTER_EXIT_MS`), so
+  // the process's own exit is watched beside it.
   const graceful = app.close().then(
     () => {
       settled = true;
@@ -364,20 +391,41 @@ async function quit(app: ElectronApplication, child: ChildProcess): Promise<void
       settled = true;
     },
   );
-  await Promise.race([
-    graceful,
-    new Promise<void>((resolve) => {
-      const timer = budgetTimer(resolve, CLOSE_GRACE_MS).unref();
-      void graceful.finally(() => timer.cancel());
-    }),
-  ]);
-  if (settled) return;
-  console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
-  child.kill("SIGKILL");
-  await new Promise<void>((resolve) => {
+  const exited = new Promise<void>((resolve) => {
     if (ended(child)) resolve();
     else child.once("exit", () => resolve());
   });
+  await within(Promise.race([graceful, exited]), CLOSE_GRACE_MS);
+  if (settled) return "quit";
+  if (ended(child)) {
+    await within(graceful, AFTER_EXIT_MS);
+    if (!settled) {
+      console.warn(
+        `[e2e] the app quit, but another process still held its pipes or connection ${AFTER_EXIT_MS}ms later; going on without them`,
+      );
+      // Closing the harness's ends of the pipes fires the process's close
+      // event, so Playwright stops counting the app as running and does not
+      // close it again as the worker exits. The debugging connection stays
+      // held until that other process ends, and Playwright's close finishes then.
+      for (const pipe of child.stdio) pipe?.destroy();
+    }
+    return "quit";
+  }
+  console.warn(`[e2e] the app did not quit within ${CLOSE_GRACE_MS}ms; killing it`);
+  child.kill("SIGKILL");
+  await exited;
+  return "killed";
+}
+
+/** Waits for `work`, or for `ms` of load time, whichever comes first. */
+function within(work: Promise<unknown>, ms: number): Promise<void> {
+  return Promise.race([
+    work.then(() => undefined),
+    new Promise<void>((resolve) => {
+      const timer = budgetTimer(resolve, ms).unref();
+      void work.finally(() => timer.cancel());
+    }),
+  ]);
 }
 
 /**
@@ -589,6 +637,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   // A spec may name its own loopback port in `env`, which wins below.
   const loopbackPort =
     options.env?.INFINITARY_CONNECTION_LOOPBACK_PORT ?? String(await connectionPort(userDataDir));
+  const screen = options.ownScreen
+    ? await startOwnScreen().catch(async (error: unknown) => {
+        if (ownsMockProvider) await mockProvider?.close();
+        throw error;
+      })
+    : undefined;
   const preparedAt = performance.now();
   // Named before the app starts, so an app whose worker is killed mid-launch
   // stops with it too.
@@ -682,12 +736,14 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
       ...(options.env?.INFINITARY_CODEX_CLI === undefined
         ? { INFINITARY_CODEX_CLI: join(userDataDir, "no-codex-cli") }
         : {}),
+      ...screen?.env,
       ...options.env,
     },
   });
   const app = await opening.catch(async (error: unknown) => {
     diagnostics.snapshot();
     diagnostics.stop();
+    await screen?.stop();
     if (ownsMockProvider) await mockProvider?.close();
     throw error;
   });
@@ -717,11 +773,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     await closeApp(app);
     diagnostics.snapshot();
     diagnostics.stop();
+    await screen?.stop();
     if (ownsMockProvider) await mockProvider?.close();
     throw error;
   }
   const readyAt = performance.now();
-  let closing: Promise<void> | undefined;
+  let closing: Promise<Closed> | undefined;
   return {
     app,
     page,
@@ -736,9 +793,11 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
         const closingAt = performance.now();
         diagnostics.threads(watch(app).child.pid, "before closing");
         diagnostics.snapshot();
-        await closeApp(app);
+        const closed = await closeApp(app);
         diagnostics.snapshot();
         diagnostics.stop();
+        // Once the app has gone: an app whose screen ends first ends with an X error.
+        await screen?.stop();
         if (ownsMockProvider) {
           await mockProvider?.close();
         }
@@ -754,6 +813,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
             }),
           );
         }
+        return closed;
       })();
       return closing;
     },

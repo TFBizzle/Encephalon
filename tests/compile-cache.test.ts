@@ -1,8 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, test, vi } from "vitest";
-import { COMPILE_CACHE_FOLDER } from "../src/main/compileCache.ts";
+import {
+  COMPILE_CACHE_FOLDER,
+  compileCacheBuild,
+  compileCacheFileOf,
+} from "../src/main/compileCache.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
 /**

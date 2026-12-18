@@ -162,6 +162,7 @@ export async function world(
       port,
       name: () => "MacBook Pro",
       app: () => homeApp,
+      appVersion: options.homeApp ?? HOME_APP,
       ...(deb || options.linuxAppImage
         ? {
             build: async (system, chip, kind) => {
@@ -360,10 +361,13 @@ export async function world(
       | "update"
       | "systemPackage"
       | "packageKind"
+      | "rootUpdater"
+      | "managedPolicy"
       | "sudo"
       | "changes"
       | "system"
       | "trialSeconds"
+      | "packageProgram"
       | "sourceRun"
       | "build"
     > & {

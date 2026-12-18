@@ -49,6 +49,7 @@ import {
   REMOVE,
   RESTART,
 } from "./farSystems";
+import { fuseMountLimit } from "./fuseMountLimit";
 import { type HomeReach, homeAt } from "./homeAt";
 import { signInUser } from "./hostKey";
 import { type Locality, type LocalityChallenge, placeLocalityChallenge } from "./locality";
@@ -1190,6 +1191,7 @@ export class RemoteLogin {
               },
             );
           }
+          if (fuseMountLimit(ran.stderr)) return step.mountLimit(name);
           if (ran.code === SSH_FAILED) return refuse(sshRefusal(ran.stderr), { step: "send" });
           return refuse("failed");
         } finally {
@@ -1513,6 +1515,13 @@ export class RemoteLogin {
       localYes: (name: string, state: LocalYesUpdateState): never => {
         unneeded();
         const said = remoteLoginWords.localYes(name, state);
+        for (const line of said) emit("refused", line, "warn", { name });
+        throw new RemoteLoginRefusedError("failed", said);
+      },
+      /** Its AppImage could not mount there: FUSE holds as many mounts as it allows (#775). */
+      mountLimit: (name: string): never => {
+        unneeded();
+        const said = remoteLoginWords.mountLimit(name);
         for (const line of said) emit("refused", line, "warn", { name });
         throw new RemoteLoginRefusedError("failed", said);
       },

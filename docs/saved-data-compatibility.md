@@ -242,6 +242,13 @@ An older app drops the list when it reads the file, and its proofs no longer mat
 A public connection whose headers stand in for its key is refused by older policy.
 The format revision stays at 1.
 
+## Custom model request fields
+
+A custom connection's model may carry an optional `requestFields` object (`maxTokensField`, `samplingParams`, `samplingParamsByThinkingLevel`) in `custom-auth.json` and in a connection file's definition.
+A model saved before has none, reads as having none and keeps its proofs: the check fingerprint adds the field only when it is present.
+An older app drops the object when it reads the file, so the model's fingerprint no longer matches and it sends nothing until the person checks it again.
+The format revision stays at 1.
+
 ## Integration name repairs
 
 An automatic GitHub name repair saves the distinct name in the existing `integrations/settings.json` shape, preserving paused state and disabled actions.
@@ -301,7 +308,7 @@ A recovery archive this build makes while such a key exists, the sealed copy for
 
 ## The Image generation switch
 
-The Image generation list keeps its switches under the settings key `image-generation`, as an object with one boolean per row, today `codex`, saved only once the person turns a row on or off (`docs/image-generation.md`).
+The Image generation list keeps its switches under the settings key `image-generation`, as an object with one boolean per row, today `codex` and `grok`, saved only once the person turns a row on or off (`docs/image-generation.md`).
 An absent or unreadable value reads as every row on, and a save keeps any row a newer build wrote beside it.
 A build without the list never reads the key and leaves it as it is.
 
@@ -474,6 +481,14 @@ An older build refuses the profile on its migration history ("Before services st
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.
 The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+## What crew labels show
+
+What crew labels show (`docs/crew-orbits.md`, "Crew labels") is the `crew-labels` settings row, written only while it is Task key or Short title; Model and Off stay the look's `showCrewModelNames`, true or false, which every older build reads.
+So a profile with nothing chosen needs no migration and reads Model, one whose switch was off reads Off, and an older build ignores the row and shows model names for a key or short title.
+`showCrewModelNames` false is Off whatever the row says (`crewLabelsOf`), so an older build that turns the switch off is obeyed, and the next save removes the row.
+A computer showing another's first mate keeps the same choice beside its own look in `crew-labels.json` (`docs/view.md`), since an older version reads `appearance.json` strictly.
+The appearance it hands a view carries `crewLabels` only for a view whose hello lists the `crew-labels` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
+
 ## The card list view
 
 The card list view (`docs/renderer.md`, "The list view") is the `card-view` settings row, written only while it is `list`, so a profile with nothing chosen needs no migration and an older build ignores the row and shows the stack.
@@ -576,6 +591,13 @@ INF-443 piece 3 keeps learned points per dollar in the existing settings row `al
 Older builds ignore that setting and the additional candidate charge facts in `decisions.facts_json`.
 The optional `usage_events_account_at` index on `(account_id, at)` is installed on opening the current schema, without a migration version or changed table shape.
 The observation intervals themselves are not saved.
+
+## A task's short title
+
+The last migration adds nullable `tasks.short_title`, a task's short title as its title's author wrote it (`docs/task-record.md`, "A task's short title").
+It is null on every task saved before it, which reads its title's first three words instead; `TaskService` is its only writer and no published view reads it.
+The task export carries it as an optional `shortTitle` on the task's line, so an export an older build wrote imports with none, and an older importer drops it.
+An older build refuses the profile at the existing startup boundary, because its migration history names a migration it does not know ("Before services start"); dropping the column reverses it.
 
 ## Task status indexes
 
@@ -760,6 +782,15 @@ A move made in a newer build is therefore not seen by an older one, which draws 
 A reset of the panels from Settings → Panels clears both, so an older build then draws every panel where it asks to be.
 No database migration or saved-data format revision is needed; the settings table takes a new key as it is.
 
+## The projects each panel shows in
+
+Each panel's projects, a list of project ids for a panel on Selected projects and nothing for All projects, are kept in a settings row of their own, `panel-projects`, beside the `layout` row (`SettingsStore.getLayout` and `setLayout`, `docs/project-focus.md` "Panels and the focus").
+An older build reads `layout` strictly, so the lists never go in it, and it reads the `layout` row as before.
+A computer that controls another keeps its own lists in `panel-projects.json` beside its `appearance.json` (`JoinedHome.setLook`), which an older build ignores.
+An older build shows every panel under every project focus, and its layout writes leave the lists as they are, since a layout write that carries none keeps the saved row.
+An id of a project archived or removed since stays in its list and matches nothing; nothing rewrites it.
+No database migration or saved-data format revision is needed; the settings table takes a new key as it is.
+
 ## Antigravity accounts an alpha connected
 
 An alpha connected a Google AI plan through the installed Antigravity program, a later build stopped offering it, and the app offers it again.
@@ -884,6 +915,10 @@ This build reads a damaged or missing mark file as marking no server, so such a 
 A server signed in with an app of the person's own is named in `integrations/mcp-sign-in-apps.json`, 0600 beside `mcp-sign-ins.json`, which is there only while some sign-in used such an app; `mcp-sign-ins.json` keeps the shape it had, and the app's secret is a hidden Secrets entry like the key a registered app gets.
 An older build never reads that file, so it reads every sign-in whole and renews and removes it as before; only its Sign in again registers a new app there, which such a server refuses, so it says the server needs an app of the person's own.
 This build reads a damaged or missing mark file as marking no sign-in, so Sign in again for such a server says the same, until the person connects it again with its app.
+A scope longer than 2,048 characters is left out of `mcp-sign-ins.json` when this build saves a sign-in, and a file an earlier build saved with a longer scope is read by leaving that scope out, so the other sign-ins stay.
+An older build still rejects a scope past that length as the whole file, which this build no longer writes.
+A record with a field this build does not know is left in the file and not used; a file of only such records is not read as empty and is not replaced.
+A file that is not a list of sign-ins is left untouched, and a sign-in made while it cannot be read is kept only for that run.
 
 ## Asking ahead
 
@@ -935,6 +970,14 @@ An older build reads only the file, so after the move it sees no key: its Decisi
 A model a newer build names in `decision-keys` is kept as written, left out of this build's view, and counted as named, so Secrets never forgets its entry; a damaged value reads as no key stored, forgets no entry and is never written over, so giving a key fails while it cannot be read.
 Each key's vault record carries `consumer: "decision-models"` (`docs/secrets.md`, "App sign-ins"), which an older build's check refuses, so that build leaves the record out of Secrets, never forgets it, and makes no recovery archive while one exists.
 A recovery archive this build makes while such a key exists, the sealed copy for a computer that keeps one included, carries `consumer: "decision-models"` too, and a build that does not know it refuses that archive under its strict schema.
+
+## Counted uses in Secrets' history
+
+Secrets' journal, `history.jsonl` in each Secrets generation's folder, may hold `counted` lines: the uses an app sign-in covered on one day, beyond the newest ten of each service, with their count by end (`docs/secrets.md`, "History" and "Journal and reconciliation").
+A fold writes them by rewriting the journal whole and renaming it into place, with each line's check chained again, so the file is either the one before the fold or the one after.
+A `counted` line names no request, so a build that predates it checks the line's place in the chain, reads past it and lists only the whole uses; it keeps appending after it, and a newer build counts the uses again when it next opens.
+A history item in the Secrets view may carry `counted`; a view that predates it shows the line as one use, its newest.
+A recovery archive leaves counted lines out, since a build that predates them reads an archive strictly, so a restore, a copy or a move on another computer recovers only the whole uses.
 
 ## A reword and a full approval card
 
@@ -1076,11 +1119,12 @@ A captain approval an older build kept with no such entry is read once at each a
 Any other task, including one whose approval came from the app or whose review was read after the click, follows the ordinary review path.
 No database migration or format revision change is needed.
 
-## The home's saved browser engine key
+## The home's saved browser keys
 
-The work folder's optional `home-browser-engine.json` holds a version, the grant's device id and the home's last `disableBuiltInBrowserEngine` answer.
-An answer saved under another grant, a missing file or one that does not read counts as a home never heard.
-An older app never reads or writes it and leaves it in place; a newer one reads it only for its own grant.
+The work folder's optional `home-browser-engine.json` holds a version, the grant's device id, the home's last `disableBuiltInBrowserEngine` answer and, in `rules`, its last answer of its five browser keys, null for a home without them (`home-browser-rules.md`).
+An answer saved under another grant, a missing file or one that does not read counts as a home never heard; a file without `rules`, or with `rules` that do not read, counts as a home whose browser keys were never heard.
+An app built before the engine key never reads or writes it and leaves it in place; one built with the engine key but before the browser keys reads its engine answer and drops `rules` when it rewrites the file, so the next newer app counts them as never heard until the home answers again.
+A newer one reads it only for its own grant.
 No database migration or saved-data format boundary changes.
 
 ## A switch to another model that waits
@@ -1089,3 +1133,19 @@ A started task's switch to another model that waits for its crewmate's turn is t
 Both are optional fields in JSON the tables already hold, so no migration adds them, and a task saved before them has no switch waiting and routes as it did.
 An older build's shape schema strips both on read, so it neither shows nor runs a waiting switch and routes the task by its other fields; its next write of that table drops them.
 The format revision therefore stays at 1.
+
+## The model that wrote a first mate card
+
+CardStore writes the optional reasoning level to `cards.model_effort`, beside its existing `model`, and keeps both on replaced versions in `card_revisions`.
+The columns are nullable.
+Earlier rows keep their original header, without backfill.
+An immutable offer records only the facts its version had.
+No published SQL view reads the new columns; dropping the three added columns reverses the migration.
+
+## The registry an added npm item was packed from
+
+A migration adds a nullable `plugins.registry`: the registry an administrator's install sources chose for an added npm runbook or panel (`docs/managed-policy.md`, "Install sources").
+Every row saved before it, and every row added while no policy limited install sources, keeps null, which serves as before while nothing is limited; under a limit that names npm, a null npm row counts as from an unknown registry and stops serving until it is added again.
+`PluginRecords` is the column's only writer.
+An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+No published view reads the column; undoing it drops the column and removes the migration's history row.

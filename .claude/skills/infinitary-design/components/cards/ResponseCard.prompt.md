@@ -12,6 +12,7 @@ A card whose author ran on a model names it as the model chip (`ModelChip`, `../
 In a narrow card, where the kind chips leave too little room for the key and the whole chip, the meta line moves under the chips as one line that starts at their left edge, while close and the other corner buttons keep the top right, level with the chips.
 On that line of its own, a chip that still does not fit after the key and the place moves under them, so the chip never breaks its name letter by letter and nothing in the head is drawn over anything else.
 The model rides as its own field, never inside the meta text.
+On a first mate-authored card the chip adds that version's known reasoning level, and the short “first mate” author label keeps its width like a task key: the chip wraps rather than hiding who wrote the card.
 A crewmate's card from a task sorted as a quick answer wears the Quick answer mark, "Quick answer", right after the kind chip (INF-4344): `<Badge tone="outline">` in the UI face, a quiet outline chip that is never cut short, never a control and no Tab stop, so it says the card is a quick answer and Look deeper gives a fuller one.
 The app sets it from the task's recorded kind, never the author and never the card's words; the crewmate's own closing line, beginning "Quick answer.", says what it did not check and what Look deeper adds.
 On the phone the same words sit right after the kind label, in the model chip's outline capsule.
@@ -201,6 +202,10 @@ After `Save all`, each saved row reads `saved in the folder <folder>` with `Open
 Rows that were not saved still offer `Save`.
 On the phone each file is the same row with `Open` in place of `Save`, folding the same way with no `Save all`: while it reads, the line reads `1.2 MB of 3.4 MB` with a progress bar under the row and `Cancel` in place of `Open`, and a failure keeps the name and size and reads its words on a line under them in `--fg-1`; folded, a file still opening keeps its row; the file then shows in the system viewer, with Share.
 A past card draws the same rows from the card's latest version, on the desktop and the phone.
+
+**A refused press.**
+When the app refuses a button's press, its reason reads in `--danger` at `--text-sm` with `role="alert"` at the top of the strip of host chrome between the body and the action row (below), so it stays in view beside the buttons however far the body is scrolled.
+The card keeps its buttons; a card with no body (`bare`) reads it in place of the body.
 
 **A live attachment.**
 A card may carry one live thing the app owns and its author labels: a crewmate's door to its task's own browser (`TaskBrowser.prompt.md`, "From a card"), which may open a page from its task's project, such as a finished game's `Play`.
@@ -405,6 +410,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
   The first row, `--text-xs` mono `--fg-3`, uppercase: a `PAST` mark in `--accent`, the task key where the card has a task, then how it ended and when: `You chose Approve and build`, `Closed without choosing`, `Withdrawn by its author`, `Taken down when the task ended`, `Taken down by the app`, `Closed as a duplicate`; the time reads absolute (`2 Oct, 18:14`).
   `You chose` is only the captain's own click on a footer button; a choice the body's own script made reads in its card author's name, `Your first mate chose Keep this chart` or `Its crewmate chose Keep this chart`.
   The strip carries no button but Hide.
+  A first mate card with a recorded writer shows its saved model chip below this strip, above its title; the strip itself does not change.
   Words: past card, never version, lifecycle or resolution.
 - **The body is the version the captain last saw**, in the normal card frame, with its figures and pictures.
   A newer saved revision the captain never saw is not shown.
@@ -413,6 +419,7 @@ Hide only hides; the saved card, its thread and its record keep everything.
   The footer shows the actions the card offered, in their place, all `disabled` and dimmed to `--fg-3`; the one the captain chose is marked `✓` with the `--accent` hairline and stays at full contrast.
   A card that ended without a choice marks none.
   No button on a past card runs an effect or resolves the card; its file rows still Save or Open from the kept copy, and acting on the card itself means talking to the first mate while it is shown.
+  So a draft starter in the body (`data-inf-draft`) still puts its words in the message box, unsent, as on a live card, while every other body button is disabled and dimmed to `--fg-3` with a `--line-1` border, as the footer's are.
 - **The thread is read-only beside the card** when it has messages (the same pair placement as a live thread) and has no reply row; a card with no thread draws no column.
   Closing the thread column is not offered.
 - **Keyboard.**

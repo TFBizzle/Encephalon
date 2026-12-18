@@ -86,6 +86,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     val busy by session.firstmateBusy.collectAsState()
     val reach by session.reach.collectAsState()
     val cards by session.cards.collectAsState()
+    val revision by session.conversationRevision.collectAsState()
     val turn = remember(lastTurnJson) { lastTurnJson?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
 
     var cardsShown by rememberSaveable { mutableStateOf(false) }
@@ -106,8 +107,9 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
         return PhoneConversationPage.read(session.read(PhoneRequest.`conversation`.raw, listOf(JsonObject(query))))
     }
 
-    // Read on opening, again whenever the last turn moved or the focus did, and once the computer is back in reach.
-    LaunchedEffect(lastTurnJson, focus.focus, reach) {
+    // Read on opening, again whenever the last turn moved, the strip read a newest page unlike the one it held (a card
+    // answered or a line under a card) or the focus moved, and once the computer is back in reach.
+    LaunchedEffect(lastTurnJson, revision, focus.focus, reach) {
         if (reach != PhoneReach.InReach) return@LaunchedEffect
         val project = focus.focus
         val asked = turn
@@ -171,7 +173,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
             if (cardsShown) {
                 CardsView(cards, focus, shown, openCard)
             } else {
-                Everything(shown, partial, more, read || turn == null, busy, ::readEarlier, openCard)
+                Everything(session, shown, partial, more, read || turn == null, busy, ::readEarlier, openCard)
             }
         }
     }
@@ -179,6 +181,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
 
 @Composable
 private fun Everything(
+    session: PhoneSession,
     rounds: List<PhoneConversationRound>,
     partial: Boolean,
     more: Boolean,
@@ -213,7 +216,7 @@ private fun Everything(
                 modifier = Modifier.fillMaxWidth().padding(top = PhoneTheme.space5).testTag("conversation-empty"))
         }
         itemsIndexed(oldestFirst, key = { _, round -> round.id }) { index, round ->
-            RoundView(round, oldestFirst.getOrNull(index - 1), working = busy && round.id == newestMessage, openCard)
+            RoundView(session, round, oldestFirst.getOrNull(index - 1), working = busy && round.id == newestMessage, openCard)
         }
     }
 }
@@ -287,7 +290,7 @@ private object ConversationTime {
 /** One round as the desktop draws it: a day mark where the day changes, the time where the minute changes, a card's
  *  tile before an act on it, the captain's words in the bubble and what came back under them. */
 @Composable
-private fun RoundView(round: PhoneConversationRound, before: PhoneConversationRound?, working: Boolean, openCard: (String) -> Unit) {
+private fun RoundView(session: PhoneSession, round: PhoneConversationRound, before: PhoneConversationRound?, working: Boolean, openCard: (String) -> Unit) {
     val palette = LocalPalette.current
     var showsReplaced by remember(round.id) { mutableStateOf(false) }
     val newDay = round.at > 0 && (before?.let { !ConversationTime.sameDay(it.at, round.at) } ?: true)
@@ -323,11 +326,7 @@ private fun RoundView(round: PhoneConversationRound, before: PhoneConversationRo
                     )
                 }
             }
-            val pictures = round.sent?.pictures.orEmpty()
-            if (pictures.isNotEmpty() || round.files.isNotEmpty()) {
-                Text((pictures.map { it.name } + round.files.map { it.shownName }).joinToString(" · "), style = PhoneFonts.caption,
-                    color = palette.secondary, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("conversation-sent"))
-            }
+            SentRows(session, round.sent, round.files)
             round.replaces?.let { replaced ->
                 Text(
                     PhoneMessages.`shellConversationEdited`() + if (showsReplaced) " ▴" else " ▾", style = PhoneFonts.micro, color = palette.muted,

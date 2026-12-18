@@ -84,7 +84,7 @@ Each computer connects one Antigravity account, which must be your own Google AI
 To use another Google account, sign Antigravity CLI in to that account on the computer; Infinitary follows it.
 Stop any Antigravity work on that computer first, since a running Antigravity CLI can write the earlier account back.
 If you had connected more than one Antigravity account on a computer, Infinitary keeps the active one, removes the others, deletes the Antigravity sign-ins it had saved, and a card says so.
-Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
+Infinitary asks Antigravity which Gemini models your plan offers right after you sign in, when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
 Its allowance is read every five minutes while your crew works on it, and when you open **Intelligence** or press **Refresh**.
 
@@ -156,6 +156,7 @@ Its settings come first, each with a switch that shows whether it is on; picking
 - **Paused** stops all work on this account while its switch is on.
 - **Use on** sets which projects may use this account: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
   A limited account shows how many, such as **2 projects**.
+  Search by a project's name or key, or use **Select all shown**.
 - **Disconnect** removes the account from Infinitary.
 
 A project's work uses only accounts set to **All projects** or that list it, on this computer and on your other computers.
@@ -354,14 +355,17 @@ To remove a service, choose **Remove** on its row, then **Remove service**; Infi
 Under **Intelligence**, after **Web search**, **Image generation** lists what your crew may make pictures with, each with a switch.
 
 - **Codex** makes pictures with OpenAI's image model through your Codex plan and counts on its allowance; the crewmate's prompt and the pictures it names go to OpenAI. It shows while a Codex subscription on a paid plan is connected, on this computer or on one that runs your work.
+- **Grok** makes pictures with xAI's Grok Imagine through your Grok subscription and counts on its allowance; the crewmate's prompt and the pictures it names go to xAI. It shows while a Grok subscription is connected, on this computer or on one that runs your work; a Grok API key never makes pictures.
 
-It starts on.
-A crewmate makes a picture when its work needs one, such as an icon, a sprite or an illustration, and saves it as a new PNG in its working copy or task folder, never over a file.
+Each starts on.
+A crewmate makes a picture when its work needs one, such as an icon, a sprite or an illustration, and saves it as a new PNG or JPEG in its working copy or task folder, never over a file.
 It looks at each picture before it uses it.
-A crewmate working on another of your computers makes its pictures there, with the Codex subscription connected on that computer.
+Your crew tries Codex first, then Grok. Grok makes only JPEG pictures with no transparent background, so a PNG or a transparent picture comes from Codex alone.
+A crewmate working on another of your computers makes its pictures there, with the subscriptions connected on that computer.
 Codex Free plans make no pictures, and once a plan's allowance is spent your crew makes none on it unless **Keep going on credits** is on for that account.
-Turn the switch off and your crew has no picture tool.
-Tab reaches the switch, and Space turns it on or off.
+Your crew makes Grok pictures only while the Grok meter shows shared credits left.
+Turn a switch off and your crew makes no pictures with it.
+Tab reaches each switch, and Space turns it on or off.
 
 ## Long conversations
 

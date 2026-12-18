@@ -19,7 +19,6 @@ import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@s
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { branchWorkGoesInto, resolvedWorkBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
-import { loopNotePlain } from "../batches/line";
 import {
   BATCH_WAITING_WORDS,
   type Forge,
@@ -40,8 +39,7 @@ import {
 import { wayToSend } from "../forge/mergeWays";
 import { currentChange } from "../storage/changeProjection";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
-import { requireNamed } from "../workspace/naming";
-import { batchPlaceAttempt } from "./batchPlaceAttempt";
+import { batchPlaceAttempt, heldInLine } from "./batchPlaceAttempt";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -193,7 +191,7 @@ export class ChangeMerge {
    * Put the task's change in where the project lives. Re-check the complete
    * head check suite at the moment of the click, then ask the forge to put
    * in that exact change at that exact head: an explicit squash with the
-   * checked title on GitHub, a fast-forward on a plain Git host.
+   * authored commit text on GitHub, a fast-forward on a plain Git host.
    *
    * A network/host hiccup on either the recheck or the put-in itself is not
    * a verdict about the change - it is retried a couple of times with a
@@ -385,9 +383,8 @@ export class ChangeMerge {
       const record = this.options.tasks.get(taskId);
       const target = record?.delivery?.checkTarget;
       const fork = target && isForkReview(target) ? target : undefined;
-      // The task's own branch is checked where it was made, commit by
-      // commit. Any other change the task names was opened elsewhere or
-      // checked when the task opened it; its title is checked below.
+      // A selected request may live in another project; only the task's own
+      // branch can use its working copy to verify the range.
       const own = !fork && change.branch === record?.branch;
       if (own && record && !record.delivery?.presentation) await this.context.branchHome(record);
       // Another change is read in the project it is in (INF-2510).
@@ -407,8 +404,7 @@ export class ChangeMerge {
             change.base,
           )
         : (repo?.path ?? record?.repoDir ?? "");
-      if (!fork && hasChangeRequests(forge.kind))
-        requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
+
       const fresh = this.options.tasks.get(taskId) ?? record;
       if (fresh && !fork) {
         await carryPassedReview({
@@ -707,12 +703,16 @@ export class ChangeMerge {
       );
       // A change that still has a pull request of its own carries that
       // pull request's story; a pushed branch carries the one confirmed on it.
-      let commit: { title: string; body: string };
+      let commit: { title: string; body: string; squashSubject?: string };
       if (change.number !== undefined) {
         const storied = await this.withPublishedStory(taskId, forge, change, guard);
         if ("held" in storied)
           return { ok: false, text: `Cannot merge yet: ${storied.held}.`, stop: "guidance" };
-        commit = { title: change.title ?? "", body: storied.change.squashMessage ?? "" };
+        commit = {
+          title: change.title ?? "",
+          squashSubject: storied.change.squashSubject,
+          body: storied.change.squashMessage ?? "",
+        };
       } else {
         if (!this.options.presentations)
           throw new Error("The current story cannot be checked for complete evidence.");
@@ -736,7 +736,7 @@ export class ChangeMerge {
           storyHeld(caught);
         }
       }
-      requireNamed(commit.title, "change title", this.options.namingRule?.() ?? null);
+
       const fresh = this.options.tasks.get(taskId) ?? record;
       if (fresh)
         await carryPassedReview({
@@ -789,8 +789,7 @@ export class ChangeMerge {
         taskId,
         branch: change.branch,
         head: change.headSha,
-        title: commit.title,
-        body: commit.body,
+        ...commit,
         // The line keeps the order of the approvals, not of the runs that carry them here.
         at: guard.approvedAt ?? this.context.now(),
         ...(change.number !== undefined ? { number: change.number } : {}),
@@ -818,16 +817,13 @@ export class ChangeMerge {
           ? undefined
           : batchPlaceAttempt(forge, place, { head: change.headSha });
       if (elsewhere) return elsewhere;
-      if (place?.state === "waiting" && place.loop) {
-        const note = loopNotePlain(place.loop);
-        return {
-          ok: false,
-          // i18n-exempt: served to the crewmate in the merge answer, stays English
-          text: `Approved and in line: ${note}. The change stays in line until that loop breaks, then merges with this project's next batch, as one commit of its own.`,
-          plain: note,
-          stop: "queue",
-        };
-      }
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
+      const inLine = heldInLine(
+        place,
+        "The change",
+        "merges with this project's next batch, as one commit of its own.",
+      );
+      if (inLine) return inLine;
       return {
         ok: false,
         text: `Approved and in line: ${BATCH_WAITING_WORDS.toLowerCase()}. The change merges with this project's next batch, as one commit of its own.`,
@@ -911,8 +907,6 @@ export class ChangeMerge {
       .changePresentation(taskId, change.branch, change.number)
       ?.revisions.at(-1);
     const title = story?.title ?? change.title ?? review.title;
-    // i18n-exempt: served to the crewmate in the naming refusal, stays English
-    requireNamed(title, "change title", this.options.namingRule?.() ?? null);
     // Read after the last await before the approving review goes out, with the settle's own
     // last look after the approval's, as mergeInBatch reads them before a change goes in line.
     const held = guard.held?.();
@@ -935,6 +929,7 @@ export class ChangeMerge {
       branch: change.branch,
       head: change.headSha,
       title,
+      ...(change.squashSubject ? { squashSubject: change.squashSubject } : {}),
       body: change.squashMessage ?? "",
       at: guard.approvedAt ?? this.context.now(),
       number: review.number,
@@ -944,16 +939,13 @@ export class ChangeMerge {
     // the check watch follows it and wakes the review's crewmate if the batch fails it.
     await this.checks.run(taskId).catch(() => {});
     const place = batches.standing(repo.id, taskId, change.headSha);
-    if (place?.state === "waiting" && place.loop) {
-      const note = loopNotePlain(place.loop);
-      return {
-        ok: false,
-        // i18n-exempt: served to the crewmate in the merge answer, stays English
-        text: `Approved and in line: ${note}. ${numberLabel(forge, review.number)} stays in line until that loop breaks, then merges with this project's next batch, which carries its author's own commits unchanged under a merge commit.`,
-        plain: note,
-        stop: "queue",
-      };
-    }
+    // i18n-exempt: served to the crewmate in the merge answer, stays English
+    const inLine = heldInLine(
+      place,
+      numberLabel(forge, review.number),
+      "merges with this project's next batch, which carries its author's own commits unchanged under a merge commit.",
+    );
+    if (inLine) return inLine;
     return {
       ok: false,
       // i18n-exempt: served to the crewmate in the merge answer, stays English
@@ -991,8 +983,15 @@ export class ChangeMerge {
     );
     const published = ledger?.published ?? ledger?.publication;
     // A publication names the pull request it went to.
-    if (!ledger || (published?.number !== undefined && published.number !== change.number))
+    if (!ledger || (published?.number !== undefined && published.number !== change.number)) {
+      // Without a saved story the request itself supplies the commit subject.
+      const subject = change.squashSubject ?? change.title ?? "";
+      if (change.number !== undefined && !subject.trim())
+        throw new Error(
+          `The request supplied no commit subject: ${JSON.stringify(subject)}. Read its title before merging.`,
+        );
       return { change };
+    }
     const read = await forge.changeFor(change.branch);
     if (
       !read ||

@@ -1,8 +1,8 @@
-import { statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { offersPhoneApp } from "@shared/sitePages";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
+import { statSync } from "../core/plainFs";
 import { hostPlatform } from "../core/platform";
 import { trustComputerRootsInBackground } from "../core/trustedRoots";
 import { appExecutable } from "./appExecutable";
