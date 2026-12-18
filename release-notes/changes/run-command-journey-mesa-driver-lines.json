@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "run-command-journey-mesa-driver-lines",
+      "reason": "The run-command journey now leaves out the lines Mesa's graphics drivers write on a run's stderr, as it already left out Chromium's, so a Linux computer whose Vulkan driver cannot open its render device no longer fails it; only how the project is tested changes."
+    }
+  ]
+}
