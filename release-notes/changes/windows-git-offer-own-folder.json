@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-git-offer-own-folder",
+      "kind": "fix",
+      "area": "other",
+      "title": "On Windows, Git for Windows installs in your own folder even when Encephalon has administrator rights",
+      "body": "When Encephalon offers Git for Windows and you say yes, Git now goes into your own apps folder, as the offer says. Before, if Encephalon was running with administrator rights, Git went into Program Files for everyone on the PC.",
+      "noPicture": "The Git for Windows offer looks the same; only the folder Git installs into changes.",
+      "noDocsSite": "The install page says only that Encephalon offers Git for Windows at first launch; it names no folder.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

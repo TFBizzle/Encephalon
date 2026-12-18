@@ -51,9 +51,17 @@ export type WindowsGitProbe = {
 };
 
 /**
+ * Git for Windows installed for one person, `%LOCALAPPDATA%\Programs\Git`:
+ * where the app's offer installs it (`src/main/windowsGitSetup.ts`) and
+ * where the lookup reads it.
+ */
+export function windowsGitForOnePerson(env: NodeJS.ProcessEnv): string | undefined {
+  return env.LOCALAPPDATA ? win32.join(env.LOCALAPPDATA, "Programs", "Git") : undefined;
+}
+
+/**
  * Where to look, in order: Git for Windows' two Program Files folders,
- * which Pi's own lookup tries too, then its install for one person
- * (`%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it), then
+ * which Pi's own lookup tries too, then its install for one person, then
  * the install each `git.exe` on the search path belongs to.
  */
 export function windowsGitRoots(env: NodeJS.ProcessEnv, onPath: readonly string[]): string[] {
@@ -61,7 +69,8 @@ export function windowsGitRoots(env: NodeJS.ProcessEnv, onPath: readonly string[
   for (const base of [env.ProgramFiles, env["ProgramFiles(x86)"], env.ProgramW6432]) {
     if (base) roots.push(win32.join(base, "Git"));
   }
-  if (env.LOCALAPPDATA) roots.push(win32.join(env.LOCALAPPDATA, "Programs", "Git"));
+  const onePerson = windowsGitForOnePerson(env);
+  if (onePerson) roots.push(onePerson);
   for (const git of onPath) {
     // cmd\git.exe, bin\git.exe and mingw64\bin\git.exe all sit inside the install.
     const dir = win32.dirname(git);

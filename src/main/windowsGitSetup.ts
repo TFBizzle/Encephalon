@@ -13,6 +13,7 @@ import {
   isOfferedVersion,
   refuseDownloadedGit,
   type WindowsGit,
+  windowsGitForOnePerson,
 } from "@core/windowsGit";
 import { OWN_APP_NAME } from "@shared/codeNames";
 
@@ -23,9 +24,10 @@ import { OWN_APP_NAME } from "@shared/codeNames";
  * system dialog, to install Git for Windows for this person alone, or to
  * quit. On yes it downloads the pinned release from Git for Windows' own
  * releases, checks its SHA-256 and its publisher's signature before
- * anything runs, installs it with no administrator rights and no question
- * (Git's own window shows the progress), and checks the version the new
- * git answers. Nothing else changes: the person's search path and Git
+ * anything runs, installs it in the person's own folder, asking for no
+ * administrator rights and no question (Git's own window shows the
+ * progress), and checks the version the new git answers. Nothing else
+ * changes: the person's search path and Git
  * settings stay as they were, and removing Infinitary leaves Git installed.
  */
 
@@ -170,17 +172,34 @@ export function readSignature(
 }
 
 /**
- * Runs Git for Windows' installer for this person alone, with its defaults:
- * no question, no restart, and its own progress window.
+ * Git for Windows' installer's arguments: its defaults, no question, no
+ * restart, its own progress window, and the person's own folder.
+ *
+ * `/CURRENTUSER` alone does not keep Git there: the installer allows no
+ * install mode override, so it ignores it, and it keeps Program Files
+ * whenever it can write there, so started with administrator rights, as on
+ * an account whose Explorer runs elevated, it would put Git in
+ * `C:\Program Files\Git` for everyone. `/DIR` puts it where the lookup reads
+ * Git for one person, whatever rights the app has.
  */
+export function gitInstallerArgs(env: NodeJS.ProcessEnv): string[] {
+  const dir = windowsGitForOnePerson(env);
+  return [
+    "/SILENT",
+    "/SUPPRESSMSGBOXES",
+    "/NORESTART",
+    "/NOCANCEL",
+    "/SP-",
+    "/CURRENTUSER",
+    ...(dir ? [`/DIR=${dir}`] : []),
+  ];
+}
+
+/** Runs Git for Windows' installer: its exit code, or -1 when it could not start or was stopped. */
 export function runGitInstaller(env: NodeJS.ProcessEnv): (file: string) => Promise<number> {
   return (file) =>
     new Promise((resolve) => {
-      const child = spawn(
-        file,
-        ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCANCEL", "/SP-", "/CURRENTUSER"],
-        { env, windowsHide: false },
-      );
+      const child = spawn(file, gitInstallerArgs(env), { env, windowsHide: false });
       child.on("error", () => resolve(-1));
       child.on("close", (code) => resolve(code ?? -1));
     });

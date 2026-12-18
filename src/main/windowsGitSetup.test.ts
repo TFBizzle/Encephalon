@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { GIT_FOR_WINDOWS, type WindowsGit } from "../core/windowsGit";
-import { ensureWindowsGit, GIT_SETUP_WORDS, type GitSetupDeps } from "./windowsGitSetup";
+import {
+  ensureWindowsGit,
+  GIT_SETUP_WORDS,
+  type GitSetupDeps,
+  gitInstallerArgs,
+} from "./windowsGitSetup";
 
 /**
  * INF-4243 piece 1: an installed Windows app with no suitable Git offers
@@ -95,5 +100,18 @@ describe("Git for Windows on first launch", () => {
     seen.gitAfterInstall = { ...installed, version: "git version 2.40.0.windows.1" };
     expect(await ensureWindowsGit(deps)).toEqual({ quit: true });
     expect(seen.installs).toBe(2);
+  });
+});
+
+/**
+ * ENCE-331's finding: Git for Windows' installer ignores /CURRENTUSER and, started
+ * with administrator rights, puts Git in Program Files for everyone, while the
+ * app's offer says it installs Git for this person alone.
+ */
+describe("Git for Windows' installer", () => {
+  it("is given the person's own folder to install Git in", () => {
+    expect(gitInstallerArgs({ LOCALAPPDATA: "C:\\Users\\Ada Lovelace\\AppData\\Local" })).toContain(
+      "/DIR=C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Git",
+    );
   });
 });
