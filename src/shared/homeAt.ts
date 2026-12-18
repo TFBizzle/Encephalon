@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OWN_COMMAND } from "./codeNames";
 import { CONNECTION_PORT } from "./connection";
 import { deviceFirewallSchema, firewallWords } from "./devices";
 import * as m from "./i18n/messages.generated";
@@ -22,6 +23,12 @@ import {
  * asked again with each answer as Join by its address asks; the window then
  * joins with `inf:devices:join-at` and `inf:devices:join-held`.
  */
+
+/**
+ * The account a root sign-in makes there for the first mate. The first mate
+ * makes it and the window's question names it, so both read this one value.
+ */
+export const HOME_ACCOUNT = OWN_COMMAND;
 
 /** What the person agreed to on the way. */
 export const homeAtOptionsSchema = z.strictObject({

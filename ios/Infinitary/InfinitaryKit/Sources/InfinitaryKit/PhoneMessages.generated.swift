@@ -1610,7 +1610,7 @@ public enum PhoneMessages {
     public static func `devicesFirstMatesThisComputer`() -> String { PhoneWords.format("devicesFirstMatesThisComputer", []) }
     public static func `devicesHandOverRunsOn`() -> String { PhoneWords.format("devicesHandOverRunsOn", []) }
     public static func `devicesHandOverTask`() -> String { PhoneWords.format("devicesHandOverTask", []) }
-    public static func `devicesHomeAccountAsk`() -> String { PhoneWords.format("devicesHomeAccountAsk", []) }
+    public static func `devicesHomeAccountAsk`(`account`: String) -> String { PhoneWords.format("devicesHomeAccountAsk", [`account`]) }
     public static func `devicesHomeAccountMake`() -> String { PhoneWords.format("devicesHomeAccountMake", []) }
     public static func `devicesHomeAddressHead`() -> String { PhoneWords.format("devicesHomeAddressHead", []) }
     public static func `devicesHomeAskAgain`() -> String { PhoneWords.format("devicesHomeAskAgain", []) }
@@ -9202,7 +9202,7 @@ extension PhoneWords {
         "devicesFirstMatesThisComputer": [],
         "devicesHandOverRunsOn": [],
         "devicesHandOverTask": [],
-        "devicesHomeAccountAsk": [],
+        "devicesHomeAccountAsk": ["account"],
         "devicesHomeAccountMake": [],
         "devicesHomeAddressHead": [],
         "devicesHomeAskAgain": [],

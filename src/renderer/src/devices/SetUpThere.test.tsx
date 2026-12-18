@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CONNECTION_PORT } from "../../../shared/connection";
+import { HOME_ACCOUNT } from "../../../shared/homeAt";
+import { inLanguage } from "../../../shared/i18n/current";
 import * as m from "../../../shared/i18n/messages.generated";
 import { NEARBY_OFF } from "../../../shared/nearbyMacs";
 import { remoteLoginWords } from "../../../shared/remoteLogin";
@@ -95,5 +97,16 @@ describe("setting the first mate up on another computer", () => {
       changed: true,
     });
     expect(connecting).toContain(m.devicesHomeLeftRunning({ count: 1, computer: "studio" }));
+  });
+
+  // ENCE-261: after a root sign-in on Linux, the question names the account the first mate makes there
+  // (HOME_ACCOUNT, which src/core/devices/farHome.test.ts makes), never the official app's infinitary.
+  it("names the account it makes there in the root sign-in's question, in every language", () => {
+    for (const tag of m.CATALOG_LANGUAGES) {
+      const asked = inLanguage(tag, () => draw({ at: "account", name: "vps" }));
+      const question = asked.match(/<p class="fm-join-sub">([^<]*)<\/p>/)?.[1] ?? "";
+      expect(question, tag).toContain(HOME_ACCOUNT);
+      expect(question, tag).not.toContain("infinitary");
+    }
   });
 });

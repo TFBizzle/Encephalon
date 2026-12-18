@@ -1748,7 +1748,7 @@
     <string name="devicesFirstMatesThisComputer">このコンピュータ上</string>
     <string name="devicesHandOverRunsOn">実行場所: このコンピュータ。一等航海士とその作業をここで実行しています</string>
     <string name="devicesHandOverTask">ここで実行中: 一等航海士がこのタスクを実行していたコンピュータに移り、同じ作業コピーとファイルのまま作業を引き継ぎました</string>
-    <string name="devicesHomeAccountAsk">一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？</string>
+    <string name="devicesHomeAccountAsk">一等航海士用に、そちらに %1$s という名前のアカウントを作りますか？</string>
     <string name="devicesHomeAccountMake">作成する</string>
     <string name="devicesHomeAddressHead">別のコンピューターに私を準備する</string>
     <string name="devicesHomeAskAgain">もう一度頼む</string>
