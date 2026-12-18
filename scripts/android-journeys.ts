@@ -5,6 +5,9 @@
  *
  *   node scripts/android-journeys.ts <class>[,<class>...]
  *
+ * Before it writes anything to a device, `scripts/encephalon/android-emulator.ts` must accept the one emulator it runs
+ * on, and every adb and Gradle call then reaches only that emulator.
+ *
  * For each class: start `scripts/phone-test-home.ts`, ask it for a join link, `adb reverse` the link's port, the
  * control's port and its stand-in push relay's port so the emulator reaches them at 127.0.0.1, uninstall the app so no
  * earlier join survives, run the class through Gradle with `joinLink` and `control` as instrumentation arguments, and
@@ -20,9 +23,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ANDROID_PARTS, type AndroidPartRow } from "./android-test-plan.ts";
+import { requireJourneyDevice } from "./encephalon/android-emulator.ts";
 
 const REPO = resolve(import.meta.dirname, "..");
-const PACKAGE = "com.getinfinitary.app";
 
 /**
  * The ports an `infinitary://join` link and a control address name, which the emulator must reach at 127.0.0.1: the
@@ -116,6 +119,9 @@ async function forwardStandby(control: string, running: Promise<number>) {
 async function main() {
   const classes = (process.argv[2] ?? "").split(",").filter(Boolean);
   if (classes.length === 0) throw new Error("usage: node scripts/android-journeys.ts <class>[,<class>...]");
+  const { serial, packageName } = requireJourneyDevice({ repo: REPO });
+  // adb and the Android Gradle plugin both read ANDROID_SERIAL, so no call below reaches another attached device.
+  process.env.ANDROID_SERIAL = serial;
   const scratch = mkdtempSync(join(tmpdir(), "android-journeys-"));
   const times: Record<string, number> = {};
   const failed: string[] = [];
@@ -140,7 +146,7 @@ async function main() {
       }
       for (const port of new Set(ports)) adb("reverse", `tcp:${port}`, `tcp:${port}`);
       // An app still joined to an earlier home opens that home out of reach and never asks to join.
-      spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
+      spawnSync("adb", ["uninstall", packageName], { encoding: "utf8" });
       const running = gradle(testClass, link, control);
       if (row?.standby) await forwardStandby(control, running);
       if ((await running) !== 0) failed.push(testClass);

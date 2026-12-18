@@ -357,6 +357,9 @@ The iPhone and Android apps are **parked**.
 - The `ios/` and `android/` folders stay in the repo untouched, so upstream merges stay clean.
   Some of Kun's checks regenerate files they use; let them.
 - Nothing is built or shipped for phones until this is reopened.
+- The Android journeys uninstall the app and its data from the device they run on, and the app still has the official Infinitary package `com.getinfinitary.app`.
+  So `scripts/android-journeys.ts` runs only on one emulator, which `scripts/encephalon/android-emulator.ts` checks before any adb or Gradle call writes to a device.
+  Off GitHub's hosted runners it also refuses while the app keeps the official package or the official Firebase push project in `android/app/src/main/res/values/firebase.xml`: Android builds outside that CI wait until both are Encephalon's own.
 
 ### Rules adopted unchanged
 
