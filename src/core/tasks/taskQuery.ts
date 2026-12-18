@@ -201,6 +201,8 @@ export type TaskQueryRow = {
   waiting?: string;
   closed_reason?: string;
   goal?: string;
+  /** The special crew the work started with (docs/special-crews.md). */
+  crew?: string;
   /** Explicit task override; absent inherits the selected model’s default. */
   crew_speed?: import("@shared/crewSpeed").CrewSpeed;
   /** The captain's named effort for this task; absent inherits Settings → Models. */
