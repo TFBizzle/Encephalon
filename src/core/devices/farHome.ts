@@ -1,4 +1,3 @@
-import { OWN_COMMAND } from "@shared/codeNames";
 import { CONNECTION_PORT } from "@shared/connection";
 import { type CopyForm, type FarSystem, LINUX_APP_FILE } from "./farSystems";
 
@@ -130,9 +129,6 @@ const ADD_KEYS = [
   'chmod 700 "$1/.ssh"',
   'chmod 600 "$1/.ssh/authorized_keys"',
 ].join("\n");
-
-/** The account a root sign-in makes there for the first mate. */
-export const HOME_ACCOUNT = OWN_COMMAND;
 
 /**
  * What root runs once the person agreed to make an account there: an

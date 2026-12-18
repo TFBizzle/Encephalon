@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "set-up-there-account-name",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Setting up another Linux computer names the account Encephalon makes there",
+      "body": "When you set Encephalon up on a Linux computer that signs you in as root, it offers to make an ordinary account for your first mate. The question said the account would be named infinitary, the name official Infinitary uses, while Encephalon makes one named encephalon. The question now names encephalon, in every language.",
+      "noPicture": "One name in one question changes; a still would show the same question with another word in it.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

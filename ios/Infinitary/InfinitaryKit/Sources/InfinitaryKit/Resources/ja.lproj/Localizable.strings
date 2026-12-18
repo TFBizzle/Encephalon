@@ -1528,7 +1528,7 @@
 "devicesFirstMatesSwitch" = "一等航海士を切り替える";
 "devicesFirstMatesSwitchNamed" = "一等航海士を切り替える（表示中：%1$@）";
 "devicesFirstMatesThisComputer" = "このコンピュータ上";
-"devicesHomeAccountAsk" = "一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？";
+"devicesHomeAccountAsk" = "一等航海士用に、そちらに %1$@ という名前のアカウントを作りますか？";
 "devicesHomeAccountMake" = "作成する";
 "devicesHomeAddressHead" = "別のコンピューターに私を準備する";
 "devicesHomeAskAgain" = "もう一度頼む";

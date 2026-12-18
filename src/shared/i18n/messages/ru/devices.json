@@ -77,7 +77,7 @@
   "devicesFirstMatesSwitch": "Сменить старпома",
   "devicesFirstMatesSwitchNamed": "Сменить старпома, сейчас показан {name}",
   "devicesFirstMatesThisComputer": "На этом компьютере",
-  "devicesHomeAccountAsk": "Создать там для старпома аккаунт с именем infinitary?",
+  "devicesHomeAccountAsk": "Создать там для старпома аккаунт с именем {account}?",
   "devicesHomeAccountMake": "Создать",
   "devicesHomeAddressHead": "Настройте меня на другом компьютере",
   "devicesHomeAskAgain": "Спросить снова",

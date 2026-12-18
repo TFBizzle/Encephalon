@@ -1528,7 +1528,7 @@
 "devicesFirstMatesSwitch" = "تبديل نائب القبطان";
 "devicesFirstMatesSwitchNamed" = "تبديل نائب القبطان، المعروض الآن %1$@";
 "devicesFirstMatesThisComputer" = "على هذا الكمبيوتر";
-"devicesHomeAccountAsk" = "أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟";
+"devicesHomeAccountAsk" = "أأنشئ هناك حسابًا باسم %1$@ لنائب القبطان؟";
 "devicesHomeAccountMake" = "أنشئه";
 "devicesHomeAddressHead" = "أعدّني على حاسوب آخر";
 "devicesHomeAskAgain" = "اطلب مجددًا";

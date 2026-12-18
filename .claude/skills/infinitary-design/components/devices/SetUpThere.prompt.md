@@ -11,7 +11,7 @@ Another computer opens the stage's framed aside (`--line-1`, `--radius-m`, `--bg
 Under it a ghost "Set it up with commands" opens the commands route.
 
 **Questions.**
-The key line, the password once and a root sign-in's question take the aside as Join by its address's do: the key line with "This is the computer" and a ghost "Cancel" holding focus; on Linux root, "studio signs you in as root, and Infinitary does not run as root." over "Make an account named infinitary there for your first mate?", a small primary "Make it" and a ghost "Cancel".
+The key line, the password once and a root sign-in's question take the aside as Join by its address's do: the key line with "This is the computer" and a ghost "Cancel" holding focus; on Linux root, "studio signs you in as root, and Infinitary does not run as root." over "Make an account named encephalon there for your first mate?", a small primary "Make it" and a ghost "Cancel".
 Infinitary already open there reads "Infinitary already runs on studio." over "Connect to it from here instead?", a small primary "Connect to it instead" and a ghost "Back".
 
 **The steps.**

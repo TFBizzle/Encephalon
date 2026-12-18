@@ -1528,7 +1528,7 @@
 "devicesFirstMatesSwitch" = "Trocar de imediato";
 "devicesFirstMatesSwitchNamed" = "Trocar de imediato; exibindo %1$@";
 "devicesFirstMatesThisComputer" = "Neste computador";
-"devicesHomeAccountAsk" = "Criar lá uma conta chamada infinitary para o seu imediato?";
+"devicesHomeAccountAsk" = "Criar lá uma conta chamada %1$@ para o seu imediato?";
 "devicesHomeAccountMake" = "Criar";
 "devicesHomeAddressHead" = "Me configure em outro computador";
 "devicesHomeAskAgain" = "Pedir de novo";
