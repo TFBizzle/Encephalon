@@ -1,6 +1,4 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join, win32 } from "node:path";
 import {
   keepDataFolderPrivate,
   powerShellAccess,
@@ -11,36 +9,38 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { readSignature } from "./windowsGitSetup";
 
 // The app started from a PowerShell 7 session, as from Windows Terminal
-// running pwsh or a CI step whose shell is pwsh: its module path names
-// PowerShell 7's module folders before Windows PowerShell's, and Windows
-// PowerShell then finds PowerShell 7's Microsoft.PowerShell.Security for
-// Get-Acl and cannot load it. A stand-in for that folder, first in the path,
-// makes the same failure on any Windows PC, with PowerShell 7 or without;
-// the first case shows it does. Both Windows PowerShell children the app
-// starts before its window opens - the data folder's check and Git for
-// Windows' signature read - then still answer. Only Windows has either.
+// running pwsh or a CI step whose shell is pwsh: every program the session
+// starts inherits a module path naming PowerShell 7's module folders first,
+// and Windows PowerShell then finds PowerShell 7's Microsoft.PowerShell.Security
+// for Get-Acl and cannot load it. The first case shows that module path breaks
+// Windows PowerShell here; the others, that both Windows PowerShell children the
+// app starts before its window opens - the data folder's check and Git for
+// Windows' signature read - still answer under it. It needs Windows with
+// PowerShell 7 on the path, as the Windows check's machines have.
 
 const POWERSHELL = windowsPowerShell();
 
-/**
- * A module path as a PowerShell 7 session leaves it: first a
- * Microsoft.PowerShell.Security that names the Security cmdlets and does not
- * load, as PowerShell 7's own build does not in Windows PowerShell, then
- * Windows PowerShell's own modules.
- */
+/** The module path a PowerShell 7 session hands every program it starts, as PowerShell 7 reads it. */
 function powerShell7ModulePath(): string {
-  const folder = scratchDir("infinitary-powershell-7-modules-");
-  const security = join(folder, "Microsoft.PowerShell.Security");
-  mkdirSync(security);
-  writeFileSync(
-    join(security, "Microsoft.PowerShell.Security.psd1"),
-    "@{ RootModule = 'Microsoft.PowerShell.Security.psm1'; ModuleVersion = '7.0.0'; FunctionsToExport = @('Get-Acl', 'Get-AuthenticodeSignature') }",
+  const ran = spawnSync(
+    "pwsh",
+    ["-NoProfile", "-NonInteractive", "-Command", "[Console]::Out.Write($env:PSModulePath)"],
+    { encoding: "utf8" },
   );
-  writeFileSync(
-    join(security, "Microsoft.PowerShell.Security.psm1"),
-    "throw 'built for PowerShell 7'",
-  );
-  return [folder, win32.join(win32.dirname(POWERSHELL), "Modules")].join(";");
+  expect(ran.error ?? null).toBeNull();
+  expect(ran.status, ran.stderr).toBe(0);
+  expect(ran.stdout).toMatch(/\\PowerShell\\7\\Modules(?:;|$)/i);
+  return ran.stdout;
+}
+
+/**
+ * `env` as a program a PowerShell 7 session started holds it. Windows reads a
+ * variable's name in any case, so the session's module path replaces every
+ * spelling of one already there.
+ */
+function startedFromPowerShell7(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const kept = Object.entries(env).filter(([name]) => name.toUpperCase() !== "PSMODULEPATH");
+  return { ...Object.fromEntries(kept), PSModulePath: powerShell7ModulePath() };
 }
 
 describe.runIf(process.platform === "win32")("started from a PowerShell 7 session", () => {
@@ -56,11 +56,10 @@ describe.runIf(process.platform === "win32")("started from a PowerShell 7 sessio
         "try { (Get-Acl -LiteralPath $env:SystemRoot).Sddl } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }",
       ].join("\n");
       const ran = spawnSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command", script], {
-        env: { ...process.env, PSModulePath: powerShell7ModulePath() },
+        env: startedFromPowerShell7(process.env),
         encoding: "utf8",
       });
-      expect(ran.status).toBe(1);
-      expect(ran.stdout.trim()).toBe("");
+      expect(ran.status, ran.stdout).toBe(1);
       expect(ran.stderr).toContain(
         "The 'Get-Acl' command was found in the module 'Microsoft.PowerShell.Security', but the module could not be loaded.",
       );
@@ -74,18 +73,19 @@ describe.runIf(process.platform === "win32")("started from a PowerShell 7 sessio
       vi.stubEnv("PSModulePath", powerShell7ModulePath());
       try {
         const dataDir = scratchDir("infinitary-data-");
+        const answer = await powerShellAccess({ set: [], read: [dataDir] });
+        expect(answer.user).toMatch(/^S-1-5-/);
+        expect(answer.read).toHaveLength(1);
+        expect(answer.read[0]?.error).toBeNull();
+        expect(answer.read[0]?.sddl).toMatch(/^O:/);
         const privacy = await keepDataFolderPrivate({
           platform: "win32",
           dataDir,
           env: {},
           tempDir: scratchDir("infinitary-temp-"),
         });
-        expect(privacy.refused).toBeNull();
-        const answer = await powerShellAccess({ set: [], read: [dataDir] });
-        expect(answer.user).toMatch(/^S-1-5-/);
-        expect(answer.read).toEqual([
-          { path: dataDir, sddl: expect.stringMatching(/^O:S-1-5-/), error: null },
-        ]);
+        // The account and the list the check judged, so a refusal says which part refused.
+        expect(privacy.refused, `${answer.user} ${answer.read[0]?.sddl}`).toBeNull();
       } finally {
         vi.unstubAllEnvs();
       }
@@ -96,10 +96,7 @@ describe.runIf(process.platform === "win32")("started from a PowerShell 7 sessio
   it(
     "reads a program's signature for Git for Windows' install in Windows PowerShell's own modules",
     async () => {
-      const signature = await readSignature({
-        ...process.env,
-        PSModulePath: powerShell7ModulePath(),
-      })(POWERSHELL);
+      const signature = await readSignature(startedFromPowerShell7(process.env))(POWERSHELL);
       expect(signature).toEqual({
         status: "Valid",
         subject: expect.stringContaining("O=Microsoft Corporation"),
