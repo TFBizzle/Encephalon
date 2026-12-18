@@ -18,7 +18,7 @@ From `android/`, `./gradlew :kit:build :app:assembleDebug` builds both modules a
 The same run draws each screen's pictures into `android/app/build/outputs/roborazzi/`, since `android/gradle.properties` turns Roborazzi's recording on; no picture is compared with a kept one.
 `PhoneScreensTest` covers joining and the workspace, and `PhoneSettingsScreensTest` covers Settings and its computer and appearance pages.
 Both use `PhoneScreenFixture` for their Compose rule and stand-in session.
-`./gradlew :app:connectedDebugAndroidTest` runs the emulator journeys on a running emulator or a connected phone.
+`node scripts/android-journeys.ts <class>[,<class>...]` runs the emulator journeys, each class through `./gradlew :app:connectedDebugAndroidTest`, on one emulator and never on a phone (`docs/testing.md`, "The Android check on request").
 `./gradlew :app:fetchJourneyInputs` builds and downloads every file those journeys read with no device, which the Android check's fill on `main` runs after a passing build so its Gradle cache holds them (`docs/testing.md`, "The Android check on request").
 
 ## Tailscale
@@ -74,7 +74,7 @@ The kit cannot see the app's resources, so it reads words through `PhoneWords.so
 Each journey joins a disposable test home, so it needs a computer: `node scripts/phone-test-home.ts <output-json-outside-the-project>` starts one (`docs/ios.md`, "Disposable verification"), its control address answers `link` with an `infinitary://join` link, and `adb reverse` gives the emulator that link's port and the control address's port at 127.0.0.1.
 The journeys read both as instrumentation arguments, `joinLink` and `control`, and skip themselves without them.
 A link joins once and `revised-scroll-card` raises its cards once, so each Gradle run takes a fresh test home and a fresh link.
-It also starts with the app uninstalled (`adb uninstall com.getinfinitary.app`): an app still joined to an earlier test home opens that home out of reach without asking to join, so the first join of a run fails unless the app asks:
+It also starts with the app uninstalled from that emulator (`adb -s <emulator serial> uninstall com.getinfinitary.app`), never from a phone, where the same package can be the official Infinitary app: an app still joined to an earlier test home opens that home out of reach without asking to join, so the first join of a run fails unless the app asks:
 
 ```sh
 ./gradlew :benchmark:connectedBenchmarkReleaseAndroidTest \
