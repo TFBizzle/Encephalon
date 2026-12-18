@@ -47,7 +47,8 @@ So the listed rows are the head of each family group, a newcomer lands at the to
 
 The starting levels can move for every install without an app release (captain, INF-1904: "a starter list served by us so defaults move for every install without a release").
 The file is `encephalon-starters.json` on the release source's own feed, beside the update feeds (`STARTERS_URL` in `src/core/update/releaseSource.ts`, built from `releaseSource.feedUrl`).
-A build whose release source keeps no feed (`hasFeed`), as Encephalon's builds do today, asks nobody: the shipped rows apply, and a list an earlier build kept is withdrawn, so the levels move only with this app's own builds and feed, never with another app's list.
+A build whose release source keeps no feed (`hasFeed`), asks nobody: the shipped rows apply, and a list an earlier build kept is withdrawn, so the levels move only with this app's own builds and feed, never with another app's list.
+Encephalon's builds have a feed, so they ask it for `feeds/encephalon-starters.json` at start and once a day, and a 404 keeps the shipped rows.
 Its shape is `servedStartersSchema` in `src/shared/modelSlots.ts`: `{ "schema": 1, "starters": { "<provider>": { "<model id>": ["medium"] } } }`.
 Each provider it names replaces that provider's `STARTER_SLOTS` rows whole; a provider it leaves out keeps the shipped rows.
 `createServedStarters` (`src/core/models/servedStarters.ts`) is its one reader: it asks at start and then once a day, keeps the last answer in the `served-starters` settings row, and puts it in force (`starterMap()`) for seeding, reset, the fallback, listing and the account-list rail.

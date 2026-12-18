@@ -28,7 +28,7 @@ These files record every decision made so far, so any agent or crewmate starting
 | --- | --- | --- |
 | 1-overview.md | §01 Project brief<br>§02 Upstream and licenses<br>§10 Checkpoint | Decided<br>Decided<br>Living |
 | 2-fork-and-workflow.md | §03 Fork setup<br>§04 Update factory<br>§12 Ways of working | Decided<br>Decided<br>Decided |
-| 3-infrastructure.md | §05 Builds and checks<br>§06 Development and test machines<br>§07 Signing and releases | Decided<br>Decided; Oracle OS to confirm<br>Decided until a release |
+| 3-infrastructure.md | §05 Builds and checks<br>§06 Development and test machines<br>§07 Signing and releases | Decided<br>Decided; Oracle OS to confirm<br>Decided; builds reach only the captain's own devices |
 | 4-conversion-and-interface.md | §11 Conversion inventory: everything that still points at Kun or Infinitary<br>§08 Interface map: logic to keep, visuals to replace<br>§09 Design direction | Strategy decided; some items open<br>Reference<br>Open |
 | .infinitary/rules/upstream-sync.* | The daily update rule, committed in the repo (04) | Committed; arrives turned off until the captain turns it on after the baseline |
 
@@ -167,7 +167,7 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 | 2 | Update factory | Decided | 04 |
 | 3 | Builds and checks | Decided | 05 |
 | 4 | Development and test machines | Decided; Oracle OS to confirm | 06 |
-| 5 | Signing and releases | Decided until a release | 07 |
+| 5 | Signing and releases | Decided; builds reach only the captain's own devices | 07 |
 | 6 | Conversion: make the fork Encephalon's own | Strategy and run decided; three items open | 11 |
 | 7 | Ways of working | Decided | 12 |
 | 8 | Design direction | Not started, deliberately after conversion | 09 |
@@ -215,7 +215,7 @@ Last updated: 2026-12-09, after the morning sessions, two verification rounds, d
 
 **Signing and releases (07)**
 - Mac signing with the captain's existing Apple Developer account.
-- No automatic update feed until a release; builds installed by hand.
+- An update feed of Encephalon's own on the Mac mini, private to the captain's Tailscale network, for Linux, Mac and Windows; 0.1.31 is installed by hand and Check for updates finds 0.1.32 on.
 - Windows installer unsigned until a release.
 
 **Ways of working (12)**

@@ -4,25 +4,28 @@
 // to the feed"). Kun's release.yml stays off: it signs on GitHub and waits on
 // runner labels nobody serves here.
 //
-//   encephalon-release.mjs              says what a release would do; changes nothing
-//   encephalon-release.mjs --go         runs one, with the captain's go
-//   encephalon-release.mjs --go --resume <version>
-//                                       carries on a release that stopped, from the last step it finished
+// The script holds no GitHub credential. The GitHub steps (tag, the Windows
+// and Linux workflow runs, the downloads, deleting the runs' artifacts) are
+// done by the crew with the app's own GitHub tools, and the script takes the
+// downloaded files.
 //
-// In order, a release: numbers the next patch above the newest encephalon-v
-// tag (never below 0.1.31) and tags main's head; builds the Windows installer
-// and zip and the Linux packages on GitHub's hosted machines at that tag and
-// checks each download against its SHA256SUMS; deletes those runs' artifacts;
-// builds, signs and notarizes the Mac app on this Mac under Secrets (the
-// captain approves the key each time) and packs its zip and disk image; writes
-// the feed files with scripts/release-feeds.ts, stable channel only; places
-// the version's files and their .sha256 sidecars, reads each back through the
+//   encephalon-release.mjs [plan]       the next version and main's head to tag; changes nothing
+//   encephalon-release.mjs take-downloads --version V --commit C
+//       --windows <folder> --linux-x64 <folder> --linux-arm64 <folder>
+//                                       checks the tag and the numbering, checks each folder against its
+//                                       SHA256SUMS and keeps copies; the artifacts may be deleted after it
+//   encephalon-release.mjs release --version V [--go]
+//                                       says what it would do, or with --go (the captain's go) does it;
+//                                       run again after a stop to carry on from the last step finished
+//
+// A release: numbers the next patch above the newest encephalon-v tag (never
+// below 0.1.31), which the crew tags at main's head; clones that tag; builds,
+// signs and notarizes the Mac app on this Mac under Secrets (the captain
+// approves the key each time) and packs its zip and disk image; writes the
+// feed files with scripts/release-feeds.ts, stable channel only; places the
+// version's files and their .sha256 sidecars, reads each back through the
 // feed's address and only then switches the feed files, keeping the newest 6
 // versions (scripts/encephalon-feed-publish.mjs holds that order).
-//
-// GitHub is reached with GITHUB_TOKEN (or GH_TOKEN), or the token `gh auth
-// token` prints; it needs to start workflows, read and delete their artifacts
-// and push a tag.
 
 import { spawnSync } from "node:child_process";
 import {
@@ -43,8 +46,6 @@ import { DEFAULT_ROOT } from "./encephalon-update-feed-server.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const KEYCHAIN_SECRET = "encephalon-release-keychain-password";
-const WINDOWS_WORKFLOW = "windows.yml";
-const LINUX_WORKFLOW = "linux-packages.yml";
 
 /**
  * The files an artifact's SHA256SUMS lists, checked against the folder, which
@@ -68,10 +69,33 @@ export async function checkSums(folder, sumsText, required = []) {
   return [...listed.keys()];
 }
 
-/** The exit status a Secrets `status` reading reports, or null while the run has none yet. */
-export function parseSecretsExit(reading) {
-  const match = /\bexit[_ ]?(?:status|code)?\W{0,4}(-?\d+)\b/i.exec(reading);
-  return match ? Number(match[1]) : null;
+/**
+ * The receipt in an `infinitary-secrets-axi` answer, as the command prints it
+ * (a `receipt:` block of `request:`, `state:` and `exitCode:` lines, or JSON),
+ * or null when the answer holds none, as for an id the task never used.
+ */
+export function parseReceipt(reading) {
+  const field = (name) => {
+    const match = new RegExp(`^[ \\t]*"?${name}"?[ \\t]*:[ \\t]*"?([^"\\n,}]+?)"?[ \\t]*,?$`, "m").exec(reading);
+    return match?.[1];
+  };
+  const request = field("request");
+  const state = field("state");
+  if (!/^\s*(?:\{|receipt\b|"receipt")/m.test(reading) || !request || !state) return null;
+  const exit = field("exitCode");
+  return { request, state, ...(exit === undefined ? {} : { exitCode: Number(exit) }) };
+}
+
+/**
+ * What a receipt means for the Mac step: "wait" while the use is waiting or
+ * executing, "done" once it completed with exit 0, otherwise "failed" (denied,
+ * cancelled, expired, invalidated, unavailable, unknown, or a nonzero exit).
+ */
+export function receiptOutcome(receipt) {
+  if (receipt === null) return "failed";
+  if (receipt.state === "waiting" || receipt.state === "executing") return "wait";
+  if (receipt.state === "completed") return receipt.exitCode === 0 ? "done" : "failed";
+  return "failed";
 }
 
 function run(command, args, options = {}) {
@@ -85,90 +109,6 @@ function run(command, args, options = {}) {
 
 const out = (command, args, options) => run(command, args, options).stdout.trim();
 
-function githubToken() {
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (token) return token;
-  const viaGh = spawnSync("gh", ["auth", "token"], { encoding: "utf8" });
-  if (viaGh.status === 0 && viaGh.stdout.trim()) return viaGh.stdout.trim();
-  throw new Error("set GITHUB_TOKEN (a token that can start workflows, delete artifacts and push a tag) or sign in with gh");
-}
-
-function github(repository) {
-  const token = githubToken();
-  const call = async (method, path, body, { raw = false } = {}) => {
-    const response = await fetch(`https://api.github.com/repos/${repository}${path}`, {
-      method,
-      headers: {
-        authorization: `Bearer ${token}`,
-        accept: "application/vnd.github+json",
-        "x-github-api-version": "2022-11-28",
-        ...(body ? { "content-type": "application/json" } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}: ${(await response.text()).slice(0, 300)}`);
-    if (raw) return response;
-    const text = await response.text();
-    return text ? JSON.parse(text) : null;
-  };
-  return {
-    /** Starts a workflow at `ref` and answers its run's number. */
-    async dispatch(workflow, ref, inputs) {
-      const started = Date.now();
-      const answer = await call("POST", `/actions/workflows/${workflow}/dispatches`, {
-        ref,
-        inputs,
-        return_run_details: true,
-      });
-      if (answer?.workflow_run_id) return answer.workflow_run_id;
-      for (let attempt = 0; attempt < 30; attempt += 1) {
-        await new Promise((done) => setTimeout(done, 10_000));
-        const { workflow_runs: runs } = await call("GET", `/actions/workflows/${workflow}/runs?event=workflow_dispatch&per_page=10`);
-        const found = runs.find((candidate) => Date.parse(candidate.created_at) >= started - 60_000 && candidate.head_branch === ref);
-        if (found) return found.id;
-      }
-      throw new Error(`no run of ${workflow} appeared at ${ref}`);
-    },
-    async finished(runId, log) {
-      for (;;) {
-        const current = await call("GET", `/actions/runs/${runId}`);
-        if (current.status === "completed") {
-          if (current.conclusion !== "success") throw new Error(`run ${runId} ended ${current.conclusion}: ${current.html_url}`);
-          return;
-        }
-        log(`run ${runId} is ${current.status}`);
-        await new Promise((done) => setTimeout(done, 60_000));
-      }
-    },
-    async artifacts(runId) {
-      return (await call("GET", `/actions/runs/${runId}/artifacts?per_page=100`)).artifacts;
-    },
-    async download(artifactId, zip) {
-      const response = await call("GET", `/actions/artifacts/${artifactId}/zip`, undefined, { raw: true });
-      writeFileSync(zip, Buffer.from(await response.arrayBuffer()));
-    },
-    async deleteArtifact(artifactId) {
-      await call("DELETE", `/actions/artifacts/${artifactId}`);
-    },
-  };
-}
-
-function unzip(zip, into) {
-  mkdirSync(into, { recursive: true });
-  run("/usr/bin/ditto", ["-x", "-k", zip, into]);
-}
-
-/** One run's named artifact, downloaded into `into`, unpacked, and deleted from GitHub after the files are here. */
-async function fetchArtifact(api, runId, name, into, work, log) {
-  const found = (await api.artifacts(runId)).find((artifact) => artifact.name === name);
-  if (!found) throw new Error(`run ${runId} holds no artifact ${name}`);
-  const zip = join(work, `${name}.zip`);
-  await api.download(found.id, zip);
-  unzip(zip, into);
-  rmSync(zip, { force: true });
-  return found.id;
-}
-
 function stageRunner(work, state) {
   const file = join(work, "state.json");
   return async (name, step) => {
@@ -180,79 +120,97 @@ function stageRunner(work, state) {
   };
 }
 
+/** `name -> sha` of each tag a `git ls-remote --tags` reading lists, a peeled commit taking an annotated tag's place. */
+export function parseTags(reading) {
+  const tags = new Map();
+  for (const line of reading.split("\n")) {
+    const match = /^([0-9a-f]{40})\s+refs\/tags\/(.+?)(\^\{\})?$/.exec(line.trim());
+    if (match && (match[3] || !tags.has(match[2]))) tags.set(match[2], match[1]);
+  }
+  return tags;
+}
+
+/**
+ * Whether `version` is the number the plan gives this release (the next patch
+ * above the newest other encephalon-v tag, never below 0.1.31) and its tag
+ * sits on `commit`. Throws on anything else.
+ */
+export function checkNumbering(tags, version, commit) {
+  const tag = `encephalon-v${version}`;
+  const expected = nextVersion([...tags.keys()].filter((name) => name !== tag));
+  if (expected !== version) throw new Error(`the next version is ${expected}, not ${version}`);
+  if (tags.get(tag) !== commit) throw new Error(`${tag} is ${tags.get(tag) ?? "not tagged"}, not ${commit}`);
+}
+
+function option(args, name) {
+  const at = args.indexOf(`--${name}`);
+  const value = at >= 0 ? args[at + 1] : undefined;
+  if (at >= 0 && (value === undefined || value.startsWith("--"))) throw new Error(`--${name} needs a value`);
+  return value;
+}
+
 async function main() {
   if (process.platform !== "darwin") throw new Error("a release runs on the Mac mini that signs");
-  const args = process.argv.slice(2);
-  const go = args.includes("--go");
-  const resumeAt = args.indexOf("--resume");
+  const [command = "plan", ...args] = process.argv.slice(2);
   const source = JSON.parse(readFileSync(join(root, "packaging/release-source.json"), "utf8"));
-  const repository = source.repository;
   if (new URL(source.downloadBase).hostname.endsWith(".invalid")) {
     throw new Error("packaging/release-source.json names no update feed yet");
   }
   const feedRoot = process.env.ENCEPHALON_UPDATE_FEED_ROOT || DEFAULT_ROOT;
-  const remote = `https://github.com/${repository}.git`;
-  const heads = out("git", ["ls-remote", remote, "refs/heads/main"]).split(/\s/)[0];
-  if (!heads) throw new Error("main has no head on the remote");
-  const tags = out("git", ["ls-remote", "--tags", remote, "refs/tags/encephalon-v*"])
-    .split("\n")
-    .map((line) => line.split(/\s+/)[1] ?? "");
-  const version = resumeAt >= 0 ? args[resumeAt + 1] : nextVersion(tags);
-  if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) throw new Error("give --resume the version as 1.2.3");
-  const tag = `encephalon-v${version}`;
-  if (!go) {
-    console.log(`Would release Encephalon ${version} from main's head ${heads} as ${tag}, for Linux, Mac and Windows, to ${feedRoot}.`);
-    console.log("Nothing changed. Run again with --go to release.");
+  const remote = `https://github.com/${source.repository}.git`;
+  const tags = parseTags(out("git", ["ls-remote", "--tags", remote, "refs/tags/encephalon-v*"]));
+  if (command === "plan") {
+    const head = out("git", ["ls-remote", remote, "refs/heads/main"]).split(/\s/)[0];
+    if (!head) throw new Error("main has no head on the remote");
+    const version = nextVersion([...tags.keys()]);
+    console.log(`version: ${version}\ncommit: ${head}\ntag: encephalon-v${version}`);
     return;
   }
-
-  const api = github(repository);
+  const version = option(args, "version");
+  if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) throw new Error("give --version as 1.2.3");
+  const tag = `encephalon-v${version}`;
   const work = join(homedir(), ".encephalon", "release-work", version);
-  mkdirSync(work, { recursive: true });
   const statePath = join(work, "state.json");
-  const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : { done: [], commit: heads };
-  const stage = stageRunner(work, state);
-  const commit = state.commit;
   const checkout = join(work, "checkout");
   const windows = join(work, "windows");
   const linuxX64 = join(work, "linux-x64");
   const linuxArm = join(work, "linux-arm64");
+
+  if (command === "take-downloads") {
+    const commit = option(args, "commit");
+    if (!/^[0-9a-f]{40}$/.test(commit ?? "")) throw new Error("give --commit as the tagged commit's full id");
+    checkNumbering(tags, version, commit);
+    if (existsSync(statePath)) throw new Error(`a release of ${version} was started here already: run release --version ${version}`);
+    const given = {
+      windows: [option(args, "windows"), windows, [`Encephalon-${version}-windows-x64-setup.exe`, `Encephalon-${version}-windows-x64.zip`]],
+      "linux-x64": [option(args, "linux-x64"), linuxX64, []],
+      "linux-arm64": [option(args, "linux-arm64"), linuxArm, []],
+    };
+    for (const [name, [from, , required]] of Object.entries(given)) {
+      if (!from) throw new Error(`give --${name} as the folder its artifact was unpacked into`);
+      await checkSums(resolve(from), readFileSync(join(resolve(from), "SHA256SUMS"), "utf8"), required);
+      console.log(`${name}: every file matches its SHA256SUMS`);
+    }
+    mkdirSync(work, { recursive: true });
+    for (const [from, to] of Object.values(given)) cpSync(resolve(from), to, { recursive: true });
+    writeFileSync(statePath, JSON.stringify({ done: ["take the downloads"], commit }, null, 2));
+    console.log("The downloads are kept and checked; their GitHub artifacts may be deleted now.");
+    return;
+  }
+  if (command !== "release") throw new Error("use plan, take-downloads or release");
+  if (!existsSync(statePath)) throw new Error(`run take-downloads for ${version} first`);
+  const state = JSON.parse(readFileSync(statePath, "utf8"));
+  const commit = state.commit;
+  checkNumbering(tags, version, commit);
+  if (!args.includes("--go")) {
+    console.log(`Would release Encephalon ${version} from ${commit} as ${tag}, for Linux, Mac and Windows, to ${feedRoot}.`);
+    console.log("Nothing changed. Run again with --go to release.");
+    return;
+  }
+  const stage = stageRunner(work, state);
   const mac = join(work, "mac");
   const feedsNext = join(work, "feeds-next");
   const linuxOut = join(work, "linux-release");
-
-  await stage("tag main's head", async () => {
-    if (resumeAt < 0 && tags.some((existing) => existing.endsWith(tag))) throw new Error(`${tag} exists already`);
-    if (!tags.some((existing) => existing.endsWith(tag))) {
-      out("git", ["-C", root, "fetch", remote, "refs/heads/main"]);
-      out("git", ["-C", root, "tag", tag, commit]);
-      out("git", ["-C", root, "push", remote, `refs/tags/${tag}`]);
-    }
-  });
-
-  await stage("start the Windows and Linux builds", async () => {
-    state.windowsRun = await api.dispatch(WINDOWS_WORKFLOW, tag, { package_version: version, clean_check: "false" });
-    state.linuxRun = await api.dispatch(LINUX_WORKFLOW, tag, { ref: tag, package_version: version });
-    console.log(`Windows run ${state.windowsRun}, Linux run ${state.linuxRun}`);
-  });
-
-  await stage("fetch the Windows installer and zip", async () => {
-    await api.finished(state.windowsRun, console.log);
-    const id = await fetchArtifact(api, state.windowsRun, "windows-installer", windows, work, console.log);
-    const names = [`Encephalon-${version}-windows-x64-setup.exe`, `Encephalon-${version}-windows-x64.zip`];
-    await checkSums(windows, readFileSync(join(windows, "SHA256SUMS"), "utf8"), names);
-    await api.deleteArtifact(id);
-  });
-
-  await stage("fetch the Linux packages", async () => {
-    await api.finished(state.linuxRun, console.log);
-    const ids = [];
-    for (const [name, folder] of [["linux-packages", linuxX64], ["linux-packages-arm64", linuxArm]]) {
-      ids.push(await fetchArtifact(api, state.linuxRun, name, folder, work, console.log));
-      await checkSums(folder, readFileSync(join(folder, "SHA256SUMS"), "utf8"));
-    }
-    for (const id of ids) await api.deleteArtifact(id);
-  });
 
   await stage("clone the tag", async () => {
     rmSync(checkout, { recursive: true, force: true });
@@ -270,34 +228,55 @@ async function main() {
 
   await stage("build, sign and notarize the Mac app", async () => {
     if (finished()) return;
-    const id = `encephalon-release-${version}`;
-    out(
-      "infinitary-secrets-axi",
-      [
-        "inject",
-        "--env",
-        JSON.stringify({ ENCEPHALON_RELEASE_KEYCHAIN_PASSWORD: KEYCHAIN_SECRET }),
-        "--reason",
-        `Sign and notarize Encephalon ${version}`,
-        "--id",
-        id,
-        "--",
-        "node",
-        "scripts/encephalon-release-mac.mjs",
-        "release",
-        version,
-        "--source",
-        checkout,
-      ],
-      { cwd: checkout },
-    );
-    console.log("Waiting for your approval of the key in the app.");
-    let exit = null;
-    while (exit === null) {
-      await new Promise((done) => setTimeout(done, 30_000));
-      exit = parseSecretsExit(out("infinitary-secrets-axi", ["status", id], { allowFailure: true }));
+    const secrets = (args) => out("infinitary-secrets-axi", args, { allowFailure: true, cwd: checkout });
+    const save = () => writeFileSync(statePath, JSON.stringify(state, null, 2));
+    // Secrets answers a use's own receipt by its request, and an intent that
+    // ended without success answers that ended receipt again, so each new
+    // ask after one is a new intent.
+    let sign = state.sign ?? { attempt: 1 };
+    if (sign.request) {
+      const last = parseReceipt(secrets(["status", sign.request]));
+      if (last === null || last.state === "unknown") {
+        throw new Error(
+          `cannot tell how the earlier signing request ${sign.request} ended; read the app's Secrets history, and run again with release --version ${version} --go once the app is signed or the request is known to have ended`,
+        );
+      }
+      if (receiptOutcome(last) === "failed") sign = { attempt: sign.attempt + 1 };
     }
-    if (exit !== 0 || !finished()) throw new Error(`the Mac release ended ${exit}, or its app is not signed, notarized and stapled`);
+    if (!sign.request) {
+      const receipt = parseReceipt(
+        secrets([
+          "inject",
+          "--env",
+          JSON.stringify({ ENCEPHALON_RELEASE_KEYCHAIN_PASSWORD: KEYCHAIN_SECRET }),
+          "--reason",
+          `Sign and notarize Encephalon ${version}`,
+          "--id",
+          `encephalon-release-${version}-${sign.attempt}`,
+          "--",
+          "node",
+          "scripts/encephalon-release-mac.mjs",
+          "release",
+          version,
+          "--source",
+          checkout,
+        ]),
+      );
+      if (receipt === null) throw new Error("Secrets answered the signing request with no receipt");
+      sign.request = receipt.request;
+    }
+    state.sign = sign;
+    save();
+    console.log("Waiting for your approval of the key in the app.");
+    let receipt = parseReceipt(secrets(["status", sign.request]));
+    while (receiptOutcome(receipt) === "wait") {
+      await new Promise((done) => setTimeout(done, 30_000));
+      receipt = parseReceipt(secrets(["status", sign.request]));
+    }
+    if (receiptOutcome(receipt) !== "done") {
+      throw new Error(`the Mac release ended ${receipt?.state ?? "with no receipt"}${receipt?.exitCode === undefined ? "" : ` (exit ${receipt.exitCode})`}; run release --version ${version} --go again to ask again`);
+    }
+    if (!finished()) throw new Error("the Mac release ended well but its app is not signed, notarized and stapled");
   });
 
   const zipName = `Encephalon-${version}-universal.zip`;

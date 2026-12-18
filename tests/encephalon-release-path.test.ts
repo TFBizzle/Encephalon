@@ -11,6 +11,7 @@ import {
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { encode } from "@toon-format/toon";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type FeedIo,
@@ -21,7 +22,13 @@ import {
   sha256File,
   sidecarText,
 } from "../scripts/encephalon-feed-publish.mjs";
-import { checkSums, parseSecretsExit } from "../scripts/encephalon-release.mjs";
+import {
+  checkNumbering,
+  checkSums,
+  parseReceipt,
+  parseTags,
+  receiptOutcome,
+} from "../scripts/encephalon-release.mjs";
 import { createFeedServer } from "../scripts/encephalon-update-feed-server.mjs";
 
 /**
@@ -55,6 +62,35 @@ describe("the next version", () => {
   });
 });
 
+describe("the tag a release is built from", () => {
+  const sha = (digit: string) => digit.repeat(40);
+  const listing = [
+    `${sha("a")}\trefs/tags/encephalon-v0.1.31`,
+    `${sha("b")}\trefs/tags/encephalon-v0.1.32`,
+    `${sha("c")}\trefs/tags/encephalon-v0.1.33`,
+    `${sha("d")}\trefs/tags/encephalon-v0.1.33^{}`,
+  ].join("\n");
+
+  it("reads a tag's commit, an annotated tag's by its peeled line", () => {
+    expect(parseTags(listing).get("encephalon-v0.1.33")).toBe(sha("d"));
+    expect(parseTags(listing).get("encephalon-v0.1.31")).toBe(sha("a"));
+  });
+
+  it("accepts the next version above the other tags when its tag is on the commit", () => {
+    expect(() => checkNumbering(parseTags(listing), "0.1.33", sha("d"))).not.toThrow();
+  });
+
+  it("refuses a version typed other than the next, whatever its tag", () => {
+    const tags = parseTags(`${listing}\n${sha("e")}\trefs/tags/encephalon-v0.1.40`);
+    expect(() => checkNumbering(tags, "0.1.40", sha("e"))).toThrow(/next version is 0\.1\.34/);
+  });
+
+  it("refuses a tag that is missing or on another commit", () => {
+    expect(() => checkNumbering(parseTags(listing), "0.1.34", sha("f"))).toThrow(/not tagged/);
+    expect(() => checkNumbering(parseTags(listing), "0.1.33", sha("f"))).toThrow(/not /);
+  });
+});
+
 describe("a download's SHA256SUMS", () => {
   let folder: string;
   beforeEach(() => {
@@ -81,11 +117,52 @@ describe("a download's SHA256SUMS", () => {
   });
 });
 
-describe("a Secrets reading of a finished run", () => {
-  it("has no exit while the run is going and the exit status once it ended", () => {
-    expect(parseSecretsExit("state: running")).toBeNull();
-    expect(parseSecretsExit("state: finished\nexit status: 0")).toBe(0);
-    expect(parseSecretsExit("exitCode: 1")).toBe(1);
+/**
+ * The signing wait reads a Secrets receipt (src/core/secrets/requests.ts,
+ * UseReceipt) as `infinitary-secrets-axi` prints it, which is the app's own
+ * TOON encoding of the channel's answer (src/core/axi/channel.ts).
+ */
+describe("the receipt of a signing request", () => {
+  const printed = (receipt: object) => encode({ receipt, help: "Approval is separate." });
+
+  it("reads the request, state and exit of a receipt as the command prints it", () => {
+    expect(parseReceipt(printed({ request: "r-7", state: "waiting" }))).toEqual({
+      request: "r-7",
+      state: "waiting",
+    });
+    expect(parseReceipt(printed({ request: "r-7", state: "completed", exitCode: 0 }))).toEqual({
+      request: "r-7",
+      state: "completed",
+      exitCode: 0,
+    });
+  });
+
+  it("finds no receipt in the answer for an id the task never used", () => {
+    expect(parseReceipt(encode({ unknown: "r-7", help: "This task made no use." }))).toBeNull();
+  });
+
+  it("waits while a use waits or runs, is done only on exit 0, and fails on every other end", () => {
+    const outcome = (state: string, exitCode?: number) =>
+      receiptOutcome(
+        parseReceipt(
+          printed({ request: "r", state, ...(exitCode === undefined ? {} : { exitCode }) }),
+        ),
+      );
+    expect(outcome("waiting")).toBe("wait");
+    expect(outcome("executing")).toBe("wait");
+    expect(outcome("completed", 0)).toBe("done");
+    expect(outcome("completed", 1)).toBe("failed");
+    for (const ended of [
+      "denied",
+      "cancelled",
+      "expired",
+      "invalidated",
+      "unavailable",
+      "unknown",
+    ]) {
+      expect(outcome(ended), ended).toBe("failed");
+    }
+    expect(receiptOutcome(null)).toBe("failed");
   });
 });
 

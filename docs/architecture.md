@@ -553,7 +553,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   Stable promotion omits those inherited lanes only after naming its alpha's successful checks, while its own artifact and publication gates still run.
   Crewmates request verification for the task's exact source through `github_write` (`docs/forge.md`, "Verification workflow requests").
 - **Distribution (captain-approved INF-640; `docs/mac-installation.md`)**: signed, notarized universal Mac disk images install one app, "Encephalon", bundle id `com.tfbizzle.encephalon`, by dragging it into Applications.
-  Universal updater ZIPs and Linux x64 packages share the build-owned download origin of `packaging/release-source.json` (`updates.encephalon.invalid` here, which has no feed), independent of the public source repository.
+  Universal updater ZIPs and Linux x64 packages share the build-owned download origin of `packaging/release-source.json` (here the update feed on the Mac mini's private Tailscale address), independent of the public source repository.
   Immutable Cloudflare R2 objects and one conditional feed-snapshot pointer replace public source releases and the feed branch; both Homebrew taps remain supported.
   With storage not yet configured, a stable publishes Homebrew and Linux only, its Windows installer and app zip on the release record alone, and an alpha refuses, since its Windows files go only to storage; the Linux and paired-computer readers have no tap fallback.
   A live release advances the direct feed only after unsigned download verification; incomplete storage configuration fails without changing repository visibility.
