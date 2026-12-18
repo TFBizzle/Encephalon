@@ -491,6 +491,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/claude/claudeCli.test.ts` | stub client executables | 5 s default |
 | `src/core/hostEnv.gitSignIn.test.ts` | real git, openssl, a local HTTPS host | 5 s default |
 | `src/core/workspace/repoRegistry.test.ts` | real git, at the run's own priority | 5 s default |
+| `src/core/workspace/repoRegistry.spelling.integration.test.ts` | real git, at the run's own priority, adds a project by its folder typed in other letter case, on a Mac and in the Windows check's build job (`.github/workflows/windows.yml`), and by its folder's 8.3 short name, which Windows' own PowerShell reads, on Windows alone | 15 s for each letter-case case and 60 s for each short-name case (a case takes under 1 s on a Mac and under 3 s on a hosted Windows machine, whose first Windows PowerShell start has taken over 5 s) |
 | `src/core/workspace/commitName.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/workspace/projectContributions.test.ts` | disposable upstream and fork repositories, real fetch and branch pushes at the run's own priority | 15 s (Linux batch fastest of six runs 2.4 s, a prepared task kept on a detached checkout) |
 | `src/core/forge/signIns.test.ts` | the app's git sign-in helper script | 5 s default |

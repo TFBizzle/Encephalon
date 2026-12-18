@@ -653,6 +653,7 @@
         "!src/core/utilityQos.test.ts",
         "!src/core/workspace/repoRegistry.test.ts",
         "!src/core/workspace/repoRegistry.addBack.test.ts",
+        "!src/core/workspace/repoRegistry.spelling.integration.test.ts",
         "!src/core/workspace/projectContributions.test.ts",
         "!src/core/workspace/git.test.ts",
         "!src/core/workspace/projectTags.integration.test.ts",

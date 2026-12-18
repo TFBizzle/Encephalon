@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "project-folder-other-spelling",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A project folder typed another way is added instead of refused",
+      "body": "Asking your first mate to add a folder by a path typed in other letter case, or on Windows by a short name such as PROGRA~1, now adds that folder. Before, it was refused as a folder inside another project. Once a folder is added, naming it either way answers that project instead of adding it twice.",
+      "noPicture": "No screen changes: the folder gets the same setup card any folder gets, instead of a refusal.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

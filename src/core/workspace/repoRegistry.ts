@@ -718,7 +718,7 @@ export class RepoRegistry {
     }
     if (!isDirectory) throw new Error(`No folder exists at ${abs}.`);
     const left = this.inFleetRoot(abs);
-    const here = left ? this.ownerOf(left) : this.atPath(abs);
+    const here = left ? this.ownerOf(left) : (this.atPath(abs) ?? this.ownerOf(abs));
     if (here) return { existing: here };
     const top = await this.insideCheckout(left ?? abs);
     if (top) return { existing: top };
@@ -1425,7 +1425,7 @@ export class RepoRegistry {
     }
     if (!isDirectory) throw new Error(`No folder exists at ${abs}.`);
     const left = this.inFleetRoot(abs);
-    const existing = left ? this.ownerOf(left) : this.atPath(abs);
+    const existing = left ? this.ownerOf(left) : (this.atPath(abs) ?? this.ownerOf(abs));
     if (existing) return { repo: existing, created: false };
     const top = await this.insideCheckout(left ?? abs);
     if (top) return { repo: top, created: false };
@@ -1636,7 +1636,8 @@ export class RepoRegistry {
         try {
           const entry = join(dir, name);
           const stat = lstatSync(entry);
-          if (ownFolder && stat.isDirectory() && realpathSync(entry) === ownFolder) return false;
+          if (ownFolder && stat.isDirectory() && realPath(entry) === realPath(ownFolder))
+            return false;
           return true;
         } catch {
           return false;
@@ -1645,7 +1646,7 @@ export class RepoRegistry {
     );
   }
 
-  /** `ownFolder`, a real path, is the folder being added, which never takes its own name. */
+  /** `ownFolder` is the folder being added, which never takes its own name. */
   private uniqueName(base: string, parent?: string, ownFolder?: string): string {
     const cleaned = cleanName(base);
     for (let i = 0; ; i += 1) {
@@ -1710,11 +1711,24 @@ function sameProject(a: string, b: string, known: readonly KnownForgeHost[]): bo
     : path === otherPath;
 }
 
+/**
+ * A folder's path as the system names it, links followed, which is how git
+ * names a checkout's top: each part under the name the disk keeps, so a folder
+ * typed in other letter case on a Mac or a Windows PC, or by an 8.3 short name
+ * such as RUNNER~1 on Windows, reads as the same folder. Node's own
+ * `realpathSync` keeps those parts as typed; it still answers where the
+ * system's call fails, as on a musl Linux without /proc. As given when
+ * nothing is there.
+ */
 function realPath(path: string): string {
   try {
-    return realpathSync(path);
+    return realpathSync.native(path);
   } catch {
-    return resolve(path);
+    try {
+      return realpathSync(path);
+    } catch {
+      return resolve(path);
+    }
   }
 }
 
