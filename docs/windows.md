@@ -38,7 +38,9 @@ Nothing changes the PC's own search path or Git settings.
 With no suitable Git, the app asks once in a system dialog whether to install Git for Windows (`src/main/windowsGitSetup.ts`), with Install Git for Windows and Quit.
 On the person's yes it downloads the pinned release, `GIT_FOR_WINDOWS` in `src/core/windowsGit.ts`, from Git for Windows' own GitHub releases.
 Before running it, the app checks the download's SHA-256 against the pinned one and reads its Authenticode signature through Windows PowerShell: the signature must be valid and name Git for Windows' publisher.
-It runs the installer for this person alone (`/CURRENTUSER`), silently but with its own progress window, then checks that the installed git answers the pinned version.
+It runs the installer silently but with its own progress window, into this person's `%LOCALAPPDATA%\Programs\Git` (`/DIR`), then checks that the installed git answers the pinned version.
+Git's installer ignores `/CURRENTUSER`, which the app passes too, and keeps Program Files wherever it can write there, so without `/DIR` an app started with administrator rights, as by an Explorer that runs elevated, puts Git in `C:\Program Files\Git` for everyone.
+With those rights Git's installer still lists the install under the PC's apps for every account, though its files stay in this person's folder.
 A failed step says what failed, installs nothing further, and offers to try again or quit.
 A run of the app with no window (`docs/run.md`) has nobody to ask, so it ends with the reason, and a run from source keeps Pi's own lookup.
 Moving to a newer Git for Windows changes the version, file, address, SHA-256 and size together, each read from the release's own page.
