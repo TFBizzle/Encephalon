@@ -1,6 +1,13 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { connect, createServer } from "node:net";
 import { userInfo } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -272,7 +279,10 @@ test.afterEach(() => {
  * "Automatic on a Windows home").
  */
 function nodeProject(git: string): string {
-  const dir = scratchDir("infinitary-windows-repo-");
+  // By its long name: GitHub's hosted Windows names the temporary folder by the profile folder's
+  // 8.3 short name (`RUNNER~1`) while git names the project's top by its long name, and the app
+  // refuses a folder git names otherwise as one inside another project.
+  const dir = realpathSync.native(scratchDir("infinitary-windows-repo-"));
   const origin = scratchDir("infinitary-windows-origin-");
   execFileSync(git, ["init", "--bare", "--initial-branch=main", origin]);
   const run = (...args: string[]) => execFileSync(git, ["-C", dir, ...args]);
