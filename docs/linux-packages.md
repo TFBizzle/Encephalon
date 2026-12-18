@@ -45,7 +45,9 @@ They leave Firstmate 3000's program path and command, `/opt/firstmate-3000/first
 
 The Ubuntu and Fedora packages put the person's own command on everyone's search path, so a script runs `encephalon-axi` by its short name (`docs/axi-commands.md`, "Infinitary from your terminal").
 Infinitary's package links `infinitary-axi`, a different name, so the two packages never share a link.
-The Ubuntu and Fedora install script links `/usr/bin/encephalon-axi` to the same name in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes the link away on a removal alone while it still leads into `/opt/encephalon`; it also takes away the `infinitary-axi` and `infinitary-inbox-axi` links an earlier build of this package made, by the same test.
+The Ubuntu and Fedora install script links `/usr/bin/encephalon-axi` to the same name in `/opt/encephalon/resources/axi-bin`, leaving a path alone while it holds something not of this package's, and the removal script takes the link away on a removal alone while it still leads into `/opt/encephalon`.
+An earlier build of this package, 0.1.0, linked `/usr/bin/infinitary-axi` and `/usr/bin/infinitary-inbox-axi` instead, and Infinitary's install script leaves a path alone while it holds anything not of Infinitary's, so every install of this package, an upgrade's included, takes those two links away while they still lead into `/opt/encephalon`, and the removal script takes them away on a removal by the same test.
+`tests/linux-command-links.test.ts` runs both scripts in a scratch folder standing in for the filesystem's root, for every argument dpkg and rpm give them and every pair of states the three paths can be in.
 The Arch and Nix packages make no such links.
 The commands stay in `resources/axi-bin` under each package's own folder.
 Settings reads the `/usr/bin/encephalon-axi` link as linked; with no link, as on Arch and Nix, it offers the full path.

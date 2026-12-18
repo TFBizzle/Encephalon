@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-upgrade-frees-infinitary-commands",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Upgrading on Ubuntu or Fedora frees Infinitary's terminal commands",
+      "body": "Encephalon 0.1.0 put its own command on Ubuntu and Fedora at infinitary-axi and infinitary-inbox-axi, the names official Infinitary uses, and an upgrade left them in place, so Infinitary could not install its own commands there. Upgrading Encephalon now takes those two away while they still open Encephalon, and the next Infinitary install or update puts its own commands back. Encephalon's command is encephalon-axi.",
+      "noPicture": "Only which program two terminal commands start changes; no window or screen looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -34,6 +34,19 @@ for NAME in encephalon-axi; do
     ln -sfn "/opt/${sanitizedProductName}/resources/axi-bin/$NAME" "$LINK"
 done
 
+# Added: the infinitary-axi and infinitary-inbox-axi links an earlier build
+# of this package made go on every install, an upgrade's included, while they
+# still lead into this package's folder (docs/linux-packages.md, "Your own
+# command"). The removal script takes them away on a removal alone, and the
+# old build's removal script does nothing on an upgrade, so without this step
+# they stayed, and Infinitary's own install script, which leaves a path alone
+# while it holds anything not of Infinitary's, never placed its commands.
+for LINK in /usr/bin/infinitary-axi /usr/bin/infinitary-inbox-axi; do
+    case "$(readlink "$LINK" 2>/dev/null)" in
+        '/opt/${sanitizedProductName}/'*) rm -f "$LINK" ;;
+    esac
+done
+
 # Added: the menu entry starts the package's launcher too, as the command
 # does (docs/linux-packages.md, "The sandbox"). electron-builder writes the
 # program itself there and refuses any other Exec; the entry is named after
