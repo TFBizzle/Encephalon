@@ -853,7 +853,7 @@ jobs:
       - name: Put Git for Windows in place for the card overlay check
         if: ${{ matrix.journey == 'card-overlay-windows' }}
         run: |
-          Get-Process -Name Infinitary -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-Process -Name Encephalon -ErrorAction SilentlyContinue | Stop-Process -Force
           $archive = Join-Path $env:RUNNER_TEMP 'PortableGit.7z.exe'
           $dir = Join-Path $env:LOCALAPPDATA 'Programs\Git'
           $p = Start-Process $archive -ArgumentList '-y', "-o$dir" -PassThru -Wait

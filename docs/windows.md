@@ -18,11 +18,11 @@ The task commands (`resources/axi-bin/`) are POSIX shell scripts that talk to th
 ## The installer
 
 The installer is one click for one person: it asks no question and never asks for administrator rights (`requestedExecutionLevel: asInvoker`, `perMachine: false`).
-It installs under `%LOCALAPPDATA%\Programs`, registers its removal for this person in Windows Settings, and puts an `Infinitary` entry in the person's Start menu, with no desktop shortcut.
+It installs under `%LOCALAPPDATA%\Programs`, registers its removal for this person in Windows Settings, and puts an `Encephalon` entry in the person's Start menu, with no desktop shortcut.
 The Start menu entry carries the app's identity (its AppUserModelID), `appId` from `electron-builder.yml`; the app sets the same one at start (`src/main/windowsStartup.ts`), so Windows files its windows and notifications as Infinitary's.
 A run from source takes the development flavor's identity, with `.dev` after it, so it never stands in for the installed app.
 At its end the installer opens the app through that Start menu entry (electron-builder's `runAfterFinish`, a shell open of the shortcut), so Explorer starts the app as the Start menu does, never the installer.
-Removing Infinitary in Windows Settings keeps the saved work: `deleteAppDataOnUninstall` is false, so tasks, settings and sign-ins stay in `%APPDATA%\infinitary` for a later install.
+Removing Infinitary in Windows Settings keeps the saved work: `deleteAppDataOnUninstall` is false, so tasks, settings and sign-ins stay in `%APPDATA%\encephalon` for a later install.
 Nothing the app does afterwards needs administrator rights either: every link the app makes to a folder is a junction, which a standard account may make, where a folder symlink would need Developer Mode (`folderLinkType` in `src/core/platform.ts`).
 The projects folder links an adopted project that way (`src/core/workspace/repoRegistry.ts`), and so does a Claude crewmate's staged skills: its working copy's, its personal ones and the runbooks' (`src/core/claude/claudeProjectResources.ts`).
 The inbox's one-click link for `encephalon-axi` goes into `/usr/local/bin`, a folder Windows does not have, so Settings offers no link there and shows the command's full path.
@@ -104,7 +104,7 @@ A Windows PC that keeps a copy offers Take over while the home is out of reach, 
 `windows.yml` has two jobs, and a third on request ("The update check" below).
 `build` runs on GitHub's hosted `windows-2025`: the unsigned installer reads no secret, and a public project's hosted minutes cost nothing, so the PC's cores stay for the fresh Windows 11 check.
 Setting `vars.WINDOWS_RUNNER` to a place of the project's own, a fresh standard account on the PC removed when the job ends, pins the build back there; `hosted` always takes the hosted machine.
-It installs, builds and packages the installer and the zip of the same app folder, unpacks the zip with Windows' own `tar.exe` and asks its `Infinitary.exe` for `work version`, keeps both on the run with their `SHA256SUMS` as the `windows-installer` artifact (a request keeps them as `windows-installer-<key>`, "Named journeys" below), and hands both lines of `SHA256SUMS` to a calling workflow as the `sums` output; only a release's upload job publishes them.
+It installs, builds and packages the installer and the zip of the same app folder, unpacks the zip with Windows' own `tar.exe` and asks its `Encephalon.exe` for `work version`, keeps both on the run with their `SHA256SUMS` as the `windows-installer` artifact (a request keeps them as `windows-installer-<key>`, "Named journeys" below), and hands both lines of `SHA256SUMS` to a calling workflow as the `sums` output; only a release's upload job publishes them.
 After the build it runs `src/core/policy/readPolicy.registry.integration.test.ts`, which reads a policy from the machine's real registry (`docs/managed-policy.md`), `src/core/hooks/hookRunner.integration.test.ts`, which runs hooks whose program is missing under the real `cmd.exe` ([hooks](hooks.md), "Where it runs"), `src/core/integrations/providers/mcp/windowsRuns.integration.test.ts`, which starts MCP servers from Runs lines written as a person on Windows writes them ([integrations](integrations.md), "MCP servers"), and `src/main/powerShell7Launch.integration.test.ts`, which runs the data folder's check and Git for Windows' signature read under the module path a PowerShell 7 session hands the app ("Windows PowerShell" above), and `src/core/storage/ownerOnly.integration.test.ts`, which keeps a throwaway data folder private as the account the machine signs in as, on the hosted machine Windows' built-in Administrator (`docs/windows-private-files.md`); `scripts/windows-paths.ts` counts each test file a `vitest run` step names as the check's own, so a change to it runs the Windows check.
 Both jobs first unpack Git for Windows' portable build, pinned by its SHA-256, and put it first on their own steps' search path, so the job's bash, git and curl are that release's: the places' own Git 2.45.2 has a curl that refuses a plain download (exit 43), and the fresh machine has no Git.
 Each job's checkout then waits while GitHub refuses the job's token and checks out once more, as every checkout a release reaches does (`docs/testing.md`, "GitHub refusing a job's token"); the wait runs in that Git Bash, in the PowerShell job too.
@@ -133,11 +133,11 @@ That journey checks, in order:
 1. The install is for this person alone, under `%LOCALAPPDATA%\Programs`, and the Start menu entry carries the release's identity.
 2. The app opened after install with Explorer as its parent, as the Start menu opens it.
 3. The Git for Windows offer is up.
-   While it is, the window holds the data folder and has opened no door yet, so `Infinitary.exe link --phone` says Infinitary is open here but did not answer (`docs/run.md`, "A link by command").
+   While it is, the window holds the data folder and has opened no door yet, so `Encephalon.exe link` says Encephalon is open here but did not answer (`docs/run.md`, "A link by command").
    The journey then presses its install button through Windows' accessibility tree, and the pinned Git installs for this person, the app's saved data appears and its window shows.
    That first window started no command, since a run could not have found Git then.
-   Opened again from the Start menu, the window starts the command with no window through this person's Task Scheduler (`docs/run.md`, "On Windows"): the run's task runs `Infinitary.exe run --agent <label>` as this person in their session, its sign-in trigger off, and closing the window leaves that run going until a stop asked through the data folder ends it.
-   `Infinitary.exe start-at-boot` then turns the task's sign-in trigger on and starts it, and `start-at-boot --off` takes the task away; Task Scheduler's own answer for that task, which a refused removal reads, is there before and not found after.
+   Opened again from the Start menu, the window starts the command with no window through this person's Task Scheduler (`docs/run.md`, "On Windows"): the run's task runs `Encephalon.exe run --agent <label>` as this person in their session, its sign-in trigger off, and closing the window leaves that run going until a stop asked through the data folder ends it.
+   `Encephalon.exe start-at-boot` then turns the task's sign-in trigger on and starts it, and `start-at-boot --off` takes the task away; Task Scheduler's own answer for that task, which a refused removal reads, is there before and not found after.
 4. Launched again with the mock provider and the `tests/windows/windowsCrew.ts` scenario, the app adds a small Node project whose origin is a bare copy elsewhere on the PC, so it runs on Automatic.
    Its task starts on the PC with none of Automatic's checks refusing it, the task's activity says Automatic chose this computer, and the PC's own reading is fresh with a memory figure.
    Its crewmate runs `git status`, `pnpm install`, one test file, a build and a task command in that Git's Git Bash, plus a task command by name from Windows PowerShell, each step printing its mark only when it succeeded.
@@ -148,7 +148,7 @@ That journey checks, in order:
 5. The installed app joins a home on the PC's loopback with the line Devices shows another Windows user, run in a PowerShell console window, the home standing in another Windows account's Infinitary.
    The journey types the yes into that console's input as a keyboard does, and reads the question and the answer from its screen.
    The same line run against a home whose own account is this one is refused with the words for the user Infinitary already runs as, and nothing joins.
-   The work's task in this person's Task Scheduler runs `Infinitary.exe work run` in their session and starts it again a minute after any end; the run reaches the home, and the work folder lets in this person alone.
+   The work's task in this person's Task Scheduler runs `Encephalon.exe work run` in their session and starts it again a minute after any end; the run reaches the home, and the work folder lets in this person alone.
    The home sends the run a full copy of a small record and then a newer one, and the run puts each in place with the newer file's content and no old copy left beside it.
    The journey ends the run as a crash would, and the task's next minute starts it again and it reaches the home again, with its copy as it was.
    When the home removes it, the run forgets the home and takes its task away.
@@ -158,7 +158,7 @@ That journey checks, in order:
    A port nobody answers is refused as SSH off; the check line names the server's own key, read by `ssh.exe`; after the yes, `ssh.exe` signs in with the person's own key, the home's door answers a one-use link, and the window joins and sets up the same task.
    The PC's first mate offers no add by address, since Windows' own ssh keeps no control connection.
    A run asked with `home_link`, a one-use link from a throwaway home on another computer, also has the window join that home over the network, run its work until that home removes the PC, and end it.
-6. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\infinitary` still holds the saved data.
+6. The removal entry's own command removes the app silently, as Settings does: the program, its removal entry and its Start menu entry are gone, and `%APPDATA%\encephalon` still holds the saved data.
 
 The card overlay's own job installs the checked installer, silently and without opening it, and runs `tests/windows/card-overlay-windows.spec.ts`, the card overlay's journey (`docs/card-overlay.md`, "On Windows").
 Its machine has no Git for Windows, so the app would offer it at the overlay's launch: the job closes the window the install opened and unpacks its own pinned portable Git, the same release, into `%LOCALAPPDATA%\Programs\Git`, where the app's offer installs it, before installing the app again.
@@ -205,9 +205,9 @@ A lookup that fails builds, and a reused installer reports the earlier commit it
 
 A release's installer packages the release notes job's verified catalog and its hero pictures, never the development placeholder `pnpm build` leaves, and `build` runs `verify-package` on the packaged catalog before it keeps the installer (`docs/release-notes.md`), so the installed app's update note lists what changed.
 An alpha or a stable publishes the installer its own Windows check built, installed and ran, and the zip of the same app, and no other: `release.yml`'s upload job downloads the `windows-installer` artifact and refuses either file unless its bytes match the `sums` the windows job handed over.
-The build checks the zip with Windows' own `tar.exe` and asks its `Infinitary.exe` for `work version` before it hands either file on.
+The build checks the zip with Windows' own `tar.exe` and asks its `Encephalon.exe` for `work version` before it hands either file on.
 Both go beside the release's other downloads, under the same rules: on the release record and on Cloudflare under `releases/v<version>/`, each with a `.sha256` sidecar, never on a Homebrew tap.
-Signing must sign `Infinitary.exe` before both files are packed, so the zip and the installer carry the same signed program.
+Signing must sign `Encephalon.exe` before both files are packed, so the zip and the installer carry the same signed program.
 A retry keeps a Windows installer or zip a place already holds only when its bytes are the ones this run's Windows check built and checked; any other copy stops the release before anything is written, the record's Mac zip included, so testers only ever get checked bytes.
 The publication job fetches both back from the record and, without a credential, from Cloudflare, and checks each copy against the upload job's list before any feed moves.
 The builds file then names the installer at `channels.<channel>.systems.windows.x64.exe` and the zip at `channels.<channel>.systems.windows.x64.zip` for each channel the release moves ("Builds by system and chip" in `docs/alpha.md`).

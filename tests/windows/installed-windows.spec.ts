@@ -79,6 +79,7 @@ import {
   closeShownWindow,
   consoleText,
   holdLockAsStandIn,
+  INSTALLED,
   messageWindows,
   openConsole,
   pressDialogButton,
@@ -211,7 +212,7 @@ async function keepMissedStart(page: Page, key: string): Promise<void> {
 test.afterEach(() => {
   const info = test.info();
   if (!evidence || info.status === info.expectedStatus) return;
-  const dataDir = join(process.env.APPDATA as string, "infinitary");
+  const dataDir = join(process.env.APPDATA as string, INSTALLED.dataFolder);
   const read = (file: string) => {
     try {
       return readFileSync(join(dataDir, file), "utf8");
@@ -309,7 +310,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     expect(location.toLowerCase().startsWith(join(localAppData, "Programs").toLowerCase())).toBe(
       true,
     );
-    executable = join(location, "Infinitary.exe");
+    executable = join(location, INSTALLED.program);
     expect(existsSync(executable)).toBe(true);
     process.env.INFINITARY_INSTALLED_APP = executable;
     const start = startMenuEntry();
@@ -385,7 +386,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     await expect
       .poll(
         () =>
-          readdirSync(join(appData, "infinitary"), { withFileTypes: true }).some((entry) =>
+          readdirSync(join(appData, INSTALLED.dataFolder), { withFileTypes: true }).some((entry) =>
             entry.name.endsWith(".db"),
           ),
         { timeout: 120_000 },
@@ -396,7 +397,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
   });
 
   await test.step("once Git is in place the window starts the command through this person's Task Scheduler, and start-at-boot sets it to start at sign-in", async () => {
-    const dataDir = join(appData, "infinitary");
+    const dataDir = join(appData, INSTALLED.dataFolder);
     const label = runLabelOf("release");
     const user = userInfo().username;
     const keepTask = (name: string) => keep(name, JSON.stringify(runTask(label), null, 2));
@@ -939,7 +940,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       keep("same-user-console.txt", consoleText(consolePid));
       if (evidence) screenshot(join(evidence, "same-user-console.png"));
       expect(home.pairing.list()).toEqual([]);
-      expect(new JoinedHome(join(appData, "infinitary", "work")).read()).toBeNull();
+      expect(new JoinedHome(join(appData, INSTALLED.dataFolder, "work")).read()).toBeNull();
     } finally {
       if (consolePid) closeProcessTree(consolePid);
       await home.close();
@@ -947,7 +948,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
   });
 
   await test.step("it joins a home with the Devices line for another Windows user, its yes typed in a PowerShell console, runs the home's work through this person's Task Scheduler in an owner-only folder, keeps a copy of the home's record and puts a newer one in place, starts it again after it crashed with its copy as it was, and leaves it when the home removes it", async () => {
-    const workDir = join(appData, "infinitary", "work");
+    const workDir = join(appData, INSTALLED.dataFolder, "work");
     const label = serviceLabel("release");
     const me = await thisDeviceUser({ platform: "win32" });
     if (!me || !("sid" in me)) throw new Error("Windows did not say which user this is");
@@ -1059,7 +1060,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
   });
 
   await test.step("the window joins a home by its pasted link and sets up the same Task Scheduler work, which leaves when the home removes it; asked to approve secret uses, it says it needs Windows Hello and keeps no key", async () => {
-    const dataDir = join(appData, "infinitary");
+    const dataDir = join(appData, INSTALLED.dataFolder);
     const workDir = join(dataDir, "work");
     const label = serviceLabel("release");
     const home = await standInHome({ anotherComputer: true, asksApproval: true });
@@ -1143,7 +1144,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
   await test.step("the window joins a home by its address across a handshake as slow as a network's with Windows' own ssh.exe, which reads the server's check line and signs in with the person's key; a port nobody answers reads as SSH off, and the PC offers no add by address", async () => {
     const serverDir = process.env.INFINITARY_WINDOWS_SSHD;
     if (!serverDir) throw new Error("windows.yml named no SSH server (INFINITARY_WINDOWS_SSHD)");
-    const dataDir = join(appData, "infinitary");
+    const dataDir = join(appData, INSTALLED.dataFolder);
     const workDir = join(dataDir, "work");
     const label = serviceLabel("release");
     const user = userInfo().username;
@@ -1252,7 +1253,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     // home on the other computer drives the rest and removes this PC.
     const link = process.env.INFINITARY_WINDOWS_HOME_LINK?.trim();
     if (!link) return;
-    const dataDir = join(appData, "infinitary");
+    const dataDir = join(appData, INSTALLED.dataFolder);
     const workDir = join(dataDir, "work");
     const label = serviceLabel("release");
     const launched = await launchInstalled({ ownDataDir: dataDir });
@@ -1320,7 +1321,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     await expect.poll(() => existsSync(executable), { timeout: 120_000 }).toBe(false);
     await expect.poll(() => removalEntries(), { timeout: 60_000 }).toEqual([]);
     await expect.poll(() => startMenuEntry(), { timeout: 60_000 }).toBe(null);
-    const kept = readdirSync(join(appData, "infinitary"));
+    const kept = readdirSync(join(appData, INSTALLED.dataFolder));
     keep("kept-after-removal.json", JSON.stringify(kept, null, 2));
     expect(kept.some((name) => name.endsWith(".db"))).toBe(true);
   });
