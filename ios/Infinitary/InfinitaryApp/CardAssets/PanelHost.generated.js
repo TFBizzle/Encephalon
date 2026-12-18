@@ -212382,7 +212382,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
       case "de":
-        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
       case "es":
         return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
       case "fr":
@@ -212475,7 +212475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
       case "de":
-        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+        return `Updates werden ohne Passwort installiert. Dieses Konto darf den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
       case "es":
         return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
       case "fr":
@@ -212816,7 +212816,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تعذّر على برنامج التحديث في Infinitary قراءة مصدر الإصدارات. تحقّق من اتصالك وحاول مرة أخرى.`;
       case "de":
-        return `Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
+        return `Der Updater von Infinitary konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
       case "es":
         return `El actualizador de Infinitary no pudo leer la fuente de versiones. Revisa tu conexión e inténtalo de nuevo.`;
       case "fr":
