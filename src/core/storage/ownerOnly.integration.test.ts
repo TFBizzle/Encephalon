@@ -1,10 +1,13 @@
+import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { hostEnv } from "../hostEnv";
 import {
   keepDataFolderPrivate,
   ownerOnlyVerdict,
   powerShellAccess,
   readAccessList,
+  windowsPowerShell,
 } from "./ownerOnly";
 
 // The data folder's check against Windows itself, as whichever account the machine signs in as.
@@ -28,10 +31,35 @@ describe.runIf(process.platform === "win32")("the data folder on this Windows ac
         tempDir: scratchDir("infinitary-temp-"),
       });
       // The account and the list the check judged, so a refusal says what it read.
-      expect(privacy.refused, `${first.user} ${first.read[0]?.sddl}`).toBeNull();
+      expect(
+        privacy.refused,
+        `${first.user} (${first.userWritten}) ${first.read[0]?.sddl}`,
+      ).toBeNull();
       const after = await powerShellAccess({ set: [], read: [dataDir] });
       const sddl = after.read[0]?.sddl ?? "";
-      expect(ownerOnlyVerdict(readAccessList(sddl), after.user), sddl).toBe("owner-only");
+      expect(ownerOnlyVerdict(readAccessList(sddl, after), after.user), sddl).toBe("owner-only");
+    },
+    BUDGET,
+  );
+
+  it(
+    "names this account as Windows writes it, a name Windows reads back as this account's number",
+    async () => {
+      const answer = await powerShellAccess({ set: [], read: [] });
+      expect(answer.userWritten).toMatch(/^(?:[A-Z]{2}|S-1-[0-9-]+)$/);
+      // Read back by a call of Windows' own other than the one that wrote it (ConvertStringSidToSid).
+      const ran = spawnSync(
+        windowsPowerShell(),
+        [
+          "-NoProfile",
+          "-NonInteractive",
+          "-Command",
+          "[Console]::Out.Write((New-Object System.Security.Principal.SecurityIdentifier($env:WRITTEN)).Value)",
+        ],
+        { env: hostEnv({ WRITTEN: answer.userWritten }), encoding: "utf8" },
+      );
+      expect(ran.status, ran.stderr).toBe(0);
+      expect(ran.stdout, answer.userWritten).toBe(answer.user);
     },
     BUDGET,
   );

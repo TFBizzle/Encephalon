@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-built-in-administrator",
+      "kind": "fix",
+      "area": "other",
+      "title": "The app opens on Windows' built-in Administrator account",
+      "body": "Signed in to Windows as its built-in Administrator account, as many cloud and server PCs are, the app showed its \"could not keep this folder private\" window and never opened. It now keeps its data folder private for that account and opens.",
+      "noPicture": "The app's usual window opens in place of the refusal; neither window changes how it looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
