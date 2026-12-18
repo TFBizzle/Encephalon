@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -21,7 +21,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
  * (ENCE-333: GitHub's hosted Windows names its temporary folder
  * C:\Users\RUNNER~1\...), is the folder git names the checkout's top: adding
  * it adds that folder, and once it is added any spelling answers that project
- * (docs/fleet.md, "A folder inside a git checkout").
+ * (docs/fleet.md, "A folder inside a git checkout"). Changing an added
+ * project's folder to it, in Settings or through the first mate, takes it as
+ * that git project's main folder, and refuses it while another project holds
+ * it under any spelling (ENCE-334; docs/fleet.md, "Changing a project").
  */
 
 let db: ReturnType<typeof openInMemoryDatabase>;
@@ -52,6 +55,40 @@ async function checkout(prefix: string): Promise<{ parent: string; saved: string
 
 function projects() {
   return registry.list().filter((repo) => repo.kind === "project");
+}
+
+const TAKEN = "That folder already belongs to another project.";
+
+/**
+ * A project added at a checkout named Meter whose folder the person then
+ * moved into a new scratch folder, as a folder change in Settings asks first.
+ */
+async function moved(prefix: string): Promise<{ id: string; parent: string; saved: string }> {
+  const { saved: from } = await checkout(`${prefix}from-`);
+  const { repo } = await registry.setup({ kind: "adopt", path: from });
+  const parent = realpathSync.native(scratchDir(`${prefix}to-`));
+  const saved = join(parent, "Meter");
+  renameSync(from, saved);
+  return { id: repo.id, parent, saved };
+}
+
+/** A folder change as Settings and the first mate both make it: git's check, then the write. */
+async function changeFolder(id: string, path: string) {
+  await registry.checkDetails(id, { path });
+  return registry.configure(id, { path });
+}
+
+/** Every letter-case spelling of `name`: two for each letter in it. */
+function caseSpellings(name: string): string[] {
+  return [...name].reduce<string[]>(
+    (spellings, letter) =>
+      spellings.flatMap((start) =>
+        letter.toLowerCase() === letter.toUpperCase()
+          ? [start + letter]
+          : [start + letter.toLowerCase(), start + letter.toUpperCase()],
+      ),
+    [""],
+  );
 }
 
 // A Mac's and a Windows PC's file systems fold letter case by default; Linux's do not.
@@ -94,6 +131,66 @@ describe.runIf(process.platform === "darwin" || process.platform === "win32")(
           repo: atSaved,
         });
         expect(projects()).toMatchObject([atSaved]);
+      },
+      BUDGET,
+    );
+  },
+);
+
+// A Mac's and a Windows PC's file systems fold letter case by default; Linux's do not.
+describe.runIf(process.platform === "darwin" || process.platform === "win32")(
+  "changing a project's folder to one named in other letter case",
+  () => {
+    // Every spelling of Meter, 32, each with two or three real git commands,
+    // each slower to start on Windows than on a Mac.
+    const BUDGET = 60_000;
+
+    it(
+      "takes it as that git project's main folder, in every letter case of the folder's name",
+      async () => {
+        const { id, parent, saved } = await moved("infinitary-change-case-");
+        // The first spelling, meter, is the moved folder; each after it
+        // names the folder the project already has.
+        for (const name of caseSpellings("Meter")) {
+          const typed = join(parent, name);
+          const changed = await changeFolder(id, typed);
+          expect(realpathSync.native(changed.path), typed).toBe(saved);
+        }
+        expect(projects()).toHaveLength(1);
+      },
+      BUDGET,
+    );
+
+    it(
+      "takes it for a project made in the projects folder, in every letter case of the folder's name",
+      async () => {
+        const { repo } = await registry.setup({ kind: "init", name: "Meter" });
+        const saved = realpathSync.native(repo.path);
+        const parent = realpathSync.native(join(repo.path, ".."));
+        for (const name of caseSpellings("Meter")) {
+          const typed = join(parent, name);
+          const changed = await changeFolder(repo.id, typed);
+          expect(realpathSync.native(changed.path), typed).toBe(saved);
+        }
+      },
+      BUDGET,
+    );
+
+    it(
+      "refuses a folder another project holds, in every letter case of the folder's name",
+      async () => {
+        const { parent } = await checkout("infinitary-change-taken-");
+        // Added under a spelling the disk does not keep, as adding keeps it.
+        const held = await registry.setup({ kind: "adopt", path: join(parent, "meter") });
+        expect(held.repo.path).toBe(join(parent, "meter"));
+        const { id } = await moved("infinitary-change-taken-");
+        const before = registry.get(id)?.path;
+        for (const name of caseSpellings("Meter")) {
+          const typed = join(parent, name);
+          await expect(registry.checkDetails(id, { path: typed }), typed).rejects.toThrow(TAKEN);
+          expect(() => registry.configure(id, { path: typed }), typed).toThrow(TAKEN);
+        }
+        expect(registry.get(id)?.path).toBe(before);
       },
       BUDGET,
     );
@@ -156,6 +253,44 @@ describe.runIf(process.platform === "win32")(
           repo: atSaved,
         });
         expect(projects()).toMatchObject([atSaved]);
+      },
+      BUDGET,
+    );
+  },
+);
+
+describe.runIf(process.platform === "win32")(
+  "changing a project's folder to one named by its 8.3 short name",
+  () => {
+    // A hosted runner's first Windows PowerShell start has taken over five seconds.
+    const BUDGET = 60_000;
+
+    it(
+      "takes it as that git project's main folder",
+      async () => {
+        const { id, parent, saved } = await moved("infinitary-change-short-");
+        const short = shortPath(parent);
+        expect(short, `Windows keeps no 8.3 short name along ${parent}`).not.toBe(parent);
+        const changed = await changeFolder(id, join(short, "Meter"));
+        expect(realpathSync.native(changed.path)).toBe(saved);
+        expect(projects()).toHaveLength(1);
+      },
+      BUDGET,
+    );
+
+    it(
+      "refuses a folder another project holds by its long name",
+      async () => {
+        const { parent, saved } = await checkout("infinitary-change-short-taken-");
+        await registry.setup({ kind: "adopt", path: saved });
+        const short = shortPath(parent);
+        expect(short, `Windows keeps no 8.3 short name along ${parent}`).not.toBe(parent);
+        const typed = join(short, "Meter");
+        const { id } = await moved("infinitary-change-short-taken-");
+        const before = registry.get(id)?.path;
+        await expect(registry.checkDetails(id, { path: typed })).rejects.toThrow(TAKEN);
+        expect(() => registry.configure(id, { path: typed })).toThrow(TAKEN);
+        expect(registry.get(id)?.path).toBe(before);
       },
       BUDGET,
     );

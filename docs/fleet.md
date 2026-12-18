@@ -123,6 +123,7 @@ Only the first mate judges scope fit; an explicit project wins and follow-ups st
 Name changes keep the project's id, key, sequence and task history, and update its fleet index without moving its files.
 Folder changes point at an already moved, existing git folder, are refused while tasks are planned or working, and never move files.
 The app refuses a folder belonging to another managed project, or a new folder while the old one still exists.
+It reads each folder by the name the system keeps for it, as adding one does ("A folder inside a git checkout"): a new folder typed in other letter case or by an 8.3 short name is the git project's main folder and is saved under the path as typed, and one another project holds under any spelling is refused (`RepoRegistry.checkConfigure`, `RepoRegistry.checkDetails`).
 Where it lives is the approved address, not whatever git currently says.
 The app notices a changed origin at startup and before starting a task, and proposes the exact address on the same card; no detection writes the registry or moves its API write fence.
 The address must still match git when the captain approves it, and a read failure never clears an address.

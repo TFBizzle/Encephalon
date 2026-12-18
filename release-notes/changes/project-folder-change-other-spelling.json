@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "project-folder-change-other-spelling",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A project's new folder typed another way is saved instead of refused",
+      "body": "Changing a project's folder in Settings, or asking your first mate to, now accepts a path typed in other letter case or, on Windows, by a short name such as PROGRA~1. Before, it was refused as a folder inside another project. A folder another project already has is refused however its path is typed.",
+      "noPicture": "No screen changes how it looks: the folder saves as any folder does, instead of showing a refusal.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
