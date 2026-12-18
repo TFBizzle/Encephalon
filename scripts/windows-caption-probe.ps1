@@ -49,12 +49,19 @@ try {
   $env:PI_OFFLINE = '1'
   $env:INFINITARY_OVERLAY_MARKS = '1'
   $appLog = Join-Path $evidence 'app-output.txt'
-  $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$profile`"" -PassThru -RedirectStandardOutput $appLog -RedirectStandardError (Join-Path $evidence 'app-error.txt')
+  $appErr = Join-Path $evidence 'app-error.txt'
+  # The app hands its PowerShell folder check this session's module path; a Start-menu launch carries Windows PowerShell's own, and PowerShell 7's cannot load Get-Acl, which makes the app refuse its data folder.
+  $env:PSModulePath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\Modules'
+  $app = Start-Process -FilePath $exe -ArgumentList "--user-data-dir=`"$profile`"" -PassThru -RedirectStandardOutput $appLog -RedirectStandardError $appErr
   $deadline = (Get-Date).AddSeconds(90)
   $main = $null
   while ((Get-Date) -lt $deadline -and !$main) {
     if ($app.HasExited) { throw "The installed app ended with $($app.ExitCode)." }
-    $main = @([CaptionProbe]::Windows($app.Id) | Where-Object { !$_.tool -and $_.title }) | Select-Object -First 1
+    # The folder-refusal window is titled like the main one, so the main window counts only once the app says it made it.
+    if ((Test-Path -LiteralPath $appErr) -and (Select-String -LiteralPath $appErr -Pattern '[data folder] not kept private' -SimpleMatch -Quiet)) { throw 'The app refused its data folder (see app-error.txt), so its window is not the main window.' }
+    if ((Test-Path -LiteralPath $appLog) -and (Select-String -LiteralPath $appLog -Pattern '[launch] window created' -SimpleMatch -Quiet)) {
+      $main = @([CaptionProbe]::Windows($app.Id) | Where-Object { !$_.tool -and $_.title }) | Select-Object -First 1
+    }
     if (!$main) { Start-Sleep -Milliseconds 250 }
   }
   if (!$main) { throw 'No visible main window appeared.' }
