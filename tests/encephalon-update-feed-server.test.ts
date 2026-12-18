@@ -4,7 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error the server is a plain script with no type file
-import { createFeedServer, DEFAULT_PORT, parseRange } from "../scripts/encephalon-update-feed-server.mjs";
+import {
+  createFeedServer,
+  DEFAULT_PORT,
+  parseRange,
+} from "../scripts/encephalon-update-feed-server.mjs";
 
 /**
  * Intent: the captain's plan for the update feed host (docs/encephalon/3-infrastructure.md,
@@ -82,7 +86,9 @@ describe("the update feed file server", () => {
   });
 
   it("refuses writes, paths out of the folder and anything outside feeds/ and releases/", async () => {
-    expect((await fetch(`${origin}/feeds/current.json`, { method: "PUT", body: "x" })).status).toBe(405);
+    expect((await fetch(`${origin}/feeds/current.json`, { method: "PUT", body: "x" })).status).toBe(
+      405,
+    );
     expect((await fetch(`${origin}/feeds/link.txt`)).status).toBe(404);
     expect((await fetch(`${origin}/feeds/%2e%2e/secret.txt`)).status).toBe(404);
     expect((await fetch(`${origin}/feeds/..%2fsecret.txt`)).status).toBe(404);
