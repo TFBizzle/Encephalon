@@ -401,6 +401,15 @@ jobs:
       - name: Check the data folder from a PowerShell 7 session's module path
         if: ${{ !steps.reuse.outputs.run }}
         run: pnpm exec vitest run src/main/powerShell7Launch.integration.test.ts
+      # The data folder's check against Windows' own access lists, as the
+      # account this machine signs in as: on the hosted machine Windows'
+      # built-in Administrator, whose folders Windows writes as owned by its
+      # two-letter name, LA (docs/windows-private-files.md, "How the lists are
+      # read and written"). It writes only throwaway folders under the runner
+      # account's temporary folder.
+      - name: Keep a data folder private on this Windows account
+        if: ${{ !steps.reuse.outputs.run }}
+        run: pnpm exec vitest run src/core/storage/ownerOnly.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app

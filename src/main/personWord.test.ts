@@ -241,6 +241,7 @@ describe("a refused launch's word to the person", () => {
       (...sddl: (string | null)[]) =>
       async () => ({
         user,
+        userWritten: user,
         set: [],
         // Printed back in another spelling: matched by order, never by path.
         read: sddl.map((each, index) => ({ path: `X:\\${index}`, sddl: each, error: null })),
@@ -255,5 +256,20 @@ describe("a refused launch's word to the person", () => {
         throw new Error("PowerShell could not start");
       }),
     ).toBe(false);
+  });
+
+  it("reads the built-in Administrator's lists as its own, though Windows names it LA there", async () => {
+    const user = "S-1-5-21-1-2-3-500";
+    const kept = "O:LAD:(A;OICIID;FA;;;SY)(A;OICIID;FA;;;LA)";
+    const asWritten = (userWritten: string) => async () => ({
+      user,
+      userWritten,
+      set: [],
+      read: [kept, kept].map((sddl, index) => ({ path: `X:\\${index}`, sddl, error: null })),
+    });
+    const paths = ["C:\\data\\word-profile-Ab12Cd", "C:\\data\\word-profile-Ab12Cd\\temp"];
+    expect(await keptToOwner(paths, "win32", asWritten("LA"))).toBe(true);
+    // Read as written by its number, the folders are LA's, another account's.
+    expect(await keptToOwner(paths, "win32", asWritten(user))).toBe(false);
   });
 });

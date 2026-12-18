@@ -44,6 +44,16 @@ const AT_DRIVE_TOP = `O:${USER}G:${GROUP}D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY
 const OTHERS_FOLDER = `O:${OTHER}G:${GROUP}D:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)`;
 /** What `Get-Acl` reads on a drive with no access lists. */
 const NO_LIST = `O:${USER}D:NO_ACCESS_CONTROL`;
+/** Windows' built-in Administrator account on the same PC: its number ends in 500. */
+const ADMINISTRATOR = "S-1-5-21-1004336348-1177238915-682003330-500";
+/**
+ * A fresh folder in the built-in Administrator's temporary folder, as `Get-Acl` read it on GitHub's
+ * hosted Windows Server 2025 machine (account numbers replaced): Windows writes that account as
+ * `LA`, its two-letter name, as owner and in the entry handed down to it.
+ */
+const AS_ADMINISTRATOR = `O:LAG:${GROUP}D:(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;LA)`;
+/** The built-in Administrator as the access script answers it. */
+const ADMINISTRATOR_ACCOUNT = { user: ADMINISTRATOR, userWritten: "LA" };
 /** Chromium's network service's own grant on its profile folder: an app package's capability. */
 const CAPABILITY =
   "S-1-15-3-1024-2302894289-466761758-1166120688-1039016420-2430351297-4240214049-4028510897-3317428798";
@@ -59,18 +69,23 @@ function windows(
   {
     printed = (path: string) => path,
     failsPartWay = [],
+    account,
   }: {
     /** How the path comes back in the answer. */
     printed?: (path: string) => string;
     /** Folders whose list is set but whose hand-down to the files fails. */
     failsPartWay?: readonly string[];
+    /** The account it runs as, and how Windows writes that account in a descriptor. */
+    account?: { readonly user: string; readonly userWritten: string };
   } = {},
 ): { run: AccessRun; asks: AccessAsk[]; folders: Record<string, string> } {
   const asks: AccessAsk[] = [];
+  const { user, userWritten } = account ?? { user: USER, userWritten: USER };
   const run: AccessRun = async (ask) => {
     asks.push(ask);
     const answer: AccessAnswer = {
-      user: USER,
+      user,
+      userWritten,
       set: ask.set.map((set) => {
         if (refuses.includes(set.path))
           return {
@@ -78,7 +93,11 @@ function windows(
             error: "Attempted to perform an unauthorized operation.",
           };
         const owner = /^O:[^D]*/.exec(folders[set.path] ?? "")?.[0] ?? "";
-        folders[set.path] = `${owner}${set.sddl.replace(/^D:P/, "D:PAI")}`;
+        // Windows keeps the list as it writes one, naming this account as it writes it.
+        const list = set.sddl
+          .replace(/^D:P/, "D:PAI")
+          .replaceAll(`;;;${user})`, `;;;${userWritten})`);
+        folders[set.path] = `${owner}${list}`;
         if (failsPartWay.includes(set.path))
           return {
             path: printed(set.path),
@@ -115,6 +134,38 @@ describe("reading a folder's access list", () => {
     expect(ownerOnlyVerdict(readAccessList(NO_LIST), USER)).toBe("no-list");
     // A folder with no list that another account owns is that account's, not one to set a list on.
     expect(ownerOnlyVerdict(readAccessList(`O:${OTHER}G:${GROUP}D:NO_ACCESS_CONTROL`), USER)).toBe(
+      "other-owner",
+    );
+  });
+
+  it("reads the built-in Administrator's own folder as its own, though Windows names it LA there", () => {
+    const list = readAccessList(AS_ADMINISTRATOR, ADMINISTRATOR_ACCOUNT);
+    expect(list.owner).toBe(ADMINISTRATOR);
+    expect(list.entries?.map((entry) => entry.account)).toEqual(["SY", "BA", ADMINISTRATOR]);
+    expect(ownerOnlyVerdict(list, ADMINISTRATOR)).toBe("inherited");
+    expect(keepsToOwner(list, ADMINISTRATOR)).toBe(true);
+    // Read without how Windows writes this account, LA stands for no account it knows.
+    expect(ownerOnlyVerdict(readAccessList(AS_ADMINISTRATOR), ADMINISTRATOR)).toBe("other-owner");
+  });
+
+  it("still finds the built-in Administrator another account, and no other two-letter name this one", () => {
+    // Another account's folder, read by a standard account Windows writes by its number.
+    const standard = { user: USER, userWritten: USER };
+    expect(ownerOnlyVerdict(readAccessList(AS_ADMINISTRATOR, standard), USER)).toBe("other-owner");
+    expect(
+      ownerOnlyVerdict(
+        readAccessList(`O:${USER}G:${GROUP}D:P(A;OICI;FA;;;${USER})(A;OICI;FA;;;LA)`, standard),
+        USER,
+      ),
+    ).toBe("others");
+    // The PC's guest, another two-letter name, beside the built-in Administrator's own entry.
+    const withGuest = `O:LAG:${GROUP}D:P(A;OICI;FA;;;LA)(A;OICI;FR;;;LG)`;
+    expect(ownerOnlyVerdict(readAccessList(withGuest, ADMINISTRATOR_ACCOUNT), ADMINISTRATOR)).toBe(
+      "others",
+    );
+    // An answer naming this account by anything but a two-letter name of Windows' gives LA nothing.
+    const misnamed = { user: ADMINISTRATOR, userWritten: OTHER };
+    expect(ownerOnlyVerdict(readAccessList(AS_ADMINISTRATOR, misnamed), ADMINISTRATOR)).toBe(
       "other-owner",
     );
   });
@@ -252,6 +303,19 @@ describe("keeping folders owner-only", () => {
     expect(pc.asks).toHaveLength(3);
   });
 
+  it("makes the built-in Administrator's folder owner-only, which Windows writes as LA's, and leaves it alone the next time", async () => {
+    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const pc = windows({ [folder]: AS_ADMINISTRATOR }, [], { account: ADMINISTRATOR_ACCOUNT });
+    const first = await keepOwnerOnly([folder], pc.run);
+    expect(first.kept).toEqual([{ kind: "owner-only", path: folder, changed: true }]);
+    expect(pc.asks[1]?.set).toEqual([{ path: folder, sddl: `D:P(A;OICI;FA;;;${ADMINISTRATOR})` }]);
+    expect(pc.folders[folder]).toBe(`O:LAG:${GROUP}D:PAI(A;OICI;FA;;;LA)`);
+
+    const again = await keepOwnerOnly([folder], pc.run);
+    expect(again.kept).toEqual([{ kind: "owner-only", path: folder, changed: false }]);
+    expect(pc.asks).toHaveLength(3);
+  });
+
   it("refuses a folder another account owns, without changing it", async () => {
     const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
     const pc = windows({ [folder]: OTHERS_FOLDER });
@@ -331,6 +395,27 @@ describe("the data folder on Windows", () => {
       run: windows({ [dataDir]: OTHERS_FOLDER, [temp]: IN_PROFILE }).run,
     });
     expect(dataFolderRefusal(dataDir, privacy)?.title).toBe(UNSAFE_FOLDER_TITLE);
+  });
+
+  it("keeps the built-in Administrator's data folder private, and its own temporary folder", async () => {
+    const dataDir = join(scratchDir("fm-owner-only-"), "infinitary");
+    const temp = join(scratchDir("fm-owner-only-"), "Temp");
+    const env: NodeJS.ProcessEnv = { TEMP: temp };
+    const pc = windows({ [dataDir]: AS_ADMINISTRATOR, [temp]: AS_ADMINISTRATOR }, [], {
+      account: ADMINISTRATOR_ACCOUNT,
+    });
+    const privacy = await keepDataFolderPrivate({
+      platform: "win32",
+      dataDir,
+      env,
+      tempDir: temp,
+      run: pc.run,
+    });
+    expect(privacy).toEqual({ refused: null, temp: null });
+    expect(dataFolderRefusal(dataDir, privacy)).toBeNull();
+    expect(pc.folders[dataDir]).toBe(`O:LAG:${GROUP}D:PAI(A;OICI;FA;;;LA)`);
+    expect(pc.folders[temp]).toBe(AS_ADMINISTRATOR);
+    expect(env.TEMP).toBe(temp);
   });
 
   it("changes nothing on a data folder whose list it could not read whole, keeping its denies, nor on another account's with no list", async () => {

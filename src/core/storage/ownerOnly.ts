@@ -19,7 +19,8 @@ import { hostEnv } from "../hostEnv";
  *
  * Windows' own PowerShell reads and writes the lists, as security descriptor
  * strings (SDDL): a closed, typed form, so the judgment here never reads a
- * name in the PC's language.
+ * name in the PC's language. It names an account by its number, or by one of
+ * Windows' two-letter names where the account has one.
  */
 
 /** One access control entry: `(type;flags;rights;object;inherited object;account)`. */
@@ -32,6 +33,7 @@ export type AccessEntry = {
 };
 
 export type AccessList = {
+  /** As Windows wrote it, except this account, which a reading that knows it gives by its number. */
   readonly owner: string | null;
   /** Null when the folder has no list at all, which lets everyone in, or none read whole. */
   readonly entries: readonly AccessEntry[] | null;
@@ -91,8 +93,17 @@ const DESCRIPTOR =
   /^O:([^:()]+?)(?:G:([^:()]+?))?D:(?:(NO_ACCESS_CONTROL)|((?:P|AI|AR)*)((?:\([^()]*\))*))(?:S:.*)?$/s;
 
 /**
+ * This account as an access list names it: its number, and how Windows writes it there
+ * (`AccessAnswer`).
+ */
+export type ThisAccount = Pick<AccessAnswer, "user" | "userWritten">;
+
+/**
  * Reads a security descriptor string's owner (`O:`) and access list (`D:`), taken apart in order
- * (`DESCRIPTOR`). Only the list's own `NO_ACCESS_CONTROL` says a folder has no list. Anything
+ * (`DESCRIPTOR`). Where Windows writes `account` by a two-letter name of its own, as `LA` for the
+ * PC's built-in Administrator, the owner and each entry naming it read as its number, so every
+ * judgment meets this account by its number however the list names it; any other two-letter name
+ * stays as written. Only the list's own `NO_ACCESS_CONTROL` says a folder has no list. Anything
  * else - no owner, an owner or group not in Windows' own form (`knownAccount`), no access list at
  * all, a list not read to its end (one holding an entry this reading does not take apart, as a
  * conditional entry with its own brackets, an entry of a kind it does not judge or one whose flags,
@@ -100,15 +111,19 @@ const DESCRIPTOR =
  * `ENTRY_FLAGS`), or text out of that order - reads as not whole (`whole`), which every judgment refuses and nothing repairs, never as
  * the entries it did read nor as a folder with no list.
  */
-export function readAccessList(sddl: string): AccessList {
+export function readAccessList(sddl: string, account?: ThisAccount): AccessList {
+  // Only a two-letter name stands for this account's number: a number already is one, and an
+  // answer naming anything else names no account a list can hold.
+  const alias = account && ACCOUNT_LETTERS.has(account.userWritten) ? account.userWritten : null;
+  const named = (name: string) => (name === alias && account ? account.user : name);
   const read = DESCRIPTOR.exec(sddl);
   if (!read) {
     const owner = /^O:([^:()]+?)(?=[GDS]:|$)/.exec(sddl)?.[1] ?? null;
-    return { owner, entries: null, protected: false, whole: false };
+    return { owner: owner && named(owner), entries: null, protected: false, whole: false };
   }
-  const owner = read[1] ?? null;
+  const owner = read[1] ? named(read[1]) : null;
   const notWhole = { owner, entries: null, protected: false, whole: false };
-  if (!knownAccount(owner ?? "") || (read[2] !== undefined && !knownAccount(read[2])))
+  if (!knownAccount(read[1] ?? "") || (read[2] !== undefined && !knownAccount(read[2])))
     return notWhole;
   if (read[3]) return { owner, entries: null, protected: false, whole: true };
   const flags = read[4] ?? "";
@@ -128,7 +143,7 @@ export function readAccessList(sddl: string): AccessList {
       !knownAccount(account)
     )
       return notWhole;
-    entries.push({ type, flags: entryFlags, rights, account, text: match[0] });
+    entries.push({ type, flags: entryFlags, rights, account: named(account), text: match[0] });
   }
   return { owner, entries, protected: flags.includes("P"), whole: true };
 }
@@ -304,9 +319,16 @@ export type AccessAsk = {
   readonly read: readonly string[];
 };
 
-/** What it answers: this account's number, each set's failure and each folder's descriptor. */
+/** What it answers: this account, each set's failure and each folder's descriptor. */
 export type AccessAnswer = {
+  /** This account's number. */
   readonly user: string;
+  /**
+   * This account as Windows writes it in a descriptor, by the same conversion as each descriptor
+   * read here: one of Windows' two-letter names, as `LA` for the PC's built-in Administrator, or
+   * its number.
+   */
+  readonly userWritten: string;
   readonly set: readonly { readonly path: string; readonly error: string | null }[];
   readonly read: readonly {
     readonly path: string;
@@ -324,13 +346,19 @@ export type AccessRun = (ask: AccessAsk) => Promise<AccessAnswer>;
  * list down to what the folder already holds. Its answer is plain ASCII, every
  * other letter written as a JSON escape: Windows PowerShell prints in the
  * console's old code page, where a path such as `C:\Users\José` would come
- * back garbled. Each answer is in the order it was asked.
+ * back garbled. Each answer is in the order it was asked. How Windows writes
+ * this account comes from a descriptor owned by it, written as `Get-Acl`'s
+ * `Sddl` writes a folder's, so it is the name a folder's list gives it.
  */
 const ACCESS_SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $ask = $env:INFINITARY_ACCESS_ASK | ConvertFrom-Json
-$user = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$user = $me.Value
+$mine = New-Object System.Security.AccessControl.DirectorySecurity
+$mine.SetOwner($me)
+$userWritten = $mine.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Owner) -replace '^O:', ''
 $sets = New-Object System.Collections.ArrayList
 foreach ($s in @($ask.set)) {
   if ($null -eq $s) { continue }
@@ -353,7 +381,7 @@ foreach ($p in @($ask.read)) {
     [void]$reads.Add(@{ path = $p; sddl = $null; error = $_.Exception.Message })
   }
 }
-$json = ConvertTo-Json -InputObject @{ user = $user; set = @($sets); read = @($reads) } -Depth 4 -Compress
+$json = ConvertTo-Json -InputObject @{ user = $user; userWritten = $userWritten; set = @($sets); read = @($reads) } -Depth 4 -Compress
 [regex]::Replace($json, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
 `;
 
@@ -448,7 +476,12 @@ export const powerShellAccess: AccessRun = (ask) =>
       }
       try {
         const answer = JSON.parse(out) as AccessAnswer;
-        resolve({ user: answer.user, set: asArray(answer.set), read: asArray(answer.read) });
+        resolve({
+          user: answer.user,
+          userWritten: answer.userWritten,
+          set: asArray(answer.set),
+          read: asArray(answer.read),
+        });
       } catch {
         reject(new Error(`PowerShell answered no access lists: ${err.trim()}`));
       }
@@ -519,7 +552,7 @@ export async function keepOwnerOnly(
   for (const folder of folders) {
     const read = lists.get(folder);
     if (!read?.sddl) continue;
-    const list = readAccessList(read.sddl);
+    const list = readAccessList(read.sddl, first);
     const verdict = ownerOnlyVerdict(list, user);
     if (verdict === "others" || verdict === "inherited" || verdict === "no-list")
       changes.push({ path: folder, sddl: ownerOnlyAccessList(list, user) });
@@ -537,6 +570,7 @@ export async function keepOwnerOnly(
     } catch (error) {
       second = {
         user,
+        userWritten: first.userWritten,
         set: changes.map((change) => ({ path: change.path, error: (error as Error).message })),
         read: [],
       };
@@ -549,7 +583,7 @@ export async function keepOwnerOnly(
   const kept = folders.map((path): KeptFolder => {
     const changed = changes.some((each) => each.path === path);
     const read = changed ? after.get(path) : lists.get(path);
-    const verdict = read?.sddl ? ownerOnlyVerdict(readAccessList(read.sddl), user) : null;
+    const verdict = read?.sddl ? ownerOnlyVerdict(readAccessList(read.sddl, first), user) : null;
     const setError = changed ? setErrors.get(path) : null;
     if (setError) {
       // Windows took the folder's own list but stopped handing it down, so
@@ -570,7 +604,7 @@ export async function keepOwnerOnly(
     kept,
     othersReach: (folder) => {
       const sddl = lists.get(folder)?.sddl;
-      return !sddl || !onlyOwnerReaches(readAccessList(sddl), user);
+      return !sddl || !onlyOwnerReaches(readAccessList(sddl, first), user);
     },
   };
 }
