@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { win32 } from "node:path";
 import {
   keepDataFolderPrivate,
   powerShellAccess,
@@ -15,8 +16,9 @@ import { readSignature } from "./windowsGitSetup";
 // for Get-Acl and cannot load it. The first case shows that module path breaks
 // Windows PowerShell here; the others, that both Windows PowerShell children the
 // app starts before its window opens - the data folder's check and Git for
-// Windows' signature read - still answer under it. It needs Windows with
-// PowerShell 7 on the path, as the Windows check's machines have.
+// Windows' signature read - answer under it as they do outside such a session.
+// It needs Windows with PowerShell 7 on the path, as the Windows check's
+// machines have.
 
 const POWERSHELL = windowsPowerShell();
 
@@ -68,27 +70,40 @@ describe.runIf(process.platform === "win32")("started from a PowerShell 7 sessio
   );
 
   it(
-    "keeps the data folder private, reading its list in Windows PowerShell's own modules",
+    "judges the data folder as outside a PowerShell 7 session, reading its list in Windows PowerShell's own modules",
     async () => {
-      vi.stubEnv("PSModulePath", powerShell7ModulePath());
-      try {
-        const dataDir = scratchDir("infinitary-data-");
-        const answer = await powerShellAccess({ set: [], read: [dataDir] });
-        expect(answer.user).toMatch(/^S-1-5-/);
-        expect(answer.read).toHaveLength(1);
-        expect(answer.read[0]?.error).toBeNull();
-        expect(answer.read[0]?.sddl).toMatch(/^O:/);
-        const privacy = await keepDataFolderPrivate({
-          platform: "win32",
-          dataDir,
-          env: {},
-          tempDir: scratchDir("infinitary-temp-"),
-        });
-        // The account and the list the check judged, so a refusal says which part refused.
-        expect(privacy.refused, `${answer.user} ${answer.read[0]?.sddl}`).toBeNull();
-      } finally {
-        vi.unstubAllEnvs();
-      }
+      /** A fresh data folder's list and the check's judgement of it, under `modulePath`. */
+      const judged = async (modulePath: string) => {
+        vi.stubEnv("PSModulePath", modulePath);
+        try {
+          const dataDir = scratchDir("infinitary-data-");
+          const answer = await powerShellAccess({ set: [], read: [dataDir] });
+          const privacy = await keepDataFolderPrivate({
+            platform: "win32",
+            dataDir,
+            env: {},
+            tempDir: scratchDir("infinitary-temp-"),
+          });
+          return {
+            read: answer.read.map((each) => ({
+              listRead: /^O:/.test(each.sddl ?? ""),
+              error: each.error,
+            })),
+            refused: privacy.refused?.why ?? null,
+            privateTemp: privacy.temp !== null,
+          };
+        } finally {
+          vi.unstubAllEnvs();
+        }
+      };
+      const outside = await judged(win32.join(win32.dirname(POWERSHELL), "Modules"));
+      const fromPowerShell7 = await judged(powerShell7ModulePath());
+      expect(fromPowerShell7.read).toEqual([{ listRead: true, error: null }]);
+      expect(fromPowerShell7.refused).not.toBe("unread");
+      // Compared with the judgement outside a session rather than expected to keep the folder: the
+      // Windows check's hosted machine signs in as Windows' built-in Administrator, whose folders
+      // the check refuses whatever the module path.
+      expect(fromPowerShell7).toEqual(outside);
     },
     BUDGET,
   );
