@@ -185,7 +185,7 @@ describe("moving work and naming its crew in one update", () => {
 });
 
 describe("where a crew shows", () => {
-  it("is read by key and by the crews.on read, and a task with none shows none", () => {
+  it("is read by key, the runbooks list the crews on for a project, and a task with none shows none", () => {
     const { books } = crewRunbooks();
     const h = setup(fakeCrewmate(), { runbooks: books });
     const crewed = h.supervisor.intake.plan({
