@@ -332,57 +332,62 @@ env PKEXEC_UID="$uid" "$allow" on >/dev/null
 code=0; as_tester "sudo -n $updater $channel 0.0.1" > /tmp/updater.log 2>&1 || code=$?
 cat /tmp/updater.log; echo "updater exit: $code"
 [ "$code" = 3 ] && grep -q "^encephalon:current=" /tmp/updater.log || { echo "the updater did not refuse an older version" >&2; exit 1; }
-# A newer version the release source does not publish installs nothing.
-code=0; as_tester "sudo -n $updater $channel 999.0.0" > /tmp/updater.log 2>&1 || code=$?
-cat /tmp/updater.log; echo "updater exit: $code"
-[ "$code" = 6 ] || { echo "the updater did not refuse a version the release source does not publish" >&2; exit 1; }
-# The newest version on the channel, read from the release source the updater names.
 base="$(sed -n "s/^DOWNLOAD_BASE = \"\(https:[^\"]*\)\"$/\1/p" "$updater")"
-# The release source refuses the user agent Python names by default, so each read names this check.
-newest="$(python3 -I -c "import json, sys, urllib.request; print(json.load(urllib.request.urlopen(urllib.request.Request(sys.argv[1], headers={\"User-Agent\": \"encephalon-package-check\"}), timeout=60))[\"channels\"][sys.argv[2]][\"version\"])" "${base}feeds/encephalon-builds.json" "$channel")"
-[ -n "$newest" ] || { echo "the release source named no newest version" >&2; exit 1; }
-# The version the package database holds for encephalon, X.Y.Z with any alpha number after it.
-installed_version() { { dpkg-query -W -f="\${Version}" encephalon 2>/dev/null || rpm -q --qf "%{VERSION}" encephalon; } | sed "s/[~-].*//"; }
-# A version published before the newest and newer than this package: the newest X.Y.Z or alpha number before it whose package the release published beside its SHA-256.
-earlier="$(python3 -I - "$base" "$newest" "$VERSION" <<"PY"
-import os, re, sys, urllib.request
-base, newest, own = sys.argv[1:]
-kind = open("/opt/encephalon/resources/package-type").read().strip()
-chip = {"x86_64": "x64", "aarch64": "arm64"}[os.uname().machine]
-ending = {("x64", "deb"): "-amd64.deb", ("x64", "rpm"): "-x86_64.rpm", ("arm64", "deb"): "-arm64.deb", ("arm64", "rpm"): "-aarch64.rpm"}[(chip, kind)]
-key = lambda v: [int(n) for n in re.findall(r"[0-9]+", v)] + ([] if "-alpha." in v else [1 << 30])
-m = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-alpha\.([0-9]+))?", newest)
-x, y, z, n = int(m[1]), int(m[2]), int(m[3]), m[4]
-tries = [f"{x}.{y}.{z}-alpha.{a}" for a in range(int(n) - 1, max(int(n) - 20, -1), -1)] if n else [f"{x}.{y}.{p}" for p in range(z - 1, max(z - 20, -1), -1)]
-for version in tries:
-    if key(version) <= key(own):
-        break
-    name = f"encephalon-{version}-linux{ending}"
-    try:
-        urllib.request.urlopen(urllib.request.Request(f"{base}releases/v{version}/{name}.sha256", headers={"User-Agent": "encephalon-package-check"}), timeout=60).read()
-    except Exception:
-        continue
-    print(version)
-    break
-PY
-)"
-if [ -n "$earlier" ]; then
-  code=0; as_tester "sudo -n $updater $channel $earlier" > /tmp/updater.log 2>&1 || code=$?
-  cat /tmp/updater.log; echo "updater exit: $code"
-  [ "$code" = 0 ] && grep -qx "encephalon:installed=$earlier" /tmp/updater.log || { echo "the updater did not install $earlier, which its channel no longer names as newest" >&2; exit 1; }
-  echo "package database: $(installed_version)"
-  [ "$(installed_version)" = "${earlier%%-*}" ] || { echo "the package database does not hold $earlier" >&2; exit 1; }
-  echo "catch-up to $earlier: passed"
+# A release source on a .invalid host is a placeholder until the first release: the newer-version checks wait for it.
+if [[ "$base" == *.invalid/ ]]; then
+  echo "release source $base is not published yet: the newer-version checks wait for the first release"
 else
-  # With no such version, the newest on the channel, which the same route installs.
-  echo "no published version between $VERSION and $newest to catch up to"
-  code=0; as_tester "sudo -n $updater $channel $newest" > /tmp/updater.log 2>&1 || code=$?
+  # A newer version the release source does not publish installs nothing.
+  code=0; as_tester "sudo -n $updater $channel 999.0.0" > /tmp/updater.log 2>&1 || code=$?
   cat /tmp/updater.log; echo "updater exit: $code"
-  case "$code" in
-    0) grep -qx "encephalon:installed=$newest" /tmp/updater.log && echo "package database: $(installed_version)" ;;
-    3) grep -q "^encephalon:current=" /tmp/updater.log ;;
-    *) echo "the updater neither installed nor found nothing newer" >&2; exit 1 ;;
-  esac
+  [ "$code" = 6 ] || { echo "the updater did not refuse a version the release source does not publish" >&2; exit 1; }
+  # The newest version on the channel, read from the release source the updater names.
+  # The release source refuses the user agent Python names by default, so each read names this check.
+  newest="$(python3 -I -c "import json, sys, urllib.request; print(json.load(urllib.request.urlopen(urllib.request.Request(sys.argv[1], headers={\"User-Agent\": \"encephalon-package-check\"}), timeout=60))[\"channels\"][sys.argv[2]][\"version\"])" "${base}feeds/encephalon-builds.json" "$channel")"
+  [ -n "$newest" ] || { echo "the release source named no newest version" >&2; exit 1; }
+  # The version the package database holds for encephalon, X.Y.Z with any alpha number after it.
+  installed_version() { { dpkg-query -W -f="\${Version}" encephalon 2>/dev/null || rpm -q --qf "%{VERSION}" encephalon; } | sed "s/[~-].*//"; }
+  # A version published before the newest and newer than this package: the newest X.Y.Z or alpha number before it whose package the release published beside its SHA-256.
+  earlier="$(python3 -I - "$base" "$newest" "$VERSION" <<"PY"
+  import os, re, sys, urllib.request
+  base, newest, own = sys.argv[1:]
+  kind = open("/opt/encephalon/resources/package-type").read().strip()
+  chip = {"x86_64": "x64", "aarch64": "arm64"}[os.uname().machine]
+  ending = {("x64", "deb"): "-amd64.deb", ("x64", "rpm"): "-x86_64.rpm", ("arm64", "deb"): "-arm64.deb", ("arm64", "rpm"): "-aarch64.rpm"}[(chip, kind)]
+  key = lambda v: [int(n) for n in re.findall(r"[0-9]+", v)] + ([] if "-alpha." in v else [1 << 30])
+  m = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-alpha\.([0-9]+))?", newest)
+  x, y, z, n = int(m[1]), int(m[2]), int(m[3]), m[4]
+  tries = [f"{x}.{y}.{z}-alpha.{a}" for a in range(int(n) - 1, max(int(n) - 20, -1), -1)] if n else [f"{x}.{y}.{p}" for p in range(z - 1, max(z - 20, -1), -1)]
+  for version in tries:
+      if key(version) <= key(own):
+          break
+      name = f"encephalon-{version}-linux{ending}"
+      try:
+          urllib.request.urlopen(urllib.request.Request(f"{base}releases/v{version}/{name}.sha256", headers={"User-Agent": "encephalon-package-check"}), timeout=60).read()
+      except Exception:
+          continue
+      print(version)
+      break
+  PY
+  )"
+  if [ -n "$earlier" ]; then
+    code=0; as_tester "sudo -n $updater $channel $earlier" > /tmp/updater.log 2>&1 || code=$?
+    cat /tmp/updater.log; echo "updater exit: $code"
+    [ "$code" = 0 ] && grep -qx "encephalon:installed=$earlier" /tmp/updater.log || { echo "the updater did not install $earlier, which its channel no longer names as newest" >&2; exit 1; }
+    echo "package database: $(installed_version)"
+    [ "$(installed_version)" = "${earlier%%-*}" ] || { echo "the package database does not hold $earlier" >&2; exit 1; }
+    echo "catch-up to $earlier: passed"
+  else
+    # With no such version, the newest on the channel, which the same route installs.
+    echo "no published version between $VERSION and $newest to catch up to"
+    code=0; as_tester "sudo -n $updater $channel $newest" > /tmp/updater.log 2>&1 || code=$?
+    cat /tmp/updater.log; echo "updater exit: $code"
+    case "$code" in
+      0) grep -qx "encephalon:installed=$newest" /tmp/updater.log && echo "package database: $(installed_version)" ;;
+      3) grep -q "^encephalon:current=" /tmp/updater.log ;;
+      *) echo "the updater neither installed nor found nothing newer" >&2; exit 1 ;;
+    esac
+  fi
 fi
 echo "updater run: passed"'
 password_free() {

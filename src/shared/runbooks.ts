@@ -60,25 +60,6 @@ export type RunbookFacts = {
   /** The crew the task started with, when it has one. */
   crew?: string;
 };
-/**
- * A naming runbook's data (docs/runbooks.md, "Built-ins"): the app holds no
- * naming convention of its own, so every name it checks or composes reads
- * the active runbook's.
- */
-export const namingRuleSchema = z.strictObject({
-  /** A commit subject or a pull request title must match it. */
-  pattern: z.string(),
-  /** What a refused name's author is told to do instead. */
-  message: z.string(),
-  /** The name of a commit the app writes itself; `{summary}` stands for its plain summary. */
-  compose: z
-    .string()
-    .regex(/\{summary\}/)
-    .optional(),
-  /** Each footer of a pull request's own text that its squash commit message carries. */
-  footer: z.string().optional(),
-});
-export type NamingRule = z.infer<typeof namingRuleSchema>;
 /** One crew section: a text file, served when the task's facts match its selector. */
 export const runbookSectionSchema = z.strictObject({
   file: z.string(),
@@ -116,7 +97,15 @@ export const runbookManifestSchema = z.strictObject({
   parts: z.string().optional(),
   projects: z.array(z.string()).optional(),
   replaces: z.string().optional(),
-  naming: namingRuleSchema.optional(),
+  /** Kept when reading or copying older manifests, never interpreted by the host. */
+  naming: z
+    .object({
+      pattern: z.string(),
+      message: z.string(),
+      compose: z.string().optional(),
+      footer: z.string().optional(),
+    })
+    .optional(),
   scoring: z.string().min(1).optional(),
   /** Off until its switch is turned on, for a runbook that ships as an experiment. */
   startsOff: z.literal(true).optional(),

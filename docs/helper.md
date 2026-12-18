@@ -613,7 +613,7 @@ Keeping that copy also saves the package's own unit and `installed.json` in `app
 4. That run's hello no longer says `canKeepCopy` while `app/kept-copy-refused` is there, so the home does not send the AppImage again; the note stays when the computer is removed, since it says what the computer allows.
 
 A copy kept by an earlier version has a launcher that only exits where the sandbox cannot start.
-Each time such a copy reaches the home with no trial open, it saves the route its package's program would write, `/opt/infinitary/infinitary`, and writes its unit anew with this launcher (`giveWayBackToPackage`); a computer without that program keeps the unit it has.
+Each time such a copy reaches the home with no trial open, it saves the route its package's program would write, `/opt/encephalon/encephalon`, and writes its unit anew with this launcher (`giveWayBackToPackage`); a computer without that program keeps the unit it has.
 Ending a trial that goes back, and removing the computer, take `app/package-route/` away with the copy.
 
 ### Building the home's source
