@@ -46,6 +46,11 @@ try {
   $exe = Join-Path $env:LOCALAPPDATA 'Programs/encephalon/Encephalon.exe'
   if (!(Test-Path -LiteralPath $exe)) { throw 'The installed executable was not found.' }
   '{"on":true,"key":{"key":"o","ctrl":true,"shift":true}}' | Set-Content -Encoding utf8 -LiteralPath (Join-Path $profile 'card-overlay.json')
+  # A real launch makes its own data folder owner-only; the probe's folder sits in the runner's shared temp area, which lets other accounts in, and the app refused it ('not kept private (others)') on run 50253279334. Lock it to this account first and keep the lists to show what the app saw.
+  $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  icacls.exe $profile | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'profile-acl-before.txt')
+  icacls.exe $profile /inheritance:r /grant:r "*${sid}:(OI)(CI)F" | Out-Null
+  icacls.exe $profile | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'profile-acl-locked.txt')
   $env:PI_OFFLINE = '1'
   $env:INFINITARY_OVERLAY_MARKS = '1'
   $appLog = Join-Path $evidence 'app-output.txt'
