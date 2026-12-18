@@ -21,7 +21,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 const OWN_PACKAGE = "com.tfbizzle.encephalon";
 const HOSTED = { GITHUB_ACTIONS: "true", RUNNER_ENVIRONMENT: "github-hosted" };
 
-type Device = { serial: string; state?: string; props?: Record<string, string> };
+type Device = { serial: string; state?: string; props?: Partial<Record<string, string>> };
 
 /** A stand-in adb that lists `devices` and answers `getprop`, recording every call it was given. */
 function standInAdb(devices: Device[]): { adb: Adb; calls: string[][] } {
@@ -36,7 +36,7 @@ function standInAdb(devices: Device[]): { adb: Adb; calls: string[][] } {
         stderr: "",
       };
     }
-    const [flag, serial, shell, getprop, name] = args;
+    const [flag, serial, shell, getprop, name = ""] = args;
     const device = devices.find((one) => one.serial === serial);
     if (flag === "-s" && shell === "shell" && getprop === "getprop" && device)
       return { status: 0, stdout: `${device.props?.[name] ?? ""}\n`, stderr: "" };

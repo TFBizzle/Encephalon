@@ -26,16 +26,16 @@ export const systemAdb: Adb = (args) => {
 
 /** The app's package, the `applicationId` its build file names. */
 export function androidPackage(repo: string): string {
-  const named = /^\s*applicationId\s*=\s*"([^"]+)"/m.exec(readFileSync(join(repo, BUILD_FILE), "utf8"));
+  const named = /^\s*applicationId\s*=\s*"([^"]+)"/m.exec(readFileSync(join(repo, BUILD_FILE), "utf8"))?.[1];
   if (!named) throw new Error(`${BUILD_FILE} names no applicationId`);
-  return named[1];
+  return named;
 }
 
 /** The Firebase project the app registers its push token with, or null when it carries no Firebase config. */
 export function firebaseProject(repo: string): string | null {
   const path = join(repo, FIREBASE_FILE);
   if (!existsSync(path)) return null;
-  return /<string\s+name="project_id"[^>]*>([^<]+)</.exec(readFileSync(path, "utf8"))?.[1].trim() ?? null;
+  return /<string\s+name="project_id"[^>]*>([^<]+)</.exec(readFileSync(path, "utf8"))?.[1]?.trim() ?? null;
 }
 
 /**
@@ -57,8 +57,10 @@ export function sharedIdentities(repo: string, env: NodeJS.ProcessEnv): string[]
   return shared;
 }
 
+type Listed = { serial: string; state: string };
+
 /** Each serial `adb devices` lists, with its state: `device` once it answers, or `offline`, `unauthorized` and the like. */
-export function listedDevices(listing: string): { serial: string; state: string }[] {
+export function listedDevices(listing: string): Listed[] {
   const lines = listing.split(/\r?\n/);
   const header = lines.findIndex((line) => line.startsWith("List of devices attached"));
   return lines
@@ -66,7 +68,7 @@ export function listedDevices(listing: string): { serial: string; state: string 
     .map((line) => line.trim())
     .filter((line) => line !== "" && !line.startsWith("*"))
     .map((line) => {
-      const [serial, state = ""] = line.split(/\s+/);
+      const [serial = "", state = ""] = line.split(/\s+/);
       return { serial, state };
     });
 }
@@ -74,6 +76,22 @@ export function listedDevices(listing: string): { serial: string; state: string 
 function property(adb: Adb, serial: string, name: string): string {
   const answer = adb(["-s", serial, "shell", "getprop", name]);
   return answer.status === 0 ? answer.stdout.trim() : "";
+}
+
+function chosenDevice(devices: Listed[], wanted: string | undefined): Listed {
+  if (wanted) {
+    const named = devices.find((one) => one.serial === wanted);
+    if (!named) throw new Error(`ANDROID_SERIAL names ${wanted}, which adb does not list. Start that emulator first.`);
+    return named;
+  }
+  const [only, ...others] = devices;
+  if (!only) throw new Error("adb lists no device. Start an emulator the journeys may wipe.");
+  if (others.length > 0)
+    throw new Error(
+      `adb lists ${devices.length} devices (${devices.map((one) => one.serial).join(", ")}). ` +
+        "Set ANDROID_SERIAL to the serial of the one emulator the journeys may wipe.",
+    );
+  return only;
 }
 
 /**
@@ -84,23 +102,7 @@ function property(adb: Adb, serial: string, name: string): string {
 export function disposableEmulator(adb: Adb, env: NodeJS.ProcessEnv): string {
   const listed = adb(["devices"]);
   if (listed.status !== 0) throw new Error(`adb devices failed: ${listed.stderr || listed.stdout}`);
-  const devices = listedDevices(listed.stdout);
-  const wanted = env.ANDROID_SERIAL?.trim();
-  let device: { serial: string; state: string } | undefined;
-  if (wanted) {
-    device = devices.find((one) => one.serial === wanted);
-    if (!device) throw new Error(`ANDROID_SERIAL names ${wanted}, which adb does not list. Start that emulator first.`);
-  } else if (devices.length === 0) {
-    throw new Error("adb lists no device. Start an emulator the journeys may wipe.");
-  } else if (devices.length > 1) {
-    throw new Error(
-      `adb lists ${devices.length} devices (${devices.map((one) => one.serial).join(", ")}). ` +
-        "Set ANDROID_SERIAL to the serial of the one emulator the journeys may wipe.",
-    );
-  } else {
-    device = devices[0];
-  }
-  const { serial, state } = device;
+  const { serial, state } = chosenDevice(listedDevices(listed.stdout), env.ANDROID_SERIAL?.trim());
   if (state !== "device") throw new Error(`${serial} is ${state || "not ready"}. Wait until adb lists it as device.`);
   const notEmulator =
     `${serial} is not an Android emulator. The journeys uninstall the app and its data, so they run only on an ` +
