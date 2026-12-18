@@ -109,6 +109,66 @@ function run(command, args, options = {}) {
 
 const out = (command, args, options) => run(command, args, options).stdout.trim();
 
+/**
+ * Asks for the release key through Secrets and waits for the run it starts.
+ * Secrets answers a use's own receipt by its request, and an intent that
+ * ended answers that ended receipt again, so every ask after an ended use is a
+ * new intent; a use still waiting or running is waited on, never asked twice.
+ * `secrets(args)` answers the command's printed output. It resolves once the
+ * run completed with exit 0 and throws on every other end.
+ */
+export async function signWithKey({
+  secrets,
+  earlier,
+  save,
+  intent,
+  reason,
+  program,
+  again,
+  pause = (ms) => new Promise((done) => setTimeout(done, ms)),
+  log = console.log,
+}) {
+  let sign = earlier ?? { attempt: 1 };
+  if (sign.request) {
+    const last = parseReceipt(secrets(["status", sign.request]));
+    if (last === null || last.state === "unknown") {
+      throw new Error(
+        `cannot tell how the earlier signing request ${sign.request} ended; read the app's Secrets history, and run ${again} again once the app is signed or the request is known to have ended`,
+      );
+    }
+    if (receiptOutcome(last) !== "wait") sign = { attempt: sign.attempt + 1 };
+  }
+  if (!sign.request) {
+    const receipt = parseReceipt(
+      secrets([
+        "inject",
+        "--env",
+        JSON.stringify({ ENCEPHALON_RELEASE_KEYCHAIN_PASSWORD: KEYCHAIN_SECRET }),
+        "--reason",
+        reason,
+        "--id",
+        intent(sign.attempt),
+        "--",
+        ...program,
+      ]),
+    );
+    if (receipt === null) throw new Error("Secrets answered the signing request with no receipt");
+    sign = { ...sign, request: receipt.request };
+  }
+  save(sign);
+  log("Waiting for your approval of the key in the app.");
+  let receipt = parseReceipt(secrets(["status", sign.request]));
+  while (receiptOutcome(receipt) === "wait") {
+    await pause(30_000);
+    receipt = parseReceipt(secrets(["status", sign.request]));
+  }
+  if (receiptOutcome(receipt) !== "done") {
+    throw new Error(
+      `the Mac release ended ${receipt?.state ?? "with no receipt"}${receipt?.exitCode === undefined ? "" : ` (exit ${receipt.exitCode})`}; run ${again} again to ask again`,
+    );
+  }
+}
+
 function stageRunner(work, state) {
   const file = join(work, "state.json");
   return async (name, step) => {
@@ -157,7 +217,8 @@ async function main() {
     throw new Error("packaging/release-source.json names no update feed yet");
   }
   const feedRoot = process.env.ENCEPHALON_UPDATE_FEED_ROOT || DEFAULT_ROOT;
-  const remote = `https://github.com/${source.repository}.git`;
+  // The release's own repository, unless a check points it at a stand-in.
+  const remote = process.env.ENCEPHALON_RELEASE_REMOTE || `https://github.com/${source.repository}.git`;
   const tags = parseTags(out("git", ["ls-remote", "--tags", remote, "refs/tags/encephalon-v*"]));
   if (command === "plan") {
     const head = out("git", ["ls-remote", remote, "refs/heads/main"]).split(/\s/)[0];
@@ -228,54 +289,18 @@ async function main() {
 
   await stage("build, sign and notarize the Mac app", async () => {
     if (finished()) return;
-    const secrets = (args) => out("infinitary-secrets-axi", args, { allowFailure: true, cwd: checkout });
-    const save = () => writeFileSync(statePath, JSON.stringify(state, null, 2));
-    // Secrets answers a use's own receipt by its request, and an intent that
-    // ended without success answers that ended receipt again, so each new
-    // ask after one is a new intent.
-    let sign = state.sign ?? { attempt: 1 };
-    if (sign.request) {
-      const last = parseReceipt(secrets(["status", sign.request]));
-      if (last === null || last.state === "unknown") {
-        throw new Error(
-          `cannot tell how the earlier signing request ${sign.request} ended; read the app's Secrets history, and run again with release --version ${version} --go once the app is signed or the request is known to have ended`,
-        );
-      }
-      if (receiptOutcome(last) === "failed") sign = { attempt: sign.attempt + 1 };
-    }
-    if (!sign.request) {
-      const receipt = parseReceipt(
-        secrets([
-          "inject",
-          "--env",
-          JSON.stringify({ ENCEPHALON_RELEASE_KEYCHAIN_PASSWORD: KEYCHAIN_SECRET }),
-          "--reason",
-          `Sign and notarize Encephalon ${version}`,
-          "--id",
-          `encephalon-release-${version}-${sign.attempt}`,
-          "--",
-          "node",
-          "scripts/encephalon-release-mac.mjs",
-          "release",
-          version,
-          "--source",
-          checkout,
-        ]),
-      );
-      if (receipt === null) throw new Error("Secrets answered the signing request with no receipt");
-      sign.request = receipt.request;
-    }
-    state.sign = sign;
-    save();
-    console.log("Waiting for your approval of the key in the app.");
-    let receipt = parseReceipt(secrets(["status", sign.request]));
-    while (receiptOutcome(receipt) === "wait") {
-      await new Promise((done) => setTimeout(done, 30_000));
-      receipt = parseReceipt(secrets(["status", sign.request]));
-    }
-    if (receiptOutcome(receipt) !== "done") {
-      throw new Error(`the Mac release ended ${receipt?.state ?? "with no receipt"}${receipt?.exitCode === undefined ? "" : ` (exit ${receipt.exitCode})`}; run release --version ${version} --go again to ask again`);
-    }
+    await signWithKey({
+      secrets: (args) => out("infinitary-secrets-axi", args, { allowFailure: true, cwd: checkout }),
+      earlier: state.sign,
+      save: (sign) => {
+        state.sign = sign;
+        writeFileSync(statePath, JSON.stringify(state, null, 2));
+      },
+      intent: (attempt) => `encephalon-release-${version}-${attempt}`,
+      reason: `Sign and notarize Encephalon ${version}`,
+      program: ["node", "scripts/encephalon-release-mac.mjs", "release", version, "--source", checkout],
+      again: `release --version ${version} --go`,
+    });
     if (!finished()) throw new Error("the Mac release ended well but its app is not signed, notarized and stapled");
   });
 

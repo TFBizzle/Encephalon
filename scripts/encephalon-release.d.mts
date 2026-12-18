@@ -7,3 +7,14 @@ export function receiptOutcome(
 ): "wait" | "done" | "failed";
 export function parseTags(reading: string): Map<string, string>;
 export function checkNumbering(tags: Map<string, string>, version: string, commit: string): void;
+export function signWithKey(options: {
+  secrets: (args: string[]) => string;
+  earlier?: { attempt: number; request?: string };
+  save: (sign: { attempt: number; request?: string }) => void;
+  intent: (attempt: number) => string;
+  reason: string;
+  program: string[];
+  again: string;
+  pause?: (ms: number) => Promise<void>;
+  log?: (line: string) => void;
+}): Promise<void>;

@@ -28,6 +28,7 @@ import {
   parseReceipt,
   parseTags,
   receiptOutcome,
+  signWithKey,
 } from "../scripts/encephalon-release.mjs";
 import { createFeedServer } from "../scripts/encephalon-update-feed-server.mjs";
 
@@ -59,6 +60,107 @@ describe("the next version", () => {
     ],
   ])("after the tags %j is %s", (tags, expected) => {
     expect(nextVersion(tags)).toBe(expected);
+  });
+});
+
+/**
+ * Intent: the captain approves the signing key each time (ENCE-336's plan), and
+ * the Mac step waits for that approval, then stops on approval, denial or
+ * expiry. The stand-in below plays the `infinitary-secrets-axi` command: it
+ * prints receipts as the app's own encoder does and answers each request's
+ * states in order, the way the app's receipts move.
+ */
+describe("the wait for the signing key's approval", () => {
+  function standIn(requests: Record<string, [string, number?][]>, issued = 0) {
+    const calls: string[][] = [];
+    const left = new Map(Object.entries(requests).map(([id, states]) => [id, [...states]]));
+    let next = issued;
+    const ids = Object.keys(requests);
+    const secrets = (args: string[]) => {
+      calls.push(args);
+      const print = (request: string, [state, exitCode]: [string, number?]) =>
+        encode({ receipt: { request, state, ...(exitCode === undefined ? {} : { exitCode }) } });
+      if (args[0] === "inject") {
+        const request = ids[next++] as string;
+        return print(request, ["waiting"]);
+      }
+      const queue = left.get(args[1] as string);
+      if (!queue) return encode({ unknown: args[1] });
+      const state =
+        queue.length > 1 ? (queue.shift() as [string, number?]) : (queue[0] as [string, number?]);
+      return print(args[1] as string, state);
+    };
+    return { secrets, calls };
+  }
+
+  const options = (
+    secrets: (args: string[]) => string,
+    earlier?: { attempt: number; request?: string },
+  ) => {
+    const saved: { attempt: number; request?: string }[] = [];
+    return {
+      saved,
+      options: {
+        secrets,
+        earlier,
+        save: (sign: { attempt: number; request?: string }) => saved.push(sign),
+        intent: (attempt: number) => `release-0.1.32-${attempt}`,
+        reason: "Sign Encephalon 0.1.32",
+        program: ["node", "release.mjs"],
+        again: "release --version 0.1.32 --go",
+        pause: async () => {},
+        log: () => {},
+      },
+    };
+  };
+  const injects = (calls: string[][]) => calls.filter((args) => args[0] === "inject");
+
+  it("waits through waiting and executing and succeeds on completed with exit 0", async () => {
+    const f = standIn({ r1: [["waiting"], ["waiting"], ["executing"], ["completed", 0]] });
+    const run = options(f.secrets);
+    await signWithKey(run.options);
+    expect(injects(f.calls)).toHaveLength(1);
+    expect(f.calls.filter((args) => args[0] === "status").length).toBeGreaterThan(3);
+    expect(run.saved.at(-1)).toEqual({ attempt: 1, request: "r1" });
+  });
+
+  it.each([
+    ["denied", [["waiting"], ["denied"]], /ended denied/],
+    ["expired", [["waiting"], ["expired"]], /ended expired/],
+    ["cancelled", [["cancelled"]], /ended cancelled/],
+    ["finished with a failure", [["executing"], ["completed", 1]], /exit 1/],
+  ] as const)("stops when the use is %s", async (_name, states, message) => {
+    const f = standIn({ r1: states.map((state) => [...state]) as [string, number?][] });
+    await expect(signWithKey(options(f.secrets).options)).rejects.toThrow(message);
+  });
+
+  it("asks under a new intent after an earlier use ended without success", async () => {
+    const f = standIn({ r1: [["denied"]], r2: [["completed", 0]] }, 1);
+    const run = options(f.secrets, { attempt: 1, request: "r1" });
+    await signWithKey(run.options);
+    const id = injects(f.calls)[0]?.[injects(f.calls)[0].indexOf("--id") + 1];
+    expect(id).toBe("release-0.1.32-2");
+    expect(run.saved.at(-1)).toEqual({ attempt: 2, request: "r2" });
+  });
+
+  it("goes on waiting for a use still waiting, without asking again", async () => {
+    const f = standIn({ r1: [["waiting"], ["executing"], ["completed", 0]] });
+    await signWithKey(options(f.secrets, { attempt: 1, request: "r1" }).options);
+    expect(injects(f.calls)).toHaveLength(0);
+  });
+
+  it("asks again when the use finished but the app it made did not verify", async () => {
+    const f = standIn({ r1: [["completed", 0]], r2: [["completed", 0]] }, 1);
+    await signWithKey(options(f.secrets, { attempt: 1, request: "r1" }).options);
+    expect(injects(f.calls)).toHaveLength(1);
+  });
+
+  it("never asks again when it cannot tell how the earlier request ended", async () => {
+    const f = standIn({ r1: [["unknown"]] });
+    await expect(
+      signWithKey(options(f.secrets, { attempt: 1, request: "r1" }).options),
+    ).rejects.toThrow(/cannot tell/);
+    expect(injects(f.calls)).toHaveLength(0);
   });
 });
 
