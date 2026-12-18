@@ -71,7 +71,7 @@ Do not manually replace a newer Alpha with an older Stable: choose Stable inside
 
 ## Release destinations and historical downloads
 
-`packaging/release-source.json` selects the download host at build time; this fork's host, `updates.encephalon.invalid`, has no update feed (`docs/alpha.md`, "Download storage").
+`packaging/release-source.json` selects the download host at build time; this fork's host is the update feed on the Mac mini's private Tailscale address (`docs/encephalon/3-infrastructure.md`, "Update feed"); a host under `.invalid` would have none (`docs/alpha.md`, "Download storage").
 The site forwards that address to its official downloads page, `getinfinitary.com/downloads/`; the app keeps naming it, since older copies refuse a builds file that names another release page.
 The public source moves to `infinitary-apps` at cutover.
 Direct installers and update metadata still live in Cloudflare R2, served through the download Worker.

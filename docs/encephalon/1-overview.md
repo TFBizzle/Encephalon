@@ -272,7 +272,7 @@ Then: design direction (09).
 - [x] That build-time word substitution works safely (11, D).
   Yes, with one exemption: Kun's update-check line is reworded so the swap never makes a company name of it.
   The Settings command heading and switch say Encephalon.
-  Settings draws no update-check line while there is no update feed, and one naming the feed's host once there is (11, D4).
+  Settings draws no update-check line while there is no update feed, and one naming the feed's host once there is (11, D4); Encephalon's builds name the feed on the Mac mini (07).
   `tests/product-name.test.ts` holds it.
 
 ### First actions once planning is done

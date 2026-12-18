@@ -1,0 +1,254 @@
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  type FeedIo,
+  folderIo,
+  nextVersion,
+  publishVersion,
+  readBackDigest,
+  sha256File,
+  sidecarText,
+} from "../scripts/encephalon-feed-publish.mjs";
+import { checkSums, parseSecretsExit } from "../scripts/encephalon-release.mjs";
+import { createFeedServer } from "../scripts/encephalon-update-feed-server.mjs";
+
+/**
+ * Intent: the captain's plan for Encephalon's own release path (ENCE-336, the
+ * feed-release part). It numbers the next patch above the newest encephalon-v
+ * tag, never below 0.1.31; it checks each download against its SHA256SUMS; and
+ * it changes the feed files only after every placed file and its .sha256
+ * sidecar read back through the feed's address with the digest they were
+ * placed with. It keeps the newest 6 versions.
+ */
+
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
+
+describe("the next version", () => {
+  it.each([
+    [[], "0.1.31"],
+    [["refs/tags/encephalon-v0.1.31"], "0.1.32"],
+    [["encephalon-v0.1.40", "encephalon-v0.1.9"], "0.1.41"],
+    [["encephalon-v0.1.5"], "0.1.31"],
+    [["refs/tags/encephalon-v0.2.0"], "0.2.1"],
+    [
+      [
+        "refs/tags/v0.8.16",
+        "refs/tags/encephalon-alpha-v0.9.0-alpha.1",
+        "refs/tags/encephalon-v0.1.31-rc.1",
+      ],
+      "0.1.31",
+    ],
+  ])("after the tags %j is %s", (tags, expected) => {
+    expect(nextVersion(tags)).toBe(expected);
+  });
+});
+
+describe("a download's SHA256SUMS", () => {
+  let folder: string;
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), "encephalon-sums-"));
+    writeFileSync(join(folder, "a.zip"), "alpha");
+    mkdirSync(join(folder, "aur"));
+    writeFileSync(join(folder, "aur", "PKGBUILD"), "recipe");
+  });
+  afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+  it("passes when every listed file, in a folder too, has its digest", async () => {
+    const sums = `${sha256("alpha")}  a.zip\n${sha256("recipe")}  aur/PKGBUILD\n`;
+    expect(await checkSums(folder, sums, ["a.zip"])).toEqual(["a.zip", "aur/PKGBUILD"]);
+  });
+
+  it("refuses a file whose bytes differ from the digest listed", async () => {
+    await expect(checkSums(folder, `${sha256("other")}  a.zip\n`)).rejects.toThrow(/a\.zip is/);
+  });
+
+  it("refuses a list that leaves out a file the release needs", async () => {
+    await expect(checkSums(folder, `${sha256("alpha")}  a.zip\n`, ["b.exe"])).rejects.toThrow(
+      /does not list b\.exe/,
+    );
+  });
+});
+
+describe("a Secrets reading of a finished run", () => {
+  it("has no exit while the run is going and the exit status once it ended", () => {
+    expect(parseSecretsExit("state: running")).toBeNull();
+    expect(parseSecretsExit("state: finished\nexit status: 0")).toBe(0);
+    expect(parseSecretsExit("exitCode: 1")).toBe(1);
+  });
+});
+
+/**
+ * The publish order, as a rule: no feed file changes before every placed file
+ * and sidecar has read back with the digest it was placed with. Every
+ * failure point of every call, for 1 to 4 files, is run on the real
+ * publishVersion; the folder is in memory so that each call is recorded.
+ */
+describe("the order a version reaches the feed", () => {
+  type Call = { op: string; name?: string };
+
+  function memory(files: string[], failAt: number | null, kind: "throw" | "wrong") {
+    const log: Call[] = [];
+    const sidecars = new Map<string, string>();
+    let count = 0;
+    const tick = (op: string, name?: string) => {
+      log.push({ op, name });
+      const at = count;
+      count += 1;
+      if (at === failAt && kind === "throw") throw new Error(`${op} failed`);
+      return at === failAt;
+    };
+    const io: FeedIo = {
+      place: async (_source, _version, name) => void tick("place", name),
+      writeSidecar: async (_version, name, text) => {
+        tick("sidecar", name);
+        sidecars.set(name, text);
+      },
+      stageFeed: async (name) => void tick("stage", name),
+      commitFeed: async (name) => void tick("commit", name),
+      versions: async () => ["0.1.31"],
+      removeVersion: async () => {},
+    };
+    const readBack = async (url: string) => {
+      const name = basename(url);
+      const wrong = tick("read", name);
+      if (wrong) return "0".repeat(64);
+      return name.endsWith(".sha256")
+        ? sha256(sidecars.get(name.slice(0, -7)) ?? "")
+        : sha256(`bytes of ${name}`);
+    };
+    const options = {
+      version: "0.1.32",
+      files: files.map((name) => ({ path: `/work/${name}`, name })),
+      feedFiles: {
+        "versions/0.1.32.json": "{}",
+        "encephalon-builds.json": "{}",
+        "latest-mac.yml": "mac",
+      },
+      baseUrl: "https://feed.example/",
+      io,
+      readBack,
+      digest: async (path: string) => sha256(`bytes of ${basename(path)}`),
+    };
+    return { log, options };
+  }
+
+  const names = (count: number) => Array.from({ length: count }, (_, i) => `file-${i}.zip`);
+
+  for (const count of [1, 2, 3, 4]) {
+    it(`with ${count} file(s) changes no feed file before all ${count * 2} read-backs pass, whatever call fails`, async () => {
+      const clean = memory(names(count), null, "throw");
+      await publishVersion(clean.options);
+      const reads = clean.log
+        .map((call, index) => (call.op === "read" ? index : -1))
+        .filter((index) => index >= 0);
+      const commits = clean.log
+        .map((call, index) => (call.op === "commit" ? index : -1))
+        .filter((index) => index >= 0);
+      expect(reads).toHaveLength(count * 2);
+      expect(commits).toHaveLength(3);
+      expect(Math.min(...commits)).toBeGreaterThan(Math.max(...reads));
+      expect(clean.log.at(commits.at(-1) ?? 0)?.name).toBe("latest-mac.yml");
+      const total = clean.log.length;
+      for (let failAt = 0; failAt < total; failAt += 1) {
+        for (const kind of ["throw", "wrong"] as const) {
+          const faulted = memory(names(count), failAt, kind);
+          const outcome = await publishVersion(faulted.options).then(
+            () => "published",
+            () => "refused",
+          );
+          const firstCommit = faulted.log.findIndex((call) => call.op === "commit");
+          const readsBefore = faulted.log
+            .slice(0, firstCommit === -1 ? undefined : firstCommit)
+            .filter((call) => call.op === "read").length;
+          const where = `${kind} at call ${failAt} (${clean.log[failAt]?.op})`;
+          if (kind === "wrong" && clean.log[failAt]?.op !== "read") continue;
+          const commitFault = clean.log[failAt]?.op === "commit";
+          if (!commitFault) expect(outcome, where).toBe("refused");
+          if (firstCommit !== -1) expect(readsBefore, where).toBe(count * 2);
+          if (outcome === "refused" && !commitFault) expect(firstCommit, where).toBe(-1);
+        }
+      }
+    });
+  }
+});
+
+describe("a version published into a feed folder and read back over HTTP", () => {
+  let scratch: string;
+  let server: ReturnType<typeof createFeedServer>;
+  let origin: string;
+  let feed: string;
+
+  beforeEach(async () => {
+    scratch = mkdtempSync(join(tmpdir(), "encephalon-publish-"));
+    feed = join(scratch, "feed");
+    mkdirSync(join(feed, "feeds"), { recursive: true });
+    for (const old of ["0.1.20", "0.1.21", "0.1.22", "0.1.23", "0.1.24", "0.1.25", "0.1.26"]) {
+      mkdirSync(join(feed, "releases", `v${old}`), { recursive: true });
+      writeFileSync(join(feed, "releases", `v${old}`, "x.zip"), old);
+    }
+    writeFileSync(join(feed, "feeds", "latest-mac.yml"), "version: 0.1.26\n");
+    server = createFeedServer(feed);
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    writeFileSync(join(scratch, "Encephalon-0.1.27.zip"), "the new zip");
+  });
+  afterEach(() => {
+    server.close();
+    rmSync(scratch, { recursive: true, force: true });
+  });
+
+  it("places the file and its sidecar, then switches the feed, and keeps the newest 6 versions", async () => {
+    const source = join(scratch, "Encephalon-0.1.27.zip");
+    await publishVersion({
+      version: "0.1.27",
+      files: [{ path: source, name: "Encephalon-0.1.27.zip" }],
+      feedFiles: { "latest-mac.yml": "version: 0.1.27\n", "versions/0.1.27.json": "{}" },
+      baseUrl: origin,
+      io: folderIo(feed),
+    });
+    const placed = join(feed, "releases", "v0.1.27");
+    expect(await sha256File(join(placed, "Encephalon-0.1.27.zip"))).toBe(sha256("the new zip"));
+    expect(readFileSync(join(placed, "Encephalon-0.1.27.zip.sha256"), "utf8")).toBe(
+      sidecarText(sha256("the new zip"), "Encephalon-0.1.27.zip"),
+    );
+    expect(readFileSync(join(feed, "feeds", "latest-mac.yml"), "utf8")).toBe("version: 0.1.27\n");
+    expect(existsSync(join(feed, "feeds", "versions", "0.1.27.json"))).toBe(true);
+    expect(readdirSync(join(feed, "releases")).sort()).toEqual([
+      "v0.1.22",
+      "v0.1.23",
+      "v0.1.24",
+      "v0.1.25",
+      "v0.1.26",
+      "v0.1.27",
+    ]);
+  });
+
+  it("leaves the feed as it was when the address serves other bytes than were placed", async () => {
+    const source = join(scratch, "Encephalon-0.1.27.zip");
+    await expect(
+      publishVersion({
+        version: "0.1.27",
+        files: [{ path: source, name: "Encephalon-0.1.27.zip" }],
+        feedFiles: { "latest-mac.yml": "version: 0.1.27\n" },
+        baseUrl: origin,
+        io: folderIo(feed),
+        readBack: async (url) =>
+          url.endsWith(".zip") ? sha256("not the zip") : readBackDigest(url),
+      }),
+    ).rejects.toThrow(/reads back as/);
+    expect(readFileSync(join(feed, "feeds", "latest-mac.yml"), "utf8")).toBe("version: 0.1.26\n");
+    expect(readdirSync(join(feed, "releases"))).toContain("v0.1.20");
+  });
+});

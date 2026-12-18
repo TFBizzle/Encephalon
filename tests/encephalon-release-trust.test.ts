@@ -20,7 +20,7 @@ describe("whose releases an installed copy of Encephalon trusts", () => {
     expect(signingTeam(identity, null, "stable").team).toBe("5LX3D99YFX");
   });
 
-  it("reads updates and releases from Encephalon's own repository and feed address", () => {
+  it("reads updates and releases from Encephalon's own repository and feed address, a private address on the captain's Tailscale network", () => {
     expect({
       repository: releaseSource.repository,
       downloadBase: releaseSource.downloadBase,
@@ -28,9 +28,9 @@ describe("whose releases an installed copy of Encephalon trusts", () => {
       releasesUrl: releaseSource.releasesUrl,
     }).toEqual({
       repository: "TFBizzle/Encephalon",
-      downloadBase: "https://updates.encephalon.invalid/",
-      feedUrl: "https://updates.encephalon.invalid/feeds/",
-      releasesUrl: "https://github.com/TFBizzle/Encephalon/releases",
+      downloadBase: "https://tfbss-mac-mini.tail179aad.ts.net/",
+      feedUrl: "https://tfbss-mac-mini.tail179aad.ts.net/feeds/",
+      releasesUrl: "https://tfbss-mac-mini.tail179aad.ts.net/releases/",
     });
   });
 });

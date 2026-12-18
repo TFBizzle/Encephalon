@@ -9,7 +9,7 @@ User instructions and migration precautions are in `docs/mac-installation.md`.
 
 `packaging/release-source.json` selects the public download origin and hidden download page at build time.
 The selected download destination is the host in `packaging/release-source.json`.
-In this fork it is `updates.encephalon.invalid`: the reserved `.invalid` top-level name says the release source has no update feed.
+In this fork it is the Mac mini's private Tailscale address (`docs/encephalon/3-infrastructure.md`, "Update feed"); a download address under the reserved `.invalid` top-level name says a release source has no update feed.
 With no feed, the update checker offers nothing and asks no one, and published builds read no tap, so no installed copy offers or downloads another app's release (`releaseSource.hasFeed`).
 A source on any other host has a feed, and its storage configuration is separate from the source repository's visibility.
 The workflow keeps each immutable signed `v<version>` record on the active source repository using its own token.
@@ -975,6 +975,7 @@ A reviewed wording change reaches new releases; historical releases are never si
 After the notice, `release.yml` writes fixed lines of its own into a release's notes and titles each release: the record `Encephalon <version>`, and the tap's release `Encephalon <version> (private alpha)`, with `, alpha channel` inside the brackets for an alpha.
 They name Encephalon and promise only the update a copy can get.
 While `packaging/release-source.json` names no update feed, a copy on any system offers no update of its own, so the notes say that a later version is downloaded from the repository's releases and installed over the copy at hand, keeping saved work.
+With a feed named, as this fork's is, the notes say that Encephalon updates from a private feed only its maker's own computers reach, and that a copy anywhere else installs a later version by hand the same way.
 The record's notes name no Homebrew, since no tap is published (`docs/encephalon/4-conversion-and-interface.md`, B8).
 No release is created on the tap while `packaging/tap-channels.json` lists no channel, so the tap's title and lines reach no one ("Casks and update targets").
 Naming an update feed moves these lines in the same change: they then say how a copy updates from it.

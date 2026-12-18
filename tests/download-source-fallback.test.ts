@@ -57,6 +57,7 @@ describe("a release source with no update feed never falls back to another app's
       currentVersion: "0.5.0",
       channel: () => "stable",
       linux: { chip: "x64", package: "deb" },
+      hasFeed: false,
       fetchImpl: f.fetchImpl,
       openExternal: () => {},
     });

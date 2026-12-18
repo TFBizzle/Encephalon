@@ -33,7 +33,7 @@ object PhoneContract {
     const val phoneTailscale = "phone-tailscale"
     const val pushRelay = "https://push.encephalon.invalid/v1/push"
     const val privacyPolicyPage = "https://getinfinitary.com/privacy/"
-    const val downloadsPage = "https://github.com/TFBizzle/Encephalon/releases"
+    const val downloadsPage = "https://tfbss-mac-mini.tail179aad.ts.net/releases/"
     const val appStorePage = "https://apps.apple.com/app/infinitary/id6838484382"
     const val messagesWhileReading = "messages-while-reading"
     const val homeUpdate = "home-update"

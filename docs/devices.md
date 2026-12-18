@@ -562,7 +562,7 @@ A development run, or an installed build that is no release, reads none, so it a
 
 ### A computer this one has no build for
 
-A release source with no update feed, as this fork's `.invalid` host is, publishes nothing (`PublishedBuilds.publishes`, read from `releaseSource.hasFeed`): no request for a build ever leaves this computer, and every lookup answers `no-build` at once.
+A release source with no update feed, as a host under the reserved `.invalid` name is, publishes nothing (`PublishedBuilds.publishes`, read from `releaseSource.hasFeed`): no request for a build ever leaves this computer, and every lookup answers `no-build` at once.
 So this computer has a build only for a computer its own copy suits, the same system and, for an AppImage, the same chip (`FarBuilds.hasNone`); any other computer gets Infinitary installed there by hand, at first and at each new version.
 A computer that runs work, is connected on another version and has no build here carries `noBuild: true` on its list entry (`Computers.list`, `ComputersOptions.noBuildFor`; contract change `no-build-to-send`), which a window whose hello does not list that change never receives.
 It is never set for a Windows PC, which keeps its own words, for another user on this computer, who runs this computer's own app, or for a computer a home run from source matches to its commit.
