@@ -58,7 +58,7 @@ public static class CaptionProbe {
   }
 }
 '@
-# Every window of the app's processes, hidden ones too, with the first title seen and when, so a caption set after the window appears shows up; times are milliseconds from the app's start.
+# Every window of the app's processes, hidden ones too, with each title it showed, when, and whether it was visible, so a caption set after the window appears shows up; times are milliseconds from the app's start.
 $clock = [System.Diagnostics.Stopwatch]::new()
 $seen = @{}
 $marks = @{}
@@ -68,7 +68,11 @@ function Sample {
   $pids = [uint32[]]@([System.Diagnostics.Process]::GetProcessesByName('Encephalon') | ForEach-Object { $_.Id })
   foreach ($w in [CaptionProbe]::All($pids)) {
     if (!$seen.ContainsKey($w.handle)) {
-      $seen[$w.handle] = @{ handle = $w.handle; class = $w.cls; firstTitle = $w.title; firstSeenMs = $now; visibleWhenFirstSeen = $w.visible; tool = $w.tool }
+      $seen[$w.handle] = @{ handle = $w.handle; class = $w.cls; tool = $w.tool; firstSeenMs = $now; titles = [System.Collections.Generic.List[object]]::new() }
+    }
+    $titles = $seen[$w.handle].titles
+    if ($titles.Count -eq 0 -or $titles[$titles.Count - 1].title -ne $w.title -or $titles[$titles.Count - 1].visible -ne $w.visible) {
+      $titles.Add(@{ title = $w.title; visible = $w.visible; ms = $now })
     }
   }
   $text = $null
@@ -130,14 +134,17 @@ try {
   while ((Get-Date) -lt $deadline -and !$marks.ContainsKey('overlayReady')) { Sample; Start-Sleep -Milliseconds 50 }
   Sample
 
-  # First paint: the first title each app window showed, and whether the window was already there when the app said its first frame (main) and its overlay ready (overlay).
-  $appWindows = @($seen.Values | Where-Object { $_.class -like 'Chrome_WidgetWin*' -and ($_.firstTitle -or $_.visibleWhenFirstSeen -or $_.handle -eq $main.handle -or $_.handle -eq $overlay.handle) })
+  # First paint: a title other than the expected one counts only while its window is visible, since a hidden window's caption is never shown; the main and overlay windows must have been sampled, the main one by the app's first-frame line and the overlay by its ready line.
   $firstPaintFaults = [System.Collections.Generic.List[string]]::new()
-  foreach ($w in $appWindows) { if ($w.firstTitle -ne $env:EXPECTED_CAPTION) { $firstPaintFaults.Add("window $($w.handle) ($($w.class)) first title '$($w.firstTitle)'") } }
+  foreach ($w in @($seen.Values | Where-Object { $_.class -like 'Chrome_WidgetWin*' })) {
+    foreach ($t in $w.titles) { if ($t.visible -and $t.title -ne $env:EXPECTED_CAPTION) { $firstPaintFaults.Add("window $($w.handle) ($($w.class)) showed '$($t.title)' while visible at $($t.ms) ms") } }
+  }
   $mainSeen = $seen[$main.handle]; $overlaySeen = $seen[$overlay.handle]
-  if (!$marks.ContainsKey('firstFrame')) { $firstPaintFaults.Add("no '[launch] first frame' line") }
+  if (!$mainSeen) { $firstPaintFaults.Add('the main window was never sampled') }
+  elseif (!$marks.ContainsKey('firstFrame')) { $firstPaintFaults.Add("no '[launch] first frame' line") }
   elseif ($mainSeen.firstSeenMs -gt $marks.firstFrame) { $firstPaintFaults.Add("main window first seen at $($mainSeen.firstSeenMs) ms, after the first-frame line at $($marks.firstFrame) ms") }
-  if (!$marks.ContainsKey('overlayReady')) { $firstPaintFaults.Add("no '[card overlay] ready' line") }
+  if (!$overlaySeen) { $firstPaintFaults.Add('the overlay window was never sampled') }
+  elseif (!$marks.ContainsKey('overlayReady')) { $firstPaintFaults.Add("no '[card overlay] ready' line") }
   elseif ($overlaySeen.firstSeenMs -gt $marks.overlayReady) { $firstPaintFaults.Add("overlay first seen at $($overlaySeen.firstSeenMs) ms, after the ready line at $($marks.overlayReady) ms") }
   $extra.firstPaint = @{ expected = $env:EXPECTED_CAPTION; ok = ($firstPaintFaults.Count -eq 0); faults = @($firstPaintFaults) }
 
@@ -151,8 +158,6 @@ try {
   $extra.taskbar = @{ buttons = $buttons; containing = $withNew.Count; saying = $withOld; ok = ($withNew.Count -ge 1 -and $withOld.Count -eq 0) }
   $switcherFile = Join-Path $evidence 'task-switcher.txt'
   $extra.taskSwitcher = @{ lines = @(if (Test-Path -LiteralPath $switcherFile) { Get-Content -LiteralPath $switcherFile } else { 'not read' }) }
-  $extra.windows = @($seen.Values | Sort-Object { $_.firstSeenMs })
-  $extra.marks = $marks
 
   if ($main.title -ne $env:EXPECTED_CAPTION -or $overlay.title -ne $env:EXPECTED_CAPTION) {
     throw 'The observed window titles differ from the requested caption.'
@@ -160,7 +165,7 @@ try {
   if (!$extra.firstPaint.ok) { throw "First paint: $($firstPaintFaults -join '; ')" }
   if (!$extra.taskbar.ok) { throw "Taskbar: $($withNew.Count) button(s) with $($env:EXPECTED_CAPTION), $($withOld.Count) with Infinitary." }
 } finally {
-  @{ expected = $env:EXPECTED_CAPTION; observations = @($records); firstPaint = $extra.firstPaint; taskbar = $extra.taskbar; taskSwitcher = $extra.taskSwitcher; marks = $extra.marks; windows = $extra.windows; limits = 'Window titles sampled by enumeration from launch, hidden windows included; taskbar buttons and the Alt+Tab switcher read with UI Automation; the could-not-start window is not reached here. app-output.txt holds the app timing lines.' } |
+  @{ expected = $env:EXPECTED_CAPTION; observations = @($records); firstPaint = $extra.firstPaint; taskbar = $extra.taskbar; taskSwitcher = $extra.taskSwitcher; marks = $marks; windows = @($seen.Values | Sort-Object { $_.firstSeenMs }); limits = 'Window titles sampled by enumeration from launch, hidden windows included; taskbar buttons and the Alt+Tab switcher read with UI Automation; the could-not-start window is not reached here. app-output.txt holds the app timing lines.' } |
     ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 -LiteralPath (Join-Path $evidence 'captions.json')
   if ($app -and !$app.HasExited) { & taskkill.exe /PID $app.Id /T /F | Out-Null }
   # The app judges this descriptor string and this account's number when it decides whether the folder is private; keep both so a refusal ('not kept private') can be matched to the entry it read as another account.

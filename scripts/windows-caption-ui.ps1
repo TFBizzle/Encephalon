@@ -43,7 +43,7 @@ try {
   $taskbar.lines | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'taskbar-elements.txt')
   $taskbar.buttons | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'taskbar-buttons.txt')
 } catch { "could not read: $($_.Exception.Message)" | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'taskbar-elements.txt') }
-Save-Screen 'taskbar.png'
+try { Save-Screen 'taskbar.png' } catch { "could not take the screenshot: $($_.Exception.Message)" | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'taskbar-screenshot-error.txt') }
 
 # Alt is held across the Tab press and the read, then released with Escape so the switcher closes without switching.
 try {
@@ -51,7 +51,7 @@ try {
   [UiKeys]::Down(0x09); [UiKeys]::Up(0x09)
   Start-Sleep -Milliseconds 1500
   $switcher = Read-Elements @('XamlExplorerHostIslandWindow', 'MultitaskingViewFrame', 'TaskSwitcherWnd') @('Task Switching')
-  Save-Screen 'task-switcher.png'
+  try { Save-Screen 'task-switcher.png' } catch { "could not take the screenshot: $($_.Exception.Message)" | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'task-switcher-screenshot-error.txt') }
   $found = if ($switcher.lines.Count -gt 0) { 'switcher found' } else { 'no switcher window found after Alt+Tab' }
   @($found) + $switcher.lines | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'task-switcher.txt')
 } catch { "could not read: $($_.Exception.Message)" | Set-Content -Encoding utf8 -LiteralPath (Join-Path $Out 'task-switcher.txt') }
