@@ -36,7 +36,10 @@ vi.mock("./windowsHelloKey", () => ({
   },
 }));
 vi.mock("./darwinFreshAuthentication", () => ({ createDarwinFreshAuthentication: () => ({}) }));
-vi.mock("./linuxFreshAuthentication", () => ({ createLinuxFreshAuthentication: () => ({}) }));
+vi.mock("./linuxFreshAuthentication", () => ({
+  createLinuxFreshAuthentication: () => ({}),
+  linuxDesktop: () => () => Promise.resolve(undefined),
+}));
 vi.mock("./windowsFreshAuthentication", () => ({ createWindowsFreshAuthentication: () => ({}) }));
 
 import {
