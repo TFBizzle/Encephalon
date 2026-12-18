@@ -244,27 +244,27 @@ After the journey, the Ubuntu and Fedora containers check updates with no passwo
 
 ## Updates with no password
 
-The Ubuntu and Fedora packages ship their own updater, `/opt/infinitary/resources/updater/infinitary-update`, and the command that allows it, `infinitary-allow-updates`, beside it, both root's and writable by nobody else (`packaging/linux/updater/`, staged by `packaging/linux/prepare-policy.mjs`).
+The Ubuntu and Fedora packages ship their own updater, `/opt/encephalon/resources/updater/encephalon-update`, and the command that allows it, `encephalon-allow-updates`, beside it, both root's and writable by nobody else (`packaging/linux/updater/`, staged by `packaging/linux/prepare-policy.mjs`).
 Each package depends on `python3`, which runs the updater, since the app's own fuses turn off running it as Node.
 A person gives one yes, and from then on the package's updates install with no password: from the app's Install, from a window controlling it from another computer, and, for a joined work computer, from its home's update by itself (`docs/devices.md`, "Updating").
 Each installs only a version a person chose: the one clicked to install, or for a work computer its home's, which the home itself installs only on a click; nothing installs on its own from the release source, `apt` or `dnf`.
 
 - **The yes.**
-  `sudo /opt/infinitary/resources/updater/infinitary-allow-updates on`, run once at the computer, or the tick beside Install's password prompt, which runs the same command through `pkexec`.
-  It writes `/etc/sudoers.d/infinitary-<account>` for the account that asked, never root, checked with `visudo` before and after it is moved into place and dropped when `sudo` would refuse it or does not read the folder.
-  The rule lets that account run, with no password, `infinitary-update check`, `infinitary-update stable` or `infinitary-update alpha` followed by any words, which the updater itself checks, and `infinitary-allow-updates off`, and nothing else.
-  The Version row, Devices beside a work computer's password update, a window's row for its home and `infinitary help run` each show the line with Copy.
+  `sudo /opt/encephalon/resources/updater/encephalon-allow-updates on`, run once at the computer, or the tick beside Install's password prompt, which runs the same command through `pkexec`.
+  It writes `/etc/sudoers.d/encephalon-<account>` for the account that asked, never root, checked with `visudo` before and after it is moved into place and dropped when `sudo` would refuse it or does not read the folder.
+  The rule lets that account run, with no password, `encephalon-update check`, `encephalon-update stable` or `encephalon-update alpha` followed by any words, which the updater itself checks, and `encephalon-allow-updates off`, and nothing else.
+  The Version row, Devices beside a work computer's password update, a window's row for its home and `encephalon help run` each show the line with Copy.
 - **What the updater trusts.**
   It takes two words, the channel and the exact version to install, or the one word `check`, which reads and installs nothing and exits 0, and refuses anything else.
   It reads from one place, the release source built into it as the package is built (`packaging/linux/render-updater.mjs`, from `packaging/release-source.json`): the version given's own release folder, which the strict version pattern keeps it inside, so no answer names an address.
   It empties its environment first, uses no proxy, follows no redirect and checks the system's certificates, so no argument or environment value changes where it downloads from.
-  It installs only the version it was given, only when that version is newer than its own, and only that version's own package for this computer's chip and this package's kind (`releases/v<version>/infinitary-<version>-linux<ending>`, named as `scripts/linux-recipes.ts` names it), whose SHA-256 it reads from the `.sha256` the release publishes beside it; the release publishes both before the builds file names the version and keeps them once a newer one is out, so a computer that missed a version still catches up to it; only bytes matching that SHA-256 install; then the root install every update uses checks its own copy again (`rootInstallScript`).
-  It says what happened on one line, `infinitary:installed=<version>`, `infinitary:current=<version> given=<version>` or `infinitary:problem=<why>`, and exits 0 once installed, 3 when the version given is not newer, 5 when the release source cannot be read (an answer other than the file or a 404), 6 when that version's release publishes no package for it (a 404, or a checksum line the release did not write), 7 when the download fails and 65 when the bytes do not match.
+  It installs only the version it was given, only when that version is newer than its own, and only that version's own package for this computer's chip and this package's kind (`releases/v<version>/encephalon-<version>-linux<ending>`, named as `scripts/linux-recipes.ts` names it), whose SHA-256 it reads from the `.sha256` the release publishes beside it; the release publishes both before the builds file names the version and keeps them once a newer one is out, so a computer that missed a version still catches up to it; only bytes matching that SHA-256 install; then the root install every update uses checks its own copy again (`rootInstallScript`).
+  It says what happened on one line, `encephalon:installed=<version>`, `encephalon:current=<version> given=<version>` or `encephalon:problem=<why>`, and exits 0 once installed, 3 when the version given is not newer, 5 when the release source cannot be read (an answer other than the file or a 404), 6 when that version's release publishes no package for it (a 404, or a checksum line the release did not write), 7 when the download fails and 65 when the bytes do not match.
 - **How the app reads it.**
   `sudo -n -k <updater> check` answers whether the account may run it with no password: the updater itself answers, so a password typed for `sudo` a moment ago never reads as the yes, nor does a rule `sudo` lists but would not run, and a read that takes over three seconds counts as no (`src/core/update/rootUpdater.ts`).
   An account whose own `sudo` needs no password reads as allowed too.
 - **Turn off.**
-  Settings → General's Turn off runs `sudo -n infinitary-allow-updates off`, which the rule itself allows; `sudo /opt/infinitary/resources/updater/infinitary-allow-updates off` does the same at the computer.
+  Settings → General's Turn off runs `sudo -n encephalon-allow-updates off`, which the rule itself allows; `sudo /opt/encephalon/resources/updater/encephalon-allow-updates off` does the same at the computer.
   A rule file the command did not write is left as it is.
 - **Removal.**
   Removing the package removes every rule the command wrote (`packaging/linux/scripts/after-remove.tpl`), which each one's first line names; an upgrade keeps them.

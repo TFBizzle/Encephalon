@@ -15,8 +15,8 @@ import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
 import { releaseSource } from "../src/core/update/releaseSource";
-import { publicationCheckout } from "./helpers/publicationCheckout";
 import { pathWithOwnPython } from "./helpers/ownPython";
+import { publicationCheckout } from "./helpers/publicationCheckout";
 import {
   loadYamlFile,
   PUBLICATION_TOKEN,

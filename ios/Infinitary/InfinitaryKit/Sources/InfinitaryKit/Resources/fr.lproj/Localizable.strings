@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "Type";
 "encephalonCrewClosedProject" = "Projet";
 "encephalonCrewClosedUnknownProject" = "Aucun projet ne s’appelle « %1$@ ». Indiquez sa clé.";
+"encephalonScoreLabel" = "Note";
+"encephalonScoreUseName" = "Noter les tâches de l’équipe";
+"encephalonScoreUseReads" = "À la clôture d’une tâche de l’équipe, note sa fiche selon une grille de notation activée.";
 "feedAddRefusedNowhere" = "Impossible d’ajouter « %1$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.";
 "feedAddRefusedSources" = "Impossible d’ajouter « %2$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$@.";
 "feedAddRefusedUnreadable" = "Impossible d’ajouter « %1$@ » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.";

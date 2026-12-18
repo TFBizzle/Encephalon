@@ -115,6 +115,7 @@ export function taskDetailOf(
     }
     return name;
   };
+  const score = options.score?.(record.id);
   const modelReason = options.modelReason?.(record);
   const modelChoice = options.modelChoice?.(record);
   const runsOn = options.runsOn?.(record);
@@ -189,6 +190,7 @@ export function taskDetailOf(
   const pullRequests = taskPullRequestsOf(tasks.changesFor(id), finishingChange(options, record));
   return {
     ...view,
+    ...(score ? { score } : {}),
     ...(view.delivery && pullRequests.length > 0
       ? { delivery: { ...view.delivery, pullRequests } }
       : {}),

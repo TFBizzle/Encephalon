@@ -22,7 +22,7 @@ import { readUpdateMarker } from "./updateChannels";
  * `sudo -n <updater> <channel> <version>` answers as `updater` says. Every call is logged, one per line.
  */
 function system(
-  updater = { code: 0, out: "infinitary:installed=0.9.0\n", err: "" },
+  updater = { code: 0, out: "encephalon:installed=0.9.0\n", err: "" },
   pkexecCode = 0,
 ) {
   const dir = scratchDir("inf-root-updater-");
@@ -176,7 +176,7 @@ describe("the package's own updater", () => {
   });
 
   it("says nothing newer is published when the updater refuses to go back or reinstall", async () => {
-    const s = system({ code: 3, out: "infinitary:current=0.9.0 given=0.9.0\n", err: "" });
+    const s = system({ code: 3, out: "encephalon:current=0.9.0 given=0.9.0\n", err: "" });
     s.allow();
     await expect(s.root.run("stable", "0.9.0")).rejects.toThrow(m.updateRootNothingNewer());
   });

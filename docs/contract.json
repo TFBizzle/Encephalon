@@ -80653,6 +80653,40 @@
               }
             ]
           },
+          "score": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "number"
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "value"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "total",
+              "parts"
+            ]
+          },
           "cost": {
             "type": "object",
             "properties": {

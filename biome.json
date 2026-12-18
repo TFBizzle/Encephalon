@@ -321,6 +321,8 @@
         "!src/core/policy/readPolicy.plist.integration.test.ts",
         "!src/core/policy/policySamples.plist.integration.test.ts",
         "!src/core/policy/readPolicy.registry.integration.test.ts",
+        "!src/main/powerShell7Launch.integration.test.ts",
+        "!src/core/storage/ownerOnly.integration.test.ts",
         "!src/core/policy/policyAddress.integration.test.ts",
         "!src/core/policy/localYesDoor.integration.test.ts",
         "!src/core/helper/workLocalYes.integration.test.ts",

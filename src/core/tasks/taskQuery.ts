@@ -139,6 +139,7 @@ function queryResolution(resolved: CardResolution, newestBody?: string): TaskQue
 }
 
 export type TaskQueryRow = {
+  score?: { total: number; parts: Record<string, number> };
   /** Retained entries and exact sources, shared with Activity. Explicit timeline field reads only. */
   timeline?: ReturnType<TaskTimeline["sources"]>;
   /** Every conversation on this task; earlier attempts keep their own lists. By-key only. */
@@ -535,6 +536,7 @@ export function queryTasks(
         // compact index and never carries bodies in bulk.
         .map((record) => {
           const resolved = one ? resolution(record.id) : undefined;
+          const score = one ? tasks.score(record.id) : undefined;
           const row = toRow(tasks, record, projectKeys, repoName, one ? cardBody : undefined);
           return {
             ...row,
@@ -551,6 +553,7 @@ export function queryTasks(
                     ? { response_requests: reach.pendingResponses(record.id) }
                     : {}),
                   ...cardWordsOf(row.card, reach.cardWords?.(record.id)),
+                  ...(score ? { score: { total: score.total, parts: score.parts } } : {}),
                   ...(reach.time ? { time: reach.time(record) } : {}),
                   sessions: tasks.archive.sessions(record.id, reach.sessionFolderOf?.(record)),
                   ...(record.shape?.escalate_from

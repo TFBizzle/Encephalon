@@ -3,5 +3,8 @@
   "encephalonCrewClosedInvalidKinds": "請以逗號分隔任務類型：{kinds}。",
   "encephalonCrewClosedKind": "類型",
   "encephalonCrewClosedProject": "專案",
-  "encephalonCrewClosedUnknownProject": "沒有名為「{project}」的專案。請輸入專案鍵。"
+  "encephalonCrewClosedUnknownProject": "沒有名為「{project}」的專案。請輸入專案鍵。",
+  "encephalonScoreLabel": "評分",
+  "encephalonScoreUseName": "為團隊任務評分",
+  "encephalonScoreUseReads": "團隊任務結束時，使用已啟用的評分標準為任務紀錄評分。"
 }

@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "Art";
 "encephalonCrewClosedProject" = "Projekt";
 "encephalonCrewClosedUnknownProject" = "Es gibt kein Projekt mit dem Namen „%1$@“. Gib den Projektschlüssel an.";
+"encephalonScoreLabel" = "Bewertung";
+"encephalonScoreUseName" = "Crew-Aufgaben bewerten";
+"encephalonScoreUseReads" = "Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel.";
 "feedAddRefusedNowhere" = "„%1$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.";
 "feedAddRefusedSources" = "„%2$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$@.";
 "feedAddRefusedUnreadable" = "„%1$@“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.";

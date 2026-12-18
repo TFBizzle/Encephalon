@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "Kind";
 "encephalonCrewClosedProject" = "Project";
 "encephalonCrewClosedUnknownProject" = "No project is named “%1$@”. Name a project by its key.";
+"encephalonScoreLabel" = "Score";
+"encephalonScoreUseName" = "Score crew tasks";
+"encephalonScoreUseReads" = "When a crew task closes, score its record using an enabled scoring rubric.";
 "feedAddRefusedNowhere" = "Could not add \"%1$@\": your organization's policy allows adding runbooks and panels from nowhere.";
 "feedAddRefusedSources" = "Could not add \"%2$@\": your organization's policy allows adding runbooks and panels only from %1$@.";
 "feedAddRefusedUnreadable" = "Could not add \"%1$@\": a source of your organization's policy could not be read, so no runbook or panel can be added from anywhere.";

@@ -2140,6 +2140,9 @@
     <string name="encephalonCrewClosedKind">Kind</string>
     <string name="encephalonCrewClosedProject">Project</string>
     <string name="encephalonCrewClosedUnknownProject">No project is named “%1$s”. Name a project by its key.</string>
+    <string name="encephalonScoreLabel">Score</string>
+    <string name="encephalonScoreUseName">Score crew tasks</string>
+    <string name="encephalonScoreUseReads">When a crew task closes, score its record using an enabled scoring rubric.</string>
     <string name="feedAddRefusedNowhere">Could not add \"%1$s\": your organization\'s policy allows adding runbooks and panels from nowhere.</string>
     <string name="feedAddRefusedSources">Could not add \"%2$s\": your organization\'s policy allows adding runbooks and panels only from %1$s.</string>
     <string name="feedAddRefusedUnreadable">Could not add \"%1$s\": a source of your organization\'s policy could not be read, so no runbook or panel can be added from anywhere.</string>

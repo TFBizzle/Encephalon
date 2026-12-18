@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "種類";
 "encephalonCrewClosedProject" = "プロジェクト";
 "encephalonCrewClosedUnknownProject" = "「%1$@」というプロジェクトはありません。プロジェクトキーを指定してください。";
+"encephalonScoreLabel" = "スコア";
+"encephalonScoreUseName" = "クルーのタスクを採点";
+"encephalonScoreUseReads" = "クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。";
 "feedAddRefusedNowhere" = "「%1$@」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。";
 "feedAddRefusedSources" = "「%2$@」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$@ からのみ追加できます。";
 "feedAddRefusedUnreadable" = "「%1$@」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。";

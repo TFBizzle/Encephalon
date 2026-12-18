@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-open-from-powershell-7",
+      "kind": "fix",
+      "area": "other",
+      "title": "The app opens on Windows when you start it from PowerShell 7",
+      "body": "Started from a PowerShell 7 window or script, the app showed its \"could not check this folder\" window and never opened. It now opens the same way it does from the Start menu.",
+      "noPicture": "The app's usual window opens in place of the refusal; neither window changes how it looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

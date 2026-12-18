@@ -1911,6 +1911,9 @@ encephalonCrewClosedInvalidKinds	kinds
 encephalonCrewClosedKind		
 encephalonCrewClosedProject		
 encephalonCrewClosedUnknownProject	project	
+encephalonScoreLabel		
+encephalonScoreUseName		
+encephalonScoreUseReads		
 feedAddRefusedNowhere	title	
 feedAddRefusedSources	entries,title	
 feedAddRefusedUnreadable	title	

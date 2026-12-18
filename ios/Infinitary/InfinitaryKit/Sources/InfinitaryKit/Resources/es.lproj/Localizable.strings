@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "Tipo";
 "encephalonCrewClosedProject" = "Proyecto";
 "encephalonCrewClosedUnknownProject" = "No hay ningún proyecto llamado «%1$@». Indica su clave.";
+"encephalonScoreLabel" = "Puntuación";
+"encephalonScoreUseName" = "Puntuar tareas del equipo";
+"encephalonScoreUseReads" = "Al cerrar una tarea del equipo, puntúa su registro con una rúbrica de puntuación activada.";
 "feedAddRefusedNowhere" = "No se pudo agregar «%1$@»: la política de tu organización no permite agregar manuales ni paneles desde ningún lugar.";
 "feedAddRefusedSources" = "No se pudo agregar «%2$@»: la política de tu organización solo permite agregar manuales y paneles desde %1$@.";
 "feedAddRefusedUnreadable" = "No se pudo agregar «%1$@»: no se pudo leer un origen de la política de tu organización, así que no se puede agregar ningún manual ni panel desde ningún lugar.";

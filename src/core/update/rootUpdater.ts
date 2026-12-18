@@ -10,22 +10,22 @@ import { UpdateInstallProblem } from "./updateDownload";
 /**
  * Updates with no password (docs/linux-packages.md, "Updates with no
  * password"). The Ubuntu and Fedora packages ship a program only root owns,
- * `infinitary-update`, that installs only a published version it is given,
+ * `encephalon-update`, that installs only a published version it is given,
  * newer than the installed one, and nothing else (packaging/linux/updater/). One yes, the person's
- * password asked once through `infinitary-allow-updates on`, writes a sudo
+ * password asked once through `encephalon-allow-updates on`, writes a sudo
  * rule that lets their account run it with no password; from then on an
  * install, and a work computer's update over its connection, runs it
  * through `sudo -n`, which never asks. Without the rule every route asks for
  * the password as before.
  */
 
-/** `infinitary-update`'s own exits (packaging/linux/updater/infinitary-update). */
+/** `encephalon-update`'s own exits (packaging/linux/updater/encephalon-update). */
 const UPDATER_CURRENT = 3;
 const UPDATER_SOURCE = 5;
 const UPDATER_NO_BUILD = 6;
 const UPDATER_DOWNLOAD = 7;
 
-/** `infinitary-allow-updates`' own exits. */
+/** `encephalon-allow-updates`' own exits. */
 const ALLOW_NO_SUDO = 3;
 const ALLOW_FOREIGN = 4;
 const ALLOW_REFUSED = 5;
@@ -75,9 +75,9 @@ export type RootUpdater = {
 
 type Ran = { code: number | null; stdout: string; stderr: string; missing: boolean };
 
-/** What the updater said last under one mark, such as `infinitary:installed=`, without it. */
+/** What the updater said last under one mark, such as `encephalon:installed=`, without it. */
 function saidLine(stdout: string, mark: "installed" | "problem"): string | undefined {
-  const prefix = `infinitary:${mark}=`;
+  const prefix = `encephalon:${mark}=`;
   return stdout
     .split("\n")
     .map((line) => line.trim())

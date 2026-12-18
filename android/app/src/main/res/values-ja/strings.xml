@@ -2065,6 +2065,9 @@
     <string name="encephalonCrewClosedKind">種類</string>
     <string name="encephalonCrewClosedProject">プロジェクト</string>
     <string name="encephalonCrewClosedUnknownProject">「%1$s」というプロジェクトはありません。プロジェクトキーを指定してください。</string>
+    <string name="encephalonScoreLabel">スコア</string>
+    <string name="encephalonScoreUseName">クルーのタスクを採点</string>
+    <string name="encephalonScoreUseReads">クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。</string>
     <string name="feedAddRefusedNowhere">「%1$s」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。</string>
     <string name="feedAddRefusedSources">「%2$s」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$s からのみ追加できます。</string>
     <string name="feedAddRefusedUnreadable">「%1$s」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。</string>

@@ -21,7 +21,7 @@ fi
 # (docs/linux-packages.md, "Your own command").
 case "$1" in
     0|remove|purge)
-        for LINK in /usr/bin/encephalon-axi /usr/bin/encephalon-inbox-axi; do
+        for LINK in /usr/bin/encephalon-axi /usr/bin/infinitary-axi /usr/bin/infinitary-inbox-axi; do
             case "$(readlink "$LINK" 2>/dev/null)" in
                 '/opt/${sanitizedProductName}/'*) rm -f "$LINK" ;;
             esac

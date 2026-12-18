@@ -31,6 +31,7 @@ import type { HomeSource } from "./connection/connection";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
 import type { startCorrections } from "./decisions/startCorrections";
+import type { startRunScores } from "./decisions/startRunScores";
 import type { startTaskTagger } from "./decisions/taskTagger";
 import type { HomeAnnouncement } from "./devices/announce";
 import type { CaptainPlaces } from "./devices/captainPlaces";
@@ -177,6 +178,8 @@ export type CoreServices = {
   corrections?: ReturnType<typeof startCorrections>;
   /** Automatic tagging and Check existing tasks (docs/task-tags.md). */
   tagging?: ReturnType<typeof startTaskTagger>;
+  /** Scores each closed crew task against a runbook rubric. */
+  runScores?: ReturnType<typeof startRunScores>;
   supervisor: CrewSupervisor;
   /** The one task writer (task-system P0/P1); the record every surface reads. */
   tasks: TaskService;

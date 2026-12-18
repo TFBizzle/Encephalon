@@ -2215,6 +2215,9 @@
     <string name="encephalonCrewClosedKind">Type</string>
     <string name="encephalonCrewClosedProject">Projet</string>
     <string name="encephalonCrewClosedUnknownProject">Aucun projet ne s’appelle « %1$s ». Indiquez sa clé.</string>
+    <string name="encephalonScoreLabel">Note</string>
+    <string name="encephalonScoreUseName">Noter les tâches de l’équipe</string>
+    <string name="encephalonScoreUseReads">À la clôture d’une tâche de l’équipe, note sa fiche selon une grille de notation activée.</string>
     <string name="feedAddRefusedNowhere">Impossible d’ajouter « %1$s » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.</string>
     <string name="feedAddRefusedSources">Impossible d’ajouter « %2$s » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$s.</string>
     <string name="feedAddRefusedUnreadable">Impossible d’ajouter « %1$s » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.</string>

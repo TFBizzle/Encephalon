@@ -68,6 +68,8 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
   "reply-checks": [{ correction: CORRECTION_QUESTION }],
   computer: [computerChoiceQuestions(computers)],
   reviewer: [reviewerChoiceQuestions(models), reviewerChoiceQuestions(models, "Critique on Sol")],
+  // Its questions come from each run's rubric and a scoring model answers them, so no option is a person's choice to word.
+  "run-score": [],
   "event-screen": [{ screen: EVENT_SCREEN_QUESTION }],
   "card-reader": [CARD_READINGS],
   "saved-reset": [{ reset: SAVED_RESET_QUESTION }],
@@ -94,6 +96,10 @@ describe("decisionAnswerWords", () => {
 
   for (const use of DECISION_USE_IDS) {
     it(`words every option of every question ${use} asks, each its own way`, () => {
+      if (ASKED[use].length === 0) {
+        expect(decisionAnswerWords(use, [{ question: "score", value: "3" }])).toBeNull();
+        return;
+      }
       for (const questions of ASKED[use]) {
         for (const [question, asked] of Object.entries(questions)) {
           const options = [

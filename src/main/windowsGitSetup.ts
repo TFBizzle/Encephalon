@@ -5,6 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { windowsPowerShell, windowsPowerShellEnv } from "@core/storage/ownerOnly";
 import {
   findWindowsGit,
   GIT_FOR_WINDOWS,
@@ -131,22 +132,12 @@ export async function downloadFile(url: string, to: string, signal: AbortSignal)
   return hash.digest("hex");
 }
 
-function systemRoot(env: NodeJS.ProcessEnv): string {
-  return env.SystemRoot ?? env.SYSTEMROOT ?? "C:\\Windows";
-}
-
 export function readSignature(
   env: NodeJS.ProcessEnv,
 ): (file: string) => Promise<InstallerSignature | undefined> {
   return (file) =>
     new Promise((resolve) => {
-      const powershell = join(
-        systemRoot(env),
-        "System32",
-        "WindowsPowerShell",
-        "v1.0",
-        "powershell.exe",
-      );
+      const powershell = windowsPowerShell(env);
       // The path rides the environment, never the command's text.
       const child = spawn(
         powershell,
@@ -157,7 +148,10 @@ export function readSignature(
           "$s = Get-AuthenticodeSignature -LiteralPath $env:INFINITARY_GIT_SETUP; " +
             "@{ status = [string]$s.Status; subject = [string]$s.SignerCertificate.Subject } | ConvertTo-Json -Compress",
         ],
-        { env: { ...env, INFINITARY_GIT_SETUP: file }, windowsHide: true },
+        {
+          env: { ...windowsPowerShellEnv(env, powershell), INFINITARY_GIT_SETUP: file },
+          windowsHide: true,
+        },
       );
       let out = "";
       child.stdout.on("data", (chunk) => {

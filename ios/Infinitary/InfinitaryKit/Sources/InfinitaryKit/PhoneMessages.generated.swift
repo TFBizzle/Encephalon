@@ -1917,6 +1917,9 @@ public enum PhoneMessages {
     public static func `encephalonCrewClosedKind`() -> String { PhoneWords.format("encephalonCrewClosedKind", []) }
     public static func `encephalonCrewClosedProject`() -> String { PhoneWords.format("encephalonCrewClosedProject", []) }
     public static func `encephalonCrewClosedUnknownProject`(`project`: String) -> String { PhoneWords.format("encephalonCrewClosedUnknownProject", [`project`]) }
+    public static func `encephalonScoreLabel`() -> String { PhoneWords.format("encephalonScoreLabel", []) }
+    public static func `encephalonScoreUseName`() -> String { PhoneWords.format("encephalonScoreUseName", []) }
+    public static func `encephalonScoreUseReads`() -> String { PhoneWords.format("encephalonScoreUseReads", []) }
     public static func `feedAddRefusedNowhere`(`title`: String) -> String { PhoneWords.format("feedAddRefusedNowhere", [`title`]) }
     public static func `feedAddRefusedSources`(`entries`: String, `title`: String) -> String { PhoneWords.format("feedAddRefusedSources", [`entries`, `title`]) }
     public static func `feedAddRefusedUnreadable`(`title`: String) -> String { PhoneWords.format("feedAddRefusedUnreadable", [`title`]) }
@@ -9506,6 +9509,9 @@ extension PhoneWords {
         "encephalonCrewClosedKind": [],
         "encephalonCrewClosedProject": [],
         "encephalonCrewClosedUnknownProject": ["project"],
+        "encephalonScoreLabel": [],
+        "encephalonScoreUseName": [],
+        "encephalonScoreUseReads": [],
         "feedAddRefusedNowhere": ["title"],
         "feedAddRefusedSources": ["entries", "title"],
         "feedAddRefusedUnreadable": ["title"],

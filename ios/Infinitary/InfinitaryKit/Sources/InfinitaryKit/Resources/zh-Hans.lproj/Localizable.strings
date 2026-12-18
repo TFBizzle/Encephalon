@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "类型";
 "encephalonCrewClosedProject" = "项目";
 "encephalonCrewClosedUnknownProject" = "没有名为“%1$@”的项目。请输入项目键。";
+"encephalonScoreLabel" = "评分";
+"encephalonScoreUseName" = "为团队任务评分";
+"encephalonScoreUseReads" = "团队任务结束时，使用已启用的评分标准为任务记录评分。";
 "feedAddRefusedNowhere" = "无法添加“%1$@”：你所在组织的策略不允许从任何位置添加操作手册和面板。";
 "feedAddRefusedSources" = "无法添加“%2$@”：你所在组织的策略只允许从 %1$@ 添加操作手册和面板。";
 "feedAddRefusedUnreadable" = "无法添加“%1$@”：无法读取你所在组织策略的某个来源，因此无法从任何位置添加操作手册或面板。";

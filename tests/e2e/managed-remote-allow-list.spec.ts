@@ -9,7 +9,7 @@ import { answersAt } from "../helpers/answersAt";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openDevices } from "./deviceFixtures";
-import { launchApp } from "./launch";
+import { launchApp, PHONE_APP_OFFERED } from "./launch";
 import { atRest, resizeWindow } from "./layout";
 import { windowShot } from "./pictures";
 
@@ -24,8 +24,14 @@ const allow = (...kinds: string[]) => JSON.stringify({ allowRemoteAccess: kinds 
 test("the organization's list keeps each kind of remote connection open or closed while the app runs", async () => {
   const folder = scratchDir("remote-allow-list-");
   const file = join(folder, "managed-policy.json");
+  // This build offers no phone app (`OFFER_PHONE_APP`), so without the run's offer Devices
+  // never draws + A phone, and the list's hold on that entry could not be seen.
   const app = await launchApp({
-    env: { INFINITARY_MANAGED_POLICY_DIR: folder, INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
+    env: {
+      ...PHONE_APP_OFFERED,
+      INFINITARY_MANAGED_POLICY_DIR: folder,
+      INFINITARY_JOINS_FROM_ANOTHER_MAC: "1",
+    },
   });
   const peers: Awaited<ReturnType<typeof connectClient>>[] = [];
   try {

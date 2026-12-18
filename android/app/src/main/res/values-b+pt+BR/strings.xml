@@ -2215,6 +2215,9 @@
     <string name="encephalonCrewClosedKind">Tipo</string>
     <string name="encephalonCrewClosedProject">Projeto</string>
     <string name="encephalonCrewClosedUnknownProject">Não há projeto chamado “%1$s”. Informe a chave do projeto.</string>
+    <string name="encephalonScoreLabel">Pontuação</string>
+    <string name="encephalonScoreUseName">Pontuar tarefas da equipe</string>
+    <string name="encephalonScoreUseReads">Ao encerrar uma tarefa da equipe, pontua seu registro usando uma rubrica de pontuação ativada.</string>
     <string name="feedAddRefusedNowhere">Não foi possível adicionar \"%1$s\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.</string>
     <string name="feedAddRefusedSources">Não foi possível adicionar \"%2$s\": a política da sua organização só permite adicionar manuais e painéis de %1$s.</string>
     <string name="feedAddRefusedUnreadable">Não foi possível adicionar \"%1$s\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.</string>

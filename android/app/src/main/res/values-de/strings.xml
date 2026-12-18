@@ -2140,6 +2140,9 @@
     <string name="encephalonCrewClosedKind">Art</string>
     <string name="encephalonCrewClosedProject">Projekt</string>
     <string name="encephalonCrewClosedUnknownProject">Es gibt kein Projekt mit dem Namen „%1$s“. Gib den Projektschlüssel an.</string>
+    <string name="encephalonScoreLabel">Bewertung</string>
+    <string name="encephalonScoreUseName">Crew-Aufgaben bewerten</string>
+    <string name="encephalonScoreUseReads">Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel.</string>
     <string name="feedAddRefusedNowhere">„%1$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.</string>
     <string name="feedAddRefusedSources">„%2$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$s.</string>
     <string name="feedAddRefusedUnreadable">„%1$s“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.</string>

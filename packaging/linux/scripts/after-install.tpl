@@ -23,8 +23,8 @@ fi
 # Added: your own command on everyone's path (docs/linux-packages.md, "Your
 # own command"; docs/axi-commands.md, "Infinitary from your terminal"), so a
 # script runs encephalon-axi by its short name. A path that already holds
-# something not of this package's is left as it is, so Encephalon's own
-# encephalon-axi is never taken.
+# something not of this package's is left as it is, so Infinitary's own
+# infinitary-axi is never taken.
 for NAME in encephalon-axi; do
     LINK=/usr/bin/$NAME
     case "$(readlink "$LINK" 2>/dev/null)" in

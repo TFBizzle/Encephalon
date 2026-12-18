@@ -1,3 +1,4 @@
+import { mkdir } from "node:fs/promises";
 import type { FmEvent } from "@shared/events";
 import type { PiAuthService } from "../pi/piAuth";
 import { startProgramQuestions } from "../program/programQuestions";
@@ -56,6 +57,19 @@ export function startHomeQuestions({
   };
   const selectQuestionAccount = (taskId: string, piProviderId: string) =>
     accounts.selectForSpawn(taskId, piProviderId);
+  // The run score's scorer is chosen across makers, so it walks the same pool with its own pin-free options.
+  const scoreModels = () => ({
+    homeDir: paths.firstmateHomeDir,
+    ...questionModels,
+    namedModels: () => decisionNamedModels(),
+    selectAccount: selectQuestionAccount,
+    flagshipAccountId: () => settings.getFirstmateAccount(),
+    runtimeFor: (accountId: string) => vault.runtimeFor(accountId),
+    baseRuntime: auth.modelRuntime,
+    prepareHome: async () => {
+      await mkdir(paths.firstmateHomeDir, { recursive: true });
+    },
+  });
   const { decisions, moveKeys: moveDecisionKeys } = startHomeDecisions({
     paths,
     standIns,
@@ -81,5 +95,5 @@ export function startHomeQuestions({
   });
   // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
   const classifier = new DecisionKindClassifier(decisions);
-  return { decisions, moveDecisionKeys, programQuestions, classifier };
+  return { decisions, moveDecisionKeys, programQuestions, classifier, scoreModels };
 }

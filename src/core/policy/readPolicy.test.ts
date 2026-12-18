@@ -1273,8 +1273,8 @@ describe("the crew's browser header rules", () => {
 
   it("reads numbered REG_SZ values of JSON text, and one REG_SZ of a JSON array", async () => {
     const io = registryIo({
-      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Infinitary"),
-      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Infinitary"),
+      [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Encephalon"),
+      [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Encephalon"),
       [MACHINE]: {
         code: 0,
         stdout: [

@@ -7,7 +7,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel } from "@shared/update";
 import { WINDOWS_HAND_OVER_WORDS } from "@shared/updateWords";
 import { powerShellWord } from "../devices/joinCommand";
-import { windowsPowerShell } from "../storage/ownerOnly";
+import { windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
 import type { BuildDownload } from "./releaseBuilds";
 import { UPDATE_CHANNEL_MARKER } from "./updateChannels";
 import {
@@ -368,14 +368,15 @@ export function createWindowsInstaller(
   function handOver(file: string, plan: WindowsInstallPlan, earlier: string | null): Promise<void> {
     return new Promise((resolve, reject) => {
       const env = options.env();
+      const powershell = windowsPowerShell(env);
       let child: ReturnType<typeof spawn>;
       try {
         child = spawnImpl(
-          windowsPowerShell(env),
+          powershell,
           ["-NoProfile", "-NonInteractive", "-Command", RUN_INSTALLER_SCRIPT],
           {
             env: {
-              ...env,
+              ...windowsPowerShellEnv(env, powershell),
               INFINITARY_UPDATE_HAND_OVER: Buffer.from(
                 windowsHandOverScript({
                   pid: options.pid ?? process.pid,

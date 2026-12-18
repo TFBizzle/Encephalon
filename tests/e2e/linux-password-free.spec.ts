@@ -38,7 +38,7 @@ function debBuild(version: string) {
       linux: {
         [chip]: {
           deb: {
-            url: buildDownloadUrl(version, `infinitary-${version}-linux-amd64.deb`),
+            url: buildDownloadUrl(version, `encephalon-${version}-linux-amd64.deb`),
             sha256: "b".repeat(64),
           },
         },
@@ -64,7 +64,7 @@ function rootCommands() {
     script(`case "$*" in
   "-n -k ${ROOT_UPDATER} check") [ -e '${rule}' ] ;;
   "-n ${ALLOW_UPDATES} off") rm -f '${rule}' ;;
-  "-n ${ROOT_UPDATER} "*) [ -e '${rule}' ] && echo "infinitary:installed=$4" ;;
+  "-n ${ROOT_UPDATER} "*) [ -e '${rule}' ] && echo "encephalon:installed=$4" ;;
   *) exit 1 ;;
 esac`),
     { mode: 0o755 },

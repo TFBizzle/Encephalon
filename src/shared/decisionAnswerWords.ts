@@ -84,6 +84,9 @@ const USE_ANSWERS: Record<DecisionUseId, (answers: readonly Answer[]) => (string
       unsure,
     }),
   }),
+  // A run score's questions come from the run's rubric and a scoring model marks them,
+  // so none is a choice a person made and the row says nothing about them.
+  "run-score": byQuestion({}),
   "event-screen": byQuestion({
     screen: options({
       match: m.settingsDecisionsAnswerEventMatch,

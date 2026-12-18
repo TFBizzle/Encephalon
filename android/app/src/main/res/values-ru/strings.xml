@@ -2290,6 +2290,9 @@
     <string name="encephalonCrewClosedKind">Тип</string>
     <string name="encephalonCrewClosedProject">Проект</string>
     <string name="encephalonCrewClosedUnknownProject">Проект «%1$s» не найден. Укажите ключ проекта.</string>
+    <string name="encephalonScoreLabel">Оценка</string>
+    <string name="encephalonScoreUseName">Оценивать задачи команды</string>
+    <string name="encephalonScoreUseReads">После закрытия задачи команды оценивает её запись по включённой шкале.</string>
     <string name="feedAddRefusedNowhere">Не удалось добавить «%1$s»: политика вашей организации не разрешает добавлять руководства и панели ниоткуда.</string>
     <string name="feedAddRefusedSources">Не удалось добавить «%2$s»: политика вашей организации разрешает добавлять руководства и панели только из %1$s.</string>
     <string name="feedAddRefusedUnreadable">Не удалось добавить «%1$s»: один из источников политики вашей организации не читается, поэтому ни руководство, ни панель нельзя добавить ниоткуда.</string>

@@ -27,6 +27,7 @@ import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
+import { readScore } from "../storage/scoreLedger";
 import type {
   ConcernedTaskEvent,
   TaskConcern,
@@ -1399,6 +1400,10 @@ export class TaskService {
    */
   keepTimeAtClose(read: (record: TaskRecord) => TaskTime): void {
     this.writer.timeAtClose = read;
+  }
+
+  score(id: string) {
+    return readScore(this.writer.db, id);
   }
 
   /** Close the record (`recordCloses.ts`). */

@@ -2065,6 +2065,9 @@
     <string name="encephalonCrewClosedKind">類型</string>
     <string name="encephalonCrewClosedProject">專案</string>
     <string name="encephalonCrewClosedUnknownProject">沒有名為「%1$s」的專案。請輸入專案鍵。</string>
+    <string name="encephalonScoreLabel">評分</string>
+    <string name="encephalonScoreUseName">為團隊任務評分</string>
+    <string name="encephalonScoreUseReads">團隊任務結束時，使用已啟用的評分標準為任務紀錄評分。</string>
     <string name="feedAddRefusedNowhere">無法新增「%1$s」：你所在組織的政策不允許從任何位置新增作業手冊和面板。</string>
     <string name="feedAddRefusedSources">無法新增「%2$s」：你所在組織的政策只允許從 %1$s 新增作業手冊和面板。</string>
     <string name="feedAddRefusedUnreadable">無法新增「%1$s」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。</string>

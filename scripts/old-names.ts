@@ -163,7 +163,7 @@ export const RULES: readonly Rule[] = [
   {
     class: "reader",
     why: "the build and the type checker resolve a panel's older module names too",
-    path: /^(vitest\.config\.ts|electron\.vite\.config\.ts|tsconfig\.(web|node)\.json)$/,
+    path: /^(vitest\.config\.ts|electron\.vite\.config\.ts|tsconfig\.(web|node)\.json|src\/core\/personal\/seed\/infinitaryEnv\.generated\.ts)$/,
     families: ["panel-module"],
   },
   // --- words: the old name kept on purpose (step 9 renamed the rest) --------

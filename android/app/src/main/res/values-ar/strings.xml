@@ -2440,6 +2440,9 @@
     <string name="encephalonCrewClosedKind">النوع</string>
     <string name="encephalonCrewClosedProject">المشروع</string>
     <string name="encephalonCrewClosedUnknownProject">لا يوجد مشروع باسم «%1$s». أدخل مفتاح المشروع.</string>
+    <string name="encephalonScoreLabel">النتيجة</string>
+    <string name="encephalonScoreUseName">تقييم مهام الطاقم</string>
+    <string name="encephalonScoreUseReads">عند إغلاق مهمة للطاقم، يقيّم سجلها وفق معيار تقييم مفعّل.</string>
     <string name="feedAddRefusedNowhere">تعذّرت إضافة \"%1$s\": لا تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من أي مكان.</string>
     <string name="feedAddRefusedSources">تعذّرت إضافة \"%2$s\": تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من %1$s فقط.</string>
     <string name="feedAddRefusedUnreadable">تعذّرت إضافة \"%1$s\": تعذّرت قراءة أحد مصادر سياسة مؤسستك، لذا لا يمكن إضافة أي دليل تشغيل أو لوحة من أي مكان.</string>

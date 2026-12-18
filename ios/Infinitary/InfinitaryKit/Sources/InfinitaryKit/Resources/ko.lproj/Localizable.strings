@@ -1837,6 +1837,9 @@
 "encephalonCrewClosedKind" = "종류";
 "encephalonCrewClosedProject" = "프로젝트";
 "encephalonCrewClosedUnknownProject" = "이름이 ‘%1$@’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.";
+"encephalonScoreLabel" = "점수";
+"encephalonScoreUseName" = "크루 작업 점수 매기기";
+"encephalonScoreUseReads" = "크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.";
 "feedAddRefusedNowhere" = "\"%1$@\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 어디에서도 추가할 수 없어요.";
 "feedAddRefusedSources" = "\"%2$@\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 %1$@에서만 추가할 수 있어요.";
 "feedAddRefusedUnreadable" = "\"%1$@\"을(를) 추가하지 못했어요: 조직 정책의 소스 하나를 읽을 수 없어서 어디에서도 런북이나 패널을 추가할 수 없어요.";
