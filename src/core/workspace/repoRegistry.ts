@@ -1636,7 +1636,8 @@ export class RepoRegistry {
         try {
           const entry = join(dir, name);
           const stat = lstatSync(entry);
-          if (ownFolder && stat.isDirectory() && realPath(entry) === ownFolder) return false;
+          if (ownFolder && stat.isDirectory() && realPath(entry) === realPath(ownFolder))
+            return false;
           return true;
         } catch {
           return false;
@@ -1645,7 +1646,7 @@ export class RepoRegistry {
     );
   }
 
-  /** `ownFolder`, a real path, is the folder being added, which never takes its own name. */
+  /** `ownFolder` is the folder being added, which never takes its own name. */
   private uniqueName(base: string, parent?: string, ownFolder?: string): string {
     const cleaned = cleanName(base);
     for (let i = 0; ; i += 1) {
