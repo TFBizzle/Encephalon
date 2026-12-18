@@ -229,6 +229,27 @@ The Mac Mini builds and signs each version, and it is installed by hand on the c
 With no feed, a home has no build for a work computer of another system, such as a Linux computer under a Mac home: it tries no update, and its card and its Devices row say to install the version there by hand (`docs/devices.md`, "A computer this one has no build for").
 Set up Encephalon's own feed before any release.
 
+#### The feed host
+
+**Decided (2026-12-18):** the feed lives on the Mac Mini, private to the captain's Tailscale network.
+Only devices on that network can download; the cost is nothing.
+The Mac Mini runs the standalone Tailscale app, which forwards ports but cannot serve a folder, so a small file server of Encephalon's own sits behind `tailscale serve`.
+
+| Part | Value |
+| --- | --- |
+| Folder | `~/.encephalon/update-feed/`, with `feeds/` (the feed files, never cached) and `releases/v<version>/` (each version's files and their `.sha256` files, cached as immutable) |
+| Server | `scripts/encephalon-update-feed-server.mjs` (`tests/encephalon-update-feed-server.test.ts`). It holds no secrets and imports nothing from the checkout |
+| What it answers | `GET` and `HEAD`, with byte ranges, for files under `feeds/` and `releases/` only. Anything else is a 404, other methods a 405. A link or `..` cannot lead out of the folder. `/releases/` is an index page of each version's files, newest first |
+| Listens on | `127.0.0.1:47831` (`ENCEPHALON_UPDATE_FEED_PORT` changes it). 47831 is no port of any Infinitary or Encephalon program |
+| Kept running by | the LaunchAgent `com.tfbizzle.encephalon.update-feed` (`~/Library/LaunchAgents/`, `RunAtLoad` and `KeepAlive`), which runs a copy of the script at `~/.encephalon/update-feed-server/server.mjs` with its log beside it, so the server outlives any checkout |
+| Reached at | `https://tfbss-mac-mini.tail179aad.ts.net/`, set once with `tailscale serve --bg --https=443 http://127.0.0.1:47831`. The Mac app's command line is `/Applications/Tailscale.app/Contents/MacOS/Tailscale`. Turn it off with `... serve --https=443 off` |
+
+After the script changes, copy it over `~/.encephalon/update-feed-server/server.mjs` and run `launchctl kickstart -k gui/$(id -u)/com.tfbizzle.encephalon.update-feed`.
+
+Shares nothing with the official Infinitary: the name, the port (the official app listens on 47623, Encephalon's app on 47723), the folder (`~/.infinitary` against `~/.encephalon`) and the label (`com.getinfinitary.infinitary.*` against `com.tfbizzle.encephalon.*`) are all different, and the Tailscale address serves only this server.
+
+Checked on the Mac Mini when it was set up: a test file read through the address from the Mac Mini and from two Linux devices on the tailnet, and removed afterwards.
+
 Still required now: `packaging/release-source.json` must not point at Kun's feed, or Kun's updater could replace Encephalon with Infinitary (see 11, B1).
 
 Background: where Encephalon's installed copies get new versions from.
