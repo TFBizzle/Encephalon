@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-update-feed-host",
+      "reason": "Adds Encephalon's own update-feed file server script, its test and its host documentation; the app itself does not change."
+    }
+  ]
+}
