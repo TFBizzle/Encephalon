@@ -138,7 +138,8 @@ describe("the wait for the signing key's approval", () => {
     const f = standIn({ r1: [["denied"]], r2: [["completed", 0]] }, 1);
     const run = options(f.secrets, { attempt: 1, request: "r1" });
     await signWithKey(run.options);
-    const id = injects(f.calls)[0]?.[injects(f.calls)[0].indexOf("--id") + 1];
+    const first = injects(f.calls)[0] ?? [];
+    const id = first[first.indexOf("--id") + 1];
     expect(id).toBe("release-0.1.32-2");
     expect(run.saved.at(-1)).toEqual({ attempt: 2, request: "r2" });
   });
