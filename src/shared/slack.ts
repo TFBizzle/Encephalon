@@ -1,4 +1,4 @@
-import { OWN_APP_NAME } from "./codeNames";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { mcpOwnAppReturn } from "./integrations";
 
 /**

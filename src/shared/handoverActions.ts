@@ -1,6 +1,6 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
 import type { ActionLine, HandoverOffer } from "./actions";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { deviceAbilityLines } from "./deviceAbilityActions";
 import { offersAddressChange, offersHomeMove, offersStandby } from "./deviceActs";
 import { COMPUTER, HERE, HOME } from "./deviceNames";

@@ -1,8 +1,8 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import type { HandoverOffer } from "./actions";
 import { type AppFollowReport, appFollowWhy } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
 import type { CardAction } from "./cards";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { HERE } from "./deviceNames";
 import {
   type DeviceOtherVersion,

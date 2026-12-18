@@ -1,5 +1,5 @@
-import { OWN_APP_NAME } from "@shared/codeNames";
 import { z } from "zod";
+import { OWN_APP_NAME } from "./codeNames.ts";
 import { COMPUTER, HERE } from "./deviceNames";
 import {
   type RemoteLoginReach,
