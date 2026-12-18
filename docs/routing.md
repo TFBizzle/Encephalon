@@ -7,6 +7,7 @@ Model lists are `docs/model-lists.md`; decision models are `docs/decision-models
 
 A model named for the task is tried first, then the eligible pins in the saved order, then a review's preferred model, then models ranked by the task’s level and available allowance.
 A review's preferred model (`review_model`, the reviewer question's pick from the standing directions, `docs/decision-models.md`) is taken only while it passes the ladder's own per-model checks (`preferenceMiss`), and otherwise the ladder chooses as if it were not set.
+A special crew's preferred model takes the same path on any task (`docs/special-crews.md`), so it never makes a start wait, which a named model does.
 The first mate’s own model is chosen separately in Settings → Intelligence.
 `TaskPlacement.routeTask` uses the same capability, allowance and premium rules on every start and records the result in the task’s model explanation.
 There is no global switch for model choice or requested recovery moves.

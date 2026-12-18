@@ -11,7 +11,7 @@ source:
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
-    "e8f69a71c316a9d6"
+    "b731c936a860cd51"
   "#make-a-built-in-runbook-yours":
     "33383ed4e56637b8"
   "#add-a-runbook-someone-shared":
@@ -132,6 +132,8 @@ Un manual puede volver a dibujar de la misma forma la tabla Live validation de l
 Infinitary la rellena con su propio registro de lo que se comprobó en vivo, así que el tripulante nunca la escribe.
 También puede volver a dibujar la lista de comprobaciones de Checked y el desplegable How it was checked, por ejemplo: "Crea un manual que muestre las comprobaciones como una tabla."
 El tripulante sigue escribiendo las comprobaciones que hizo, e Infinitary las dibuja con las plantillas del manual.
+Un manual también puede declarar tripulaciones especiales: grupos con nombre, con un nivel, un modelo preferido y una habilidad de guía, con los que tu primer oficial puede empezar trabajo.
+Pídele una a tu primer oficial, por ejemplo: «Crea un manual con una tripulación especial para arreglar comprobaciones que fallan.»
 
 ## Hacer tuyo un manual incluido {#make-a-built-in-runbook-yours}
 

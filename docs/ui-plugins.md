@@ -434,6 +434,7 @@ An additive change keeps the name and bumps `v_version_v1`'s minor (`SQL_VIEWS_M
 A manifest naming a view this version does not publish mounts nothing, with the plain line "this panel was written for an older version of the app's data" (or a newer one, or data the app does not publish).
 `views.test.ts` pins every view's column list.
 1.1 appended `v_tasks_v1.basis`, the task the work builds on as the record names it (`docs/task-record.md`).
+1.4 appended `v_tasks_v1.crew`, the special crew the work started with (`docs/special-crews.md`).
 1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
 
 **The read**: catalog entry `sql` (`src/shared/reads.ts`), args `{ sql, params? }` strict (4 KB of SQL, 32 params) over `inf:sql:query` (`PROTOCOL_VERSION` 1.29.0).

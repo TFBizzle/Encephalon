@@ -55,7 +55,7 @@ export type ReadHost = {
   /** The window's installed keys (`HostCapabilities.installedKeys`); null or absent with no window open. */
   installedKeys?: () => KeymapSnapshot | null;
   /** The runbooks, which `runbooks.crew` and a runbook's `firstmate.guide` read; absent with none connected. */
-  runbooks?: Pick<Runbooks, "crewPart" | "firstmateGuide">;
+  runbooks?: Pick<Runbooks, "crewPart" | "firstmateGuide" | "crewsFor">;
 };
 
 /**
@@ -112,6 +112,7 @@ function overChannel<C extends CoreInvokeChannel>(
 const deviceArgs = z.strictObject({ id: z.string().min(1).max(64) });
 const ownStyleArgs = z.strictObject({ name: z.string().min(1).max(40) });
 const runbookArgs = z.strictObject({ runbook: z.string().min(1).max(80) });
+const crewsArgs = z.strictObject({ project: z.string().min(1).max(200).optional() });
 const guideArgs = z.strictObject({ name: z.string().min(1).max(80) });
 const ruleArgs = z.strictObject({ id: z.string().min(1).max(200) });
 const offeredArgs = z.strictObject({ text: z.string().min(1).max(80).optional() });
@@ -255,6 +256,17 @@ export const APP_READS = {
       const { runbook } = runbookArgs.parse(args);
       if (!host.runbooks) throw new Error("Runbooks are not connected.");
       return host.runbooks.crewPart(runbook);
+    },
+  },
+  "crews.on": {
+    // i18n-exempt: served to the first mate, a model, never shown
+    about:
+      "The special crews on for a project (project: its repo id; none reads those on for every project): each one's id, name, when it fits, level, reasoning, preferred model and playbook. Pass an id as crew when you start or file work that fits it.",
+    args: crewsArgs,
+    run: async (_dispatch, args, host) => {
+      const { project } = crewsArgs.parse(args);
+      if (!host.runbooks) throw new Error("Runbooks are not connected.");
+      return host.runbooks.crewsFor(project);
     },
   },
   [GUIDE_READ]: {

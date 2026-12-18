@@ -43,6 +43,8 @@ export const runbookMatchSchema = z.strictObject({
   sideEffect: z.array(z.boolean()).optional(),
   /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
   reader: z.array(z.boolean()).optional(),
+  /** The special crew the task started with (docs/special-crews.md); a task with none matches no id. */
+  crew: z.array(z.string()).optional(),
 });
 export type RunbookFacts = {
   kind: string;
@@ -55,6 +57,8 @@ export type RunbookFacts = {
   sideEffect?: boolean;
   /** Absent reads as false, as `sideEffect` does. */
   reader?: boolean;
+  /** The crew the task started with, when it has one. */
+  crew?: string;
 };
 /**
  * A naming runbook's data (docs/runbooks.md, "Built-ins"): the app holds no
@@ -107,6 +111,8 @@ export const runbookManifestSchema = z.strictObject({
   firstmateWhen: z.string().min(1).optional(),
   crew: z.union([runbookSectionSchema, z.array(runbookSectionSchema)]).optional(),
   skills: z.string().optional(),
+  /** A `crews.json` declaring this runbook's special crews, checked when the runbook is read. */
+  crews: z.string().optional(),
   parts: z.string().optional(),
   projects: z.array(z.string()).optional(),
   replaces: z.string().optional(),

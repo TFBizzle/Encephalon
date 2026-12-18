@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import type { DeclaredCrew } from "@shared/crews";
 import * as m from "@shared/i18n/messages.generated";
 import { type EffectivePolicy, PolicyLocked, type PolicyLocks } from "@shared/managedPolicy";
 import { runbookName } from "@shared/runbookWords";
@@ -37,6 +38,7 @@ import { renderAppToolMentions } from "../axi/appToolWords";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
+import { readCrews } from "./crews";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
 import { checkRunbookFiles } from "./runbookFiles";
 
@@ -185,6 +187,7 @@ export class Runbooks {
         // A built-in's sections are checked once here: a bad one fails every test that starts the app.
         readCardSections(dir, manifest);
         readReaderOffers(dir, manifest);
+        readCrews(dir, manifest);
         return { manifest, dir, source: "builtin" as const };
       });
     const order = new Map<string, number>(BUILTIN_RUNBOOK_ORDER.map((id, index) => [id, index]));
@@ -850,6 +853,25 @@ export class Runbooks {
       if (found) return found;
     }
     return undefined;
+  }
+
+  /**
+   * The special crews the runbooks that are on declare for the project
+   * (docs/special-crews.md), read now so an edited `crews.json` serves the
+   * next start; a runbook whose file cannot be read declares none.
+   */
+  crewsFor(project?: string, serving: CrewServing = {}): DeclaredCrew[] {
+    return this.active(project, false, serving).flatMap((entry) => {
+      if (!entry.manifest.crews) return [];
+      try {
+        return readCrews(entry.dir, entry.manifest)
+          .filter((crew) => !crew.project || crew.project === project)
+          .map((crew) => ({ ...crew, runbook: entry.manifest.id }));
+      } catch (error) {
+        console.warn(`Could not read the crews of runbook ${entry.manifest.id}`, error);
+        return [];
+      }
+    });
   }
 
   private offersOf(entry: Entry): ReaderOfferDefinition[] {

@@ -11,7 +11,7 @@ source:
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
-    "e8f69a71c316a9d6"
+    "b731c936a860cd51"
   "#make-a-built-in-runbook-yours":
     "33383ed4e56637b8"
   "#add-a-runbook-someone-shared":
@@ -132,6 +132,8 @@ Infinitary 自带一些操作手册，你也可以制作或添加更多。
 Infinitary 用它自己对实际检查内容的记录来填写这张表，所以船员从不撰写它。
 它也可以重画 Checked 下的检查列表和折叠的 How it was checked，例如："做一个操作手册，把检查显示为表格。"
 船员仍然写下自己做过的检查，Infinitary 用操作手册的模板来画。
+操作手册还可以声明特别船员：带有级别、首选模型和手册技能的命名团队，大副可以用他们开始工作。
+请大副做一个，例如：“制作一个带有修复失败检查的特别船员的操作手册。”
 
 ## 把内置操作手册变成你的 {#make-a-built-in-runbook-yours}
 

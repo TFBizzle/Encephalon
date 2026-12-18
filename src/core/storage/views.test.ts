@@ -56,6 +56,7 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "started_at",
     "closed_at",
     "basis",
+    "crew",
   ],
   v_task_events_v1: ["task_id", "key", "at", "kind", "text", "feed"],
   v_usage_v1: [
@@ -154,6 +155,7 @@ function migratedFixture(): AppDatabase {
       kind: "feature",
       kind_source: "model",
       basis: null,
+      crew: "test-and-ci-fix",
       premium_ask: false,
       override_model_id: null,
       rigor: "reviewed",
@@ -300,9 +302,16 @@ describe("the published views", () => {
       tier: "medium",
       rigor: "reviewed",
       deliverable: "change",
+      crew: "test-and-ci-fix",
     });
     const ask = all(db, "SELECT * FROM v_tasks_v1 WHERE task_id = 't-ask'")[0];
-    expect(ask).toMatchObject({ kind: "question", status: "open", branch: null, tier: null });
+    expect(ask).toMatchObject({
+      kind: "question",
+      status: "open",
+      branch: null,
+      tier: null,
+      crew: null,
+    });
 
     const timeline = all<{ kind: string }>(
       db,

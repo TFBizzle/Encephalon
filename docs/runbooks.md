@@ -168,6 +168,8 @@ Each supplied selector must match; an omitted selector is unrestricted, and an e
 The kinds selected by the testing runbook are data: plan, reproduce, implement, fix and chore on a project.
 Research, retrieval, review and the personal workspace receive none of that section.
 A runbook's optional projects list restricts its crew reach by project id.
+The selector `crew` lists crew ids (`docs/special-crews.md`) and matches only work started with one of them; work with no crew matches none.
+A manifest's optional `crews` names the `crews.json` that declares the runbook's special crews, checked when the runbook is read (`readCrews`).
 Its skills remain available on demand throughout that reach, independently of the narrower crew-section selectors.
 A manifest with several crew sections serves each one whose selector the facts match, in manifest order, so one runbook says one thing at Quick and another at Careful.
 

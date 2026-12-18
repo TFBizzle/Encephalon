@@ -43,6 +43,7 @@ import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import { briefCarriesPictures } from "./crewBrief";
 import type { InterruptSource, TaskRuntime } from "./crewRuntime";
+import { crewedInput } from "./crewStart";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import {
   assertDeliverableConstraints,
@@ -369,6 +370,7 @@ export class TaskIntake {
           : input,
     );
     const boundRepoId = placement.repoId;
+    input = crewedInput(this.options, input, "start", boundRepoId);
     // The fixed template is host-rendered from the intent (contract v1):
     // no model authors the crewmate's first message. An escalation adds
     // one host-written section about the attempt it replaces.
@@ -1038,6 +1040,7 @@ export class TaskIntake {
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new TaskGraphRefusal(`Nothing was filed. ${titleRefused}`);
     const placement = this.resolveGraphPlacement(input);
+    input = crewedInput(this.options, input, "filing", placement.repoId);
     const brief = renderIntentBrief(
       input.intent,
       placement.folder ? undefined : placement.delivery,

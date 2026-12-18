@@ -238443,17 +238443,26 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     level_ask: intelligenceBucketSchema.exclude(["premium"]).optional(),
     /**
-     * A review's model the decision model picked from the person's standing
-     * directions (`provider/model`, docs/delivery-rigor.md, "Which model
-     * reviews"): a preference, never a pin. Routing tries it first while it
+     * A preferred model (`provider/model`): a review's, which the decision
+     * model picked from the person's standing directions (docs/delivery-rigor.md,
+     * "Which model reviews"), or the model of the crew the work started with
+     * (docs/special-crews.md). A preference, never a pin. Routing tries it first while it
      * passes the ladder's own checks, and otherwise chooses as usual and says
      * why; nothing ever waits for it.
      */
     review_model: string().optional(),
+    /**
+     * The special crew the work started with (docs/special-crews.md). Its level
+     * and reasoning are stamped into `intelligence` and `override_reasoning`
+     * unless the first mate named its own, and its preferred model rides
+     * `review_model`, so a crew never makes a start wait.
+     */
+    crew: string().optional(),
     /** Only the captain requests a faster speed; absent inherits the model default. */
     override_speed: crewSpeedSchema.optional(),
     /**
-     * The captain named this task's reasoning effort. It wins over the
+     * The captain, or the crew the work started with, named this task's
+     * reasoning effort; the first mate's own word beats the crew's. It wins over the
      * Settings → Models choice and the level's default for this task alone,
      * capped to what the serving model offers; absent inherits them.
      */
@@ -238774,6 +238783,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     override_model_id: true,
     override_speed: true,
     override_reasoning: true,
+    crew: true,
+    review_model: true,
     escalate_from: true,
     rigor_ask: true,
     delivery_ask: true,

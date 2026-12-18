@@ -11,7 +11,7 @@ source:
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
-    "e8f69a71c316a9d6"
+    "b731c936a860cd51"
   "#make-a-built-in-runbook-yours":
     "33383ed4e56637b8"
   "#add-a-runbook-someone-shared":
@@ -132,6 +132,8 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 Infinitary 用它自己對實際檢查內容的記錄來填寫這張表格，所以船員從不撰寫它。
 它也可以重畫 Checked 下的檢查清單和摺疊的 How it was checked，例如：「做一個作業手冊，把檢查顯示為表格。」
 船員仍然寫下自己做過的檢查，Infinitary 用作業手冊的模板來畫。
+作業手冊也可以宣告特別船員：具有等級、偏好模型和手冊技能的命名團隊，大副可以用他們開始工作。
+請大副做一個，例如：「製作一個帶有修復失敗檢查的特別船員的作業手冊。」
 
 ## 把內建作業手冊變成你的 {#make-a-built-in-runbook-yours}
 

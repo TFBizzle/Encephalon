@@ -1,3 +1,4 @@
+import { shapeWithCrew } from "@shared/crewStart";
 import { DECISION_CARDS_ENGLISH, decisionCardsFor } from "@shared/decisionCards";
 import { fixedHoldWords } from "@shared/holds";
 import { placementRequirementsSchema } from "@shared/placement";
@@ -286,6 +287,12 @@ export function updateTaskFields(
     ) {
       throw new TaskGraphRefusal("Crew speed can only change on unfinished work.");
     }
+    if (patch.crew !== undefined && (record.status !== "open" || record.kind !== "work")) {
+      // i18n-exempt: a refusal served to the first mate's tool
+      throw new TaskGraphRefusal(
+        "A crew can only be named on open work that no crewmate has taken.",
+      );
+    }
     if (patch.model !== undefined && (record.status !== "open" || record.kind !== "work")) {
       throw new TaskGraphRefusal(
         "A model can only be named on open work that no crewmate has taken.",
@@ -500,6 +507,21 @@ export function updateTaskFields(
           ? `reasoning ${reasoningWordInEnglish({ level: reasoning }).toLowerCase()}`
           : "reasoning follows Models";
         changes.push(`${words}${from}`);
+      }
+    }
+    if (patch.crew !== undefined) {
+      const current = update.shape ?? record.shape ?? { kind: "unclear" as const };
+      const moved = shapeWithCrew(
+        current,
+        patch.crew.id,
+        record.repoId ?? undefined,
+        patch.crew.crewsFor,
+      );
+      if ("refused" in moved) throw new TaskGraphRefusal(moved.refused);
+      if (moved.shape.crew !== current.crew) {
+        update.shape = moved.shape;
+        // i18n-exempt: a change line served to the first mate's tool
+        changes.push(`${moved.shape.crew ? `crew ${moved.shape.crew}` : "crew cleared"}${from}`);
       }
     }
     if (patch.model !== undefined) {

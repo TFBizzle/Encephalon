@@ -180,17 +180,26 @@ export const workShapeSchema = z.object({
    */
   level_ask: intelligenceBucketSchema.exclude(["premium"]).optional(),
   /**
-   * A review's model the decision model picked from the person's standing
-   * directions (`provider/model`, docs/delivery-rigor.md, "Which model
-   * reviews"): a preference, never a pin. Routing tries it first while it
+   * A preferred model (`provider/model`): a review's, which the decision
+   * model picked from the person's standing directions (docs/delivery-rigor.md,
+   * "Which model reviews"), or the model of the crew the work started with
+   * (docs/special-crews.md). A preference, never a pin. Routing tries it first while it
    * passes the ladder's own checks, and otherwise chooses as usual and says
    * why; nothing ever waits for it.
    */
   review_model: z.string().optional(),
+  /**
+   * The special crew the work started with (docs/special-crews.md). Its level
+   * and reasoning are stamped into `intelligence` and `override_reasoning`
+   * unless the first mate named its own, and its preferred model rides
+   * `review_model`, so a crew never makes a start wait.
+   */
+  crew: z.string().optional(),
   /** Only the captain requests a faster speed; absent inherits the model default. */
   override_speed: crewSpeedSchema.optional(),
   /**
-   * The captain named this task's reasoning effort. It wins over the
+   * The captain, or the crew the work started with, named this task's
+   * reasoning effort; the first mate's own word beats the crew's. It wins over the
    * Settings → Models choice and the level's default for this task alone,
    * capped to what the serving model offers; absent inherits them.
    */
@@ -548,6 +557,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "level_ask",
   "override_speed",
   "override_reasoning",
+  "crew",
   "escalate_from",
   "rigor_ask",
   "delivery_ask",
@@ -627,7 +637,8 @@ export function planSkippedText(reason: string): string {
 }
 
 /**
- * The half of the shape the Firstmate supplies on `spawn_crewmate`
+ * The half of the shape the Firstmate supplies on `spawn_crewmate`, plus the
+ * `review_model` a crew's application writes into the ask
  * (contract v2.8): the facts only it can see. The host adds `kind`,
  * `basis_verified` and `escalation` before the table runs, so those are
  * deliberately absent here - a model can neither classify its own work
@@ -642,6 +653,8 @@ export const workShapeAskSchema = workShapeSchema
     override_model_id: true,
     override_speed: true,
     override_reasoning: true,
+    crew: true,
+    review_model: true,
     escalate_from: true,
     rigor_ask: true,
     delivery_ask: true,
