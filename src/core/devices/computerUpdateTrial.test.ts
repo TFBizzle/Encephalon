@@ -71,7 +71,7 @@ describe("a computer whose home moved to Infinitary", () => {
     const at = await world({
       kept: true,
       speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
+      app: bundle("Encephalon's own copy", "Encephalon"),
     });
     const kept = join(at.dataDir, "app", "Firstmate 3000.app");
     const { context, asked } = inBackground(at.dataDir);
@@ -85,15 +85,15 @@ describe("a computer whose home moved to Infinitary", () => {
     // The order kept its one name across the two spellings, so this run answered it.
     expect(await running.ended).toBe("updated");
 
-    const moved = join(at.dataDir, "app", "Infinitary.app");
+    const moved = join(at.dataDir, "app", "Encephalon.app");
     const label = workLabelOf("inf", "release");
     const file = join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
     expect(readInstalled(at.dataDir)).toEqual({ service: { label, file }, app: moved });
     expect(readFileSync(join(moved, "Contents", "Resources", "marker"), "utf8").trim()).toBe(
-      "Infinitary's own copy",
+      "Encephalon's own copy",
     );
     expect(readFileSync(file, "utf8")).toContain(
-      `<string>${join(moved, "Contents", "MacOS", "Infinitary")}</string>`,
+      `<string>${join(moved, "Contents", "MacOS", "Encephalon")}</string>`,
     );
     // The new agent started before the old one went, which went last.
     expect(asked).toEqual([
@@ -116,7 +116,7 @@ describe("a computer whose home moved to Infinitary", () => {
     const at = await world({
       kept: true,
       speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
+      app: bundle("Encephalon's own copy", "Encephalon"),
     });
     const kept = join(at.dataDir, "app", "Firstmate 3000.app");
     const label = workLabelOf("inf", "release");
@@ -133,7 +133,7 @@ describe("a computer whose home moved to Infinitary", () => {
     expect(readInstalled(at.dataDir)).toEqual({ service: before, app: kept });
     expect(at.kept()).toBe("the copy it kept");
     expect(existsSync(before.file)).toBe(true);
-    expect(existsSync(join(at.dataDir, "app", "Infinitary.app"))).toBe(false);
+    expect(existsSync(join(at.dataDir, "app", "Encephalon.app"))).toBe(false);
     expect(existsSync(join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`))).toBe(
       false,
     );
@@ -143,7 +143,7 @@ describe("a computer whose home moved to Infinitary", () => {
     const at = await world({
       kept: true,
       speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
+      app: bundle("Encephalon's own copy", "Encephalon"),
       inDataFolder: true,
     });
     writeFileSync(join(at.dataDir, "work.log"), "a note\n");
@@ -159,19 +159,19 @@ describe("a computer whose home moved to Infinitary", () => {
 
     // The whole folder is in Infinitary's now; Firstmate 3000's is its recovery copy.
     const older = join(at.appData, "firstmate-3000");
-    const work = join(at.appData, "infinitary", "work");
+    const work = join(at.appData, "encephalon", "work");
     expect(existsSync(join(older, "retired-profile.json"))).toBe(true);
     expect(new JoinedHome(work).read()?.grant.deviceId).toBe(at.deviceId);
     expect(existsSync(join(work, "work.log"))).toBe(false);
-    const moved = join(work, "app", "Infinitary.app");
+    const moved = join(work, "app", "Encephalon.app");
     const label = workLabelOf("inf", "release");
     const file = join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
     expect(readInstalled(work)).toEqual({ service: { label, file }, app: moved });
     expect(readFileSync(join(moved, "Contents", "Resources", "marker"), "utf8").trim()).toBe(
-      "Infinitary's own copy",
+      "Encephalon's own copy",
     );
     const plist = readFileSync(file, "utf8");
-    expect(plist).toContain(`<string>${join(moved, "Contents", "MacOS", "Infinitary")}</string>`);
+    expect(plist).toContain(`<string>${join(moved, "Contents", "MacOS", "Encephalon")}</string>`);
     expect(plist).toContain(`<key>${join(work, "home.json")}</key>`);
     expect(plist).not.toContain(older);
     // The new agent started first, in the new folder; the old one went last.
@@ -195,7 +195,7 @@ describe("a computer whose home moved to Infinitary", () => {
     const at = await world({
       kept: true,
       speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
+      app: bundle("Encephalon's own copy", "Encephalon"),
       inDataFolder: true,
       waitMs: 300,
     });
@@ -211,7 +211,7 @@ describe("a computer whose home moved to Infinitary", () => {
     asked.length = 0;
     await at.computers.update(at.deviceId);
     expect(await running.ended).toBe("updated");
-    await expect.poll(() => existsSync(join(at.dataDir, "app", "Infinitary.app"))).toBe(false);
+    await expect.poll(() => existsSync(join(at.dataDir, "app", "Encephalon.app"))).toBe(false);
     expect(existsSync(join(at.appData, "infinitary"))).toBe(false);
     expect(existsSync(join(older, "retired-profile.json"))).toBe(false);
     expect(readInstalled(at.dataDir)).toEqual({ service: before, app: kept });
@@ -483,7 +483,7 @@ describe("a computer whose update brought a copy that does not start", () => {
     const at = await world({
       kept: true,
       speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
+      app: bundle("Encephalon's own copy", "Encephalon"),
       waitMs: 200,
     });
     const { context, loggedOut } = standInBackground(at.dataDir);
@@ -498,18 +498,18 @@ describe("a computer whose update brought a copy that does not start", () => {
     const updating = at.computers.update(at.deviceId);
     expect(await running.ended).toBe("updated");
     await updating.catch(() => undefined);
-    const moved = join(at.dataDir, "app", "Infinitary.app");
+    const moved = join(at.dataDir, "app", "Encephalon.app");
     const label = workLabelOf("inf", "release");
     const file = join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
     expect(readInstalled(at.dataDir)).toEqual({ service: { label, file }, app: moved });
-    await expect.poll(() => readdirSync(join(at.dataDir, "app"))).toEqual(["Infinitary.app"]);
+    await expect.poll(() => readdirSync(join(at.dataDir, "app"))).toEqual(["Encephalon.app"]);
   });
 
   it("across the rename, takes the new copy and its agent away and starts the old agent and copy again", async () => {
     const at = await world({
       kept: true,
       speaks: "inf",
-      app: bundle("Infinitary's own copy", "Infinitary"),
+      app: bundle("Encephalon's own copy", "Encephalon"),
       waitMs: 200,
     });
     const { context, asked } = standInBackground(at.dataDir);
@@ -525,13 +525,13 @@ describe("a computer whose update brought a copy that does not start", () => {
     await expect.poll(() => at.view()?.otherVersion?.updateBy).toBe("connection");
     const updating = at.computers.update(at.deviceId);
     expect(await running.ended).toBe("updated");
-    const moved = join(at.dataDir, "app", "Infinitary.app");
+    const moved = join(at.dataDir, "app", "Encephalon.app");
     const label = workLabelOf("inf", "release");
     const file = join(context.homeDir, "Library", "LaunchAgents", `${label}.plist`);
     expect(readInstalled(at.dataDir)).toEqual({ service: { label, file }, app: moved });
 
     // The new copy exits at start: it never reaches this Mac.
-    expect(spawnSync(join(moved, "Contents", "MacOS", "Infinitary"), ["work", "run"]).status).toBe(
+    expect(spawnSync(join(moved, "Contents", "MacOS", "Encephalon"), ["work", "run"]).status).toBe(
       1,
     );
     const updated = await updating;

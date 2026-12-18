@@ -167,7 +167,7 @@ describe("the first mate's computer's update, as a paired view sees it", () => {
 // whose update asks for a password names the one line that ends that, and
 // once it stands its Update works from any app open elsewhere.
 describe("a Linux package's update, from a paired view", () => {
-  const LINE = "sudo /opt/infinitary/resources/updater/infinitary-allow-updates on";
+  const LINE = "sudo /opt/encephalon/resources/updater/encephalon-allow-updates on";
 
   it("names the one line while it asks for a password, then offers Update from here", async () => {
     const deb = updater(

@@ -1,4 +1,4 @@
-# Runs the Linux packages' own updater (packaging/linux/updater/infinitary-update),
+# Runs the Linux packages' own updater (packaging/linux/updater/encephalon-update),
 # as rendered for a package, against cases read from standard input, one JSON
 # list, and prints one JSON answer per case (src/core/update/rootUpdater.program.test.ts).
 #
@@ -41,7 +41,7 @@ class Answer(io.BytesIO):
 
 
 def load():
-    loader = SourceFileLoader("infinitary_update_case", program)
+    loader = SourceFileLoader("encephalon_update_case", program)
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
     loader.exec_module(module)
     return module

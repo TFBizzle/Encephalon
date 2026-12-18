@@ -12,8 +12,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hostEnv } from "../src/core/hostEnv";
+import { describe, expect, it, vi } from "vitest";
 import { releaseSource } from "../src/core/update/releaseSource";
 import { pathWithOwnPython } from "./helpers/ownPython";
 import { publicationCheckout } from "./helpers/publicationCheckout";
@@ -45,10 +44,7 @@ vi.setConfig({ testTimeout: 10_000 });
 describe("the signed channel workflow", () => {
   const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
   const verify = loadYamlFile(".github/workflows/verify.yml") as Workflow;
-  const { jobOf, signingSteps, uploadSteps, publishSteps, steps, step } = signedChannel(
-    release,
-    verify,
-  );
+  const { jobOf, signingSteps, uploadSteps, publishSteps, step } = signedChannel(release, verify);
 
   // INF-1716, the captain's "After the disk-image check": the real Mac signs
   // through the checked disk image. INF-2498's plan, piece 2 (the captain's

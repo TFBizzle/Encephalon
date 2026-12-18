@@ -593,7 +593,7 @@ jobs:
           ENCEPHALON_WORDS: '1'
           INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
           INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
-          INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          INFINITARY_RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
       - *fetch-catalog
       - *wait-for-catalog
       - *fetch-catalog-again
