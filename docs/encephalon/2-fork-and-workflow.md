@@ -104,7 +104,7 @@ Change the existing `inf` entry's values instead.
 
 ## §04 · Update factory
 
-Status: **Decided** · Last updated: 2026-12-09
+Status: **Decided** · Last updated: 2026-12-18
 
 The update factory keeps Encephalon current with Kun's Infinitary without the captain doing the merging.
 
@@ -135,7 +135,7 @@ See 12, "Blocker found in verification", before switching the rule on.
 4. It merges that tag on the task's own branch, created from `main` by Infinitary as for any task.
    No fixed sync branch: each sync is its own task with its own pull request (merge path A, 12).
 5. It takes the merge through the upstream gate, below.
-   It never installs or runs the release itself: the release's code first runs on GitHub's own machines.
+   Until the merge, it never installs or runs the release itself: the release's code first runs on GitHub's own machines.
 6. Clean and through the gate: it is merged into `main` by a merge commit, through its own pull request (merge path A, 12).
    Otherwise it raises a card, as in the table above.
 7. If several stable releases have come out since the last merge, it merges them one at a time, oldest first.
@@ -162,7 +162,7 @@ Before the gate, a release was fetched by tag name, installed and tested on the 
 | 3. The review | Two models from different makers, neither the one that merged, each read every changed line as text against a checklist. `gate.mjs packet` cuts the diff into hashed parts and `gate.mjs review` passes only when both makers passed every part of that exact commit. | Reviewer tasks the sync starts |
 | 4. The tests | The pull request's checks, the three the rule set requires among them. | GitHub's own machines |
 
-After a merge that passed, or one the captain let through, the sync builds, signs and notarizes the Mac app with `scripts/encephalon-release-mac.mjs` (`3-infrastructure.md`, "The release keychain").
+After a merge that passed, or one the captain let through, the sync installs the merged commit's packages in a fresh clone, then builds, signs and notarizes the Mac app with `scripts/encephalon-release-mac.mjs` (`3-infrastructure.md`, "The release keychain").
 **Decided (2026-12-17):** that step also runs on its own, in the captain's account.
 The release keychain's password comes from the app's Secrets, and the captain's standing approval of that secret is what lets a release sign with no click.
 

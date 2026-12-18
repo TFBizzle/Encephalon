@@ -146,7 +146,7 @@ Before changing anything:
 
 ## §07 · Signing and releases
 
-Status: **Decided until a release**; revisit before any release · Last updated: 2026-12-17
+Status: **Decided until a release**; revisit before any release · Last updated: 2026-12-18
 
 ### Mac signing
 
@@ -177,7 +177,7 @@ The login keychain holds no signing key: it is open whenever the captain is sign
 | `move-identity` | Moves the Developer ID identity out of the login keychain. macOS asks for the login password once, for the export. It refuses a keychain that holds any other identity, and deletes the key from the login keychain only after the release keychain has signed a file with it. |
 | `import-identity <bundle.p12>` | Imports the identity from a PKCS#12 bundle instead, for a new certificate. Its password arrives in `ENCEPHALON_RELEASE_P12_PASSWORD`. |
 | `store-notary-profile` | Saves the App Store Connect API key (`NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `NOTARY_PRIVATE_KEY`) as the notarytool profile `encephalon-notary` inside the keychain. notarytool checks the key with Apple first. |
-| `release <version> [--source <folder>] [--rehearse]` | Builds, then opens the keychain, packages and signs with `electron-builder.yml`, checks the signature and its team, notarizes through the profile, staples, closes the keychain and asks Gatekeeper. `--source` builds another checkout, such as a tag's fresh clone, with this checkout's steps. `--rehearse` packages unsigned into `dist-rehearsal` and opens no keychain. |
+| `release <version> [--source <folder>] [--rehearse]` | Builds, then opens the keychain, packages and signs with `electron-builder.yml`, checks the signature and its team, notarizes through the profile, staples, closes the keychain and asks Gatekeeper. `--source` builds another checkout, such as a tag's fresh clone, with this checkout's steps. It installs nothing: the checkout it builds needs its packages installed (`pnpm install --frozen-lockfile`) and Go on the search path, for the bundled Tailscale helper. `--rehearse` packages unsigned into `dist-rehearsal` and opens no keychain. |
 | `close` | Takes the keychain off the search list and locks it, after a run that was killed. |
 
 The rules it keeps:
@@ -196,7 +196,8 @@ The rules it keeps:
 - **Search-list edits share the lock** of local signing (`scripts/local-codesign.mjs`), so a release beside a `pnpm dev` loses neither edit.
 
 The password is kept in the app's Secrets on the Mac Mini as "Encephalon release keychain password", made there by `openssl rand -base64 32` so that nobody has seen it.
-A release runs through `infinitary-secrets-axi inject`, which hands it to the script alone after the captain's approval:
+A release runs through `infinitary-secrets-axi inject`, which hands it to the script alone after the captain's approval.
+First install the clone's packages, with `pnpm install --frozen-lockfile` in it; then, from the root of a checkout at the same commit, such as the clone itself:
 
 ```
 infinitary-secrets-axi inject \
@@ -204,6 +205,10 @@ infinitary-secrets-axi inject \
   --reason 'Sign and notarize Encephalon <version>' --id <a name for this run> \
   -- node scripts/encephalon-release-mac.mjs release <version> --source <a fresh clone of the tag>
 ```
+
+Secrets starts the script from a private copy of that one file, in a folder of its own (`docs/secrets.md`, "The recipient"), where the files it imports are missing.
+The copy loads them from the folder the command started in, and refuses unless that folder's `scripts/encephalon-release-mac.mjs` is the same file, so the command starts in the root of the checkout whose script it names (`tests/encephalon-release-mac.test.ts`).
+Secrets keeps the run's output private: `infinitary-secrets-axi status <the run's name>` reads its exit status, and only a run from a terminal shows the script's own lines.
 
 The captain's approval of that run is what lets the key sign: one approval for one run, or a standing approval for an automatic release.
 While the keychain is open, a program already running as the captain could still sign with it; the lock narrows that to the minutes a release takes and does not remove it.
