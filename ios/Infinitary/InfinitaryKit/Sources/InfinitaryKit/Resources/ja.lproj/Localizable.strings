@@ -1777,6 +1777,9 @@
 "encephalonCrewClosedKind" = "種類";
 "encephalonCrewClosedProject" = "プロジェクト";
 "encephalonCrewClosedUnknownProject" = "「%1$@」というプロジェクトはありません。プロジェクトキーを指定してください。";
+"encephalonScoreLabel" = "スコア";
+"encephalonScoreUseName" = "クルーのタスクを採点";
+"encephalonScoreUseReads" = "クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。";
 "feedAmbientMusicOff" = "%3$@アンビエント音楽オフ、音量 %2$@%%、スタイル %1$@";
 "feedAmbientMusicOffThere" = "%4$@%1$@ のアンビエント音楽オフ、音量 %3$@%%、スタイル %2$@";
 "feedAmbientMusicOn" = "%3$@アンビエント音楽オン、音量 %2$@%%、スタイル %1$@";

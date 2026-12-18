@@ -2211,6 +2211,9 @@
     <string name="encephalonCrewClosedKind">Тип</string>
     <string name="encephalonCrewClosedProject">Проект</string>
     <string name="encephalonCrewClosedUnknownProject">Проект «%1$s» не найден. Укажите ключ проекта.</string>
+    <string name="encephalonScoreLabel">Оценка</string>
+    <string name="encephalonScoreUseName">Оценивать задачи команды</string>
+    <string name="encephalonScoreUseReads">После закрытия задачи команды оценивает её запись по включённой шкале.</string>
     <string name="feedAmbientMusicOff">%3$sфоновая музыка выключена, громкость %2$s %%, стиль %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$sфоновая музыка выключена, громкость %3$s %%, стиль %2$s на компьютере %1$s</string>
     <string name="feedAmbientMusicOn">%3$sфоновая музыка включена, громкость %2$s %%, стиль %1$s</string>

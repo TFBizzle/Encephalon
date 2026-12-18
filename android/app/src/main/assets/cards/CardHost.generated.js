@@ -63891,6 +63891,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No project is named “${project}”. Name a project by its key.`;
   }
+  function encephalonScoreLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النتيجة`;
+      case "de":
+        return `Bewertung`;
+      case "es":
+        return `Puntuación`;
+      case "fr":
+        return `Note`;
+      case "ja":
+        return `スコア`;
+      case "ko":
+        return `점수`;
+      case "pt-BR":
+        return `Pontuação`;
+      case "ru":
+        return `Оценка`;
+      case "vi":
+        return `Điểm`;
+      case "zh-Hans":
+        return `评分`;
+      case "zh-Hant":
+        return `評分`;
+      case "en-XA":
+        return `[Šçöŕé ~~]`;
+      case "ar-XB":
+        return `‮Score‬`;
+    }
+    return `Score`;
+  }
+  function encephalonScoreUseName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقييم مهام الطاقم`;
+      case "de":
+        return `Crew-Aufgaben bewerten`;
+      case "es":
+        return `Puntuar tareas del equipo`;
+      case "fr":
+        return `Noter les tâches de l’équipe`;
+      case "ja":
+        return `クルーのタスクを採点`;
+      case "ko":
+        return `크루 작업 점수 매기기`;
+      case "pt-BR":
+        return `Pontuar tarefas da equipe`;
+      case "ru":
+        return `Оценивать задачи команды`;
+      case "vi":
+        return `Chấm điểm việc của đội`;
+      case "zh-Hans":
+        return `为团队任务评分`;
+      case "zh-Hant":
+        return `為團隊任務評分`;
+      case "en-XA":
+        return `[Šçöŕé çŕéŵ ţášķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Score crew tasks‬`;
+    }
+    return `Score crew tasks`;
+  }
+  function encephalonScoreUseReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند إغلاق مهمة للطاقم، يقيّم سجلها وفق معيار تقييم مفعّل.`;
+      case "de":
+        return `Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel.`;
+      case "es":
+        return `Al cerrar una tarea del equipo, puntúa su registro con una rúbrica de puntuación activada.`;
+      case "fr":
+        return `À la clôture d’une tâche de l’équipe, note sa fiche selon une grille de notation activée.`;
+      case "ja":
+        return `クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。`;
+      case "ko":
+        return `크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.`;
+      case "pt-BR":
+        return `Ao encerrar uma tarefa da equipe, pontua seu registro usando uma rubrica de pontuação ativada.`;
+      case "ru":
+        return `После закрытия задачи команды оценивает её запись по включённой шкале.`;
+      case "vi":
+        return `Khi việc của đội kết thúc, chấm điểm hồ sơ theo bảng tiêu chí đang bật.`;
+      case "zh-Hans":
+        return `团队任务结束时，使用已启用的评分标准为任务记录评分。`;
+      case "zh-Hant":
+        return `團隊任務結束時，使用已啟用的評分標準為任務紀錄評分。`;
+      case "en-XA":
+        return `[Ŵĥéñ á çŕéŵ ţášķ çļöšéš, šçöŕé îţš ŕéçöŕð ûšîñĝ áñ éñáƀļéð šçöŕîñĝ ŕûƀŕîç. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When a crew task closes, score its record using an enabled scoring rubric.‬`;
+    }
+    return `When a crew task closes, score its record using an enabled scoring rubric.`;
+  }
   function feedAmbientMusicOff(input2) {
     const style = input2.style;
     const volume2 = input2.volume;
@@ -212031,6 +212124,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     encephalonCrewClosedKind,
     encephalonCrewClosedProject,
     encephalonCrewClosedUnknownProject,
+    encephalonScoreLabel,
+    encephalonScoreUseName,
+    encephalonScoreUseReads,
     feedAmbientMusicOff,
     feedAmbientMusicOffThere,
     feedAmbientMusicOn,
@@ -218090,6 +218186,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "encephalonCrewClosedKind": [],
     "encephalonCrewClosedProject": [],
     "encephalonCrewClosedUnknownProject": ["project"],
+    "encephalonScoreLabel": [],
+    "encephalonScoreUseName": [],
+    "encephalonScoreUseReads": [],
     "feedAmbientMusicOff": ["style", "volume", "who"],
     "feedAmbientMusicOffThere": ["computer", "style", "volume", "who"],
     "feedAmbientMusicOn": ["style", "volume", "who"],
@@ -245255,6 +245354,10 @@ ${startersHtml()}`;
     ...taskCardHoldsShape
   });
   taskViewSchema.extend({
+    score: object({
+      total: number(),
+      parts: array(object({ id: string(), name: string(), value: number() }))
+    }).optional(),
     cost: taskCostViewSchema.optional(),
     /**
      * Its parts, each as its Tasks row reads it, in the order they were filed

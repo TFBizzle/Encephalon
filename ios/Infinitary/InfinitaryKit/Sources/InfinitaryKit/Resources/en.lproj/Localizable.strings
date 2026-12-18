@@ -1777,6 +1777,9 @@
 "encephalonCrewClosedKind" = "Kind";
 "encephalonCrewClosedProject" = "Project";
 "encephalonCrewClosedUnknownProject" = "No project is named “%1$@”. Name a project by its key.";
+"encephalonScoreLabel" = "Score";
+"encephalonScoreUseName" = "Score crew tasks";
+"encephalonScoreUseReads" = "When a crew task closes, score its record using an enabled scoring rubric.";
 "feedAmbientMusicOff" = "%3$@ambient music off, volume %2$@%%, style %1$@";
 "feedAmbientMusicOffThere" = "%4$@ambient music off, volume %3$@%%, style %2$@ on %1$@";
 "feedAmbientMusicOn" = "%3$@ambient music on, volume %2$@%%, style %1$@";

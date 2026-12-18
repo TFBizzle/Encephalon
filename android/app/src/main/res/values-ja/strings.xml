@@ -1995,6 +1995,9 @@
     <string name="encephalonCrewClosedKind">種類</string>
     <string name="encephalonCrewClosedProject">プロジェクト</string>
     <string name="encephalonCrewClosedUnknownProject">「%1$s」というプロジェクトはありません。プロジェクトキーを指定してください。</string>
+    <string name="encephalonScoreLabel">スコア</string>
+    <string name="encephalonScoreUseName">クルーのタスクを採点</string>
+    <string name="encephalonScoreUseReads">クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。</string>
     <string name="feedAmbientMusicOff">%3$sアンビエント音楽オフ、音量 %2$s%%、スタイル %1$s</string>
     <string name="feedAmbientMusicOffThere">%4$s%1$s のアンビエント音楽オフ、音量 %3$s%%、スタイル %2$s</string>
     <string name="feedAmbientMusicOn">%3$sアンビエント音楽オン、音量 %2$s%%、スタイル %1$s</string>
