@@ -855,7 +855,9 @@ export class RepoRegistry {
       } catch {
         /* A folder moved outside the app. */
       }
-      if (join(realpathSync(this.fleetRoot), name) !== path) {
+      // Only the fleet root's own entry for this name, under any spelling,
+      // needs no link: the folder of a project made in the fleet root.
+      if (join(realPath(this.fleetRoot), name) !== realPath(path)) {
         if (nextLink === oldLink && oldTarget !== undefined) unlinkSync(oldLink);
         try {
           linkFolder(path, nextLink);
@@ -1000,14 +1002,14 @@ export class RepoRegistry {
       try {
         if (!isAbsolute(changes.path) || !statSync(changes.path).isDirectory())
           throw new Error("Not a project folder.");
-        path = realpathSync(changes.path);
+        path = realPath(changes.path);
       } catch {
         throw new Error("Choose an existing project folder with its full path.");
       }
       ownFolder = path;
-      if (this.list().some((other) => other.id !== id && other.path === path))
+      if (this.list().some((other) => other.id !== id && realPath(other.path) === path))
         throw new Error("That folder already belongs to another project.");
-      if (path !== repo.path && existsSync(repo.path))
+      if (path !== realPath(repo.path) && existsSync(repo.path))
         throw new Error("Move the project's folder first; changing its folder never moves files.");
     }
     // The delivery the project would have, against the host it would live on:
@@ -1056,7 +1058,7 @@ export class RepoRegistry {
     if (changes.path !== undefined) {
       if (
         !(await isGitRepo(path)) ||
-        realpathSync(await git(path, ["rev-parse", "--show-toplevel"])) !== realpathSync(path)
+        realPath(await git(path, ["rev-parse", "--show-toplevel"])) !== realPath(path)
       )
         throw insideCheckoutRefusal();
     }
