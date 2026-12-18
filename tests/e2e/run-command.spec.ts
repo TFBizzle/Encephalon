@@ -20,7 +20,7 @@ import { runLabelOf } from "../../src/shared/codeNames";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { recordNewerMigration } from "../helpers/database";
 import { scratchDir } from "../helpers/scratchDirs";
-import { endCommands, run, runEnv } from "./commandRun";
+import { endCommands, run, runEnv, said } from "./commandRun";
 import { readSavedData } from "./savedData";
 import { serviceManagerStandIn } from "./serviceManagerStandIn";
 
@@ -38,24 +38,6 @@ import { serviceManagerStandIn } from "./serviceManagerStandIn";
 const SYSTEM_PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
 
 test.afterEach(endCommands);
-
-/**
- * The lines a run that cannot go on says, apart from Chromium's own notes on stderr: its
- * `[pid:...]` lines, and the `ERR: <file>.cpp:<line>` lines its graphics layer (ANGLE) writes when
- * a run past Electron's start has no display to draw on, as on Linux with none, and the
- * `<date> <time> <process>[<pid>:<thread>]` lines macOS's own frameworks log from the app's
- * helpers, such as a Mac's backup service refusing a sandboxed helper's connection.
- */
-const said = (error: string) =>
-  error
-    .split("\n")
-    .filter(
-      (line) =>
-        line &&
-        !line.startsWith("[") &&
-        !/^ERR: \S+\.cpp:\d+ /.test(line) &&
-        !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ [^[]+\[\d+:\d+\] /.test(line),
-    );
 
 test("a command starts the whole app with no window, and a stop signal stops it cleanly", async () => {
   const userDataDir = scratchDir("infinitary-run-command-");

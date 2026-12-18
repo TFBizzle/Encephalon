@@ -38,6 +38,29 @@ export async function runEnv(userDataDir: string, extra: Record<string, string> 
 }
 
 /**
+ * The lines a run that cannot go on says, from its whole stderr, apart from what the libraries in
+ * its processes write there: Chromium's own `[pid:...]` notes; the `ERR: <file>.cpp:<line>` lines
+ * its graphics layer (ANGLE) writes when a run past Electron's start has no display to draw on, as
+ * on Linux with none; the `<tag>: <level>: ` lines Mesa's graphics drivers write on Linux (Mesa's
+ * `src/util/log.c`), such as `TU: error:` from freedreno's Vulkan driver when it cannot open the
+ * computer's render device, which a hosted Linux runner, having none, never shows; and the
+ * `<date> <time> <process>[<pid>:<thread>]` lines macOS's own frameworks log from the app's
+ * helpers, such as a Mac's backup service refusing a sandboxed helper's connection.
+ */
+export function said(error: string): string[] {
+  return error
+    .split("\n")
+    .filter(
+      (line) =>
+        line &&
+        !line.startsWith("[") &&
+        !/^ERR: \S+\.cpp:\d+ /.test(line) &&
+        !/^[\w-]+: (?:error|warning|info|debug): /.test(line) &&
+        !/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d+ [^[]+\[\d+:\d+\] /.test(line),
+    );
+}
+
+/**
  * `<app> <switches> run <args>` as its starter runs it: what it says, and its end. `switches` are
  * Chromium's, which go before `run`, as the Linux user service's `--ozone-platform=x11` does.
  */
