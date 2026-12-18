@@ -32,10 +32,10 @@ const BASE: string = JSON.parse(
 
 /** The program as the package build renders it, for one installed version. */
 function rendered(version: string): string {
-  const path = join(scratchDir("inf-updater-program-"), "infinitary-update");
+  const path = join(scratchDir("inf-updater-program-"), "encephalon-update");
   writeFileSync(
     path,
-    renderUpdater(readFileSync(join(ROOT, "packaging/linux/updater/infinitary-update"), "utf8"), {
+    renderUpdater(readFileSync(join(ROOT, "packaging/linux/updater/encephalon-update"), "utf8"), {
       version,
       downloadBase: BASE,
       installScript: rootInstallScript({ work: false }),
@@ -120,7 +120,7 @@ const PUBLISHED: { version: string; stable: boolean | null; newer: [boolean, boo
 
 /** A release's own package for one chip and kind, as scripts/linux-recipes.ts names it. */
 const fileOf = (version: string, chip: "x64" | "arm64" = "x64", kind: "deb" | "rpm" = "deb") =>
-  `infinitary-${version}-linux${PACKAGE_ENDINGS[chip][kind]}`;
+  `encephalon-${version}-linux${PACKAGE_ENDINGS[chip][kind]}`;
 const releaseOf = (version: string, chip: "x64" | "arm64" = "x64", kind: "deb" | "rpm" = "deb") =>
   `${BASE}releases/v${version}/${fileOf(version, chip, kind)}`;
 /** The checksum file the release publishes beside a file (scripts/release-storage.mjs). */
@@ -154,7 +154,7 @@ const SIDECARS: {
   },
   {
     name: "names another file",
-    answer: () => sidecarOf(sha(PACKAGE), "infinitary.deb"),
+    answer: () => sidecarOf(sha(PACKAGE), "encephalon.deb"),
     installs: null,
     code: 6,
   },
@@ -190,7 +190,7 @@ describe("the package's own updater, as the package renders it", () => {
             for (const served of [PACKAGE, TAMPERED]) {
               const given = published.version;
               cases.push({
-                argv: ["infinitary-update", channel, given],
+                argv: ["encephalon-update", channel, given],
                 env: {},
                 machine: "x86_64",
                 kind: "deb",
@@ -228,7 +228,7 @@ describe("the package's own updater, as the package renders it", () => {
           installed++;
           const bytes = sha(Buffer.from((cases[index] as Case).served, "hex").toString());
           expect(answer.installs, described).toEqual([{ sha256: bytes, said: bytes, kind: "deb" }]);
-          expect(answer.out, described).toContain(`infinitary:installed=${want.installs}\n`);
+          expect(answer.out, described).toContain(`encephalon:installed=${want.installs}\n`);
         }
       }
     }
@@ -247,7 +247,7 @@ describe("the package's own updater, as the package renders it", () => {
           fileOf("0.8.21", chip, kind),
         );
     const run = (machine: string, kind: string): Case => ({
-      argv: ["infinitary-update", "stable", "0.8.21"],
+      argv: ["encephalon-update", "stable", "0.8.21"],
       env: {},
       machine,
       kind,
@@ -301,9 +301,9 @@ function generator(seed: number) {
 /** Words an account could pass, and names and values it could set, aimed at another source. */
 const ELSEWHERE = [
   "https://elsewhere.invalid/",
-  "https://elsewhere.invalid/releases/v0.8.21/infinitary-0.8.21-linux-amd64.deb",
+  "https://elsewhere.invalid/releases/v0.8.21/encephalon-0.8.21-linux-amd64.deb",
   "http://127.0.0.1:8080",
-  "file:///tmp/infinitary.deb",
+  "file:///tmp/encephalon.deb",
 ];
 const CHANNELS = ["stable", "alpha"] as const;
 const FLAGS = ["--base", "--source", "--url", "-b"];
@@ -370,7 +370,7 @@ describe("where the package's own updater downloads from", () => {
     const random = generator(12012);
     const cases: Case[] = [];
     for (let index = 0; index < 1000; index++) {
-      const argv = ["infinitary-update"];
+      const argv = ["encephalon-update"];
       // Over half pass one allowed channel and a version, half of those a
       // published one, so the environment meets a run that downloads; a
       // quarter follow them with a flag naming another source; the rest are

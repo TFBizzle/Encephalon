@@ -392,7 +392,7 @@ async function keptAndReached(packageProgram?: string, before?: (world: Kept) =>
   const update = at.computers.update(at.deviceId);
   void update.catch(() => {});
   expect(await run.ended).toBe("updated");
-  const world = { ...joined, kept: join(at.dataDir, "app", "infinitary.AppImage") };
+  const world = { ...joined, kept: join(at.dataDir, "app", "encephalon.AppImage") };
   before?.(world);
   const copy = at.start(
     {

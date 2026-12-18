@@ -938,8 +938,8 @@ describe("spawn_crewmate's groups (contract v4.12, primitives P7)", () => {
 
   it("serves twenty top-level parameters, the two groups one level deep", () => {
     const properties = spawnSchema().properties ?? {};
-    // The twentieth is short_title (docs/task-record.md, "A task's short title").
-    expect(Object.keys(properties)).toHaveLength(20);
+    // short_title (docs/task-record.md, "A task's short title") and crew both sit at the top level.
+    expect(Object.keys(properties)).toHaveLength(21);
     expect(Object.keys(properties.shape?.properties ?? {})).toEqual([
       "ongoing",
       "intelligence",

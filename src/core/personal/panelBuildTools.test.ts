@@ -84,10 +84,10 @@ describe("capture_panel's words when the capture finds no picture", () => {
       ok: false,
       id: "tokyo-clock",
       reason:
-        '"tokyo-clock" could not be photographed: Infinitary\'s window on this computer closed before it answered. Open it, then try again',
+        '"tokyo-clock" could not be photographed: Encephalon\'s window on this computer closed before it answered. Open it, then try again',
     });
     expect(renderCaptureText(result)).toBe(
-      'Could not capture "tokyo-clock": "tokyo-clock" could not be photographed: Infinitary\'s window on this computer closed before it answered. Open it, then try again.',
+      'Could not capture "tokyo-clock": "tokyo-clock" could not be photographed: Encephalon\'s window on this computer closed before it answered. Open it, then try again.',
     );
   });
 });
