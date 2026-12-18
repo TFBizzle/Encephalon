@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-journeys-encephalon-names",
+      "reason": "The installed Windows journeys now look for the program, Start menu entry, removal entry, processes, installers and data folder by the app's own names, and a unit test holds those names to the Windows installer's configuration; only how the project is tested and its Windows page change, and nothing a person sees in the app changes."
+    }
+  ]
+}

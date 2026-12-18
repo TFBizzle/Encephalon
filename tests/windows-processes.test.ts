@@ -49,7 +49,10 @@ const afterOpenHere: ProcessRow[] = [
 
 describe("which Infinitary.exe processes the Windows check reads as started on their own", () => {
   it("keeps a window whose starter exited, though a later Infinitary.exe holds the starter's id, and leaves out each one a running copy started", () => {
-    expect(topApps(afterOpenHere).map(({ pid, parent }) => ({ pid, parent }))).toEqual([
+    // The reading came from Infinitary's own alpha, so its program is Infinitary's, not this app's.
+    expect(
+      topApps(afterOpenHere, "Infinitary.exe").map(({ pid, parent }) => ({ pid, parent })),
+    ).toEqual([
       { pid: 7328, parent: "" },
       { pid: 7684, parent: "svchost.exe" },
     ]);

@@ -39,7 +39,7 @@ import {
   windowAt,
   workAreaAt,
 } from "./overlayDesktop";
-import { removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
+import { INSTALLED, removalEntries, screenshot, uninstallerOf } from "./windowsMachine";
 
 /**
  * The card overlay on Windows 11 (docs/card-overlay.md, "On Windows";
@@ -140,7 +140,7 @@ test("on Windows the card overlay's key opens the waiting card over a borderless
   test.setTimeout(20 * 60_000);
   const [entry] = removalEntries();
   if (!entry) throw new Error("The app is not installed");
-  const executable = join(dirname(uninstallerOf(entry)), "Infinitary.exe");
+  const executable = join(dirname(uninstallerOf(entry)), INSTALLED.program);
   process.env.INFINITARY_INSTALLED_APP = executable;
 
   const app = await launchInstalled({ scenarios: [overlayCards] });

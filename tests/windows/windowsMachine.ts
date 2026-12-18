@@ -1,6 +1,8 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
+import { RELEASE_USER_DATA_FOLDER } from "@shared/userDataFolders";
 import { type ProcessRow, topApps } from "./windowsProcesses";
 
 /**
@@ -8,6 +10,25 @@ import { type ProcessRow, topApps } from "./windowsProcesses";
  * Windows PowerShell (docs/windows.md, "The checks"). Each read's inputs
  * ride the environment, never a script's text, and it answers JSON.
  */
+
+/**
+ * What the release's installer names on the PC (electron-builder.win.yml, which
+ * takes them from the app's own name), so every read here finds that install
+ * and no other app's; `tests/windows-journey-names.test.ts` holds each to the
+ * packager's own reading of that file.
+ */
+export const INSTALLED = {
+  /** The program's file, which each of its processes is named after. */
+  program: `${OWN_APP_NAME}.exe`,
+  /** The Start menu entry's name, its shortcut's file name before `.lnk`. */
+  startMenu: OWN_APP_NAME,
+  /** The start of the removal entry's name in Windows Settings, which goes on with the version. */
+  removal: OWN_APP_NAME,
+  /** The data folder under this person's roaming application data. */
+  dataFolder: RELEASE_USER_DATA_FOLDER,
+  /** A version's installer file. */
+  installer: (version: string) => `${OWN_APP_NAME}-${version}-windows-x64-setup.exe`,
+} as const;
 
 /** Windows PowerShell 5.1, which every Windows 11 carries. */
 export const powershellPath = join(
@@ -65,13 +86,16 @@ export type RemovalEntry = {
 };
 
 export function removalEntries(): RemovalEntry[] {
-  return psList<RemovalEntry>(`
+  return psList<RemovalEntry>(
+    `
     foreach ($hive in 'HKCU','HKLM') {
       Get-ChildItem "$($hive):\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall" -ErrorAction SilentlyContinue |
         ForEach-Object { Get-ItemProperty $_.PSPath } |
-        Where-Object { $_.DisplayName -like 'Infinitary*' } |
+        Where-Object { $_.DisplayName -like "$($env:REMOVAL_NAME)*" } |
         ForEach-Object { [pscustomobject]@{ hive = $hive; DisplayName = $_.DisplayName; UninstallString = $_.UninstallString } }
-    }`);
+    }`,
+    { REMOVAL_NAME: INSTALLED.removal },
+  );
 }
 
 export function uninstallerOf(entry: RemovalEntry): string {
@@ -80,23 +104,27 @@ export function uninstallerOf(entry: RemovalEntry): string {
 
 /** The Start menu entry for this person, and the app identity Windows reads from it. */
 export function startMenuEntry(): { readonly link: string; readonly appId: string | null } | null {
-  return ps(`
-    $link = Join-Path $env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs\\Infinitary.lnk'
+  return ps(
+    `
+    $link = Join-Path $env:APPDATA ('Microsoft\\Windows\\Start Menu\\Programs\\' + $env:START_MENU_NAME + '.lnk')
     if (-not (Test-Path -LiteralPath $link)) { $null } else {
-      $app = Get-StartApps | Where-Object { $_.Name -eq 'Infinitary' } | Select-Object -First 1
+      $app = Get-StartApps | Where-Object { $_.Name -eq $env:START_MENU_NAME } | Select-Object -First 1
       [pscustomobject]@{ link = $link; appId = $app.AppID }
-    }`);
+    }`,
+    { START_MENU_NAME: INSTALLED.startMenu },
+  );
 }
 
 /**
- * Every running Infinitary.exe and each process its parent id names, as
- * Windows lists them, with when each started (`./windowsProcesses.ts`).
+ * Every running copy of the installed program and each process its parent id
+ * names, as Windows lists them, with when each started (`./windowsProcesses.ts`).
  */
 function appRows(): ProcessRow[] {
-  return psList<ProcessRow>(`
+  return psList<ProcessRow>(
+    `
     $all = @(Get-CimInstance Win32_Process)
-    $parents = @($all | Where-Object { $_.Name -eq 'Infinitary.exe' } | ForEach-Object { [int]$_.ParentProcessId })
-    $all | Where-Object { $_.Name -eq 'Infinitary.exe' -or $parents -contains [int]$_.ProcessId } | ForEach-Object {
+    $parents = @($all | Where-Object { $_.Name -eq $env:APP_PROGRAM } | ForEach-Object { [int]$_.ParentProcessId })
+    $all | Where-Object { $_.Name -eq $env:APP_PROGRAM -or $parents -contains [int]$_.ProcessId } | ForEach-Object {
       [pscustomobject]@{
         pid = [int]$_.ProcessId
         parentPid = [int]$_.ParentProcessId
@@ -104,17 +132,19 @@ function appRows(): ProcessRow[] {
         commandLine = [string]$_.CommandLine
         started = if ($_.CreationDate) { [long](($_.CreationDate.ToUniversalTime().Ticks - 621355968000000000) / 10) } else { 0 }
       }
-    }`);
+    }`,
+    { APP_PROGRAM: INSTALLED.program },
+  );
 }
 
-/** Each running Infinitary.exe started by something other than Infinitary itself, with that parent's name. */
+/** Each running copy of the program started by something other than the app itself, with that parent's name. */
 export function topAppProcesses(): { readonly pid: number; readonly parent: string }[] {
-  return topApps(appRows()).map(({ pid, parent }) => ({ pid, parent }));
+  return topApps(appRows(), INSTALLED.program).map(({ pid, parent }) => ({ pid, parent }));
 }
 
-/** Each running `Infinitary.exe run`, the command with no window, with the name of what started it; never a `work run`. */
+/** Each running `run` of the program, the command with no window, with the name of what started it; never a `work run`. */
 export function runProcesses(): { readonly pid: number; readonly parent: string }[] {
-  return topApps(appRows())
+  return topApps(appRows(), INSTALLED.program)
     .filter(
       (app) =>
         /\s"?run"?(\s|$)/i.test(app.commandLine) && !/\s"?work"?\s+"?run/i.test(app.commandLine),
@@ -122,9 +152,9 @@ export function runProcesses(): { readonly pid: number; readonly parent: string 
     .map(({ pid, parent }) => ({ pid, parent }));
 }
 
-/** Each running `Infinitary.exe work run`, the work a home gives this computer, with the name of what started it. */
+/** Each running `work run` of the program, the work a home gives this computer, with the name of what started it. */
 export function workRunProcesses(): { readonly pid: number; readonly parent: string }[] {
-  return topApps(appRows())
+  return topApps(appRows(), INSTALLED.program)
     .filter((app) => /\s"?work"?\s+"?run"?(\s|$)/i.test(app.commandLine))
     .map(({ pid, parent }) => ({ pid, parent }));
 }
@@ -588,15 +618,15 @@ export async function holdLockAsStandIn(options: {
   };
 }
 
-/** Each Infinitary.exe the process started itself, with its command line. */
+/** Each copy of the program the process started itself, with its command line. */
 export function childApps(
   parentPid: number,
 ): { readonly pid: number; readonly commandLine: string }[] {
   return psList(
-    `Get-CimInstance Win32_Process -Filter "Name = 'Infinitary.exe'" |
+    `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq $env:APP_PROGRAM } |
       Where-Object { [int]$_.ParentProcessId -eq [int]$env:PARENT_PID } |
       ForEach-Object { [pscustomobject]@{ pid = [int]$_.ProcessId; commandLine = [string]$_.CommandLine } }`,
-    { PARENT_PID: String(parentPid) },
+    { APP_PROGRAM: INSTALLED.program, PARENT_PID: String(parentPid) },
   );
 }
 

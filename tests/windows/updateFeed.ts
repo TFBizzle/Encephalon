@@ -7,13 +7,8 @@ import type { UpdateChannel } from "@shared/update";
 import { type BuildsFile, WINDOWS_INSTALLER } from "../../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, releaseSource } from "../../src/core/update/releaseSource";
 import { buildDownloadUrl, releasesPageFor } from "../../src/core/update/updateChannels";
-import {
-  installerName,
-  UPDATE_FEED_BASE,
-  UPDATE_FEED_PORT,
-  UPDATE_VERSIONS,
-} from "./updateVersions";
-import { powershellPath, pressDialogButton, ps } from "./windowsMachine";
+import { UPDATE_FEED_BASE, UPDATE_FEED_PORT, UPDATE_VERSIONS } from "./updateVersions";
+import { INSTALLED, powershellPath, pressDialogButton, ps } from "./windowsMachine";
 
 /**
  * The Windows update check's own release feed (docs/windows.md, "The update
@@ -63,13 +58,13 @@ export async function startUpdateFeed(options: {
     );
   }
   const [older, newer] = UPDATE_VERSIONS[options.channel];
-  const name = installerName(newer);
+  const name = INSTALLED.installer(newer);
   const file = join(options.installers, name);
   const url = buildDownloadUrl(newer, name, PUBLIC_RELEASE_NAMES);
   const prefix = new URL(url).pathname;
   const published = sha256(file);
   // A real file's checksum, the older installer's, which the newer one's bytes never match.
-  const other = sha256(join(options.installers, installerName(older)));
+  const other = sha256(join(options.installers, INSTALLED.installer(older)));
   const served = () => (feed.mode === "failing" ? FAILING_INSTALLER : file);
   const feed: UpdateFeed = { mode: "published", asked: [], close: async () => {} };
   const builds = (): BuildsFile => ({
