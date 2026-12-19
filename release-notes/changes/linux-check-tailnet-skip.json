@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-check-tailnet-skip",
+      "reason": "Internal release work: the Linux package check skips its newer-version read of the tailnet release source on hosted runners, which cannot reach it. Nothing a person sees changes."
+    }
+  ]
+}

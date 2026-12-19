@@ -334,8 +334,12 @@ cat /tmp/updater.log; echo "updater exit: $code"
 [ "$code" = 3 ] && grep -q "^encephalon:current=" /tmp/updater.log || { echo "the updater did not refuse an older version" >&2; exit 1; }
 base="$(sed -n "s/^DOWNLOAD_BASE = \"\(https:[^\"]*\)\"$/\1/p" "$updater")"
 # A release source on a .invalid host is a placeholder until the first release: the newer-version checks wait for it.
+# A source on the tailnet of the Encephalon owner (*.ts.net) is reachable only from that network, which a hosted runner is not on: the
+# newer-version checks skip the feed read there; the release reads each placed file back through the feed address first.
 if [[ "$base" == *.invalid/ ]]; then
   echo "release source $base is not published yet: the newer-version checks wait for the first release"
+elif [[ "$base" == *.ts.net/ ]]; then
+  echo "release source $base is on a tailnet this runner is not on: the newer-version checks are skipped here"
 else
 # A newer version the release source does not publish installs nothing.
 code=0; as_tester "sudo -n $updater $channel 999.0.0" > /tmp/updater.log 2>&1 || code=$?
