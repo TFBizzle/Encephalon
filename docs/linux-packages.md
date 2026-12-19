@@ -59,7 +59,7 @@ Settings reads the `/usr/bin/encephalon-axi` link as linked; with no link, as on
 
 The Arch recipe and the Nix package install each chip's Ubuntu package (x64 or arm64), so the two systems run the same bytes as Ubuntu.
 `node scripts/linux-recipes.ts render --version <version> --deb <file> --out <dir>` fills their templates with the version, the Ubuntu package's name, its download address and its checksum.
-The address comes from `packaging/release-source.json` and the version's `releases/v<version>/` directory on the release source's download host, which holds no feed yet, independently of Homebrew (`docs/alpha.md`).
+The address comes from `packaging/release-source.json` and the version's `releases/v<version>/` directory on the release source's download host, independently of Homebrew (`docs/alpha.md`); Encephalon's is the update feed on the Mac mini (`docs/encephalon/3-infrastructure.md`, "Update feed").
 Before storage is configured, release publication selects `RECIPE_HOST=tap` so the recipes and newly installed copies still use the public tap's downloads.
 It selects that only for a channel `packaging/tap-channels.json` lists, and the file lists none: with no tap published, the recipes keep the release source's address (`docs/alpha.md`, "Casks and update targets").
 An alpha's Arch version swaps its hyphen for an underscore, as Arch versions take none, and the stable and alpha packages conflict, so only one is installed.

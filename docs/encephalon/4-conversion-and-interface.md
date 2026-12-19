@@ -65,7 +65,7 @@ Must be done **before Encephalon first runs on a Mac that also has Infinitary**.
 
 | # | Item | Where | Today | Action |
 | --- | --- | --- | --- | --- |
-| B1 | Release repository, update and download addresses | `packaging/release-source.json` | `infinitary-labs/infinitary-apps`, `downloads.getinfinitary.com` | Point at Encephalon's own repo. **Also redirects in-app feedback and the freeze recorder, which read the same file.** No update feed for now (07). Naming one rewords the lines `release.yml` writes beside the notice in the same change (`docs/alpha.md`, "The lines beside the notice") |
+| B1 | Release repository, update and download addresses | `packaging/release-source.json` | `infinitary-labs/infinitary-apps`, `downloads.getinfinitary.com` | Point at Encephalon's own repo. **Also redirects in-app feedback and the freeze recorder, which read the same file.** **Done (2026-12-18):** `downloadBase` and `releasePage` name the update feed on the Mac Mini's Tailscale address (07). Naming one rewords the lines `release.yml` writes beside the notice in the same change (`docs/alpha.md`, "The lines beside the notice") |
 | B2 | Updater's trusted signer | `packaging/release-identity.json` | Kun's company team `Y44V95NP6K` | Captain's team (07) |
 | B3 | Release signing teams | `scripts/release-signing-team.ts` | `Y44V95NP6K` and Kun's personal team `9T2J7MNUP9` | Captain's team |
 | B4 | Phone push relay | `src/shared/phonePush.ts` (`PHONE_PUSH_RELAY`), generated phone contracts | `push.encephalon.invalid`, a host that never resolves, so nothing reaches Kun's relay | Switched off: phones parked (12). Name Encephalon's own relay when the phone apps return; the parked `ios/` tests still type Kun's relay and move with that work |
@@ -77,7 +77,7 @@ Must be done **before Encephalon first runs on a Mac that also has Infinitary**.
 | B10 | Security and support contact | `.github/ISSUE_TEMPLATE/*`, Linux `maintainer` (`help@getinfinitary.com`) | Kun's address | Captain's address |
 | B11 | Release announcements | `scripts/release-announce.ts`, `x-announcement.ts`, `release-announce.yml` (X and Discord secrets) | Kun's channels | Off for good |
 | B12 | App Store listing and review | `packaging/app-store/` (13 languages), `app-store*.yml`, `kunchenguid/app-review-submit` | Kun's listing | Off: phones parked (12) |
-| B13 | Release notice in cask caveats and release notes | `packaging/alpha-notice.txt` | Encephalon's own: it names TFBizzle as the maker, Encephalon's repository as the public home and that repository's issues as the contact, and says the build sends nothing back while it has no Diagnostics destination and no update feed (`docs/alpha.md`, "The alpha notice") | Done. Reword it in the change that names a feed (B1) or a Diagnostics destination (B5) |
+| B13 | Release notice in cask caveats and release notes | `packaging/alpha-notice.txt` | Encephalon's own: it names TFBizzle as the maker, Encephalon's repository as the public home and that repository's issues as the contact, and says the build sends no usage events while it has no Diagnostics destination, and names the update feed's host as who an update check tells (`docs/alpha.md`, "The alpha notice") | Done, and reworded with the feed (B1). Reword it again in the change that names a Diagnostics destination (B5) |
 
 The scan of every web address in the app's code found no other service Kun controls: everything else is a model provider, a code host, an integration or a test example.
 
@@ -171,7 +171,9 @@ Bare `vX.Y.Z` tags stay Kun's alone; the update factory syncs only those.
 - Alphas, if kept (07): `X.Y.Z-alpha.N`, tagged `encephalon-alpha-vX.Y.Z-alpha.N`, as Kun's are.
 - Now, while builds are installed by hand: stamp each build with its own number (`-c.extraMetadata.version=…`) and tag its commit.
   Without a new number per build, Devices cannot tell an old copy from a new one.
-- Later, with the release workflow work (05): point `stable_tags` and the `refs/tags/v…` lookups in `scripts/resolve-release.sh`, `scripts/release-notes.ts` and `scripts/release-signing-team.ts` at `encephalon-v`; stop numbering from Kun's `release-notes/archive.json`.
+- **Done (2026-12-18):** `scripts/encephalon-release.mjs` numbers the next patch above the newest `encephalon-v` tag, never below 0.1.31, and tags main's head (07, "Releasing to the feed").
+  It reads the tags itself, so Kun's scripts below stay as they are while `release.yml` is off.
+- Later, if Kun's release workflow is switched on (05): point `stable_tags` and the `refs/tags/v…` lookups in `scripts/resolve-release.sh`, `scripts/release-notes.ts` and `scripts/release-signing-team.ts` at `encephalon-v`; stop numbering from Kun's `release-notes/archive.json`.
   `TAP_TAG_PREFIX` is `encephalon-` already, with the tap names (B8).
 
 ### H. Kun's checks that touch the rename

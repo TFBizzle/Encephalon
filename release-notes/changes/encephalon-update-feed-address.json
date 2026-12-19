@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "encephalon-update-feed-address",
+      "kind": "feature",
+      "area": "updates",
+      "title": "Check for updates reads Encephalon's own feed",
+      "body": "Encephalon now looks for new versions on its maker's own computer instead of an address that never answered. Settings, General, Sharing names that address as the one told when you check, and Check for updates can find a version when this computer is on the maker's private network.",
+      "noPicture": "The update address and the line naming it are text from the build's release source, which a still of Settings would not show apart from the address itself.",
+      "noDocsSite": "Encephalon keeps its own planning pages under docs/encephalon, which this change updates; the docs site pages describe the official app's update address.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

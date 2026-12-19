@@ -146,7 +146,7 @@ Before changing anything:
 
 ## §07 · Signing and releases
 
-Status: **Decided until a release**; revisit before any release · Last updated: 2026-12-18
+Status: **Decided; builds reach only the captain's own devices**; revisit before any public release · Last updated: 2026-12-18
 
 ### Mac signing
 
@@ -208,7 +208,7 @@ infinitary-secrets-axi inject \
 
 Secrets starts the script from a private copy of that one file, in a folder of its own (`docs/secrets.md`, "The recipient"), where the files it imports are missing.
 The copy loads them from the folder the command started in, and refuses unless that folder's `scripts/encephalon-release-mac.mjs` is the same file, so the command starts in the root of the checkout whose script it names (`tests/encephalon-release-mac.test.ts`).
-Secrets keeps the run's output private: `infinitary-secrets-axi status <the run's name>` reads its exit status, and only a run from a terminal shows the script's own lines.
+Secrets keeps the run's output private: `inject` answers with a receipt whose `request` is the run's own id, `infinitary-secrets-axi status <that request>` (never the `--id` name) reads its state and exit status, and only a run from a terminal shows the script's own lines.
 
 The captain's approval of that run is what lets the key sign: one approval for one run, or a standing approval for an automatic release.
 While the keychain is open, a program already running as the captain could still sign with it; the lock narrows that to the minutes a release takes and does not remove it.
@@ -224,10 +224,13 @@ Buy a Windows code-signing certificate before any release.
 
 ### Update feed
 
-**Decided:** no automatic update feed until a release.
-The Mac Mini builds and signs each version, and it is installed by hand on the captain's machines.
-With no feed, a home has no build for a work computer of another system, such as a Linux computer under a Mac home: it tries no update, and its card and its Devices row say to install the version there by hand (`docs/devices.md`, "A computer this one has no build for").
-Set up Encephalon's own feed before any release.
+**Decided (2026-12-18):** Encephalon has its own update feed on the Mac Mini, for Linux, Mac and Windows.
+The feed is private to the captain's Tailscale network, so nothing becomes public: that keeps this section's earlier rule that builds are not made public before a release (01, and the Windows certificate above).
+The Mac Mini builds and signs each version.
+Version 0.1.31 is the first build that carries the feed's address; it is installed by hand on each computer, and 0.1.32 is the first version Check for updates finds.
+Builds with no number of their own keep reporting the leftover 0.1.30.
+A Windows PC that runs work for the Mac Mini is told of the new version and installs nothing itself, by the update checker's own rule: the captain runs its installer from the feed's `/releases/` page.
+A Linux work computer gets its build from the Mac Mini through Devices (`docs/devices.md`, "Infinitary for another system"), from the feed's builds file.
 
 #### The feed host
 
@@ -250,23 +253,45 @@ Shares nothing with the official Infinitary: the name, the port (the official ap
 
 Checked on the Mac Mini when it was set up: a test file read through the address from the Mac Mini and from two Linux devices on the tailnet, and removed afterwards.
 
-Still required now: `packaging/release-source.json` must not point at Kun's feed, or Kun's updater could replace Encephalon with Infinitary (see 11, B1).
+`packaging/release-source.json` names this feed (`downloadBase` `https://tfbss-mac-mini.tail179aad.ts.net/`, `releasePage` `https://tfbss-mac-mini.tail179aad.ts.net/releases/`), never Kun's, or Kun's updater could replace Encephalon with Infinitary (see 11, B1).
+`tests/encephalon-release-trust.test.ts` holds both values, and `packaging/alpha-notice.txt` names the host as who an update check tells.
+The address puts the Mac Mini's Tailscale name in the public repository; only devices on the captain's network can use it.
 
-Background: where Encephalon's installed copies get new versions from.
-Today `packaging/release-source.json` points at Kun's repository and `downloads.getinfinitary.com`.
-It must point at Encephalon's own feed before any installed copy checks for updates, or Kun's updater could replace Encephalon with Infinitary.
+#### Releasing to the feed
 
-Questions for later, before a release:
+**Decided (2026-12-18):** Encephalon's own script, `scripts/encephalon-release.mjs`, releases all three systems, stable channel only.
+Kun's `release.yml` stays off: it signs the Mac app on GitHub with a key kept there and waits on runner labels nobody serves here.
+The script holds no GitHub credential: the crew does the GitHub steps with the app's own GitHub tools, and the script takes the downloaded files.
+It has three commands:
 
-- Where builds are published (GitHub Releases on Encephalon's repo, or another host).
-- Whether Encephalon keeps alpha and stable channels like Kun's, or ships stable only.
-- How the Mac Mini, Windows and Linux machines install new Encephalon builds until then.
+- `plan` (the default) prints the next version, main's head and the tag to make, and changes nothing.
+- `take-downloads --version V --commit C --windows <folder> --linux-x64 <folder> --linux-arm64 <folder>` checks that the tag `encephalon-v<V>` sits on C and that V is the next patch above the newest other `encephalon-v` tag, never below 0.1.31, checks each folder against its `SHA256SUMS`, and keeps copies.
+- `release --version V` says what it would do, and with `--go` (the captain's go) does it.
+  Run again after a stop, it carries on from the last step it finished; an ask for the key that ended without success is asked again under a new request.
+
+In order, a release:
+
+1. numbers the next patch above the newest `encephalon-v` tag, never below 0.1.31; the crew tags main's head `encephalon-v<version>`;
+2. has the crew run `windows.yml` at the tag with `package_version` and `clean_check` off, and `linux-packages.yml` at the tag, on GitHub's hosted machines, wait for both, and download every file of the `windows-installer`, `linux-packages` and `linux-packages-arm64` artifacts, with their folders (`SHA256SUMS` lists the recipes in `aur/` and `nix/` too);
+3. takes the downloads (`take-downloads`), after which the crew deletes the runs' artifacts, which any signed-in GitHub user can download while they last;
+4. clones the tag and builds, signs and notarizes the Mac app through `scripts/encephalon-release-mac.mjs` under Secrets (the captain approves the key each time, "The release keychain" above), then packs its zip and disk image;
+5. writes the feed files with `scripts/release-feeds.ts`, stable channel only, for Mac, Windows and Linux;
+6. places `releases/v<version>/` files and their `.sha256` sidecars, reads each back through the feed's address, and only then switches the feed files, the Mac feed last;
+7. keeps the newest 6 versions' folders.
+
+The order in step 6 is a rule: no feed file changes before every placed file and sidecar reads back through the address with the digest it was placed with.
+`scripts/encephalon-feed-publish.mjs` holds it and `tests/encephalon-release-path.test.ts` checks it on the real code for every failure point of 1 to 4 files, with a check against a feed folder served by the real file server.
+An installed copy reads the feed files, so a feed that named a version before it could be downloaded whole would offer an update that fails.
+Each version is about 1.6 GB, so 6 versions take about 10 GB of the Mac Mini's disk.
+
+The Linux recipes in a release (`.PKGBUILD`, `.nix`) name the feed's own `releases/v<version>/` files, since no tap is published (`docs/linux-packages.md`, "Arch, Omarchy and NixOS"), and are placed beside the packages.
+The disk image on the feed is not signed or notarized itself; the app inside it is notarized and stapled, and the updater and Devices use the zip.
 
 ### Kun's hosted services to replace or switch off
 
 | Service | Used for | Decision |
 | --- | --- | --- |
-| `downloads.getinfinitary.com` | Update downloads | Point away from Kun now; Encephalon's own feed before a release |
+| `downloads.getinfinitary.com` | Update downloads | Done: Encephalon's own feed on the Mac Mini (07) |
 | Usage stats host | Anonymous usage stats; set at build time, so source builds send nothing | Switch off, or own collector later |
 | `push.getinfinitary.com` | Phone push notifications | Later, with the iPhone app |
 | `diagnostics.getinfinitary.com` | Diagnostics | Switch off or replace |

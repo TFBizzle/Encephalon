@@ -30,7 +30,7 @@ public enum PhoneContract {
     public static let phoneTailscale = "phone-tailscale"
     public static let pushRelay = "https://push.encephalon.invalid/v1/push"
     public static let privacyPolicyPage = "https://getinfinitary.com/privacy/"
-    public static let downloadsPage = "https://github.com/TFBizzle/Encephalon/releases"
+    public static let downloadsPage = "https://tfbss-mac-mini.tail179aad.ts.net/releases/"
     public static let appStorePage = "https://apps.apple.com/app/infinitary/id6838484382"
     public static let messagesWhileReading = "messages-while-reading"
     public static let homeUpdate = "home-update"

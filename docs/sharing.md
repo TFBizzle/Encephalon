@@ -62,8 +62,8 @@ Days and months are Pacific, the stats page's own day, so a copy counts at most 
 
 The mark reaches the build's own feed and no one else, so Settings → General → Sharing says it in a line under the switches that names the feed's host as who is told (`settingsSharingUpdateCheckTo`), never a company.
 `UPDATE_FEED_HOST` in `src/shared/sitePages.ts` is that host, from `packaging/release-source.json`, and `updateFeedHostOf` there is the one rule the line and the update checker's `hasFeed` (`src/core/update/releaseSource.ts`) both read: a download address under the reserved `.invalid` name is no feed.
-Encephalon's builds have no feed yet: their address is under `.invalid`, which never resolves, so no update check reaches a server, no mark leaves and the section draws no such line.
-The alpha notice names the feed's host as who is told once the build has a feed, and until then says the update check reaches no one (`docs/alpha.md`, "The alpha notice").
+Encephalon's builds name the feed on the Mac mini's private Tailscale address, so the section draws that line with its host; a build whose address is under `.invalid`, which never resolves, reaches no server, sends no mark and draws no such line.
+The alpha notice names the feed's host as who is told once the build has a feed, and while a build has none says the update check reaches no one (`docs/alpha.md`, "The alpha notice").
 The privacy policy says it for Infinitary's own builds.
 
 ### The events
@@ -164,7 +164,7 @@ The address a request comes from is the endpoint's configuration to drop, not th
    If that re-read fails too, the notice says so and offers another attempt here; it never presents the last confirmed state as newly verified.
    A successful retry dismisses the notice, and saved sharing pushes still update whether it is owed.
    Opening the payload viewer in Settings stamps it too.
-   The cask's caveats and every public release's notes say before the first launch what the build sends back, which is nothing while it has no Diagnostics destination and no update feed (`packaging/alpha-notice.txt`).
+   The cask's caveats and every public release's notes say before the first launch what the build sends back, which is no usage events while it has no Diagnostics destination, and what its update check tells its feed (`packaging/alpha-notice.txt`).
 2. **Only what was shown, in order, until accepted.**
    `record` puts an event on the row's `pending` list; one send is on the wire at a time, and an event leaves the list only once the endpoint accepted it.
    A refusal (offline, the endpoint down) stops the run until the next event or the hourly retry (`DIAGNOSTICS_RETRY_MS`), across relaunches.

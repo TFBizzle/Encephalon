@@ -2405,13 +2405,13 @@ jobs:
           rm -rf "$WORK" && mkdir -p "$WORK"
           export WORK NOTES_FILE="$WORK/notes.md"
           # These lines promise only the update an Encephalon copy can get:
-          # packaging/release-source.json names no update feed, so no copy
-          # offers one, and no tap is published, so they name no Homebrew
-          # (docs/alpha.md "The lines beside the notice").
+          # packaging/release-source.json names a private feed that only the
+          # maker's own computers reach, and no tap is published, so they name
+          # no Homebrew (docs/alpha.md "The lines beside the notice").
           {
             cat packaging/alpha-notice.txt
             printf '\nOn Mac, open the disk image, drag Encephalon into Applications and open that copy.\n'
-            printf '\nEncephalon has no update feed yet, so a copy on any system offers no update of its own. For a later version, download its file from the releases of this repository and install it over the copy you have; your saved work stays.\n'
+            printf '\nEncephalon takes its updates from a private feed that only its maker'"'"'s own computers reach, so a copy anywhere else does not update itself. For a later version, download its file from the releases of this repository and install it over the copy you have; your saved work stays.\n'
             printf '\nLinux downloads and the universal ZIP for paired computers are included below. Check downloads against their checksum files.\n'
             if [[ "$CHANNEL" == alpha ]]; then
               printf '\nOn Windows 11 (x64), %s is an unsigned early build: Windows warns before it runs, and a PC with Smart App Control on blocks it until the signed build.\n' "$WINDOWS_NAME"
@@ -2493,7 +2493,7 @@ jobs:
               printf '\nInstall or upgrade with Homebrew:\n\n    brew install --cask TFBizzle/tap/%s\n    brew upgrade --cask %s\n\nsha256 of the universal zip: %s\nBuilt from source commit %s.\n' \
                 "$CASK_TOKEN" "$CASK_TOKEN" "$ZIP_SHA256" "$SOURCE_COMMIT"
               [[ -z "$PROMOTED_FROM" ]] || printf 'Promoted from alpha %s: the same code, rebuilt as stable.\n' "$PROMOTED_FROM"
-              printf '\nOn Linux (x64 and ARM64), download the file for your system and processor below and check it against SHA256SUMS: the .deb for Ubuntu, the .rpm for Fedora, the .AppImage for any other Linux, the .PKGBUILD for Arch and Omarchy (makepkg -si beside it) and the .nix package for NixOS. Encephalon has no update feed yet, so it offers no update of its own: for a later version, install its file the same way.\n'
+              printf '\nOn Linux (x64 and ARM64), download the file for your system and processor below and check it against SHA256SUMS: the .deb for Ubuntu, the .rpm for Fedora, the .AppImage for any other Linux, the .PKGBUILD for Arch and Omarchy (makepkg -si beside it) and the .nix package for NixOS. Encephalon updates from a private feed that only its maker'"'"'s own computers reach, so a copy anywhere else does not update itself: for a later version, install its file the same way.\n'
             } > "$NOTES_FILE"
             put tap "$TAP_REPO" "$PUBLIC_TAG" "$ZIP"
             while IFS= read -r NAME; do put tap "$TAP_REPO" "$PUBLIC_TAG" "$LINUX/$NAME"; done < "$LINUX/assets.txt"
