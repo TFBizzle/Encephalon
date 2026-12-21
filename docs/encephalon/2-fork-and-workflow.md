@@ -171,7 +171,7 @@ git archive origin/main package.json scripts/encephalon | tar -x -C <folder>
 node <folder>/scripts/encephalon/sync-generated.ts --take-only
 ```
 
-Where the sync's regeneration runs is the captain's decision; until it is made, a sync's generated files are the release's own.
+A sync's generated files stay the release's own until its regeneration runs on GitHub's machines, a separate task the captain starts; this sync never runs it here.
 
 ### The upstream gate
 
