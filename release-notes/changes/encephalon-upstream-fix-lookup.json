@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-upstream-fix-lookup",
+      "reason": "Adds a maintainer script that lists upstream commits before a shared fix is written here, and a sync rule line for carried fixes; only how Encephalon is synced changes, not what people see."
+    }
+  ]
+}
