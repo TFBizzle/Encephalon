@@ -558,6 +558,24 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Pull request",
     scenario: { github: { event_name: "pull_request_target" } },
   },
+  // The sync's regenerated files (sync-regenerate.yml, docs/encephalon/2-fork-and-workflow.md
+  // "Generated files in a sync"): a sync's pull request, from the default branch's files.
+  {
+    file: "sync-regenerate.yml",
+    trigger: "Pull request",
+    scenario: {
+      github: {
+        event_name: "pull_request_target",
+        repository: "TFBizzle/Encephalon",
+        event: {
+          pull_request: {
+            title: "chore(sync): merge upstream v0.8.20",
+            head: { repo: { full_name: "TFBizzle/Encephalon" } },
+          },
+        },
+      },
+    },
+  },
   {
     file: "contributor-stop.yml",
     trigger: "Pull request",

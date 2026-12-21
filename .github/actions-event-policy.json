@@ -7,6 +7,7 @@
         ".github/workflows/careful-review-check.yml",
         ".github/workflows/check-file-flag.yml",
         ".github/workflows/contributor-agreement.yml",
+        ".github/workflows/sync-regenerate.yml",
         ".github/workflows/upstream-gate.yml"
       ],
       "exclude": []

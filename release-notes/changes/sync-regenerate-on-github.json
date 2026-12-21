@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "sync-regenerate-on-github",
+      "reason": "An upstream sync's pull request gets its generated files rebuilt on GitHub's machines; only how the project is synced and checked changes."
+    }
+  ]
+}

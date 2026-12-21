@@ -726,6 +726,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The upstream gate, which judges a release's commits before any of
     // them is trusted (docs/encephalon/2-fork-and-workflow.md, "The upstream gate").
     "upstream-gate.yml:rules",
+    // A sync's regeneration runs a release's own generators, and its second job holds a write token
+    // (docs/encephalon/2-fork-and-workflow.md, "Generated files in a sync").
+    "sync-regenerate.yml:regenerate",
+    "sync-regenerate.yml:push",
     // The feedback labels, which hold a write token on any new issue
     // (docs/feedback.md, "Triage").
     "feedback-labels.yml:label",
