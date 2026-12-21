@@ -2,7 +2,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { realPath, samePlace, samePlaceAsync } from "./samePlace";
+import { realPath, samePlace } from "./samePlace";
 
 // ENCE-346 part p-samefolder: a folder typed another way (other letter case, an 8.3 short name,
 // a link) is the same folder as the one the disk keeps; ENCE-333 and ENCE-334 refused those.
@@ -41,14 +41,6 @@ describe("two paths as one place", () => {
   it("are two places when only one is there", () => {
     const { parent, one } = folders();
     expect(samePlace(one, join(parent, "Absent"))).toBe(false);
-  });
-
-  it("answer the same without blocking", async () => {
-    const { parent, one, other } = folders();
-    const link = join(parent, "link-to-meter");
-    symlinkSync(one, link, process.platform === "win32" ? "junction" : "dir");
-    expect(await samePlaceAsync(link, one)).toBe(true);
-    expect(await samePlaceAsync(one, other)).toBe(false);
   });
 
   // A Mac's and a Windows PC's file systems fold letter case by default; Linux's do not.

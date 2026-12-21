@@ -97,7 +97,7 @@ export function readAccessList(sddl: string, account?: ThisAccount): AccessList 
   // Only a two-letter name stands for this account's number: a number already is one, and an
   // answer naming anything else names no account a list can hold.
   const named = (name: string) =>
-    account && ACCOUNT_LETTERS.has(account.userWritten) && sameAccount(name, account.userWritten)
+    account && ACCOUNT_LETTERS.has(name) && sameAccount(name, account.user, account)
       ? account.user
       : name;
   const read = DESCRIPTOR.exec(sddl);

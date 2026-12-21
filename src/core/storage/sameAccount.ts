@@ -1,7 +1,7 @@
 /**
  * Windows accounts compared by their security identifier (SID), never by the
  * text an access list happens to write: SDDL names a few accounts by two
- * letters (`SY`, `BA`, `LA`) and writes numbers in any letter case.
+ * letters (`SY`, `BA`, `LA`), and a caller's text may differ in letter case.
  */
 
 /** SDDL's two-letter names for the accounts whose number never changes, with their numbers. */

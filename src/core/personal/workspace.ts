@@ -1,6 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { samePlaceAsync } from "../storage/samePlace";
+import { samePlace } from "../storage/samePlace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { PERSONAL_AGENTS_MD } from "./seed/agentsMd";
 import { INFINITARY_ENV_DTS } from "./seed/infinitaryEnv.generated";
@@ -183,7 +183,7 @@ async function stagedMatchesHead(dir: string, paths: string[]): Promise<boolean>
 async function isRepoRoot(dir: string): Promise<boolean> {
   try {
     const top = await git(dir, ["rev-parse", "--show-toplevel"]);
-    return await samePlaceAsync(top, dir);
+    return samePlace(top, dir);
   } catch {
     return false;
   }
