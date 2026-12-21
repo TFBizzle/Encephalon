@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-share-service-off",
+      "reason": "Upstream v0.8.20 sync conversion: card links' share service address names a host that never resolves, so no card, vote or note reaches the official app's share service; Encephalon runs no share service of its own."
+    }
+  ]
+}

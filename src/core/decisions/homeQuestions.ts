@@ -27,6 +27,7 @@ export function startHomeQuestions({
   sessionFactories,
   noteCutOff,
   recordUsage,
+  mergeUseOff,
   broadcastEvent,
 }: {
   paths: DecisionOptions["paths"];
@@ -42,6 +43,7 @@ export function startHomeQuestions({
   quota: Pick<QuotaService, "latestModels">;
   sessionFactories: SessionFactories;
   noteCutOff: DecisionOptions["adapted"]["noteCutOff"];
+  mergeUseOff?: () => void;
   recordUsage: DecisionOptions["recordUsage"] & ProgramOptions["recordUsage"];
   broadcastEvent: (event: FmEvent) => void;
 }) {
@@ -79,6 +81,7 @@ export function startHomeQuestions({
     baseRuntime: auth.modelRuntime,
     adapted: { ...questionModels, namedModels: () => decisionNamedModels() },
     selectAccount: selectQuestionAccount,
+    mergeUseOff,
     recordUsage,
     onNote: (text) => broadcastEvent({ type: "firstmate_note", text }),
   });

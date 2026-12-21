@@ -73,10 +73,10 @@ function catalogSearchWords(command: KeyboardCommand): readonly string[] {
 }
 
 /**
- * Whether this build offers a command where it acts: one whose Settings
- * section this build does not show - Devices, behind the multi-machine
- * gate, or Secrets without protected storage - is never listed
- * (docs/keyboard.md, "A command").
+ * Whether this build offers a command where it acts: one whose part
+ * of the app this build does not show - Devices, behind the multi-machine
+ * gate, Secrets with neither protected storage nor task browsers, or calls outside an alpha - is
+ * never listed (docs/keyboard.md, "A command").
  */
 export function commandOffered(id: CommandId, sections: CommandSections): boolean {
   if (id === "projects.move-from-firstmate" && !OFFER_MOVE_FROM_FIRSTMATE) return false;

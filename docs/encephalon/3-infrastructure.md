@@ -296,3 +296,4 @@ The disk image on the feed is not signed or notarized itself; the app inside it 
 | `push.getinfinitary.com` | Phone push notifications | Later, with the iPhone app |
 | `diagnostics.getinfinitary.com` | Diagnostics | Switch off or replace |
 | `docs.getinfinitary.com` | Help links | Open, see 11 B7 |
+| `share.getinfinitary.com` | Cards shared as links | Switched off: the app names `share.encephalon.invalid` (11 B14) |

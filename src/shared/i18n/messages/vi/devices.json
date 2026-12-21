@@ -257,6 +257,8 @@
   "devicesMoveTask": "Đang chuyển trước một tác vụ đã khởi chạy sang {computer}.",
   "devicesMoveTasks": "Đang chuyển trước các tác vụ đã khởi chạy sang {computer}: đến giờ đã chuyển {done} trong số {total}.",
   "devicesMoveWaitingInCopy": "{computer} nằm ngoài tầm với, nên bản sao đang chờ nó. Bản sao tiếp tục từ chỗ đã dừng ngay khi {computer} quay lại.",
+  "devicesMovedAtLogin": "Thuyền phó của bạn đã chuyển từ {from} sang {computer} và khởi chạy khi đăng nhập vào {computer}",
+  "devicesMovedNotAtLogin": "Thuyền phó của bạn đã chuyển từ {from} sang {computer} và không khởi chạy khi đăng nhập vào {computer}. Để thay đổi, hãy bật “Khởi chạy khi đăng nhập” trong Cài đặt → Chung trên {computer}",
   "devicesNearbyPort": "Cổng",
   "devicesNearbyPortPlaceholder": "Cổng 22",
   "devicesNearbyRemoteLoginOn": "Đăng nhập từ xa phải được bật ở đó.",
@@ -358,6 +360,7 @@
   "devicesSourceWentBack": "{device} đã quay lại bản sao đã chạy trước đó, vì bản dựng từ mã của máy tính này không kịp liên lạc với máy tính này.",
   "devicesTakesNoWork": "{device} không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.",
   "devicesTerminalControlOnly": "Máy này có thể điều khiển thuyền phó của bạn từ Infinitary mở trên {here}, và không nhận công việc.",
+  "devicesTerminalJoinNotSaved": "{here} không thể lưu những gì lệnh đó cung cấp, và lệnh đã được dùng. Hãy tạo một lệnh mới trên {home}.",
   "devicesTerminalJoinedControlOnly": "Đã tham gia. {here} không nhận công việc cho {home}.",
   "devicesTerminalWorkOnly": "Máy này chỉ nhận công việc và không thể điều khiển thuyền phó của bạn.",
   "devicesUpdateApp": "Cập nhật ứng dụng",
@@ -370,10 +373,14 @@
   "devicesUpdateSaving": "Đang lưu công việc trên {device}.",
   "devicesUpdateSavingUntil": "Nếu công việc vẫn đang chạy vào lúc {time}, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.",
   "devicesUpdateWaitingFor": "Đang chờ {tasks} hoàn tất phần đang chạy.",
+  "devicesWindowsInstallThere": "Hãy cập nhật {device} lại sau, khi có thể tải Infinitary {version} cho Windows.",
+  "devicesWindowsNoZip": "Chưa có bản sao Windows nào của Infinitary {version} được phát hành, nên ở đó không có gì thay đổi.",
+  "devicesWindowsZipUnreachable": "Không thể truy cập các bản tải xuống của Infinitary {version}, nên ở đó không có gì thay đổi.",
   "devicesWorkCopyGone": "{device} không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.",
   "devicesWorkJoinHeldMessage": "Infinitary đã bắt đầu nhập công việc của máy tính này vào thuyền phó của bạn và không thể khôi phục mọi thứ sau khi dừng giữa chừng. Infinitary thử lại mỗi lần được mở.",
   "devicesWorkJoinHeldNext": "Đóng mọi chương trình khác đang dùng tệp trong thư mục của Infinitary, rồi mở lại Infinitary.",
   "devicesWorkJoinHeldTitle": "Infinitary chưa mở được công việc đã lưu của bạn",
   "devicesWorkJoined": "Công việc của máy tính này đã nhập vào thuyền phó của bạn: các gói đăng ký, đăng nhập và tác vụ của nó giờ thuộc về thuyền phó, và Cài đặt → Thiết bị chỉ hiện một máy tính",
-  "devicesWorkSavedByNewer": "Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục."
+  "devicesWorkSavedByNewer": "Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục.",
+  "devicesWorkWelcomeNotSaved": "{here} không thể lưu những gì {home} cho biết khi phản hồi. Công việc vẫn tiếp tục, và sẽ thử lại khi {home} phản hồi lần sau."
 }

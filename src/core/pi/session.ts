@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { ShellAuditBody } from "@shared/auditEvents";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { ShellCalls } from "../session/shellCalls";
 import { clampThinkingLevel } from "./reasoning";
@@ -144,6 +145,8 @@ export type PiSessionDeps = {
     accountId: string | undefined,
     modelId: string,
   ) => readonly CrewSpeed[] | undefined | Promise<readonly CrewSpeed[] | undefined>;
+  /** Keeps what a reply to a faster crew request served, where replies are the provider's availability. */
+  onServedSpeed?: (accountId: string, modelId: string, speed: CrewSpeed) => void;
   /**
    * The event-driven bash runner (R2), keyed by the spec's owner. Present,
    * the coding set's bash shadows Pi's blocking builtin: long commands
@@ -498,7 +501,12 @@ class PiRollingSession implements ModelSession {
           await convert.call(
             agent,
             isCustomApiProvider(session.model?.provider ?? "")
-              ? withoutCompactedThinking(pictures(messages), session.model, session.thinkingLevel)
+              ? withoutCompactedThinking(
+                  pictures(messages),
+                  session.model,
+                  session.thinkingLevel,
+                  session.sessionManager,
+                )
               : messages,
           ),
         );
@@ -527,7 +535,7 @@ class PiRollingSession implements ModelSession {
         if (result?.block) return result;
         if (this.stop) return { block: true, reason: SAFE_STOP_BLOCKED_TEXT };
         const { id, name } = context.toolCall;
-        if (name === "emit_card" && options.perTurn)
+        if ((name === "emit_card" || name === SEAT_COMMAND_TOOL_NAME) && options.perTurn)
           this.writer = piCardWriter(
             context.assistantMessage,
             session.modelRuntime,
@@ -1696,6 +1704,7 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
               originalBinding.runtime,
               spec,
               deps.speedCapabilities ?? (() => undefined),
+              deps.onServedSpeed,
             ),
           },
         };

@@ -27,7 +27,7 @@ import { recordTemplate } from "../plugins/builtin";
 import { BUILTIN_PLUGIN_ID } from "../plugins/builtin/manifest";
 import { FrameMount } from "../plugins/frames/FrameMount";
 import { windowGesture } from "../plugins/frames/frameActivation";
-import { whenFrameHoldsFocus } from "../plugins/frames/frameFocus";
+import { whenFrameHeld } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import {
   knowledgeOpenSchema,
@@ -188,7 +188,9 @@ export function RecordCard({
 }) {
   const active = useStageRole() === "shown";
   const [detail, setDetail] = useState<TaskDetail | null>(null);
-  const [unreadable, setUnreadable] = useState(false);
+  /** How many times the record's read failed since it last answered. */
+  const [failures, setFailures] = useState(0);
+  const [bodyFailed, setBodyFailed] = useState(false);
   const [frameDrawn, setFrameDrawn] = useState(false);
   const modelName = useModelNames();
   const knowledge = useKnowledgeHere();
@@ -196,14 +198,18 @@ export function RecordCard({
 
   useEffect(() => {
     setDetail(null);
-    setUnreadable(false);
+    setFailures(0);
+    setBodyFailed(false);
     setFrameDrawn(false);
     return appReadExecutor().subscribe(
       "tasks.detail",
       { id: taskId },
       {
-        onValue: (value) => setDetail(value as TaskDetail),
-        onError: () => setUnreadable(true),
+        onValue: (value) => {
+          setDetail(value as TaskDetail);
+          setFailures(0);
+        },
+        onError: () => setFailures((n) => n + 1),
       },
     );
   }, [taskId]);
@@ -237,8 +243,14 @@ export function RecordCard({
   // alone; the frame stays mounted, unseen.
   const ownView = view === "files" || view === "timeline";
   const ownDrawn = ownView && detail !== null;
+  // A record that could not be read says so once, in its header, with the way
+  // to read it again: the frame's own read fails beside it and says the same,
+  // so the frame stays mounted, unseen, until the record is read.
+  const unread = detail === null && failures > 0;
   const loaded =
-    (detail !== null && (frameDrawn || ownDrawn || (factsDrawn && bodyBelow))) || unreadable;
+    (detail !== null && (frameDrawn || ownDrawn || (factsDrawn && bodyBelow))) ||
+    failures > 0 ||
+    bodyFailed;
   useEffect(() => {
     if (loaded) onDrawn();
   }, [loaded, onDrawn]);
@@ -334,7 +346,6 @@ export function RecordCard({
     const timer = setInterval(() => setClock(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [shown?.startAttempt?.phase, shown?.activity, shown?.answerNoteId]);
-  const meta = shown ? shown.key : unreadable ? m.cardRecordUnreadable() : "";
   const start = useMemo(() => (shown ? recordStartOf(shown, clock) : null), [shown, clock]);
   // The crew summary's projection of the same read, so both say the same.
   const facts = useMemo(() => {
@@ -389,6 +400,7 @@ export function RecordCard({
   // A parent that never runs leaves out the facts of a run: Now, Delivery,
   // Runs on and Use; Spend stays (INF-6805's plan, run_facts: hidden).
   const quiet = shown ? partsDoTheWork(shown) : false;
+  const bodyUnseen = ownView || unread;
   return (
     <ResponseCard
       bodyRef={bodyRef}
@@ -404,7 +416,8 @@ export function RecordCard({
           reading={facts?.status ?? null}
           startInFlight={start?.inFlight ?? false}
           pillTone={shown ? recordPillToneOf(shown) : "neutral"}
-          taskKey={meta || null}
+          failures={failures}
+          taskKey={shown?.key ?? null}
           keyLink={shown?.key ? <RecordTaskKey task={shown} /> : undefined}
           title={facts?.title ?? ""}
           pin={
@@ -572,20 +585,21 @@ export function RecordCard({
         <div
           ref={recordBody}
           data-record-body=""
-          // Unseen on Files and Timeline, the frame takes no focus, Tab stop or word cursor.
-          inert={ownView}
-          aria-hidden={ownView || undefined}
+          // Unseen on Files and Timeline, and while the record is unread, the frame takes no
+          // focus, Tab stop or word cursor.
+          inert={bodyUnseen}
+          aria-hidden={bodyUnseen || undefined}
           style={{
             margin: `0 -${RECORD_ROW_BLEED_PX}px`,
             // On Files and Timeline the frame keeps its place in the record, unseen, so Info,
             // Cards and Activity come back without drawing it again.
-            ...(ownView ? { height: 0, overflow: "hidden" } : {}),
+            ...(bodyUnseen ? { height: 0, overflow: "hidden" } : {}),
           }}
         >
           <FrameMount
             key={`${taskId}:${knowledge ? "knowledge" : ""}`}
             onMountError={() => {
-              setUnreadable(true);
+              setBodyFailed(true);
               onDrawn();
             }}
             title={m.cardRecordBodyTitle()}
@@ -601,7 +615,7 @@ export function RecordCard({
               // first, as one in a card's body does, and only while the page
               // holds focus (../plugins/frames/frameFocus); otherwise it does nothing.
               onEscape: () =>
-                whenFrameHoldsFocus(
+                whenFrameHeld(
                   () => recordBody.current?.querySelector("iframe") ?? null,
                   () => void closeCardFindFrom(recordBody.current),
                 ),
@@ -610,7 +624,7 @@ export function RecordCard({
               onImage: (index, pictures, frame) => {
                 const set = recordProofPictures(detailRef.current?.liveValidation, index, pictures);
                 if (set)
-                  whenFrameHoldsFocus(
+                  whenFrameHeld(
                     () => frame ?? null,
                     () => onPicture?.(set, frame ?? null, detailRef.current?.title),
                   );
@@ -622,7 +636,7 @@ export function RecordCard({
                   windowGesture(),
                 );
                 if (set)
-                  whenFrameHoldsFocus(
+                  whenFrameHeld(
                     () => frame ?? null,
                     () => onPicture?.(set, frame ?? null, detailRef.current?.title),
                   );
@@ -637,7 +651,7 @@ export function RecordCard({
                     admitted: true,
                   });
                 // Opening a task takes the stage: only the captain's own click or Enter.
-                if (point.gesture === "open") whenFrameHoldsFocus(() => frame ?? null, run);
+                if (point.gesture === "open") whenFrameHeld(() => frame ?? null, run);
                 else run();
               },
             }}

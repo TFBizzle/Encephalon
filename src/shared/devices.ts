@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
+import { awakeLineSchema } from "./awake";
 import { shortCommit } from "./buildIdentity";
 import { OWN_APP_NAME } from "./codeNames.ts";
 import {
@@ -131,16 +132,17 @@ export function systemRunsWork(system: DeviceSystem | undefined): boolean {
 
 /**
  * Whether a computer that runs work gets a newer Infinitary only by an
- * install there (docs/devices.md, "Updating"): a Windows PC, which no home
- * sends a build and which has no updater of its own yet, and one its home
- * has no build for (`DeviceView.noBuild`). Its home says to install
- * Infinitary on that computer rather than offer Update.
+ * install there (docs/devices.md, "Updating"): a Windows PC whose work keeps
+ * no copy of its own its home updates, as one on a version from before
+ * `windows-work-copy` does not (`downloads` on its other version), and one
+ * its home has no build for (`DeviceView.noBuild`). Its home says to install
+ * the newer Infinitary on that computer rather than offer Update.
  */
-export function installedThere(device: {
-  system?: DeviceSystem | undefined;
-  noBuild?: true | undefined;
-}): boolean {
-  return device.system === "windows" || device.noBuild === true;
+export function installedThere(
+  device: { system?: DeviceSystem | undefined; noBuild?: true | undefined },
+  other?: { downloads?: true | undefined } | undefined,
+): boolean {
+  return (device.system === "windows" && other?.downloads !== true) || device.noBuild === true;
 }
 
 /**
@@ -929,6 +931,12 @@ export const deviceViewSchema = z.strictObject({
    * not said.
    */
   workSetup: deviceWorkSetupSchema.optional(),
+  /**
+   * Whether it stays awake while it works, from the last time the home told
+   * it (`computer-awake.md`); absent before then, and on a computer without
+   * the change.
+   */
+  awake: awakeLineSchema.optional(),
 });
 export type DeviceView = z.infer<typeof deviceViewSchema>;
 
@@ -1185,6 +1193,8 @@ export function wordedDeviceLabel(device: LabelledDevice): string {
 export const ownComputerNamesSchema = z.strictObject({
   name: z.string().min(1).max(256),
   chosen: deviceNameSchema.optional(),
+  /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
+  awake: awakeLineSchema.optional(),
 });
 export type OwnComputerNames = z.infer<typeof ownComputerNamesSchema>;
 

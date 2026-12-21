@@ -148,6 +148,7 @@ const LABEL: Record<CustodySlot, string> = {
   root: "Encephalon Secrets root key",
   "authority-head": "Encephalon Secrets rules check",
   "post-quantum": "Encephalon Standby Secrets post-quantum lock",
+  "forge-sign-ins": "Encephalon sign-ins where projects live",
 };
 const SLOTS: readonly CustodySlot[] = ["root", "authority-head"];
 

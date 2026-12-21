@@ -470,11 +470,19 @@ jobs:
         timeout-minutes: 10
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *check-packages
-      # A container leg's system image, before anything installs. Docker Hub
-      # can refuse every anonymous pull from GitHub's hosted runners for half
-      # an hour, so the workflow's own script asks it, then other registries
-      # that need no sign-in, and keeps the first copy served under the name
-      # the check runs; when none serves it, the job stops here with one
+      # Docker Hub can refuse every runner at once, so the system's image may
+      # come from another registry that serves the same image; the check's
+      # own docker run then finds it here (.github/actions/linux-check-image).
+      - name: Fetch the system's image
+        if: matrix.image
+        timeout-minutes: 20
+        uses: ./.release-tooling/.github/actions/linux-check-image
+        with:
+          image: ${{ matrix.image }}
+      # Then the workflow's own script asks Docker Hub, then other registries
+      # that need no sign-in, keeps the first copy served under the name the
+      # check runs and checks its registry digest, so the copy the check runs
+      # is the one verified; when none serves it, the job stops here with one
       # error line (scripts/fetch-container-image.ts; docs/linux-packages.md,
       # "The checks").
       - &system-image
@@ -730,6 +738,15 @@ jobs:
         timeout-minutes: 10
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *check-arm64-packages
+      # Docker Hub can refuse every runner at once, so the system's image may
+      # come from another registry that serves the same image; the check's
+      # own docker run then finds it here (.github/actions/linux-check-image).
+      - name: Fetch the system's image
+        if: matrix.image
+        timeout-minutes: 20
+        uses: ./.release-tooling/.github/actions/linux-check-image
+        with:
+          image: ${{ matrix.image }}
       - *system-image
       - name: Install the virtual screen
         timeout-minutes: 10

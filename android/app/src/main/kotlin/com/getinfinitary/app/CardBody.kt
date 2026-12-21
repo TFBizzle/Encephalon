@@ -1,6 +1,8 @@
 package com.getinfinitary.app
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.RectF
@@ -8,7 +10,11 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.ActionMode
+import android.view.Menu
+import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityManager
 import android.webkit.RenderProcessGoneDetail
@@ -23,6 +29,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardAssets
+import com.getinfinitary.kit.PhoneCardPage
 import com.getinfinitary.kit.PhoneCardPlace
 import com.getinfinitary.kit.PhoneCardReads
 import com.getinfinitary.kit.PhoneCardWatchdog
@@ -41,6 +48,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,6 +56,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.util.Base64
@@ -87,6 +96,8 @@ class CardBody(
     private val assets: PhoneCardAssets,
     private val session: PhoneSession,
     private val covering: PhoneCardPlace? = null,
+    /** The card was shared as a link, so its frame also draws the counts of what came in from it (`votes`). */
+    private val shared: Boolean = false,
 ) : PressWebView(context) {
     /** What the body tells the card around it. */
     interface Events {
@@ -115,6 +126,24 @@ class CardBody(
         fun questioned(top: Double, height: Double) {}
         /** The body stopped answering while shown; the card removes it and offers Retry. */
         fun stopped() {}
+        /** The page is ready to hear how the card's notes stand. */
+        fun ready() {}
+        /** A part, or words selected in it, the captain picked to note, and where it sits in the body, in dp. */
+        fun annotate(note: JsonElement, box: NoteBox) {}
+        /** The frame read a pick the captain did not ask for, so how the notes stand is told again. */
+        fun annotationIdle() {}
+        /** Escape in the body turned Point at off. */
+        fun pointExit() {}
+    }
+
+    /** Where a picked part or range of words sits in the body view, in dp from its top left. */
+    data class NoteBox(val top: Float, val bottom: Float, val left: Float, val right: Float)
+
+    /** Where the body showed a note's part, in dp from its top, or why it could not. */
+    sealed interface NoteReveal {
+        data class Revealed(val top: Float, val height: Float) : NoteReveal
+        data object Missing : NoteReveal
+        data object Unavailable : NoteReveal
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -133,7 +162,8 @@ class CardBody(
     private var lastReading: JsonElement? = null
     /** The focused text box the page last told of, whether or not the view holds the window's focus. */
     private var pageBox: RectF? = null
-    private var loaded = false
+    /** Whether the trusted page has finished loading; also read on WebView's own thread (`PhoneCardPage.answer`). */
+    @Volatile private var loaded = false
     private val watch = PhoneCardWatchdog()
 
     /**
@@ -143,6 +173,15 @@ class CardBody(
     var front = false
     /** A cover's last place, handed back before the page could mount (a body drawn again after a turn), for the mount to pass on. */
     private var handedBack: PhoneCardPlace? = null
+    /** The card takes notes and shows, so the selection's menu offers Annotate (INF-3296's phone piece). */
+    var annotates = false
+    /** The selection's menu whose Annotate was pressed, which closes once the frame has read the words it was offered for. */
+    private var annotating: ActionMode? = null
+    private val reveals = mutableMapOf<Int, CompletableDeferred<NoteReveal>>()
+    private var revealSeq = 0
+
+    /** What came in from the shared card's links, as `inf:card-link-input:card` answered, handed to each mount again. */
+    private var voteInput: JsonElement? = null
 
     /** The last height the page said it drew at, so the log names each new height once. */
     private var drawnAt = -1
@@ -164,6 +203,9 @@ class CardBody(
         settings.mediaPlaybackRequiresUserGesture = true
         // The page sizes its text from textScale alone; WebView would otherwise multiply it by the font scale again.
         settings.textZoom = 100
+        // Every request the page makes is answered in this process (`Client`), so Safe Browsing guards nothing here, and
+        // its warning page for an address on its list would take the body's place when the body tries to go there.
+        settings.safeBrowsingEnabled = false
         setBackgroundColor(android.graphics.Color.TRANSPARENT)
         // The card's own scroller is the only one: the view is always as tall as its body, or a cover's frame fills it.
         isVerticalScrollBarEnabled = false
@@ -225,6 +267,9 @@ class CardBody(
         closed = true
         hearing?.let(session::stopHearingReads)
         hearing = null
+        annotating = null
+        reveals.values.forEach { it.complete(NoteReveal.Unavailable) }
+        reveals.clear()
         loading.cancel()
         main.removeCallbacksAndMessages(null)
         stopLoading()
@@ -286,13 +331,25 @@ class CardBody(
             fields["card"] = JsonObject(facts)
             fields["marks"] = card.value["changes"]["marks"]?.takeUnless { it is JsonNull } ?: JsonArray(emptyList())
         } else fields["expanded"] = covering.json
+        if (shared && covering == null) fields["votes"] = JsonPrimitive(true)
         fields += granted
         hearReads()
         evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(JsonObject(fields))})", null)
         mounted = true
+        voteInput?.let { evaluateJavascript("window.phoneCard?.votes(${PhoneJson.write(it)})", null) }
         moment("mounted")
         handedBack?.let { handBack(it) }
         handedBack = null
+    }
+
+    /**
+     * The shared card's counts from its links, the whole `CardLinkInput` the computer answered: the frame draws each beside
+     * its option, with nothing picked. Before the mount they wait for it.
+     */
+    fun votes(input: JsonElement) {
+        if (closed || !shared || covering != null || input == voteInput) return
+        voteInput = input
+        if (mounted) evaluateJavascript("window.phoneCard?.votes(${PhoneJson.write(input)})", null)
     }
 
     /**
@@ -359,6 +416,78 @@ class CardBody(
         evaluateJavascript("window.phoneCard.expanded(${place.index}, ${PhoneJson.write(JsonPrimitive(place.state))})", null)
     }
 
+    /**
+     * How the card's notes stand, for the frame to light: Point at, the queued notes and the one being written. The notes
+     * go whole to the card's own page, which hands the frame their targets and never a comment; `clear` drops the words
+     * selected in the body, as a text note just queued leaves none behind (INF-3746).
+     */
+    fun annotate(mode: Boolean, queued: List<JsonElement>, current: JsonElement?, clear: Boolean = false) {
+        if (closed || covering != null || !ready) return
+        val state = mutableMapOf<String, JsonElement>("mode" to JsonPrimitive(mode), "queued" to JsonArray(queued))
+        if (current != null) state["current"] = current
+        if (clear) state["clear"] = JsonPrimitive(true)
+        evaluateJavascript("window.phoneCard.annotate(${PhoneJson.write(JsonObject(state))})", null)
+    }
+
+    /** Lights a note's part or words in the body and says where they sit. */
+    suspend fun reveal(note: JsonElement): NoteReveal {
+        if (closed || covering != null || !ready) return NoteReveal.Unavailable
+        val seq = ++revealSeq
+        val answer = CompletableDeferred<NoteReveal>()
+        reveals[seq] = answer
+        // evaluateJavascript cannot wait for a promise, so the page posts the answer back as a message of its own.
+        evaluateJavascript(
+            "Promise.resolve(window.phoneCard.reveal(${PhoneJson.write(note)})).catch(function(){return 'unavailable'})" +
+                ".then(function(r){window.webkit.messageHandlers.cardHost.postMessage({type:'revealed',seq:$seq,result:r})})",
+            null,
+        )
+        return withTimeoutOrNull(REVEAL_MS) { answer.await() }.also { reveals.remove(seq) } ?: NoteReveal.Unavailable
+    }
+
+    /**
+     * Words selected in a card that takes notes offer Annotate beside Copy in their menu, as on the iPhone. Chromium can
+     * build its menu again as the selection changes, so Annotate is offered on each build.
+     */
+    override fun startActionMode(callback: ActionMode.Callback?, type: Int): ActionMode? =
+        super.startActionMode(if (callback != null && covering == null && !card.isPast) Annotating(callback) else callback, type)
+
+    private inner class Annotating(private val inner: ActionMode.Callback) : ActionMode.Callback2() {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onCreateActionMode(mode, menu).also { if (it) offer(menu) }
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onPrepareActionMode(mode, menu) or offer(menu)
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            if (item.itemId != ANNOTATE_ITEM) return inner.onActionItemClicked(mode, item)
+            // The menu stays until the frame has read the selection: closing it first would clear the words.
+            annotating = mode
+            evaluateJavascript("window.phoneCard?.annotateSelection()", null)
+            main.postDelayed({ if (annotating === mode) { annotating = null; mode.finish() } }, ANNOTATE_WAIT_MS)
+            return true
+        }
+        override fun onDestroyActionMode(mode: ActionMode) {
+            if (annotating === mode) annotating = null
+            inner.onDestroyActionMode(mode)
+        }
+        override fun onGetContentRect(mode: ActionMode, view: View, outRect: Rect) {
+            if (inner is ActionMode.Callback2) inner.onGetContentRect(mode, view, outRect) else super.onGetContentRect(mode, view, outRect)
+        }
+
+        /** Adds Annotate right after Copy, or last where the menu has no Copy; true when it added it. */
+        private fun offer(menu: Menu): Boolean {
+            if (!annotates || menu.findItem(ANNOTATE_ITEM) != null) return false
+            val items = (0 until menu.size()).map(menu::getItem)
+            val copy = menu.findItem(android.R.id.copy) ?: items.firstOrNull { it.title?.toString() == context.getString(android.R.string.copy) }
+            menu.add(Menu.NONE, ANNOTATE_ITEM, copy?.order ?: (items.maxOfOrNull { it.order } ?: 0), PhoneCardWords.annotate)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            return true
+        }
+    }
+
+    /** The selection's menu closes once the frame has answered its Annotate. */
+    private fun annotated() {
+        val mode = annotating ?: return
+        annotating = null
+        mode.finish()
+    }
+
     private fun receive(message: WebMessageCompat, reply: JavaScriptReplyProxy) {
         if (closed) return
         val asked = runCatching { PhoneJson.parse(message.data ?: return) }.getOrNull() ?: return
@@ -399,6 +528,11 @@ class CardBody(
                 if (text.isNullOrEmpty()) return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
                 events.draft(text); answer(null)
             }
+            "copy" -> {
+                val text = payload["text"].text ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(null, text))
+                answer(null)
+            }
             "action" -> {
                 val action = payload["id"].text
                 val known = card.actions.any { it["id"].text == action && (it["effect"] == null || it["effect"] is JsonNull) }
@@ -410,8 +544,8 @@ class CardBody(
                     }
                 }
             }
-            "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = PhoneMessages.`phoneJoinYourComputer`())); answer(null) }
-            "ready" -> { ready = true; watch.bodyReady(); moment("ready"); answer(null) }
+            "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = session.mac.value.name)); answer(null) }
+            "ready" -> { ready = true; watch.bodyReady(); moment("ready"); answer(null); events.ready() }
             "claims" -> {
                 // Rectangles and a slider mark alone, which the body's own scripts could post too; that gives a body
                 // nothing a canvas over its whole page does not, and a false slider only keeps its own touches from it.
@@ -472,25 +606,51 @@ class CardBody(
             }
             "pong" -> { payload["seq"].numeric?.let { watch.bodyAnswered(it.toInt()) }; answer(null) }
             "mounted" -> { watch.pageMounted(); answer(null) }
-            "annotation-idle", "point-exit" -> answer(null)
+            "annotate" -> {
+                val box = payload["box"]
+                val top = box["top"].numeric; val bottom = box["bottom"].numeric
+                val left = box["left"].numeric; val right = box["right"].numeric
+                annotated()
+                if (!annotates || covering != null || payload["note"]["key"].text == null || top == null || bottom == null || left == null || right == null)
+                    return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                events.annotate(payload["note"]!!, NoteBox(top.toFloat(), bottom.toFloat(), left.toFloat(), right.toFloat()))
+                answer(null)
+            }
+            "annotation-idle" -> { annotated(); events.annotationIdle(); answer(null) }
+            "point-exit" -> { events.pointExit(); answer(null) }
+            "revealed" -> {
+                val result = payload["result"]
+                val revealed = when {
+                    result.text == "missing" -> NoteReveal.Missing
+                    result["top"].numeric != null && result["height"].numeric != null ->
+                        NoteReveal.Revealed(result["top"].numeric!!.toFloat(), result["height"].numeric!!.toFloat())
+                    else -> NoteReveal.Unavailable
+                }
+                payload["seq"].numeric?.toInt()?.let { reveals.remove(it)?.complete(revealed) }
+                answer(null)
+            }
             else -> answer(null, PhoneMessages.`phoneCardWebCannotDo`())
         }
     }
 
     private inner class Client : WebViewClient() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-            val url = request.url
-            // The trusted page itself reaches here as the data URL loadDataWithBaseURL makes of it; answering it with
-            // the 404 below would leave every body on WebView's error page. Navigations away are refused below.
-            if (request.isForMainFrame && url.scheme == "data") return null
-            // The design system's fonts from the app's own copy, and the card's pictures, typefaces and recordings from
-            // the computer, by their minted names alone (the frame's CSP allows images and fonts from this scheme).
-            if (url.scheme == "app-frame" && request.method == "GET") served(url.toString(), assets, loading)?.let { return it }
-            if (url.scheme == "https" && url.host == Uri.parse(ORIGIN).host) pages.shouldInterceptRequest(url)?.let { return it }
-            // Nothing else loads: no network, no path and no address outside the card's namespace.
-            return notFound()
+            val address = request.url.toString()
+            val response = when (PhoneCardPage.answer(address, request.isForMainFrame, request.method, loaded)) {
+                // The trusted page itself, which WebView then loads; answering it with nothing would leave every body blank.
+                PhoneCardPage.Answer.Page -> return null
+                PhoneCardPage.Answer.Runtime -> pages.shouldInterceptRequest(request.url)
+                // The design system's fonts from the app's own copy, and the card's pictures, typefaces and recordings
+                // from the computer, by their minted names alone (the frame's CSP allows images and fonts from this scheme).
+                PhoneCardPage.Answer.Asset -> served(address, assets, loading)
+                PhoneCardPage.Answer.Nothing -> null
+            }
+            // Nothing else loads, and the body's frame sent to a web address stays on the body.
+            return response ?: noContent()
         }
 
+        // The page's own navigations, and a frame's to an address that is not on the web; WebView never asks here about
+        // a frame's web navigation, which `shouldInterceptRequest` answers.
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
 
         override fun onPageFinished(view: WebView, url: String) {
@@ -520,10 +680,15 @@ class CardBody(
     }
 
     companion object {
-        const val ORIGIN = "https://appassets.androidplatform.net"
+        const val ORIGIN = PhoneCardPage.ORIGIN
         /** The iPhone's interval between looks, so a body that stops answering is removed six to eight seconds later. */
         private const val LOOK_MS = 2_000L
         private const val TAG = "CardBody"
+        private const val ANNOTATE_ITEM = 0x1F4A1
+        /** How long the selection's menu waits for the frame to read the words an Annotate was pressed for. */
+        private const val ANNOTATE_WAIT_MS = 1_500L
+        /** The page's own reveal gives up after 3 seconds; this waits a little longer for its answer to come back. */
+        private const val REVEAL_MS = 4_000L
         private val SOUND = Regex("^app-frame://media/[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(m4a|mp3|wav)$")
         /** The most of its own controls a body claims, which bounds each message the trusted page forwards. */
         private const val MAX_CLAIMS = 256
@@ -584,6 +749,9 @@ class CardBody(
 
         fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
+        /** An answer with no content: Chromium commits no page for it, so a frame sent to its address stays where it was. */
+        fun noContent() = WebResourceResponse("text/plain", "utf-8", 204, "No Content", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
         /** A card's assets as the app reads them: its fonts from the app's own copy, the rest from the computer. */
         fun assets(context: Context, session: PhoneSession) = PhoneCardAssets(
             read = session::readCardFile,
@@ -592,7 +760,7 @@ class CardBody(
 
         /** Whether this phone's System WebView can carry the page's messages; one from before 2020 cannot. */
         val supported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
-        private const val BRIDGE = "cardHostAndroid"
+        internal const val BRIDGE = "cardHostAndroid"
 
         /**
          * The focus script, in every frame WebView loads for the body: the card's frame posts its focused text box, as
@@ -620,11 +788,13 @@ class CardBody(
          * The trusted page: the same parent the iPhone loads, with the bridge's shim before the runtime. The runtime asks
          * `window.webkit.messageHandlers.cardHost` as on the iPhone, and the shim carries each ask to this host and back.
          * It also carries the claims the card's own frame posts (`CLAIMS`), moved from the frame's CSS pixels to this
-         * view's pixels by where the frame sits on the page, each with its slider mark.
+         * view's pixels by where the frame sits on the page, each with its slider mark. Its `frame-src` lets the frame
+         * navigate to a web address only so that the request reaches `Client`, which answers it with nothing
+         * (`PhoneCardPage`).
          */
-        private val PAGE = """
+        internal val PAGE = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/; style-src 'unsafe-inline'; frame-src about: http: https:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
             <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
             <script>(function(){var port=window.$BRIDGE;var asks=new Map();var next=0;
             port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);
@@ -639,7 +809,7 @@ class CardBody(
             window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
             var box=event.data&&event.data.cardFocus;if(!Array.isArray(box))return;if(box.length===4){var at=frame.getBoundingClientRect();box=[box[0]+at.left,box[1]+at.top,box[2],box[3]];}
             window.webkit.messageHandlers.cardHost.postMessage({type:"focus",box:box}).catch(function(){});});})();</script>
-            <script src="$ORIGIN/assets/cards/CardHost.generated.js"></script></head><body></body></html>
+            <script src="${PhoneCardPage.RUNTIME}"></script></head><body></body></html>
         """.trimIndent()
     }
 }

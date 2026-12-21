@@ -313,6 +313,11 @@ export type AccessAnswer = {
    * its number.
    */
   readonly userWritten: string;
+  /**
+   * The numbers this PC's own two-letter names stand for (`LOCAL_NAMES`), as Windows itself
+   * answers them; a name Windows did not answer is left out.
+   */
+  readonly local?: Readonly<Record<string, string>>;
   readonly set: readonly { readonly path: string; readonly error: string | null }[];
   readonly read: readonly {
     readonly path: string;
@@ -322,6 +327,41 @@ export type AccessAnswer = {
 };
 
 export type AccessRun = (ask: AccessAsk) => Promise<AccessAnswer>;
+
+/**
+ * SDDL's two-letter names for this PC's own built-in accounts: its Administrator (`LA`) and Guest
+ * (`LG`). Unlike `SHORT_ACCOUNTS` they stand for a number each PC has its own of, so only Windows
+ * on the PC can say which; a person signed in as the built-in Administrator reads their own folders
+ * as owned by `LA`.
+ */
+const LOCAL_NAMES = ["LA", "LG"] as const;
+
+/**
+ * Reads a descriptor `ACCESS_SCRIPT` answered (`readAccessList`), with this account as the answer
+ * says Windows writes it, and this PC's own names (`LOCAL_NAMES`) read as the numbers the same
+ * answer gave for them, so they are judged as the accounts they are; a name Windows did not answer
+ * stays as written, which no judgment takes for this account.
+ */
+export function readAnsweredList(
+  sddl: string,
+  answer: Pick<AccessAnswer, "local"> & Partial<ThisAccount>,
+): AccessList {
+  const list = readAccessList(
+    sddl,
+    answer.user !== undefined && answer.userWritten !== undefined
+      ? { user: answer.user, userWritten: answer.userWritten }
+      : undefined,
+  );
+  const number = (account: string) =>
+    (LOCAL_NAMES as readonly string[]).includes(account)
+      ? (answer.local?.[account] ?? account)
+      : account;
+  return {
+    ...list,
+    owner: list.owner === null ? null : number(list.owner),
+    entries: list.entries?.map((entry) => ({ ...entry, account: number(entry.account) })) ?? null,
+  };
+}
 
 /**
  * The PowerShell that answers an `AccessAsk`, given as JSON in
@@ -343,6 +383,10 @@ $user = $me.Value
 $mine = New-Object System.Security.AccessControl.DirectorySecurity
 $mine.SetOwner($me)
 $userWritten = $mine.GetSecurityDescriptorSddlForm([System.Security.AccessControl.AccessControlSections]::Owner) -replace '^O:', ''
+$local = @{}
+foreach ($name in @('LA', 'LG')) {
+  try { $local[$name] = (New-Object System.Security.Principal.SecurityIdentifier($name)).Value } catch {}
+}
 $sets = New-Object System.Collections.ArrayList
 foreach ($s in @($ask.set)) {
   if ($null -eq $s) { continue }
@@ -365,7 +409,7 @@ foreach ($p in @($ask.read)) {
     [void]$reads.Add(@{ path = $p; sddl = $null; error = $_.Exception.Message })
   }
 }
-$json = ConvertTo-Json -InputObject @{ user = $user; userWritten = $userWritten; set = @($sets); read = @($reads) } -Depth 4 -Compress
+$json = ConvertTo-Json -InputObject @{ user = $user; userWritten = $userWritten; local = $local; set = @($sets); read = @($reads) } -Depth 4 -Compress
 [regex]::Replace($json, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
 `;
 
@@ -375,26 +419,31 @@ export function windowsPowerShell(env: NodeJS.ProcessEnv = process.env): string 
   return join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
 }
 
+/** `env` with no `PSModulePath`, in any of the spellings Windows reads as one name. */
+export function withoutModulePath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const kept: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(env))
+    if (name.toUpperCase() !== "PSMODULEPATH") kept[name] = value;
+  return kept;
+}
+
 /**
- * The environment Windows' own PowerShell runs in: `env` with its module
- * path pinned to that PowerShell's own modules folder. A PowerShell 7 session
- * that started this app puts its own module folders first in PSModulePath, and
- * Windows PowerShell then finds PowerShell 7's build of a module it loads on
- * first use, such as Microsoft.PowerShell.Security for `Get-Acl`, which it
- * cannot load. Every script the app gives Windows PowerShell uses only
- * modules Windows keeps in that folder.
+ * The environment Windows' own PowerShell runs the app's own scripts in: `env` with its module
+ * path pinned to that PowerShell's own modules folder. PowerShell 7 puts its own module folders
+ * ahead of Windows' on `PSModulePath`, and every program it starts hands them on, the app
+ * included; Windows PowerShell then finds PowerShell 7's copy of a module both ship first - such
+ * as Microsoft.PowerShell.Security, which holds `Get-Acl` - and cannot load it. The app's scripts
+ * use only modules Windows ships, so they need no other folder.
  */
 export function windowsPowerShellEnv(
   env: NodeJS.ProcessEnv,
   powershell: string = windowsPowerShell(env),
 ): NodeJS.ProcessEnv {
-  const kept: NodeJS.ProcessEnv = {};
-  // Windows reads a variable's name in any case, so no other spelling may stay beside the pin.
-  for (const [name, value] of Object.entries(env))
-    if (name.toUpperCase() !== "PSMODULEPATH") kept[name] = value;
-  // i18n-exempt: a folder name Windows gives, never words shown to a person
-  kept.PSModulePath = win32.join(win32.dirname(powershell), "Modules");
-  return kept;
+  return {
+    ...withoutModulePath(env),
+    // i18n-exempt: a folder name Windows gives, never words shown to a person
+    PSModulePath: win32.join(win32.dirname(powershell), "Modules"),
+  };
 }
 
 /** PowerShell's `-EncodedCommand`: the script in UTF-16LE, base64. */
@@ -463,6 +512,7 @@ export const powerShellAccess: AccessRun = (ask) =>
         resolve({
           user: answer.user,
           userWritten: answer.userWritten,
+          ...(answer.local ? { local: answer.local } : {}),
           set: asArray(answer.set),
           read: asArray(answer.read),
         });
@@ -529,6 +579,7 @@ export async function keepOwnerOnly(
     };
   }
   const user = first.user;
+  const judged = (sddl: string) => readAnsweredList(sddl, first);
   // Answers are matched to what was asked by their order, never by the path
   // printed back, so no spelling of a path can lose its answer.
   const lists = new Map(asked.map((path, index) => [path, first.read[index]]));
@@ -536,7 +587,7 @@ export async function keepOwnerOnly(
   for (const folder of folders) {
     const read = lists.get(folder);
     if (!read?.sddl) continue;
-    const list = readAccessList(read.sddl, first);
+    const list = judged(read.sddl);
     const verdict = ownerOnlyVerdict(list, user);
     if (verdict === "others" || verdict === "inherited" || verdict === "no-list")
       changes.push({ path: folder, sddl: ownerOnlyAccessList(list, user) });
@@ -567,7 +618,7 @@ export async function keepOwnerOnly(
   const kept = folders.map((path): KeptFolder => {
     const changed = changes.some((each) => each.path === path);
     const read = changed ? after.get(path) : lists.get(path);
-    const verdict = read?.sddl ? ownerOnlyVerdict(readAccessList(read.sddl, first), user) : null;
+    const verdict = read?.sddl ? ownerOnlyVerdict(judged(read.sddl), user) : null;
     const setError = changed ? setErrors.get(path) : null;
     if (setError) {
       // Windows took the folder's own list but stopped handing it down, so
@@ -588,7 +639,7 @@ export async function keepOwnerOnly(
     kept,
     othersReach: (folder) => {
       const sddl = lists.get(folder)?.sddl;
-      return !sddl || !onlyOwnerReaches(readAccessList(sddl, first), user);
+      return !sddl || !onlyOwnerReaches(judged(sddl), user);
     },
   };
 }

@@ -1,5 +1,8 @@
 package com.getinfinitary.app
 
+import android.net.Uri
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -35,8 +39,10 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneCardNotes
 import com.getinfinitary.kit.PhoneChoiceCarry
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.get
@@ -87,13 +93,13 @@ internal class CardHeld(val photos: List<PhonePhoto>, val notes: List<JsonElemen
     /** The field's photos once these went: whatever was added meanwhile. */
     fun photosLeft(now: List<PhonePhoto>): List<PhonePhoto> = now.filter { photo -> photos.none { it.id == photo.id } }
 
-    fun notesLeft(now: List<JsonElement>): List<JsonElement> = now.filter { note -> notes.none { same(it, note) } }
+    fun notesLeft(now: List<JsonElement>): List<JsonElement> = now.filter { note -> notes.none { PhoneCardNotes.same(it, note) } }
 
     /** A refusal puts the photos it took back in the field, ahead of any added since. */
     fun photosBack(now: List<PhonePhoto>): List<PhonePhoto> = photos + photosLeft(now)
 
     /** A refusal puts back each note the queue lost meanwhile; one queued again on the same target since keeps its place. */
-    fun notesBack(now: List<JsonElement>): List<JsonElement> = notes.fold(now) { queue, note -> if (queue.any { same(it, note) }) queue else queue + note }
+    fun notesBack(now: List<JsonElement>): List<JsonElement> = notes.fold(now) { queue, note -> if (queue.any { PhoneCardNotes.same(it, note) }) queue else queue + note }
 
     /**
      * What a reply carrying these reads as in its thread while it is sending, as the computer's plain lines read: its
@@ -107,9 +113,6 @@ internal class CardHeld(val photos: List<PhonePhoto>, val notes: List<JsonElemen
 
     companion object {
         val empty = CardHeld(emptyList(), emptyList())
-
-        /** The Mac's sameNote: one part, or one range of words, is one note. */
-        fun same(a: JsonElement, b: JsonElement): Boolean = a["key"] == b["key"] && a["start"] == b["start"] && a["span"] == b["span"]
     }
 }
 
@@ -140,7 +143,10 @@ internal fun CarriedLine(carry: PhoneChoiceCarry) {
  * takes no photos. `onFocus` hears whether the field holds the focus and `onPlaced` where the capsule lies, which the card
  * rests while it types; `room` caps the field's height, past which it scrolls its own lines. While the field holds the
  * software keyboard, the keyboard-down button sits just before send, the two on one center line however many lines the
- * reply grows to.
+ * reply grows to. `above` draws over the field, as the queued notes do, and `leading` inside the capsule's leading end
+ * before Add photos, in a 44 dp room, as the iPhone's Point at sits; it steps aside while the field holds the focus, so
+ * the words keep the capsule's whole width. The hint keeps one line, so the empty field keeps one height however much
+ * of the capsule's width the controls at its ends take.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -160,33 +166,64 @@ internal fun CardField(
     onFocus: (Boolean) -> Unit = {},
     onPlaced: (LayoutCoordinates) -> Unit = {},
     room: Dp = Dp.Infinity,
+    above: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
+    /** Take photo beside Choose photos, as the iPhone's Add photos menu offers it where the phone has a camera. */
+    onTakePhoto: (() -> Unit)? = null,
+    /** A picture pasted into the field joins its photos as Add photos' do (`takePictures`). */
+    onPastePictures: ((pictures: List<Uri>, grant: Any) -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     val palette = LocalPalette.current
     val open = refusal == null
+    var photoMenu by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
     val hides = focused && WindowInsets.isImeVisible
     // A field that leaves with its side tells no focus change of its own.
     DisposableEffect(Unit) { onDispose { onFocus(false) } }
-    Column(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space3)) {
+        above?.invoke()
         if (photos.isNotEmpty()) {
             PhotoChips(photos, "reply-photo-chip", onRemovePhoto)
             Spacer(Modifier.size(PhoneTheme.space2))
         }
+        val pointsAt = leading != null && !focused
+        // With a stylus's room of four lines, the controls stand beside the first line, where the words start.
+        val roomy = LocalStylusRoom.current
         Box(Modifier.alpha(if (open) 1f else 0.5f).onGloballyPositioned(onPlaced)) {
             // The words keep clear of the controls inside the capsule's ends.
             PhoneField(
                 words, onType, PhoneMessages.`cardReplyHint`(), tag = "card-reply", enabled = open, shape = RoundedCornerShape(22.dp),
-                leading = if (onAddPhotos != null) 44.dp else 0.dp, trailing = if (hides) 92.dp else 48.dp,
+                leading = (if (pointsAt) 44.dp else 0.dp) + (if (onAddPhotos != null) 44.dp else 0.dp), trailing = if (hides) 92.dp else 48.dp,
+                hintOnOneLine = true, minLines = if (roomy) 4 else 1,
+                // Nothing goes in while the card cannot change, and only while Add photos has room.
+                onPastePictures = onPastePictures, pastes = open && addsPhotos,
                 modifier = (if (focus != null) Modifier.focusRequester(focus) else Modifier).heightIn(max = room)
                     .onFocusChanged { focused = it.isFocused; onFocus(it.hasFocus) },
             )
-            if (onAddPhotos != null) IconButton(
-                onClick = onAddPhotos, enabled = open && addsPhotos,
-                modifier = Modifier.align(Alignment.CenterStart).size(44.dp).testTag("reply-photos")
-                    .semantics { contentDescription = PhoneMessages.`phoneCardsAddPhotos`() },
-            ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp)) }
+            Row(Modifier.align(if (roomy) Alignment.TopStart else Alignment.CenterStart), verticalAlignment = Alignment.CenterVertically) {
+                if (pointsAt) Box(Modifier.width(44.dp), contentAlignment = Alignment.Center) { leading?.invoke() }
+                if (onAddPhotos != null) Box {
+                    IconButton(
+                        onClick = { if (onTakePhoto != null) photoMenu = true else onAddPhotos() }, enabled = open && addsPhotos,
+                        modifier = Modifier.size(44.dp).testTag("reply-photos")
+                            .semantics { contentDescription = PhoneMessages.`phoneCardsAddPhotos`() },
+                    ) { Icon(PhoneIcons.image, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp)) }
+                    // The iPhone's Add photos menu: Choose photos, and Take photo where the phone has a camera.
+                    if (onTakePhoto != null) DropdownMenu(photoMenu, onDismissRequest = { photoMenu = false }, containerColor = palette.panel, modifier = Modifier.semantics { testTagsAsResourceId = true }) {
+                        DropdownMenuItem(
+                            text = { Text(PhoneMessages.`phoneCardsChoosePhotos`(), style = PhoneFonts.callout, color = palette.text) },
+                            onClick = { photoMenu = false; onAddPhotos() }, modifier = Modifier.testTag("choose-photos"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(PhoneMessages.`phoneCardsTakePhoto`(), style = PhoneFonts.callout, color = palette.text) },
+                            onClick = { photoMenu = false; onTakePhoto() }, modifier = Modifier.testTag("take-photo"),
+                        )
+                    }
+                }
+            }
             val lit = open && canSend
-            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.align(if (roomy) Alignment.TopEnd else Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
                 if (hides) HideKeyboardButton(circle = 32.dp, width = 44.dp, height = 48.dp)
                 IconButton(
                     onClick = onSend, enabled = lit,

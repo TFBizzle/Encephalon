@@ -71,6 +71,8 @@ NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/job
 A Claude crewmate's crew shell also looks in NixOS's system profile and on the search path, in its own order (`docs/claude-client.md`, "A crewmate's shell").
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.
 The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path.
+Its recipe takes only nixpkgs' own names as arguments and fixes its download inside the derivation: `callPackage` fills every argument nixpkgs has a name for, a defaulted one too, and nixpkgs' `src` is an alias that fails when read.
+A package file on the computer replaces the download through `overrideAttrs`, as the recipe's header shows.
 Never edit a rendered copy by hand.
 
 ## Git
@@ -180,7 +182,7 @@ The build reads Electron's zip from the Electron download step's cache through t
 After the image fetch, the workflow requires Docker to report the pulled image's registry `sha256` digest; Docker verifies downloaded image content against that digest before the container starts.
 No pull request starts it, so the package checks run once for a change rather than on each push (INF-2834).
 A task whose change edits how the packages are made requests it once, at its final version, as it requests its edited journeys (`docs/testing.md`, "What a task branch requests").
-These files make the packages: `electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, `packaging/build/linux-icons/`, `scripts/check-linux-package.sh`, `scripts/fetch-container-image.ts`, `scripts/linux-store-case.sh`, `scripts/apt-next-mirror.sh`, `scripts/package-check-attempts.sh`, `scripts/linux-package-sums.ts`, `.github/actions/linux-packages/`, `.github/actions/electron-download/zips.mjs`, `.github/actions/electron-builder-tools/`, `scripts/linux-recipes.ts`, `src/main/linuxStartup.ts`, `tests/installed/`, `playwright.installed.config.ts` and the workflow itself.
+These files make the packages: `electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, `packaging/build/linux-icons/`, `scripts/check-linux-package.sh`, `scripts/fetch-container-image.ts`, `scripts/linux-store-case.sh`, `scripts/apt-next-mirror.sh`, `scripts/package-check-attempts.sh`, `scripts/linux-package-sums.ts`, `.github/actions/linux-packages/`, `.github/actions/linux-check-image/`, `.github/actions/electron-download/zips.mjs`, `.github/actions/electron-builder-tools/`, `scripts/linux-recipes.ts`, `src/main/linuxStartup.ts`, `tests/installed/`, `playwright.installed.config.ts` and the workflow itself.
 The build job restores the tools electron-builder downloads from GitHub's release server - the AppImage tools, 7-Zip and fpm - from the Actions cache, and keeps them there after the build, even one that failed partway (`docs/testing.md`, "Downloads from GitHub's release server").
 It keeps the packages, the two rendered recipes and `SHA256SUMS` as the run's `linux-packages` (x64) and `linux-packages-arm64` (arm64) artifacts, for one day on request and three days in a release; the workflow itself uploads them nowhere else, and only a release's upload job, once every check passed, uploads the files it checked, which its publication job fetches back and checks before switching anything.
 `SHA256SUMS` lists the packages and both recipes, and the build job also passes that list on as its `sums` output.
@@ -198,7 +200,7 @@ They take the action and its script from the workflow's own commit, as they take
 - the Fedora package with zypper in clean `opensuse/tumbleweed:latest` and `opensuse/leap:16.0` containers, allowing its missing signature as a person must;
 - the Arch recipe, built with `makepkg` and installed with `pacman`, in a clean `archlinux:latest` container;
 - the AppImage in a clean `fedora:latest` container with a desktop's libraries and no git, where it must ask for git and quit when told to, and then, with git installed, the journey below; the check finds, photographs and answers that question with xdotool and ImageMagick from the same container's packages;
-- the Nix package, built with `nix-build` against nixos-26.05 and run from the Nix store on the runner.
+- the Nix package, built against nixos-26.05 with the command its recipe names, which passes nothing, and run from the Nix store on the runner; the Ubuntu package goes into the store first under the recipe's own name and checksum, so the build takes it as the recipe's download, which is not published yet.
 
 On arm64 (`build-arm64` and `check-arm64`, always on GitHub's hosted `ubuntu-24.04-arm`), the same journey runs on the Ubuntu 24.04 machine with AppArmor's restriction on, `ubuntu:24.04` and `ubuntu:26.04` containers, a `fedora:latest` container, an `opensuse/tumbleweed:latest` container, a `menci/archlinuxarm:latest` container (since Arch's official image is x64 only), the AppImage in a `fedora:latest` container, and Nix on the runner.
 
@@ -219,6 +221,10 @@ When no source serves the image, the job stops at that step with one error line,
 `tests/fetch-container-image.test.ts` runs the step for each leg against a stand-in `docker`, in a stable's workspace, and runs the script through every answer of every source.
 
 A container stands in for a clean copy of its system.
+Each container check first pulls its system's image through `.github/actions/linux-check-image`, taken from the workflow's own commit like the other actions, so a stable built from an older alpha pulls the same way.
+Docker Hub can refuse every runner at once during an outage, so when it refuses, the action pulls the same image from another registry and names it as Docker Hub does: Amazon's copy of Docker's official images (`public.ecr.aws/docker/library`) for `ubuntu`, `fedora` and `archlinux`, its publisher's own `ghcr.io/menci` for `menci/archlinuxarm`, and Google's cache of Docker Hub (`mirror.gcr.io`) last for every image, since its copy can lag.
+While no registry serves the image, as on a runner that lost the network, it tries them all again every 30 seconds for ten minutes, then fails naming each; a pull that stalls ends after two minutes.
+The check's own `docker run` then finds the image on the runner and asks no registry.
 A clean Ubuntu image fetches from Ubuntu's main archive, which a hosted runner reaches across the internet and which can slow to a few hundred kB/s or stop answering while a mirror in the runner's own cloud serves the same packages at more than 10 MB/s.
 Each Ubuntu case downloads nearly 200 MB, so the Ubuntu containers try mirrors in order through apt's mirror list: the runner's own, which GitHub's hosted images list in `/etc/apt/apt-mirrors.txt` (Azure's on most runners, a regional EC2 mirror on some); then Azure's, so a runner whose own mirror fails with the archive, as an EC2 mirror can, still has one in another cloud; and the image's own archive last.
 HTTPS mirrors are left out, since a clean image has no certificates to check them, and apt checks every list's signature either way.
@@ -226,6 +232,9 @@ The archive's own names also lead to several hosts that can disagree for hours a
 The main archive holds x64 for every release and arm64 from Ubuntu 26.04 on, so the arm64 `ubuntu:26.04` container takes the same mirrors as x64; the arm64 `ubuntu:24.04` container fetches from Ubuntu Ports, which none of them carries, so it keeps its image's own sources.
 But apt's mirror method moves to the next mirror only when one fails, and a mirror can keep answering at a hundred kB/s, as a runner's own EC2 mirror did for two hours.
 So every download in a case goes through `scripts/apt-next-mirror.sh`, which ends apt when a minute brings less than 1 MiB a second, drops the mirror in use and runs apt again from the next; it never drops the last mirror.
+A hosted runner can also lose the network for minutes, when a minute brings nothing from any mirror, so the helper drops a slow mirror only while some mirror in the list takes a connection, and keeps the mirror in use through a minute in which none does and through the minute after.
+When apt fails after such a minute, or while no mirror takes a connection, the helper waits for one to take a connection and runs apt again, for ten minutes at most over the whole download, which still fails a check whose network never comes back well within its step's limit.
+The arm64 `ubuntu:24.04` container has no mirror list to try, so there every failure stays apt's own and ends the download.
 Each install first downloads with `--download-only` through it, then installs with nothing left to download, so unpacking is never read as a slow mirror.
 It runs privileged so Chromium can make its sandbox's namespaces, and the runner lifts Ubuntu's restriction on user namespaces for it, as Fedora, openSUSE, Arch and NixOS have none; the Ubuntu machine jobs keep the restriction and the package's own profile.
 It shares the runner's shared memory (`--ipc host`), as an app shares its computer's: Chromium keeps the window's frames and pictures in `/dev/shm`, and the journey needs nearly 58 MiB there, within a few MiB of Docker's own 64 MiB, where a copy that finds no room makes the browser stop the GPU process and the window's screenshot fail.
@@ -238,6 +247,8 @@ A pacman call the limit ends leaves its database lock, `/var/lib/pacman/db.lck`,
 So before a pacman retry after the limit ended the call, the check removes that lock; the limit signals the call's whole process group, so nothing of the ended call still holds it.
 A slow mirror is what runs a pacman call past the limit, and pacman moves to the next mirror only when one fails: Arch Linux ARM's `mirror.archlinuxarm.org` sends most requests from GitHub's hosted runners to one mirror, which has served a few hundred kB/s while the others it lists served 10 MB/s.
 So that retry first times a download of the extra database from each mirror the image lists, without following redirects, and puts the fastest first in the mirror list, which the retry and every later pacman call in the container read; until a call runs past the limit, pacman reads the mirrors the image ships.
+Like pacman, dnf moves to the next mirror its metalink lists only when a download fails, and its own floor, `minrate`, fails one only below 1000 bytes a second for its 30-second timeout: alpha run 216's Fedora check read `mirror.fcix.net` at 20-50 KiB/s while the other mirrors served several MB/s, and both tries ran past the limit.
+So a dnf retry raises that floor to 256 KiB a second, and a download slower than that for 30 seconds fails there and starts again from the next mirror; the first try keeps dnf's own floor, as a person's would.
 The install, open and crew-turn step has a 30-minute limit on x64 and arm64, separate from the artifact fetch.
 
 On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).

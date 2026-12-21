@@ -257,6 +257,8 @@
   "devicesMoveTask": "正在先把一項已開始的任務移到 {computer}。",
   "devicesMoveTasks": "正在先把已開始的任務移到 {computer}：目前已移動 {total} 項中的 {done} 項。",
   "devicesMoveWaitingInCopy": "{computer} 無法連線，複製正在等候它。{computer} 恢復後，會從中斷的地方繼續。",
+  "devicesMovedAtLogin": "你的大副已從 {from} 搬到 {computer}，會在登入 {computer} 時啟動",
+  "devicesMovedNotAtLogin": "你的大副已從 {from} 搬到 {computer}，不會在登入 {computer} 時啟動。如要變更，請在 {computer} 的 設定 → 一般 中開啟「登入時啟動」",
   "devicesNearbyPort": "連接埠",
   "devicesNearbyPortPlaceholder": "連接埠 22",
   "devicesNearbyRemoteLoginOn": "那台電腦必須開啟「遠端登入」。",
@@ -358,6 +360,7 @@
   "devicesSourceWentBack": "{device} 已回到先前執行的副本，因為它用這台電腦的程式碼建置的版本沒有及時連上這台電腦。",
   "devicesTakesNoWork": "{device} 不接工作。請在設定 → 裝置中為它開啟「可以接工作」。",
   "devicesTerminalControlOnly": "它可以在 {here} 上開啟的 Infinitary 中控制你的大副，不接工作。",
+  "devicesTerminalJoinNotSaved": "{here} 無法儲存該指令提供的內容，且該指令已被使用。請在 {home} 上產生一個新的。",
   "devicesTerminalJoinedControlOnly": "已加入。{here} 不為 {home} 接工作。",
   "devicesTerminalWorkOnly": "它只接工作，無法控制你的大副。",
   "devicesUpdateApp": "更新應用程式",
@@ -370,10 +373,14 @@
   "devicesUpdateSaving": "正在 {device} 上儲存工作。",
   "devicesUpdateSavingUntil": "如果到 {time} 仍有工作在執行，屆時會停下，並在更新後繼續。",
   "devicesUpdateWaitingFor": "正在等待 {tasks} 完成正在執行的內容。",
+  "devicesWindowsInstallThere": "等到可以下載 Windows 版 Infinitary {version} 後，請稍後再更新 {device}。",
+  "devicesWindowsNoZip": "Infinitary {version} 沒有發佈 Windows 副本，所以那裡沒有任何變化。",
+  "devicesWindowsZipUnreachable": "無法連上 Infinitary {version} 的下載，所以那裡沒有任何變化。",
   "devicesWorkCopyGone": "{device} 上已經沒有它的工作原先啟動的那份 Infinitary 副本，所以它的工作現在從那裡安裝的 Infinitary 啟動。",
   "devicesWorkJoinHeldMessage": "Infinitary 開始把這台電腦的工作併入你的大副，但中途停止後未能把一切恢復原狀。Infinitary 每次開啟時都會再試一次。",
   "devicesWorkJoinHeldNext": "關閉其他正在使用 Infinitary 資料夾中檔案的程式，然後重新開啟 Infinitary。",
   "devicesWorkJoinHeldTitle": "Infinitary 暫時無法開啟你儲存的工作",
   "devicesWorkJoined": "這台電腦的工作已併入你的大副：它的訂閱、登入和任務現在都歸你的大副所有，設定 → 裝置中只顯示一台電腦",
-  "devicesWorkSavedByNewer": "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。"
+  "devicesWorkSavedByNewer": "這份工作由較新版本的 Infinitary 儲存，所以這個版本不會更動它。請在這裡安裝那個較新的 Infinitary 以繼續。",
+  "devicesWorkWelcomeNotSaved": "{here} 無法儲存 {home} 回應時告知的內容。工作照常進行，{home} 下次回應時會再試一次。"
 }
