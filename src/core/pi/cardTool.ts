@@ -277,6 +277,7 @@ export function emittedAction(action: {
   effect?: EffectParam;
   danger?: boolean;
   declines?: boolean;
+  by_hand?: boolean;
   until?: UntilParam;
 }): DeclaredAction {
   return {
@@ -286,6 +287,7 @@ export function emittedAction(action: {
     ...(action.effect ? { effect: agentEffect(action.effect) } : {}),
     ...(action.danger ? { danger: true } : {}),
     ...(action.declines ? { declines: true } : {}),
+    ...(action.by_hand ? { byHand: true } : {}),
     ...(action.until ? { until: putOffUntil(action.until) } : {}),
   };
 }
@@ -583,11 +585,17 @@ function actionParam<Effect extends TSchema>(effect: Effect) {
  * The crewmate is told the host attaches a merge card's buttons
  * and to declare no labels, so a schema that asked for one refused that
  * card before the host saw it. The host words its own buttons and refuses
- * any other action without words (`labeledActions`).
+ * any other action without words (`labeledActions`). Only a crewmate's
+ * schema offers `by_hand`, since only its cards can be chosen by the
+ * Decision cards setting.
  */
 function crewActionParam<Effect extends TSchema>(effect: Effect) {
   return Type.Object(
-    { ...actionParam(effect).properties, label: Type.Optional(Type.String()) },
+    {
+      ...actionParam(effect).properties,
+      label: Type.Optional(Type.String()),
+      by_hand: Type.Optional(Type.Boolean()),
+    },
     { additionalProperties: true },
   );
 }

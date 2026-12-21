@@ -88,6 +88,8 @@ export type EmittedAction = {
   danger?: boolean;
   /** The author's own way to say no to every choice (INF-3108); the app adds no Decline beside it. */
   declines?: true;
+  /** The choice says the captain did a step by hand; only their own press takes it (`CardAction.byHand`). */
+  byHand?: true;
   /** The care the captain's click sets on the task; the host's own, never declared. */
   care?: Rigor;
   /** Critique on a ready plan card; the host's own, never declared. */
