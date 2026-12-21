@@ -172,6 +172,8 @@ export type CreateUpdateCheckerOptions = {
   targetsUrl?: string;
   /** The legacy stable reader's release list; the public tap's by default. */
   releasesUrl?: string;
+  /** The page a Windows or Linux copy offers when a check has no answer; this build's own feed page by default. */
+  releasesPage?: string;
   intervalMs?: number;
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -319,6 +321,11 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   const tapNow = options.tap ?? (() => TAP);
   const targetsUrlFor = (tap: TapNames) => options.targetsUrl ?? targetsUrlOf(tap);
   const releasesUrlFor = (tap: TapNames) => options.releasesUrl ?? releasesUrlOf(tap);
+  // A copy that reads builds has no tap: its page is the feed's, never a GitHub tap nobody publishes.
+  const pageFor = (channel: UpdateChannel, tap: TapNames) =>
+    readsBuilds
+      ? (options.releasesPage ?? releaseSource.releasesUrl)
+      : releasesPageFor(channel, tap);
   const intervalMs = options.intervalMs ?? DEFAULT_INTERVAL_MS;
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const now = options.now ?? (() => Date.now());
@@ -548,7 +555,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       ...statusFor(channel, tap, null),
       latestVersion: simulatedNext(options.currentVersion, channel),
       updateAvailable: true,
-      releaseUrl: releasesPageFor(channel, tap),
+      releaseUrl: pageFor(channel, tap),
     };
   }
 
@@ -596,9 +603,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
 
   async function openReleasePage(): Promise<void> {
     const status = await getStatus();
-    await openExternal(
-      status.releaseUrl ?? releasesPageFor(status.channel, readsBuilds ? TAP : tapNow()),
-    );
+    await openExternal(status.releaseUrl ?? pageFor(status.channel, readsBuilds ? TAP : tapNow()));
   }
 
   const saving = options.saving ?? createUpdateSaving(undefined);
@@ -656,7 +661,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
         version: offer.version,
         channel,
         download,
-        page: offer.url ?? releasesPageFor(channel, TAP),
+        page: offer.url ?? pageFor(channel, TAP),
       };
       return (beforeReplace) => installWindows(plan, beforeReplace);
     }
@@ -796,7 +801,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
             version,
             channel: channelNow(),
             download: wanted.download,
-            page: releasesPageFor(channelNow(), TAP),
+            page: pageFor(channelNow(), TAP),
           },
           async () => {
             await beforeReplace();

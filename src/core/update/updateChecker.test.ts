@@ -16,7 +16,7 @@ import { ACTIVE_MARK_HEADER } from "./activeMark";
 import { type ChannelPolicy, channelPolicyOf } from "./channelLock";
 import { type LinuxInstallPlan, PACKAGE_TYPE_FILE } from "./linuxInstall";
 import type { MacUpdateDriver } from "./macUpdates";
-import { publicBuildsUrl } from "./releaseSource";
+import { publicBuildsUrl, releaseSource } from "./releaseSource";
 import type { RootUpdater } from "./rootUpdater";
 import {
   buildDownloadUrl,
@@ -1629,5 +1629,31 @@ describe("a copy whose organization locks the update channel", () => {
       channelLock: FROM_POLICY_FILE,
       problem: UPDATE_PROBLEMS.unknownInstallation,
     });
+  });
+});
+
+describe("the releases page a failed check offers on a copy that reads builds", () => {
+  // ENCE-516: a Windows PC off the private feed's network opened a GitHub tap page nobody publishes.
+  it.each([
+    ["Windows", { windows: { chip: "x64" as const } }],
+    ["Linux", { linux: { chip: "x64", package: "appimage" } as never }],
+  ])("opens the build's own feed page on %s, never the unpublished tap", async (_name, system) => {
+    const opened: string[] = [];
+    const updates = createUpdateChecker({
+      hasFeed: true,
+      currentVersion: "0.1.32",
+      channel: () => "stable",
+      ...system,
+      buildsUrl: "https://feed.invalid/feeds/builds.json",
+      fetchImpl: (async () => {
+        throw new TypeError("fetch failed");
+      }) as typeof fetch,
+      openExternal: (url) => {
+        opened.push(url);
+      },
+    });
+    await updates.openReleasePage();
+    expect(opened).toEqual([releaseSource.releasesUrl]);
+    expect(opened[0]).not.toContain("homebrew-tap");
   });
 });
