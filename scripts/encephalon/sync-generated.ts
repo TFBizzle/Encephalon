@@ -103,7 +103,7 @@ export async function regenerate(
 ): Promise<RegenerateResult> {
   const batch = await import("../batch-regenerate.ts");
   const scripts = generators ?? batch.BATCH_GENERATORS;
-  const generatorArgs = args ?? batch.BATCH_GENERATOR_ARGUMENTS;
+  const generatorArgs: Partial<Record<string, readonly string[]>> = args ?? batch.BATCH_GENERATOR_ARGUMENTS;
   const before = changed(root);
   if (before.length > 0)
     throw new Refusal(
