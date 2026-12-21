@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "same-folder-same-account-by-identity",
+      "kind": "fix",
+      "area": "projects",
+      "title": "On Windows, a working copy in a folder typed another way is accepted as its own",
+      "body": "A task's working copy kept in a folder that Windows names by a short name such as RUNNER~1, or that is typed in other letter case, is now accepted as a checkout of its own. Before, the app could refuse it, or treat the folder as part of a larger project.",
+      "noPicture": "No screen changes how it looks: a folder that was refused is accepted.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

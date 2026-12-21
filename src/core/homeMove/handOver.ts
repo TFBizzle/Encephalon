@@ -1,11 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  renameSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { said } from "@shared/i18n/said";
 import type { ComputerMove } from "@shared/placement";
@@ -18,6 +11,7 @@ import { STANDBY_DIR } from "../standby/keeper";
 import { STANDBYS_FILE, standbysSchema } from "../standby/named";
 import { HOME_REACH, TAKE_OVER_ANSWER, TAKE_OVER_ASK } from "../standby/takeOver";
 import { openDatabase } from "../storage/db";
+import { realPath } from "../storage/samePlace";
 import { TaskPlacement } from "../tasks/taskPlacement";
 import { TaskService } from "../tasks/taskService";
 import { TaskWriter } from "../tasks/taskWriter";
@@ -266,7 +260,7 @@ async function cloneOf(copy: string): Promise<string | null> {
   if (!admin) return null;
   try {
     const common = await git(copy, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
-    return realpathSync(basename(common) === ".git" ? dirname(common) : common);
+    return realPath(basename(common) === ".git" ? dirname(common) : common);
   } catch {
     return null;
   }
@@ -310,7 +304,7 @@ function setWorkAside(
   journal: HandOverJournal,
 ): void {
   const to = join(homeData, MOVED_AWAY_DIR, move, "work");
-  const real = realpathSync(workDir);
+  const real = realPath(workDir);
   const keepUnder = new Map<string, Set<string>>();
   for (const clone of clones) {
     const parts = relative(real, clone).split(sep);

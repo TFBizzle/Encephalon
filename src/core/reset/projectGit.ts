@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { removeAll } from "../removeWhole";
+import { realPath } from "../storage/samePlace";
 import { clearManagedOriginPush, git } from "../workspace/git";
 
 /**
@@ -57,11 +58,10 @@ export function within(folder: string, path: string): boolean {
   return from === "" || (!from.startsWith("..") && !isAbsolute(from));
 }
 
-/** The path with its links resolved, or as given when it does not exist. */
+/**
+ * The path with its links resolved, each part under the name the disk keeps, so it reads as the
+ * path git writes in a `gitdir` file however a folder was typed (`realPath`).
+ */
 export function real(path: string): string {
-  try {
-    return realpathSync(path);
-  } catch {
-    return path;
-  }
+  return realPath(path);
 }
