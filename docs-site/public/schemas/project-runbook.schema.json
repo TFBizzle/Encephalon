@@ -88,6 +88,12 @@
                   "items": {
                     "type": "boolean"
                   }
+                },
+                "crew": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
               "additionalProperties": false
@@ -183,6 +189,12 @@
                     "items": {
                       "type": "boolean"
                     }
+                  },
+                  "crew": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 },
                 "additionalProperties": false
@@ -222,11 +234,18 @@
     "skills": {
       "type": "string"
     },
+    "crews": {
+      "type": "string"
+    },
     "parts": {
       "type": "string"
     },
     "replaces": {
       "type": "string"
+    },
+    "scoring": {
+      "type": "string",
+      "minLength": 1
     },
     "cardSections": {
       "maxItems": 8,
