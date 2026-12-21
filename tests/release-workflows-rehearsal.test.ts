@@ -801,6 +801,7 @@ describe("the signed channel workflow", () => {
       "src/core/update/",
       "src/shared/",
       "packaging/mac-installation.json",
+      "packaging/encephalon-profile.json",
     ];
     for (const [job, jobSteps, tooling] of [
       ["release", signingSteps, [...gate, notarizer, zipsReader]],

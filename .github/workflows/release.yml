@@ -677,6 +677,7 @@ jobs:
             scripts
             src/core
             src/shared
+            packaging
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -2696,6 +2697,7 @@ jobs:
             src/core/update/
             src/shared/
             packaging/mac-installation.json
+            packaging/encephalon-profile.json
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
