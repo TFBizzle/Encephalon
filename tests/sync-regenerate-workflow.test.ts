@@ -6,7 +6,13 @@ import { loadYamlFile } from "./helpers/releaseWorkflows";
 // branch's workflow, and its write job runs none of the release's code.
 
 type Step = { run?: string; uses?: string; with?: Record<string, unknown> };
-type Job = { if?: string; needs?: string; permissions?: Record<string, string>; steps: Step[]; "runs-on": string };
+type Job = {
+  if?: string;
+  needs?: string;
+  permissions?: Record<string, string>;
+  steps: Step[];
+  "runs-on": string;
+};
 type Workflow = {
   on: { pull_request_target?: { types: string[] }; [event: string]: unknown };
   permissions: Record<string, string>;
@@ -42,6 +48,6 @@ describe("the sync regenerate workflow", () => {
     expect(push?.needs).toBe("regenerate");
     const runs = push?.steps.map((step) => step.run ?? "").join("\n") ?? "";
     expect(runs).not.toMatch(/\bpnpm\b|\bnode\b|scripts\//);
-    expect(runs).toContain("--source \"origin/$MAIN\" linguist-generated");
+    expect(runs).toContain('--source "origin/$MAIN" linguist-generated');
   });
 });
