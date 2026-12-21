@@ -73,8 +73,17 @@ export function profileOfProcess(
 }
 
 function activeProfile(): Profile {
-  if (typeof process !== "undefined" && process.versions?.node)
-    return profileOfProcess(process.execPath, process.env);
+  // This module is also bundled into pages, whose type roots hold no Node types: read the process from the global.
+  const node = (
+    globalThis as {
+      process?: {
+        versions?: { node?: string };
+        execPath?: string;
+        env: Record<string, string | undefined>;
+      };
+    }
+  ).process;
+  if (node?.versions?.node) return profileOfProcess(node.execPath, node.env);
   // A page has no environment: its main process names upstream in the page's arguments, only for a run that is not
   // packaged, and the preload marks the document.
   const marked =
