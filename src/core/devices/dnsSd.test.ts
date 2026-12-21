@@ -146,7 +146,7 @@ describe("a connection listening for its home", () => {
     await expect.poll(() => runs(program)).toHaveLength(1);
     const [pid = 0] = runs(program);
     try {
-      expect(readFileSync(join(dirname(program), "args"), "utf8")).toContain("-B _infinitary._tcp");
+      expect(readFileSync(join(dirname(program), "args"), "utf8")).toContain("-B _encephalon._tcp");
       link.close();
       await expect.poll(() => alive(pid)).toBe(false);
     } finally {

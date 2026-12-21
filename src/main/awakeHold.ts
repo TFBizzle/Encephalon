@@ -1,12 +1,13 @@
 import type { AwakePort } from "@core/placed/stayAwake";
 import type { AwakePower } from "@shared/awake";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { type DesktopInhibitor, desktopInhibitor } from "./host/desktopSleepInhibit";
 import { LinuxHold } from "./linuxAwakeHold";
 
 /** What a Linux computer's list of holds shows, which reads no catalog. */
 // i18n-exempt: the system's own list of holds
-const HOLD_WORDS = { app: "Infinitary", reason: "Your crew is working on this computer" };
+const HOLD_WORDS = { app: OWN_APP_NAME, reason: "Your crew is working on this computer" };
 
 type Electron = Pick<typeof import("electron"), "powerSaveBlocker" | "powerMonitor">;
 

@@ -8,6 +8,7 @@ import {
 } from "node:http";
 import type { AddressInfo } from "node:net";
 import { delimiter, join } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   cleanGitEnv,
@@ -265,7 +266,7 @@ async function both(
 
 /** The endpoint's own read of a repository's default branch before a push (edit 3). */
 function endpointsOwnRead(exchange: Exchange): boolean {
-  return exchange.headers["user-agent"] === "git/2 (Infinitary)";
+  return exchange.headers["user-agent"] === `git/2 (${OWN_APP_NAME})`;
 }
 
 /** A push advertisement's packets, the first ref line's features apart. */

@@ -20,6 +20,7 @@ import {
   gunzipSync,
   inflateSync,
 } from "node:zlib";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import { GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
 import { holdsSignIn, type IssuedLink, rewriteBatchReply, signInForms } from "./lfs";
 import {
@@ -374,7 +375,7 @@ export class GitEndpoint {
     // i18n-exempt: git's own replies and the health log, read by crewmates and in English
     this.options.log(`git endpoint: a request failed (${message})`);
     // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-    this.refuse(response, 502, `Infinitary's git route could not reach the host: ${message}`);
+    this.refuse(response, 502, `${OWN_APP_NAME}'s git route could not reach the host: ${message}`);
   }
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -404,7 +405,11 @@ export class GitEndpoint {
     ) {
       request.resume();
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 404, "Infinitary's git route serves only hosts the app signs in to.");
+      this.refuse(
+        response,
+        404,
+        `${OWN_APP_NAME}'s git route serves only hosts the app signs in to.`,
+      );
       return;
     }
     const route = routeOf(request.method ?? "GET", match[2] ?? "", url.search);
@@ -418,7 +423,7 @@ export class GitEndpoint {
       this.refuse(
         response,
         403,
-        "Infinitary's git route passes only git's and Git LFS's own requests.",
+        `${OWN_APP_NAME}'s git route passes only git's and Git LFS's own requests.`,
       );
       return;
     }
@@ -438,9 +443,9 @@ export class GitEndpoint {
         return;
       }
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 401, "Infinitary's git route needs the shell's key.", {
+      this.refuse(response, 401, `${OWN_APP_NAME}'s git route needs the shell's key.`, {
         // i18n-exempt: an HTTP header value
-        "www-authenticate": 'Basic realm="Infinitary"',
+        "www-authenticate": `Basic realm="${OWN_APP_NAME}"`,
       });
       return;
     }
@@ -463,7 +468,11 @@ export class GitEndpoint {
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: no sign-in serves ${host} now`);
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 503, `Infinitary has no sign-in to ${host} that serves this task.`);
+      this.refuse(
+        response,
+        503,
+        `${OWN_APP_NAME} has no sign-in to ${host} that serves this task.`,
+      );
       return;
     }
     const target = `/${match[2]}${url.search}`;
@@ -649,7 +658,11 @@ export class GitEndpoint {
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: refused a reply from ${host}: ${headers}`);
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 502, `Infinitary's git route refused the host's reply: ${headers}.`);
+      this.refuse(
+        response,
+        502,
+        `${OWN_APP_NAME}'s git route refused the host's reply: ${headers}.`,
+      );
       return;
     }
     const ok = answer.statusCode === 200;
@@ -672,7 +685,7 @@ export class GitEndpoint {
         return this.refuse(
           response,
           502,
-          "Infinitary's git route could not read the host's push advertisement, so it pushes nothing.",
+          `${OWN_APP_NAME}'s git route could not read the host's push advertisement, so it pushes nothing.`,
         );
       }
       delete headers["content-encoding"];
@@ -709,7 +722,7 @@ export class GitEndpoint {
         return this.refuse(
           response,
           502,
-          "Infinitary's git route could not read the host's Git LFS reply.",
+          `${OWN_APP_NAME}'s git route could not read the host's Git LFS reply.`,
         );
       }
       if (holdsSignIn(text, forms)) {
@@ -719,7 +732,7 @@ export class GitEndpoint {
         return this.refuse(
           response,
           502,
-          "Infinitary's git route refused the host's Git LFS reply: it carried the sign-in.",
+          `${OWN_APP_NAME}'s git route refused the host's Git LFS reply: it carried the sign-in.`,
         );
       }
       const body = Buffer.from(text, "utf8");
@@ -761,7 +774,7 @@ export class GitEndpoint {
       this.refuse(
         response,
         404,
-        "This Git LFS link is not one Infinitary gave this shell, or it ran out.",
+        `This Git LFS link is not one ${OWN_APP_NAME} gave this shell, or it ran out.`,
       );
       return;
     }
@@ -785,7 +798,7 @@ export class GitEndpoint {
       return this.refuse(
         response,
         502,
-        `Infinitary's git route refused the host's reply: ${replyHeaders}.`,
+        `${OWN_APP_NAME}'s git route refused the host's reply: ${replyHeaders}.`,
       );
     }
     response.writeHead(answer.statusCode ?? 502, answer.statusMessage, replyHeaders);
@@ -821,7 +834,7 @@ export class GitEndpoint {
           // i18n-exempt: an HTTP header value
           authorization: `Basic ${Buffer.from(`${signIn.user}:${signIn.token}`).toString("base64")}`,
           // i18n-exempt: an HTTP header value
-          "user-agent": "git/2 (Infinitary)",
+          "user-agent": `git/2 (${OWN_APP_NAME})`,
           "accept-encoding": "identity",
         },
       );
@@ -909,7 +922,11 @@ export class GitEndpoint {
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: refused a push by ${who} to ${host}/${repository}: ${read}`);
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 403, `Infinitary's git route pushes only what it can read: ${read}.`);
+      this.refuse(
+        response,
+        403,
+        `${OWN_APP_NAME}'s git route pushes only what it can read: ${read}.`,
+      );
       return;
     }
     const { opening, raw, rest } = read;
@@ -980,7 +997,7 @@ export class GitEndpoint {
       return this.refuse(
         response,
         502,
-        `Infinitary's git route refused the host's reply: ${headers}.`,
+        `${OWN_APP_NAME}'s git route refused the host's reply: ${headers}.`,
       );
     }
     response.writeHead(answer.statusCode ?? 502, answer.statusMessage, headers);

@@ -20,7 +20,7 @@ function builtFixtures(root: string) {
   mkdirSync(fixtures);
   writeFileSync(join(fixtures, "versions.json"), JSON.stringify(versions));
   for (const version of Object.values(versions)) {
-    const resources = join(root, version, "Infinitary.app/Contents/Resources");
+    const resources = join(root, version, "Encephalon.app/Contents/Resources");
     mkdirSync(resources, { recursive: true });
     writeFileSync(join(resources, "app.asar"), `the app at ${version}`);
     writeFileSync(join(resources, "self-map.json"), JSON.stringify({ commit: "a".repeat(40) }));
@@ -29,13 +29,13 @@ function builtFixtures(root: string) {
       "-k",
       "--sequesterRsrc",
       "--keepParent",
-      join(root, version, "Infinitary.app"),
-      join(fixtures, `Infinitary-${version}-universal.zip`),
+      join(root, version, "Encephalon.app"),
+      join(fixtures, `Encephalon-${version}-universal.zip`),
     ]);
   }
   for (const version of [versions.alphaBefore, versions.promotedStable])
     writeFileSync(
-      join(fixtures, `Infinitary-${version}-mac-universal.dmg`),
+      join(fixtures, `Encephalon-${version}-mac-universal.dmg`),
       readFileSync("packaging/build/dmg-background.svg"),
     );
   const digests: Record<string, { sha256: string; sha512: string; size: number }> = {};
@@ -88,7 +88,7 @@ it.runIf(process.platform === "darwin")(
       size: statSync(join(feed, TAMPERED_COPY)).size,
     });
     expect(served[TAMPERED_COPY].sha256).not.toBe(
-      digests[`Infinitary-${versions.alphaAfter}-universal.zip`]?.sha256,
+      digests[`Encephalon-${versions.alphaAfter}-universal.zip`]?.sha256,
     );
   },
 );

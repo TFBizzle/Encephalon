@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { removeAll } from "@core/removeWhole";
 import { computerTrustSettled } from "@core/trustedRoots";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import * as m from "@shared/i18n/messages.generated";
 import { languageOverride, startLanguage } from "@shared/i18n/start";
 import { RUN_WORDS } from "./runCommand";
@@ -62,7 +63,7 @@ async function showStartFailed(reason: string, profile: string): Promise<void> {
     app.focus({ steal: true });
     await dialog.showMessageBox({
       type: "error",
-      title: "Infinitary",
+      title: OWN_APP_NAME,
       message: m.resetCouldNotStartTitle(),
       detail: reason,
       buttons: [m.resetHeldQuit()],

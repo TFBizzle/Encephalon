@@ -32,7 +32,7 @@ function httpError(status: number): Error {
   // builder-util-runtime's HttpError: its status and code, its message the response's lines.
   return Object.assign(
     new Error(
-      `${status} Service Unavailable\n"method: GET url: https://releases.example.com/Infinitary-0.8.4-mac.zip?X-Amz-Signature=abc123&X-Amz-Credential=key"\nHeaders: {"set-cookie": "session=s3cr3t", "x-request-id": "req-77"}`,
+      `${status} Service Unavailable\n"method: GET url: https://releases.example.com/Encephalon-0.8.4-mac.zip?X-Amz-Signature=abc123&X-Amz-Credential=key"\nHeaders: {"set-cookie": "session=s3cr3t", "x-request-id": "req-77"}`,
     ),
     { statusCode: status, code: `HTTP_ERROR_${status}` },
   );
@@ -156,7 +156,7 @@ describe("this copy's own update whose try failed", () => {
       code: "HTTP_ERROR_503",
     });
     expect(line?.error).toContain("503 Service Unavailable");
-    expect(line?.error).toContain("https://releases.example.com/Infinitary-0.8.4-mac.zip?[query]");
+    expect(line?.error).toContain("https://releases.example.com/Encephalon-0.8.4-mac.zip?[query]");
     expect(line?.error).toContain("req-77");
     expect(line?.error).not.toContain("abc123");
     expect(line?.error).not.toContain("s3cr3t");
@@ -212,13 +212,13 @@ describe("an error's own words, as the record keeps them", () => {
       [
         "Squirrel could not read http://autoupdater:pa55@127.0.0.1:53412/9f8e7d6c5b4a.zip,",
         "nor https://sam:hunter2@mirror.example.com/a.zip?token=t0k3n,",
-        "for /Users/sam/Library/Caches/infinitary-updater/pending/update.zip.",
+        "for /Users/sam/Library/Caches/encephalon-updater/pending/update.zip.",
         "Authorization: Basic YXV0b3VwZGF0ZXI6cGE1NQ==",
       ].join("\n"),
       home,
     );
     expect(kept).toBe(
-      "Squirrel could not read [loopback address] nor https://mirror.example.com/a.zip?[query] for ~/Library/Caches/infinitary-updater/pending/update.zip. [redacted credential]",
+      "Squirrel could not read [loopback address] nor https://mirror.example.com/a.zip?[query] for ~/Library/Caches/encephalon-updater/pending/update.zip. [redacted credential]",
     );
   });
 

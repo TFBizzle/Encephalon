@@ -324,7 +324,7 @@ it("retries a dnf call with a floor that moves a slow download to the next mirro
     ].join("\n"),
     { mode: 0o755 },
   );
-  const rpm = "/home/runner/work/_temp/linux-packages/infinitary-0.8.20-alpha.219-linux-x86_64.rpm";
+  const rpm = "/home/runner/work/_temp/linux-packages/encephalon-0.8.20-alpha.219-linux-x86_64.rpm";
   const result = spawnSync(
     "bash",
     ["scripts/package-check-attempts.sh", "0.5s", "dnf", "install", "-y", rpm],

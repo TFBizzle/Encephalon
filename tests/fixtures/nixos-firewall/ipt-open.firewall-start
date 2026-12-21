@@ -73,7 +73,7 @@ ip46tables -A nixos-fw -i lo -j nixos-fw-accept
 ip46tables -A nixos-fw -m conntrack --ctstate ESTABLISHED,RELATED -j nixos-fw-accept
 
 # Accept connections to the allowed TCP ports.
-ip46tables -A nixos-fw -p tcp --dport 47623 -j nixos-fw-accept 
+ip46tables -A nixos-fw -p tcp --dport 47723 -j nixos-fw-accept 
 
 
 # Accept connections to the allowed TCP port ranges.

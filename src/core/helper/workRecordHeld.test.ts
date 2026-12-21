@@ -243,8 +243,8 @@ describe("the work folder's record, held open by another program from the moment
 });
 
 /** Where an earlier run reached its home, on another computer, and where the home answers now. */
-const EARLIER_AT = "192.168.1.20:47623";
-const ANSWERED_AT = "192.168.1.30:47623";
+const EARLIER_AT = "192.168.1.20:47723";
+const ANSWERED_AT = "192.168.1.30:47723";
 /** That home, as the run names it before it says its name. */
 const AWAY = { thisMac: false, host: "192.168.1.20" };
 

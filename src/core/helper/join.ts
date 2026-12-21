@@ -735,7 +735,7 @@ export function keepApp(
 
 /**
  * The kept copy's own program, which the background starts; null to start
- * this one. A Linux AppImage and a Windows copy's `Infinitary.exe`
+ * this one. A Linux AppImage and a Windows copy's `Encephalon.exe`
  * (docs/helper.md, "A Windows PC's own copy") are their own programs.
  */
 export function fetchedLauncher(kept: string | null): Launcher | null {

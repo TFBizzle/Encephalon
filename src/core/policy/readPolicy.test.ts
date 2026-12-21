@@ -533,7 +533,7 @@ describe("a reg that gives no answer in time", () => {
 
   // A PC whose machine key turns the browser off and whose account has no key.
   const REG_ANSWERS: RegAnswers = {
-    [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft", "Infinitary"),
+    [MACHINE_POLICIES]: policies("HKEY_LOCAL_MACHINE", "Microsoft", "Encephalon"),
     [USER_POLICIES]: policies("HKEY_CURRENT_USER", "Microsoft"),
     [MACHINE]: {
       code: 0,

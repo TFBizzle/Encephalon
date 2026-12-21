@@ -7,7 +7,7 @@ import { join } from "node:path";
  * src/core/devices/farHome.test.ts.
  */
 
-/** Each scenario and whether a device dialing port 47623 from the local network gets in. */
+/** Each scenario and whether a device dialing port 47723 from the local network gets in. */
 export const NIXOS_SCENARIOS: { name: string; accepted: boolean }[] = [
   { name: "ipt-open", accepted: true },
   { name: "ipt-closed", accepted: false },

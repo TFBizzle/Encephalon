@@ -33,7 +33,7 @@ function macLogin(homeData: string, homeDir: string): HomeAtLogin {
     homeDir,
     uid: 501,
     unitsDir: join(homeDir, "units"),
-    launcher: { executable: "/Applications/Infinitary.app/Contents/MacOS/Infinitary", args: [] },
+    launcher: { executable: "/Applications/Encephalon.app/Contents/MacOS/Encephalon", args: [] },
     env: {},
     launchctl: async () => ({ ok: true, output: "" }),
   };

@@ -67,8 +67,8 @@ const unusedUpdates: UpdateChecker = {
 };
 
 /** Where the window reached its home when it joined, and where the home answers now. */
-const EARLIER_AT = "192.168.1.20:47623";
-const ANSWERED_AT = "192.168.1.30:47623";
+const EARLIER_AT = "192.168.1.20:47723";
+const ANSWERED_AT = "192.168.1.30:47723";
 
 describe("the window's record of the computer it controls, held open by another program from the moment it appears", () => {
   it("keeps the address the home answered at and the home's name, heard in one welcome, in one write", async () => {

@@ -142,7 +142,7 @@ describe("a placed task under an administrator's policy", () => {
     await expect
       .poll(() => feed(home))
       .toContain(
-        "website waits for Infinitary on Mac mini to be updated. It carries on once Mac mini is.",
+        "website waits for Encephalon on Mac mini to be updated. It carries on once Mac mini is.",
       );
     expect(api.requests.length).toBe(requests);
 

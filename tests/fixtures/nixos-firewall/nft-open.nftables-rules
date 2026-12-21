@@ -56,7 +56,7 @@ chain input {
 
 chain input-allow {
 
-   tcp dport { 47623 } accept
+   tcp dport { 47723 } accept
 
 
 

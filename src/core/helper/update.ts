@@ -714,7 +714,7 @@ function windowsKeeps(
 /** The home's version for this PC, as the update order gets it: its published zip, relayed by the home. */
 async function updateWindows(keep: WindowsKeep, options: UpdateHereOptions): Promise<UpdatedHere> {
   if (!readsFetchAppSystem(options.homeProtocol ?? ""))
-    throw new Error("The home cannot send Infinitary for Windows, so nothing changed.");
+    throw new Error(`The home cannot send ${OWN_APP_NAME} for Windows, so nothing changed.`);
   const into = mkdtempSync(join(keep.dataDir, "update-"));
   try {
     const zip = await getFirstmate(
@@ -729,7 +729,9 @@ async function updateWindows(keep: WindowsKeep, options: UpdateHereOptions): Pro
       true,
     );
     if (!zip.endsWith(".zip"))
-      throw new Error("The home sent another app than Infinitary for Windows, so nothing changed.");
+      throw new Error(
+        `The home sent another app than ${OWN_APP_NAME} for Windows, so nothing changed.`,
+      );
     return { restarts: true, afterRun: await keepWindows(keep, zip, options) };
   } finally {
     rmSync(into, { recursive: true, force: true });
@@ -748,7 +750,7 @@ async function downloadWindows(
   options: DownloadHereOptions,
 ): Promise<DownloadedHere> {
   const into = mkdtempSync(join(keep.dataDir, "update-"));
-  const zip = join(into, "Infinitary.zip");
+  const zip = join(into, `${OWN_APP_NAME}.zip`);
   let last: DownloadCount = { received: 0 };
   const idle = new AbortController();
   const idleMs = (options.idleSeconds ?? DOWNLOAD_IDLE_SECONDS) * 1000;
@@ -766,7 +768,7 @@ async function downloadWindows(
       });
     } catch (error) {
       // i18n-exempt: a line in this computer's own log, read in English like its others
-      options.log?.(`could not download Infinitary here: ${String(error)}`);
+      options.log?.(`could not download ${OWN_APP_NAME} here: ${String(error)}`);
       return {
         fallback: error instanceof UpdateChecksumProblem ? "mismatch" : "failed",
         ...last,

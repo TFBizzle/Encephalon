@@ -22,7 +22,7 @@ const POWERSHELL = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.e
 const REG_ANSWERS: Record<string, { code: number; stdout: string }> = {
   "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies": {
     code: 0,
-    stdout: ["", "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Infinitary", ""].join("\r\n"),
+    stdout: ["", "HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Encephalon", ""].join("\r\n"),
   },
   "HKEY_CURRENT_USER\\SOFTWARE\\Policies": { code: 0, stdout: "\r\n" },
   [MACHINE]: {

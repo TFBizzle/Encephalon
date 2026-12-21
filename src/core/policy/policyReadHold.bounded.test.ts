@@ -94,7 +94,7 @@ function windowsPc() {
       if (asked === MACHINE_POLICIES)
         return after(
           ANSWER_MS,
-          listing(MACHINE_POLICIES, keyThere ? ["Microsoft", "Infinitary"] : ["Microsoft"]),
+          listing(MACHINE_POLICIES, keyThere ? ["Microsoft", "Encephalon"] : ["Microsoft"]),
         );
       if (asked === USER_POLICIES) return after(ANSWER_MS, listing(USER_POLICIES, ["Microsoft"]));
       const values =

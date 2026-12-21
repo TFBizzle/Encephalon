@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { OWN_APP_NAME } from "@shared/codeNames";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { powerShellWord } from "../devices/joinCommand";
 import { hostEnv } from "../hostEnv";
@@ -15,14 +16,14 @@ import {
 
 /**
  * A Windows PC's own copy (docs/helper.md, "A Windows PC's own copy"): the
- * work on a Windows PC keeps a copy of Infinitary of its own, apart from the
+ * work on a Windows PC keeps a copy of Encephalon of its own, apart from the
  * app installed there, as a separate Mac does ("Kept here first"), so its
  * home can update it and the installed app's own installer never ends it.
  *
  * The copies live in one short owner-only folder under `%LOCALAPPDATA%`,
- * never the roaming data folder and never inside `%LOCALAPPDATA%\Programs\Infinitary`:
+ * never the roaming data folder and never inside `%LOCALAPPDATA%\Programs\encephalon`:
  * the installer stops every process whose path starts with its own folder's,
- * and a folder named after it with more words, such as `Infinitary Work`
+ * and a folder named after it with more words, such as `encephalon Work`
  * beside it, would start with the same text. Each version unpacks from its
  * published zip into a new folder of its own there, and the work's Task
  * Scheduler entry is registered again to start it; nothing renames a copy
@@ -48,12 +49,12 @@ export type WindowsCopies = {
 };
 
 /** The program a Windows zip holds at its top: `electron-builder.win.yml`'s product. */
-export const WINDOWS_COPY_EXE = "Infinitary.exe";
+export const WINDOWS_COPY_EXE = `${OWN_APP_NAME}.exe`;
 
 /** The copies' folder under `%LOCALAPPDATA%`, by flavor: a development build keeps its own. */
 const COPIES_FOLDER: Record<BuildFlavor, string> = {
-  release: "InfinitaryWork",
-  dev: "InfinitaryWorkDev",
+  release: `${OWN_APP_NAME}Work`,
+  dev: `${OWN_APP_NAME}WorkDev`,
 };
 
 /** This PC's own: `%LOCALAPPDATA%`, its system folder's `tar.exe` and Windows PowerShell. Null with no `%LOCALAPPDATA%`. */
@@ -114,7 +115,7 @@ export async function unpackWindowsCopy(
   const folder = kept[0];
   if (folder?.kind !== "owner-only")
     throw new Error(
-      `Infinitary could not keep its own copy in ${root}, which others may reach, so nothing changed.`,
+      `${OWN_APP_NAME} could not keep its own copy in ${root}, which others may reach, so nothing changed.`,
     );
   const into = mkdtempSync(join(root, `${markOf(dataDir)}-`));
   try {
@@ -129,7 +130,7 @@ export async function unpackWindowsCopy(
     });
     const exe = join(into, WINDOWS_COPY_EXE);
     if (code !== 0 || !existsSync(exe))
-      throw new Error("Infinitary's Windows copy did not unpack whole, so nothing changed.");
+      throw new Error(`${OWN_APP_NAME}'s Windows copy did not unpack whole, so nothing changed.`);
     return exe;
   } catch (error) {
     rmSync(into, { recursive: true, force: true });

@@ -12,10 +12,10 @@ run() {
   awk -v n="$traced" '$0 == "trace: BEGIN " n {on=1; next} $0 == "END " n {on=0} on' "$OUT/$name.err" > "$OUT/$name.$traced"
   rm -f "$OUT/$name.err"
 }
-run ipt-open iptables '[ 47623 ]' '{ }' firewall-start
+run ipt-open iptables '[ 47723 ]' '{ }' firewall-start
 run ipt-closed iptables '[ ]' '{ }' firewall-start
 run ipt-range iptables '[ ]' '{ networking.firewall.allowedTCPPortRanges = [ { from = 47000; to = 48000; } ]; }' firewall-start
-run ipt-iface iptables '[ ]' '{ networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 47623 ]; }' firewall-start
+run ipt-iface iptables '[ ]' '{ networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 47723 ]; }' firewall-start
 run ipt-trusted iptables '[ ]' '{ networking.firewall.trustedInterfaces = [ "tailscale0" ]; }' firewall-start
-run nft-open nftables '[ 47623 ]' '{ }' nftables-rules
+run nft-open nftables '[ 47723 ]' '{ }' nftables-rules
 run nft-closed nftables '[ ]' '{ }' nftables-rules

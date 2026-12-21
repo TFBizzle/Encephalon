@@ -10,7 +10,7 @@ import { type FirewallLook, type FirewallRun, firewallKeepsOut, nixosRulesTake }
 
 /**
  * Outside issue #2005: on NixOS with its firewall on, the home said its port
- * may be closed although `networking.firewall.allowedTCPPorts = [ 47623 ];`,
+ * may be closed although `networking.firewall.allowedTCPPorts = [ 47723 ];`,
  * the very line the notice asks for, lets it in; and with the nftables
  * backend it said nothing while the port was closed (docs/devices.md, "A
  * home's firewall"). Each scenario is a NixOS computer as nixpkgs generates
@@ -69,7 +69,7 @@ describe("#2005: NixOS's own firewall at the connection's port", () => {
     expect(await firewallKeepsOut(lookAt(nixosMachine("nft-closed"), { files: false }))).toBeNull();
     expect(
       nixosRulesTake(
-        "table inet filter {\n  chain input {\n    tcp dport { 47623 } accept\n  }\n}\n",
+        "table inet filter {\n  chain input {\n    tcp dport { 47723 } accept\n  }\n}\n",
         CONNECTION_PORT,
       ),
     ).toBe(false);
