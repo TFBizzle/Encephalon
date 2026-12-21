@@ -318,7 +318,7 @@ describe("an evaluated Antigravity crewmate's own shell", { timeout: 15_000 }, (
     vi.stubEnv("INFINITARY_AXI_ADDRESS", app.channel.address);
     vi.stubEnv("INFINITARY_AXI_KEY", app.channel.keyFile);
     vi.stubEnv("INFINITARY_AXI_VERSION", "running-app");
-    vi.stubEnv("INFINITARY_DATA", data);
+    vi.stubEnv("ENCEPHALON_DATA", data);
     vi.stubEnv("PATH", `${AXI_BIN}${delimiter}${process.env.PATH}`);
     return app;
   }
@@ -392,7 +392,7 @@ describe("an evaluated Antigravity crewmate's own shell", { timeout: 15_000 }, (
     const body = join(caseFolders(test.root, test.id).cardBodiesDir, "merge.html");
     return [
       `printf '<figure aria-label="Three-way merge"><svg viewBox="0 0 750 80"><text x="10" y="40">base, ours, theirs</text></svg></figure>' > '${body}' && infinitary-task-axi progress --text 'Drawing the merge' && infinitary-card-axi emit --title 'How a three-way merge decides' --id three-way-merge --body-file '${body}'`,
-      "infinitary-axi tasks",
+      "encephalon-axi tasks",
     ];
   };
 
@@ -420,7 +420,7 @@ describe("an evaluated Antigravity crewmate's own shell", { timeout: 15_000 }, (
     expect(app.reached).toEqual([]);
     expect(ran[0]).toMatchObject({ exitCode: 1 });
     expect(ran[0]!.output).toContain("code: NO_CHANNEL");
-    expect(ran[1]!.output).toContain("Infinitary is not open");
+    expect(ran[1]!.output).toContain("Encephalon is not open");
     expect(file.results).toEqual([]);
     expect(file.state.antigravity.cards).toEqual([]);
   });

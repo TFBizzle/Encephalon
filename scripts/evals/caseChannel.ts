@@ -34,16 +34,16 @@ const TASK_CHANNEL_ENV = [
  * the app, for the length of a live run: every program the run starts, an evaluated model's own
  * shell among them, inherits this process's environment, so a task command it runs would
  * otherwise reach the real app as the crewmate that started the run, and the person's
- * `infinitary-axi` would reach it as the person. The launcher reads the door from the data folder
- * `INFINITARY_DATA` names, so it is pointed at a folder that never holds one. Returns what puts
+ * `encephalon-axi` would reach it as the person. The launcher reads the door from the data folder
+ * `ENCEPHALON_DATA` names, so it is pointed at a folder that never holds one. Returns what puts
  * the environment back.
  */
 export function leaveTaskShell(out: string, env: NodeJS.ProcessEnv = process.env): () => void {
-  const names = [...TASK_CHANNEL_ENV, "INFINITARY_DATA"];
+  const names = [...TASK_CHANNEL_ENV, "ENCEPHALON_DATA"];
   const kept = new Map(names.map((name) => [name, env[name]]));
   for (const name of TASK_CHANNEL_ENV) delete env[name];
   // A case's folder is named by its id, which never starts with a dot, so nothing writes here.
-  env.INFINITARY_DATA = join(out, ".no-app");
+  env.ENCEPHALON_DATA = join(out, ".no-app");
   return () => {
     for (const [name, value] of kept)
       if (value === undefined) delete env[name];
