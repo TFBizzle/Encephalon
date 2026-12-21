@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-sync-feed-release",
+      "reason": "Changes the daily upstream sync's last step in Encephalon's own repository rule, so a merged release ends with a feed release; no app behavior changes."
+    }
+  ]
+}

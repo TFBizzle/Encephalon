@@ -162,9 +162,10 @@ Before the gate, a release was fetched by tag name, installed and tested on the 
 | 3. The review | Two models from different makers, neither the one that merged, each read every changed line as text against a checklist. `gate.mjs packet` cuts the diff into hashed parts and `gate.mjs review` passes only when both makers passed every part of that exact commit. | Reviewer tasks the sync starts |
 | 4. The tests | The pull request's checks, the three the rule set requires among them. | GitHub's own machines |
 
-After a merge that passed, or one the captain let through, the sync installs the merged commit's packages in a fresh clone, then builds, signs and notarizes the Mac app with `scripts/encephalon-release-mac.mjs` (`3-infrastructure.md`, "The release keychain").
-**Decided (2026-12-17):** that step also runs on its own, in the captain's account.
-The release keychain's password comes from the app's Secrets, and the captain's standing approval of that secret is what lets a release sign with no click.
+After a merge that passed, or one the captain let through, the sync ends with a feed release (`3-infrastructure.md`, "Releasing to the feed"): it tags the next `encephalon-v` patch, builds Windows and Linux on GitHub, takes the downloads and asks the captain's go on one card.
+**Decided (2026-12-21):** a merged release reaches the captain's computers only after that go, so every Infinitary update Encephalon takes in is offered by Check for updates after one yes, and nothing releases to the feed on its own.
+On the go, `scripts/encephalon-release.mjs release --go` builds, signs and notarizes the Mac app from a fresh clone of the tag and places the feed's files.
+The release keychain's password comes from the app's Secrets (`3-infrastructure.md`, "The release keychain"), which the captain's go and their standing approval of that secret let run.
 
 The fixed rules, each one an ask:
 
