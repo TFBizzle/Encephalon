@@ -65270,38 +65270,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Runs here now: your first mate arrived on the computer that ran it and took its work over, with the same working copy and files`;
   }
-  function devicesHomeAccountAsk() {
+  function devicesHomeAccountAsk(input2) {
+    const account = input2.account;
     switch (currentLanguage()) {
       case "ar":
-        return `أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟`;
+        return `أأنشئ هناك حسابًا باسم ${account} لنائب القبطان؟`;
       case "de":
-        return `Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?`;
+        return `Dort ein Konto namens ${account} für deinen ersten Offizier anlegen?`;
       case "es":
-        return `¿Crear allí una cuenta llamada infinitary para tu primer oficial?`;
+        return `¿Crear allí una cuenta llamada ${account} para tu primer oficial?`;
       case "fr":
-        return `Créer là-bas un compte nommé infinitary pour votre second ?`;
+        return `Créer là-bas un compte nommé ${account} pour votre second ?`;
       case "ja":
-        return `一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？`;
+        return `一等航海士用に、そちらに ${account} という名前のアカウントを作りますか？`;
       case "ko":
-        return `일등항해사를 위해 그곳에 infinitary라는 계정을 만들까요?`;
+        return `일등항해사를 위해 그곳에 ${account}(이)라는 계정을 만들까요?`;
       case "pl":
         return `Utworzyć tam konto o nazwie infinitary dla twojego pierwszego oficera?`;
       case "pt-BR":
-        return `Criar lá uma conta chamada infinitary para o seu imediato?`;
+        return `Criar lá uma conta chamada ${account} para o seu imediato?`;
       case "ru":
-        return `Создать там для старпома аккаунт с именем infinitary?`;
+        return `Создать там для старпома аккаунт с именем ${account}?`;
       case "vi":
-        return `Tạo một tài khoản tên infinitary ở đó cho thuyền phó của bạn?`;
+        return `Tạo một tài khoản tên ${account} ở đó cho thuyền phó của bạn?`;
       case "zh-Hans":
-        return `要在那里为你的大副建一个名为 infinitary 的账户吗？`;
+        return `要在那里为你的大副建一个名为 ${account} 的账户吗？`;
       case "zh-Hant":
-        return `要在那裡為你的大副建立一個名為 infinitary 的帳號嗎？`;
+        return `要在那裡為你的大副建立一個名為 ${account} 的帳號嗎？`;
       case "en-XA":
-        return `[Ṁáķé áñ áççöûñţ ñáɱéð îñƒîñîţáŕý ţĥéŕé ƒöŕ ýöûŕ ƒîŕšţ ɱáţé? ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁáķé áñ áççöûñţ ñáɱéð ${account} ţĥéŕé ƒöŕ ýöûŕ ƒîŕšţ ɱáţé? ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Make an account named infinitary there for your first mate?‬`;
+        return `‮Make an account named ‬${account}‮ there for your first mate?‬`;
     }
-    return `Make an account named infinitary there for your first mate?`;
+    return `Make an account named ${account} there for your first mate?`;
   }
   function devicesHomeAccountMake() {
     switch (currentLanguage()) {
@@ -71549,6 +71550,165 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its SSH server, or Remote Login on a Mac, must be on.`;
   }
+  function devicesNoBuild(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب تحديث Infinitary على ${device}: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.`;
+      case "de":
+        return `Dieser Computer kann Infinitary auf ${device} nicht aktualisieren: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.`;
+      case "es":
+        return `Esta computadora no puede actualizar Infinitary en ${device}: no tiene Infinitary para el sistema de esa computadora, y no hay ninguno publicado.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas mettre à jour Infinitary sur ${device} : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.`;
+      case "ja":
+        return `このコンピューターからは ${device} の Infinitary をアップデートできません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。`;
+      case "ko":
+        return `이 컴퓨터에서는 ${device}의 Infinitary를 업데이트할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.`;
+      case "pt-BR":
+        return `Este computador não consegue atualizar o Infinitary em ${device}: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.`;
+      case "ru":
+        return `Этот компьютер не может обновить Infinitary на компьютере ${device}: у него нет Infinitary для системы того компьютера, и опубликованной версии тоже нет.`;
+      case "vi":
+        return `Máy tính này không thể cập nhật Infinitary trên ${device}: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.`;
+      case "zh-Hans":
+        return `这台电脑无法更新 ${device} 上的 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。`;
+      case "zh-Hant":
+        return `這台電腦無法更新 ${device} 上的 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ ûþðáţé Îñƒîñîţáŕý öñ ${device}: îţ ĥáš ñö Îñƒîñîţáŕý ƒöŕ ţĥáţ çöɱþûţéŕ'š šýšţéɱ, áñð ñöñé îš þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot update Infinitary on ‬${device}‮: it has no Infinitary for that computer's system, and none is published.‬`;
+    }
+    return `This computer cannot update Infinitary on ${device}: it has no Infinitary for that computer's system, and none is published.`;
+  }
+  function devicesNoBuildAdd(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب إعداد Infinitary على ${device}: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.`;
+      case "de":
+        return `Dieser Computer kann Infinitary auf ${device} nicht einrichten: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.`;
+      case "es":
+        return `Esta computadora no puede configurar Infinitary en ${device}: no tiene Infinitary para el sistema de esa computadora, y no hay ninguno publicado.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas installer Infinitary sur ${device} : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.`;
+      case "ja":
+        return `このコンピューターからは ${device} に Infinitary を準備できません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。`;
+      case "ko":
+        return `이 컴퓨터에서는 ${device}에 Infinitary를 설정할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.`;
+      case "pt-BR":
+        return `Este computador não consegue configurar o Infinitary em ${device}: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.`;
+      case "ru":
+        return `Этот компьютер не может настроить Infinitary на компьютере ${device}: у него нет Infinitary для системы того компьютера, и опубликованной версии тоже нет.`;
+      case "vi":
+        return `Máy tính này không thể thiết lập Infinitary trên ${device}: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.`;
+      case "zh-Hans":
+        return `这台电脑无法在 ${device} 上设置 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。`;
+      case "zh-Hant":
+        return `這台電腦無法在 ${device} 上設定 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ šéţ ûþ Îñƒîñîţáŕý öñ ${device}: îţ ĥáš ñö Îñƒîñîţáŕý ƒöŕ ţĥáţ çöɱþûţéŕ'š šýšţéɱ, áñð ñöñé îš þûƀļîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot set up Infinitary on ‬${device}‮: it has no Infinitary for that computer's system, and none is published.‬`;
+    }
+    return `This computer cannot set up Infinitary on ${device}: it has no Infinitary for that computer's system, and none is published.`;
+  }
+  function devicesNoBuildAddNext(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبِّت يدويًا على ${device} إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم أضفه عبر «تشغيل أمر هناك». لم يتغيّر شيء هناك.`;
+      case "de":
+        return `Installiere die Infinitary-Version dieses Computers von Hand auf ${device} und füge ihn dann mit „Dort einen Befehl ausführen“ hinzu. Dort hat sich nichts geändert.`;
+      case "es":
+        return `Instala a mano en ${device} la versión de Infinitary de esta computadora y luego agrégala con «Ejecutar un comando allí». No cambió nada allí.`;
+      case "fr":
+        return `Installez à la main sur ${device} la version d’Infinitary de cet ordinateur, puis ajoutez-le avec « Exécuter une commande là-bas ». Rien n’a changé là-bas.`;
+      case "ja":
+        return `このコンピューターと同じバージョンの Infinitary を ${device} に手動でインストールしてから、「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。`;
+      case "ko":
+        return `${device}에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, ‘그곳에서 명령 실행’으로 추가하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pt-BR":
+        return `Instale manualmente em ${device} a versão do Infinitary deste computador e depois adicione-o com “Executar um comando lá”. Nada mudou lá.`;
+      case "ru":
+        return `Установите на компьютере ${device} вручную ту же версию Infinitary, что и на этом компьютере, затем добавьте его с помощью «Выполнить там команду». Там ничего не изменилось.`;
+      case "vi":
+        return `Hãy tự cài đặt phiên bản Infinitary của máy tính này trên ${device}, sau đó thêm máy bằng “Chạy một lệnh ở máy đó”. Chưa có gì thay đổi ở đó.`;
+      case "zh-Hans":
+        return `请在 ${device} 上手动安装这台电脑所用版本的 Infinitary，然后用“在那里运行命令”添加它。那里没有任何改动。`;
+      case "zh-Hant":
+        return `請在 ${device} 上手動安裝這台電腦所用版本的 Infinitary，然後用「在那裡執行指令」加入它。那裡沒有任何變更。`;
+      case "en-XA":
+        return `[Îñšţáļļ ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý öñ ${device} ƀý ĥáñð, ţĥéñ áðð îţ ŵîţĥ Ŕûñ á çöɱɱáñð ţĥéŕé. Ñöţĥîñĝ çĥáñĝéð ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install this computer's version of Infinitary on ‬${device}‮ by hand, then add it with Run a command there. Nothing changed there.‬`;
+    }
+    return `Install this computer's version of Infinitary on ${device} by hand, then add it with Run a command there. Nothing changed there.`;
+  }
+  function devicesNoBuildInstall(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبِّت يدويًا على ${device} إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary» في صفّه ضمن الإعدادات ← الأجهزة.`;
+      case "de":
+        return `Installiere die Infinitary-Version dieses Computers von Hand auf ${device} und wähle dann „Infinitary neu starten“ in seiner Zeile unter Einstellungen → Geräte.`;
+      case "es":
+        return `Instala a mano en ${device} la versión de Infinitary de esta computadora y luego elige «Reiniciar Infinitary» en su fila de Configuración → Dispositivos.`;
+      case "fr":
+        return `Installez à la main sur ${device} la version d’Infinitary de cet ordinateur, puis choisissez « Redémarrer Infinitary » sur sa ligne dans Réglages → Appareils.`;
+      case "ja":
+        return `このコンピューターと同じバージョンの Infinitary を ${device} に手動でインストールしてから、設定 → デバイスのその行で「Infinitary を再起動」を選んでください。`;
+      case "ko":
+        return `${device}에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, 설정 → 기기의 해당 행에서 ‘Infinitary 다시 시작’을 선택하세요.`;
+      case "pt-BR":
+        return `Instale manualmente em ${device} a versão do Infinitary deste computador e depois escolha “Reiniciar o Infinitary” na linha dele em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Установите на компьютере ${device} вручную ту же версию Infinitary, что и на этом компьютере, затем выберите «Перезапустить Infinitary» в его строке в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Hãy tự cài đặt phiên bản Infinitary của máy tính này trên ${device}, sau đó chọn “Khởi động lại Infinitary” ở dòng của máy trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `请在 ${device} 上手动安装这台电脑所用版本的 Infinitary，然后在“设置 → 设备”中它那一行选择“重启 Infinitary”。`;
+      case "zh-Hant":
+        return `請在 ${device} 上手動安裝這台電腦所用版本的 Infinitary，然後在「設定 → 裝置」中它那一列選擇「重新啟動 Infinitary」。`;
+      case "en-XA":
+        return `[Îñšţáļļ ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ öƒ Îñƒîñîţáŕý öñ ${device} ƀý ĥáñð, ţĥéñ çĥööšé Ŕéšţáŕţ Îñƒîñîţáŕý öñ îţš ŕöŵ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install this computer's version of Infinitary on ‬${device}‮ by hand, then choose Restart Infinitary on its row in Settings → Devices.‬`;
+    }
+    return `Install this computer's version of Infinitary on ${device} by hand, then choose Restart Infinitary on its row in Settings → Devices.`;
+  }
+  function devicesNoBuildRow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس لدى هذا الحاسوب Infinitary مناسب لنظامه، لذا لا يستطيع تحديثه. ثبِّت هناك يدويًا الإصدار الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary».`;
+      case "de":
+        return `Dieser Computer hat kein Infinitary für sein System und kann ihn daher nicht aktualisieren. Installiere dort die Version dieses Computers von Hand und wähle dann „Infinitary neu starten“.`;
+      case "es":
+        return `Esta computadora no tiene Infinitary para su sistema, así que no puede actualizarla. Instala allí a mano la versión de esta computadora y luego elige «Reiniciar Infinitary».`;
+      case "fr":
+        return `Cet ordinateur n’a pas d’Infinitary pour son système et ne peut donc pas le mettre à jour. Installez-y à la main la version de cet ordinateur, puis choisissez « Redémarrer Infinitary ».`;
+      case "ja":
+        return `このコンピューターには、そのシステム用の Infinitary がないため、アップデートできません。このコンピューターと同じバージョンをそこで手動でインストールしてから、「Infinitary を再起動」を選んでください。`;
+      case "ko":
+        return `이 컴퓨터에는 그 시스템용 Infinitary가 없어서 업데이트할 수 없어요. 그곳에 이 컴퓨터와 같은 버전을 직접 설치한 뒤 ‘Infinitary 다시 시작’을 선택하세요.`;
+      case "pt-BR":
+        return `Este computador não tem o Infinitary para o sistema dele, então não consegue atualizá-lo. Instale lá manualmente a versão deste computador e depois escolha “Reiniciar o Infinitary”.`;
+      case "ru":
+        return `У этого компьютера нет Infinitary для его системы, поэтому обновить его отсюда нельзя. Установите там вручную ту же версию, что и на этом компьютере, затем выберите «Перезапустить Infinitary».`;
+      case "vi":
+        return `Máy tính này không có Infinitary dành cho hệ điều hành của máy đó nên không thể cập nhật máy. Hãy tự cài đặt phiên bản của máy tính này ở đó, sau đó chọn “Khởi động lại Infinitary”.`;
+      case "zh-Hans":
+        return `这台电脑没有适合其系统的 Infinitary，无法更新它。请在那里手动安装这台电脑所用的版本，然后选择“重启 Infinitary”。`;
+      case "zh-Hant":
+        return `這台電腦沒有適合其系統的 Infinitary，無法更新它。請在那裡手動安裝這台電腦所用的版本，然後選擇「重新啟動 Infinitary」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö Îñƒîñîţáŕý ƒöŕ îţš šýšţéɱ ţö ûþðáţé îţ ŵîţĥ. Îñšţáļļ ţĥîš çöɱþûţéŕ'š ṽéŕšîöñ ţĥéŕé ƀý ĥáñð, ţĥéñ çĥööšé Ŕéšţáŕţ Îñƒîñîţáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.‬`;
+    }
+    return `This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.`;
+  }
   function devicesPackageAdminLine(input2) {
     const line2 = input2.line;
     switch (currentLanguage()) {
@@ -76445,6 +76605,256 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The host does not support sending this draft for review.‬`;
     }
     return `The host does not support sending this draft for review.`;
+  }
+  function encephalonCrewClosedEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُغلق مهمة للطاقم`;
+      case "de":
+        return `Eine Crew-Aufgabe wird geschlossen`;
+      case "es":
+        return `Se cierra una tarea de la tripulación`;
+      case "fr":
+        return `Une tâche de membre d’équipage se termine`;
+      case "ja":
+        return `クルーのタスクが終了する`;
+      case "ko":
+        return `크루 작업이 닫힘`;
+      case "pt-BR":
+        return `Uma tarefa da tripulação é encerrada`;
+      case "ru":
+        return `Задача участника экипажа закрыта`;
+      case "vi":
+        return `Một tác vụ của thành viên đội ngũ đóng lại`;
+      case "zh-Hans":
+        return `船员任务关闭`;
+      case "zh-Hant":
+        return `船員任務關閉`;
+      case "en-XA":
+        return `[Å çŕéŵ ţášķ çļöšéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮A crew task closes‬`;
+    }
+    return `A crew task closes`;
+  }
+  function encephalonCrewClosedInvalidKinds(input2) {
+    const kinds = input2.kinds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل أنواع المهام مفصولة بفواصل: ${kinds}.`;
+      case "de":
+        return `Gib Aufgabenarten durch Kommas getrennt an: ${kinds}.`;
+      case "es":
+        return `Indica los tipos de tarea separados por comas: ${kinds}.`;
+      case "fr":
+        return `Indiquez les types de tâches séparés par des virgules : ${kinds}.`;
+      case "ja":
+        return `タスクの種類をカンマで区切って指定してください: ${kinds}。`;
+      case "ko":
+        return `작업 종류를 쉼표로 구분해 입력하세요: ${kinds}.`;
+      case "pt-BR":
+        return `Informe os tipos de tarefa separados por vírgulas: ${kinds}.`;
+      case "ru":
+        return `Укажите виды задач через запятую: ${kinds}.`;
+      case "vi":
+        return `Nhập các loại tác vụ, cách nhau bằng dấu phẩy: ${kinds}.`;
+      case "zh-Hans":
+        return `请用逗号分隔任务类型：${kinds}。`;
+      case "zh-Hant":
+        return `請以逗號分隔任務類型：${kinds}。`;
+      case "en-XA":
+        return `[Ñáɱé ţášķ ķîñðš šéþáŕáţéð ƀý çöɱɱáš: ${kinds}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Name task kinds separated by commas: ‬${kinds}‮.‬`;
+    }
+    return `Name task kinds separated by commas: ${kinds}.`;
+  }
+  function encephalonCrewClosedKind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النوع`;
+      case "de":
+        return `Art`;
+      case "es":
+        return `Tipo`;
+      case "fr":
+        return `Type`;
+      case "ja":
+        return `種類`;
+      case "ko":
+        return `종류`;
+      case "pt-BR":
+        return `Tipo`;
+      case "ru":
+        return `Тип`;
+      case "vi":
+        return `Loại`;
+      case "zh-Hans":
+        return `类型`;
+      case "zh-Hant":
+        return `類型`;
+      case "en-XA":
+        return `[Ķîñð ~~]`;
+      case "ar-XB":
+        return `‮Kind‬`;
+    }
+    return `Kind`;
+  }
+  function encephalonCrewClosedProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشروع`;
+      case "de":
+        return `Projekt`;
+      case "es":
+        return `Proyecto`;
+      case "fr":
+        return `Projet`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `프로젝트`;
+      case "pt-BR":
+        return `Projeto`;
+      case "ru":
+        return `Проект`;
+      case "vi":
+        return `Dự án`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `專案`;
+      case "en-XA":
+        return `[Þŕöĵéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Project‬`;
+    }
+    return `Project`;
+  }
+  function encephalonCrewClosedUnknownProject(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد مشروع باسم «${project}». أدخل مفتاح المشروع.`;
+      case "de":
+        return `Es gibt kein Projekt mit dem Namen „${project}“. Gib den Projektschlüssel an.`;
+      case "es":
+        return `No hay ningún proyecto llamado «${project}». Indica su clave.`;
+      case "fr":
+        return `Aucun projet ne s’appelle « ${project} ». Indiquez sa clé.`;
+      case "ja":
+        return `「${project}」というプロジェクトはありません。プロジェクトキーを指定してください。`;
+      case "ko":
+        return `이름이 ‘${project}’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.`;
+      case "pt-BR":
+        return `Não há projeto chamado “${project}”. Informe a chave do projeto.`;
+      case "ru":
+        return `Проект «${project}» не найден. Укажите ключ проекта.`;
+      case "vi":
+        return `Không có dự án nào tên “${project}”. Hãy nhập khóa dự án.`;
+      case "zh-Hans":
+        return `没有名为“${project}”的项目。请输入项目键。`;
+      case "zh-Hant":
+        return `沒有名為「${project}」的專案。請輸入專案鍵。`;
+      case "en-XA":
+        return `[Ñö þŕöĵéçţ îš ñáɱéð “${project}”. Ñáɱé á þŕöĵéçţ ƀý îţš ķéý. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No project is named “‬${project}‮”. Name a project by its key.‬`;
+    }
+    return `No project is named “${project}”. Name a project by its key.`;
+  }
+  function encephalonScoreLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النتيجة`;
+      case "de":
+        return `Bewertung`;
+      case "es":
+        return `Puntuación`;
+      case "fr":
+        return `Note`;
+      case "ja":
+        return `スコア`;
+      case "ko":
+        return `점수`;
+      case "pt-BR":
+        return `Pontuação`;
+      case "ru":
+        return `Оценка`;
+      case "vi":
+        return `Điểm`;
+      case "zh-Hans":
+        return `评分`;
+      case "zh-Hant":
+        return `評分`;
+      case "en-XA":
+        return `[Šçöŕé ~~]`;
+      case "ar-XB":
+        return `‮Score‬`;
+    }
+    return `Score`;
+  }
+  function encephalonScoreUseName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقييم مهام الطاقم`;
+      case "de":
+        return `Crew-Aufgaben bewerten`;
+      case "es":
+        return `Puntuar tareas del equipo`;
+      case "fr":
+        return `Noter les tâches de l’équipe`;
+      case "ja":
+        return `クルーのタスクを採点`;
+      case "ko":
+        return `크루 작업 점수 매기기`;
+      case "pt-BR":
+        return `Pontuar tarefas da equipe`;
+      case "ru":
+        return `Оценивать задачи команды`;
+      case "vi":
+        return `Chấm điểm việc của đội`;
+      case "zh-Hans":
+        return `为团队任务评分`;
+      case "zh-Hant":
+        return `為團隊任務評分`;
+      case "en-XA":
+        return `[Šçöŕé çŕéŵ ţášķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Score crew tasks‬`;
+    }
+    return `Score crew tasks`;
+  }
+  function encephalonScoreUseReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عند إغلاق مهمة للطاقم، يقيّم سجلها وفق معيار تقييم مفعّل.`;
+      case "de":
+        return `Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel.`;
+      case "es":
+        return `Al cerrar una tarea del equipo, puntúa su registro con una rúbrica de puntuación activada.`;
+      case "fr":
+        return `À la clôture d’une tâche de l’équipe, note sa fiche selon une grille de notation activée.`;
+      case "ja":
+        return `クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。`;
+      case "ko":
+        return `크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.`;
+      case "pt-BR":
+        return `Ao encerrar uma tarefa da equipe, pontua seu registro usando uma rubrica de pontuação ativada.`;
+      case "ru":
+        return `После закрытия задачи команды оценивает её запись по включённой шкале.`;
+      case "vi":
+        return `Khi việc của đội kết thúc, chấm điểm hồ sơ theo bảng tiêu chí đang bật.`;
+      case "zh-Hans":
+        return `团队任务结束时，使用已启用的评分标准为任务记录评分。`;
+      case "zh-Hant":
+        return `團隊任務結束時，使用已啟用的評分標準為任務紀錄評分。`;
+      case "en-XA":
+        return `[Ŵĥéñ á çŕéŵ ţášķ çļöšéš, šçöŕé îţš ŕéçöŕð ûšîñĝ áñ éñáƀļéð šçöŕîñĝ ŕûƀŕîç. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When a crew task closes, score its record using an enabled scoring rubric.‬`;
+    }
+    return `When a crew task closes, score its record using an enabled scoring rubric.`;
   }
   function feedAddRefusedNowhere(input2) {
     const title = input2.title;
@@ -125696,6 +126106,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your runbooks folder is on ${computer}`;
   }
+  function refuseSavedDataMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فُتح عملك المحفوظ بإصدار أحدث من Infinitary. احتفظ بإصدار ألفا متوافق أو أعد تثبيته، أو انتظر إصدارًا مستقرًا متوافقًا. لم يتغير عملك المحفوظ.`;
+      case "de":
+        return `Deine gespeicherte Arbeit wurde mit einer neueren Version von Infinitary geöffnet. Behalte oder installiere eine kompatible Alpha-Version, oder warte auf eine kompatible stabile Version. Deine gespeicherte Arbeit wurde nicht verändert.`;
+      case "es":
+        return `Una versión más reciente de Infinitary abrió tu trabajo guardado. Conserva o reinstala una versión alfa compatible, o espera una versión estable compatible. Tu trabajo guardado no se ha modificado.`;
+      case "fr":
+        return `Une version plus récente d’Infinitary a ouvert votre travail enregistré. Conservez ou réinstallez une version alpha compatible, ou attendez une version stable compatible. Votre travail enregistré n’a pas été modifié.`;
+      case "ja":
+        return `保存した作業は、より新しいバージョンの Infinitary で開かれました。互換性のあるアルファ版を使い続けるか再インストールするか、互換性のある安定版をお待ちください。保存した作業は変更されていません。`;
+      case "ko":
+        return `저장된 작업을 더 최신 버전의 Infinitary에서 열었어요. 호환되는 알파 버전을 유지하거나 다시 설치하거나, 호환되는 안정 버전을 기다려 주세요. 저장된 작업은 변경되지 않았어요.`;
+      case "pt-BR":
+        return `Uma versão mais recente do Infinitary abriu seu trabalho salvo. Mantenha ou reinstale uma versão alfa compatível, ou aguarde uma versão estável compatível. Seu trabalho salvo não foi alterado.`;
+      case "ru":
+        return `Сохранённая работа была открыта в более новой версии Infinitary. Сохраните или переустановите совместимую альфа-версию либо дождитесь совместимой стабильной версии. Сохранённая работа не изменена.`;
+      case "vi":
+        return `Công việc đã lưu của bạn đã được mở bằng phiên bản Infinitary mới hơn. Hãy giữ hoặc cài đặt lại phiên bản alpha tương thích, hoặc đợi phiên bản ổn định tương thích. Công việc đã lưu của bạn không bị thay đổi.`;
+      case "zh-Hans":
+        return `你保存的工作已由较新版本的 Infinitary 打开。请保留或重新安装兼容的 alpha 版本，或等待兼容的稳定版本。你保存的工作未被更改。`;
+      case "zh-Hant":
+        return `你儲存的工作已由較新版本的 Infinitary 開啟。請保留或重新安裝相容的 alpha 版本，或等待相容的穩定版本。你儲存的工作未被更改。`;
+      case "en-XA":
+        return `[Ýöûŕ šáṽéð ŵöŕķ ŵáš öþéñéð ƀý á ñéŵéŕ ṽéŕšîöñ öƒ Îñƒîñîţáŕý. Ķééþ öŕ ŕéîñšţáļļ á çöɱþáţîƀļé áļþĥá ṽéŕšîöñ, öŕ ŵáîţ ƒöŕ á çöɱþáţîƀļé šţáƀļé ṽéŕšîöñ. Ýöûŕ šáṽéð ŵöŕķ ĥáš ñöţ ƀééñ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.‬`;
+    }
+    return `Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.`;
+  }
+  function refuseSavedDataNext() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكنك إغلاق هذه النافذة واستخدام إصدار متوافق.`;
+      case "de":
+        return `Du kannst dieses Fenster schließen und eine kompatible Version verwenden.`;
+      case "es":
+        return `Puedes cerrar esta ventana y usar una versión compatible.`;
+      case "fr":
+        return `Vous pouvez fermer cette fenêtre et utiliser une version compatible.`;
+      case "ja":
+        return `このウィンドウを閉じて、互換性のあるバージョンを使えます。`;
+      case "ko":
+        return `이 창을 닫고 호환되는 버전을 사용할 수 있어요.`;
+      case "pt-BR":
+        return `Você pode fechar esta janela e usar uma versão compatível.`;
+      case "ru":
+        return `Вы можете закрыть это окно и использовать совместимую версию.`;
+      case "vi":
+        return `Bạn có thể đóng cửa sổ này và dùng phiên bản tương thích.`;
+      case "zh-Hans":
+        return `你可以关闭此窗口并使用兼容的版本。`;
+      case "zh-Hant":
+        return `你可以關閉此視窗並使用相容的版本。`;
+      case "en-XA":
+        return `[Ýöû çáñ çļöšé ţĥîš ŵîñðöŵ áñð ûšé á çöɱþáţîƀļé ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You can close this window and use a compatible version.‬`;
+    }
+    return `You can close this window and use a compatible version.`;
+  }
+  function refuseSavedDataTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لهذا الإصدار فتح عملك المحفوظ`;
+      case "de":
+        return `Diese Version kann deine gespeicherte Arbeit nicht öffnen`;
+      case "es":
+        return `Esta versión no puede abrir tu trabajo guardado`;
+      case "fr":
+        return `Cette version ne peut pas ouvrir votre travail enregistré`;
+      case "ja":
+        return `このバージョンでは保存した作業を開けません`;
+      case "ko":
+        return `이 버전에서는 저장된 작업을 열 수 없어요`;
+      case "pt-BR":
+        return `Esta versão não pode abrir seu trabalho salvo`;
+      case "ru":
+        return `Эта версия не может открыть сохранённую работу`;
+      case "vi":
+        return `Phiên bản này không thể mở công việc đã lưu`;
+      case "zh-Hans":
+        return `此版本无法打开你保存的工作`;
+      case "zh-Hant":
+        return `此版本無法開啟你儲存的工作`;
+      case "en-XA":
+        return `[Ţĥîš ṽéŕšîöñ çáññöţ öþéñ ýöûŕ šáṽéð ŵöŕķ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This version cannot open your saved work‬`;
+    }
+    return `This version cannot open your saved work`;
+  }
   function refuseSecretsIsNotInThisBuild() {
     switch (currentLanguage()) {
       case "ar":
@@ -156246,6 +156749,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Leave it and add‬`;
     }
     return `Leave it and add`;
+  }
+  function settingsDevicesLinkCommandUsage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطبع رابطًا يعمل مرة واحدة لحاسوب آخر من Infinitary الذي يعمل هنا.`;
+      case "de":
+        return `Gibt aus dem hier laufenden Infinitary einen einmal nutzbaren Link für einen anderen Computer aus.`;
+      case "es":
+        return `Imprime un enlace de un solo uso para otra computadora desde Infinitary, que se está ejecutando aquí.`;
+      case "fr":
+        return `Affiche un lien à usage unique pour un autre ordinateur, depuis Infinitary en cours d’exécution ici.`;
+      case "ja":
+        return `ここで動いている Infinitary から、別のコンピューター用の1回だけ有効なリンクを出力します。`;
+      case "ko":
+        return `여기서 실행 중인 Infinitary에서 한 번만 쓸 수 있는 다른 컴퓨터용 링크를 출력해요.`;
+      case "pt-BR":
+        return `Imprime um link de uso único para outro computador a partir do Infinitary em execução aqui.`;
+      case "ru":
+        return `Выводит одноразовую ссылку для другого компьютера из Infinitary, запущенного здесь.`;
+      case "vi":
+        return `In ra một liên kết dùng một lần cho máy tính khác, từ Infinitary đang chạy ở đây.`;
+      case "zh-Hans":
+        return `从这里运行的 Infinitary 打印一个仅可使用一次的链接，供另一台电脑使用。`;
+      case "zh-Hant":
+        return `從這裡執行中的 Infinitary 印出一個只能用一次的連結，供另一台電腦使用。`;
+      case "en-XA":
+        return `[Þŕîñţš á öñé-ûšé ļîñķ ƒöŕ áñöţĥéŕ çöɱþûţéŕ ƒŕöɱ Îñƒîñîţáŕý ŕûññîñĝ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Prints a one-use link for another computer from Infinitary running here.‬`;
+    }
+    return `Prints a one-use link for another computer from Infinitary running here.`;
   }
   function settingsDevicesListMode() {
     switch (currentLanguage()) {
@@ -212193,6 +212727,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.`;
   }
+  function settingsSharingUpdateCheckTo(input2) {
+    const destination = input2.destination;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات ${destination} أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصى عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.`;
+      case "de":
+        return `Unabhängig von Diagnose teilt die Suche nach Updates ${destination} außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit gezählt werden kann, wie viele Computer die App nutzen. Sie enthält keine ID.`;
+      case "es":
+        return `Diga lo que diga Diagnósticos, la búsqueda de actualizaciones también le indica a ${destination} si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID.`;
+      case "fr":
+        return `Quel que soit le réglage de Diagnostics, la recherche de mises à jour indique aussi à ${destination} si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.`;
+      case "ja":
+        return `診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも ${destination} に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。`;
+      case "ko":
+        return `진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 ${destination}에 알려요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.`;
+      case "pt-BR":
+        return `Seja qual for o Diagnóstico, a verificação de atualizações também informa a ${destination} se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.`;
+      case "ru":
+        return `Независимо от «Диагностики», проверка обновлений также сообщает серверу ${destination}, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт.`;
+      case "vi":
+        return `Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho ${destination} biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.`;
+      case "zh-Hans":
+        return `无论诊断是否开启，检查更新时也会告诉 ${destination} 这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。`;
+      case "zh-Hant":
+        return `無論診斷是否開啟，檢查更新時也會告訴 ${destination} 這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。`;
+      case "en-XA":
+        return `[Ŵĥáţéṽéŕ Ðîáĝñöšţîçš šáýš, ţĥé ûþðáţé çĥéçķ áļšö ţéļļš ${destination} ŵĥéţĥéŕ Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ áļŕéáðý çĥéçķéð ţöðáý áñð ţĥîš ɱöñţĥ, šö ţĥé çöɱþûţéŕš ţĥáţ ûšé ţĥé áþþ çáñ ƀé çöûñţéð. Îţ çáŕŕîéš ñö ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Whatever Diagnostics says, the update check also tells ‬${destination}‮ whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.‬`;
+    }
+    return `Whatever Diagnostics says, the update check also tells ${destination} whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.`;
+  }
   function settingsSharingWhatWouldLeave(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -238821,38 +239387,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Make a link there for this computer:`;
   }
   function shellGateCommandsMac(input2) {
+    const command = input2.command;
     const path = input2.path;
     switch (currentLanguage()) {
       case "ar":
-        return `على حاسوب Mac، اكتب ${path} بدلًا من infinitary.`;
+        return `على حاسوب Mac، اكتب ${path} بدلًا من ${command}.`;
       case "de":
-        return `Auf einem Mac tippst du ${path} statt infinitary.`;
+        return `Auf einem Mac tippst du ${path} statt ${command}.`;
       case "es":
-        return `En una Mac, escribe ${path} en lugar de infinitary.`;
+        return `En una Mac, escribe ${path} en lugar de ${command}.`;
       case "fr":
-        return `Sur un Mac, tapez ${path} à la place de infinitary.`;
+        return `Sur un Mac, tapez ${path} à la place de ${command}.`;
       case "ja":
-        return `Mac では infinitary の代わりに ${path} と入力します。`;
+        return `Mac では ${command} の代わりに ${path} と入力します。`;
       case "ko":
-        return `Mac에서는 infinitary 대신 ${path}를 입력하세요.`;
+        return `Mac에서는 ${command} 대신 ${path}를 입력하세요.`;
       case "pl":
         return `Na Macu wpisz ${path} zamiast infinitary.`;
       case "pt-BR":
-        return `Em um Mac, digite ${path} no lugar de infinitary.`;
+        return `Em um Mac, digite ${path} no lugar de ${command}.`;
       case "ru":
-        return `На Mac введите ${path} вместо infinitary.`;
+        return `На Mac введите ${path} вместо ${command}.`;
       case "vi":
-        return `Trên Mac, nhập ${path} thay cho infinitary.`;
+        return `Trên Mac, nhập ${path} thay cho ${command}.`;
       case "zh-Hans":
-        return `在 Mac 上，输入 ${path} 代替 infinitary。`;
+        return `在 Mac 上，输入 ${path} 代替 ${command}。`;
       case "zh-Hant":
-        return `在 Mac 上，輸入 ${path} 代替 infinitary。`;
+        return `在 Mac 上，輸入 ${path} 代替 ${command}。`;
       case "en-XA":
-        return `[Öñ á Ṁáç, ţýþé ${path} îñ þļáçé öƒ îñƒîñîţáŕý. ~~~~~~~~~~~~~]`;
+        return `[Öñ á Ṁáç, ţýþé ${path} îñ þļáçé öƒ ${command}. ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮On a Mac, type ‬${path}‮ in place of infinitary.‬`;
+        return `‮On a Mac, type ‬${path}‮ in place of ‬${command}‮.‬`;
     }
-    return `On a Mac, type ${path} in place of infinitary.`;
+    return `On a Mac, type ${path} in place of ${command}.`;
   }
   function shellGateCommandsPaste() {
     switch (currentLanguage()) {
@@ -256099,7 +256666,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تُطلب كلمة مرورك هذه المرة فقط. يسمح ذلك لهذا الحساب بتشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
       case "de":
-        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+        return `Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
       case "es":
         return `Se pide tu contraseña esta única vez. Permite que esta cuenta ejecute el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
       case "fr":
@@ -256198,7 +256765,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تُثبَّت التحديثات دون كلمة مرور. يستطيع هذا الحساب تشغيل برنامج التحديث الخاص بـ Infinitary، الذي لا يثبّت إلا حزمة أحدث نشرتها Infinitary.`;
       case "de":
-        return `Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
+        return `Updates werden ohne Passwort installiert. Dieses Konto darf den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.`;
       case "es":
         return `Las actualizaciones se instalan sin contraseña. Esta cuenta puede ejecutar el actualizador propio de Infinitary, que solo instala un paquete más nuevo publicado por Infinitary.`;
       case "fr":
@@ -256561,7 +257128,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تعذّر على برنامج التحديث في Infinitary قراءة مصدر الإصدارات. تحقّق من اتصالك وحاول مرة أخرى.`;
       case "de":
-        return `Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
+        return `Der Updater von Infinitary konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.`;
       case "es":
         return `El actualizador de Infinitary no pudo leer la fuente de versiones. Revisa tu conexión e inténtalo de nuevo.`;
       case "fr":
@@ -263863,6 +264430,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
     devicesNearbySshOn,
+    devicesNoBuild,
+    devicesNoBuildAdd,
+    devicesNoBuildAddNext,
+    devicesNoBuildInstall,
+    devicesNoBuildRow,
     devicesPackageAdminLine,
     devicesPackageAdminUpdate,
     devicesPackageByAddress,
@@ -264009,6 +264581,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     draftOnlyUnavailable,
     draftOnlyUnknown,
     draftOnlyUnsupported,
+    encephalonCrewClosedEvent,
+    encephalonCrewClosedInvalidKinds,
+    encephalonCrewClosedKind,
+    encephalonCrewClosedProject,
+    encephalonCrewClosedUnknownProject,
+    encephalonScoreLabel,
+    encephalonScoreUseName,
+    encephalonScoreUseReads,
     feedAddRefusedNowhere,
     feedAddRefusedSources,
     feedAddRefusedUnreadable,
@@ -265338,6 +265918,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNothingIsBeingFound,
     refuseOnlyOneFirstMate,
     refuseRunbooksFolderOn,
+    refuseSavedDataMessage,
+    refuseSavedDataNext,
+    refuseSavedDataTitle,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
     refuseSettingsIsAlreadyOpen,
@@ -266202,6 +266785,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesLabel,
     settingsDevicesLastAbilityAsk,
     settingsDevicesLeaveAndAdd,
+    settingsDevicesLinkCommandUsage,
     settingsDevicesListMode,
     settingsDevicesLivesHere,
     settingsDevicesLivesThere,
@@ -267770,6 +268354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingReportOnlyPhone,
     settingsSharingTerms,
     settingsSharingUpdateCheck,
+    settingsSharingUpdateCheckTo,
     settingsSharingWhatWouldLeave,
     settingsSoundAmbientMusic,
     settingsSoundAmbientMusicDescription,
@@ -270781,7 +271366,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesFirstMatesThisComputer": [],
     "devicesHandOverRunsOn": [],
     "devicesHandOverTask": [],
-    "devicesHomeAccountAsk": [],
+    "devicesHomeAccountAsk": ["account"],
     "devicesHomeAccountMake": [],
     "devicesHomeAddressHead": [],
     "devicesHomeAskAgain": [],
@@ -270954,6 +271539,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
     "devicesNearbySshOn": [],
+    "devicesNoBuild": ["device"],
+    "devicesNoBuildAdd": ["device"],
+    "devicesNoBuildAddNext": ["device"],
+    "devicesNoBuildInstall": ["device"],
+    "devicesNoBuildRow": [],
     "devicesPackageAdminLine": ["line"],
     "devicesPackageAdminUpdate": [],
     "devicesPackageByAddress": [],
@@ -271100,6 +271690,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "draftOnlyUnavailable": [],
     "draftOnlyUnknown": [],
     "draftOnlyUnsupported": [],
+    "encephalonCrewClosedEvent": [],
+    "encephalonCrewClosedInvalidKinds": ["kinds"],
+    "encephalonCrewClosedKind": [],
+    "encephalonCrewClosedProject": [],
+    "encephalonCrewClosedUnknownProject": ["project"],
+    "encephalonScoreLabel": [],
+    "encephalonScoreUseName": [],
+    "encephalonScoreUseReads": [],
     "feedAddRefusedNowhere": ["title"],
     "feedAddRefusedSources": ["entries", "title"],
     "feedAddRefusedUnreadable": ["title"],
@@ -272429,6 +273027,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNothingIsBeingFound": [],
     "refuseOnlyOneFirstMate": [],
     "refuseRunbooksFolderOn": ["computer"],
+    "refuseSavedDataMessage": [],
+    "refuseSavedDataNext": [],
+    "refuseSavedDataTitle": [],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
     "refuseSettingsIsAlreadyOpen": [],
@@ -273293,6 +273894,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesLabel": [],
     "settingsDevicesLastAbilityAsk": ["device"],
     "settingsDevicesLeaveAndAdd": [],
+    "settingsDevicesLinkCommandUsage": [],
     "settingsDevicesListMode": [],
     "settingsDevicesLivesHere": [],
     "settingsDevicesLivesThere": [],
@@ -274861,6 +275463,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingReportOnlyPhone": [],
     "settingsSharingTerms": [],
     "settingsSharingUpdateCheck": [],
+    "settingsSharingUpdateCheckTo": ["destination"],
     "settingsSharingWhatWouldLeave": ["place"],
     "settingsSoundAmbientMusic": [],
     "settingsSoundAmbientMusicDescription": [],
@@ -275616,7 +276219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellGateCommandsHead": [],
     "shellGateCommandsInstall": [],
     "shellGateCommandsLink": [],
-    "shellGateCommandsMac": ["path"],
+    "shellGateCommandsMac": ["command", "path"],
     "shellGateCommandsPaste": [],
     "shellGateCommandsStart": [],
     "shellGateConnecting": ["name"],
@@ -277891,7 +278494,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * together (`replyWithSettings`).
      */
     answers: cardAnswersSchema.optional(),
-    /** On a captain's line: sent from his own command, `infinitary-axi`, or by a call's voice, not the window. */
+    /** On a captain's line: sent from his own command, `encephalon-axi`, or by a call's voice, not the window. */
     through: markedThroughSchema.optional(),
     /** On a captain's line: the pictures it sent, each read with `inf:pictures:sent`. */
     sent: sentPicturesSchema.optional(),
@@ -290560,6 +291163,39 @@ ${CARD_MAXIMIZED_STYLE}`;
     );
     return existing ?? note;
   }
+  const encephalon = { "offerPhoneApp": false, "linkUpstreamSite": false, "promoteUpstream": false, "offerMoveFromFirstmate": false, "runbooksStartingOff": ["feedback", "from-firstmate"], "tapChannels": [], "oldCaskChannels": [] };
+  const upstream = { "offerPhoneApp": true, "linkUpstreamSite": true, "promoteUpstream": true, "offerMoveFromFirstmate": true, "runbooksStartingOff": [], "tapChannels": ["alpha", "stable"], "oldCaskChannels": ["alpha", "stable"] };
+  const profileFile = {
+    encephalon,
+    upstream
+  };
+  const PROFILE_SETTING = "INFINITARY_PROFILE";
+  const PROFILE_ATTRIBUTE = "data-profile";
+  const SECTIONS = {
+    encephalon: profileFile.encephalon,
+    upstream: profileFile.upstream
+  };
+  const ENCEPHALON_PROFILE = { name: "encephalon", ...SECTIONS.encephalon };
+  const UPSTREAM_PROFILE = { name: "upstream", ...SECTIONS.upstream };
+  function profileFor(run) {
+    return !run.packaged && run.asksForUpstream ? UPSTREAM_PROFILE : ENCEPHALON_PROFILE;
+  }
+  function runIsPackaged(execPath) {
+    return !/(^|[\\/])(electron|node)(\.exe)?$/i.test(execPath ?? "");
+  }
+  function profileOfProcess(execPath, env) {
+    return profileFor({
+      packaged: runIsPackaged(execPath),
+      asksForUpstream: env[PROFILE_SETTING] === "upstream"
+    });
+  }
+  function activeProfile() {
+    const node2 = globalThis.process;
+    if (node2?.versions?.node) return profileOfProcess(node2.execPath, node2.env);
+    const marked = typeof document !== "undefined" && document.documentElement?.getAttribute(PROFILE_ATTRIBUTE) === "upstream";
+    return marked ? UPSTREAM_PROFILE : ENCEPHALON_PROFILE;
+  }
+  const PROFILE = activeProfile();
   const english = (word) => inLanguage(SOURCE_LANGUAGE, word);
   english(() => welcomeTitle());
   function chapterWords() {
@@ -290578,6 +291214,7 @@ ${CARD_MAXIMIZED_STYLE}`;
       { label: welcomeStarterFolder(), words: welcomeStarterFolderWords() }
     ];
   }
+  const OFFER_MOVE_FROM_FIRSTMATE = PROFILE.offerMoveFromFirstmate;
   function firstmateStarter() {
     return {
       lead: welcomeStarterFirstmateLead(),
@@ -290779,7 +291416,7 @@ ${words$3(402, 88, 112, 98, said.tasks)}</g>
 <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">${starters().map(
       (starter) => `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`
     ).join("")}</div>
-<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>`;
+${OFFER_MOVE_FROM_FIRSTMATE ? `<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>` : ""}`;
   };
   const WELCOME_BODY_MARK = 'data-inf-app-body="welcome"';
   function welcomeBody() {
@@ -291664,7 +292301,7 @@ ${startersHtml()}`;
   const deviceRoleSchema = _enum(["view", "work"]);
   const deviceSystemSchema = _enum(["macos", "linux", "windows", "ios", "android"]);
   const deviceChipSchema = _enum(["arm64", "x64"]);
-  const PAIRING_LINK_PREFIX = "infinitary://join?";
+  const PAIRING_LINK_PREFIX = "encephalon://join?";
   const KEY_TEXT_PATTERN = /^[A-Za-z0-9_-]{43}$/;
   const keyTextSchema = string().regex(KEY_TEXT_PATTERN);
   const deviceNameSchema = string().trim().min(1).max(64).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u);
@@ -291918,6 +292555,16 @@ ${startersHtml()}`;
      * it may not run. Sent beside `packageLine` alone.
      */
     packageLineUbuntu: literal(true).optional(),
+    /**
+     * On another version, and this computer has no build to bring it to its
+     * own: none of its own suits that computer's system, and its release
+     * source publishes none (`no-build-to-send`; docs/devices.md, "A computer
+     * this one has no build for"). Nothing here updates it, so its row and
+     * its card say to install this computer's version there and offer no
+     * update. A view that does not list the change is sent the list without
+     * it, and its Match is refused in the same words.
+     */
+    noBuild: literal(true).optional(),
     /**
      * Out of reach, and this Mac's address changed since it was last in
      * reach: it still looks for this Mac where it found it then, until it
@@ -292397,7 +293044,7 @@ ${startersHtml()}`;
     words: string().optional(),
     /** The Firstmate's reply line, or null while none has been given. */
     reply: lastTurnReplySchema.nullable(),
-    /** The message came from the captain's own command, `infinitary-axi`, not the window. */
+    /** The message came from the captain's own command, `encephalon-axi`, not the window. */
     through: throughSchema.optional(),
     /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
     spoken: literal(true).optional(),
@@ -295868,7 +296515,9 @@ ${startersHtml()}`;
     /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
     sideEffect: array(boolean()).optional(),
     /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
-    reader: array(boolean()).optional()
+    reader: array(boolean()).optional(),
+    /** The special crew the task started with (docs/special-crews.md); a task with none matches no id. */
+    crew: array(string()).optional()
   });
   const runbookSectionSchema = strictObject({
     file: string(),
@@ -295901,6 +296550,8 @@ ${startersHtml()}`;
     firstmateWhen: string().min(1).optional(),
     crew: union([runbookSectionSchema, array(runbookSectionSchema)]).optional(),
     skills: string().optional(),
+    /** A `crews.json` declaring this runbook's special crews, checked when the runbook is read. */
+    crews: string().optional(),
     parts: string().optional(),
     projects: array(string()).optional(),
     replaces: string().optional(),
@@ -295911,6 +296562,7 @@ ${startersHtml()}`;
       compose: string().optional(),
       footer: string().optional()
     }).optional(),
+    scoring: string().min(1).optional(),
     /** Off until its switch is turned on, for a runbook that ships as an experiment. */
     startsOff: literal(true).optional(),
     /**
@@ -297033,7 +297685,7 @@ ${startersHtml()}`;
     object({
       type: literal("user_turn"),
       text: string(),
-      /** Sent from the captain's own command, `infinitary-axi`, not the window. */
+      /** Sent from the captain's own command, `encephalon-axi`, not the window. */
       through: throughSchema.optional(),
       /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
       spoken: literal(true).optional(),
@@ -298206,17 +298858,26 @@ ${startersHtml()}`;
      */
     level_ask: intelligenceBucketSchema.exclude(["premium"]).optional(),
     /**
-     * A review's model the decision model picked from the person's standing
-     * directions (`provider/model`, docs/delivery-rigor.md, "Which model
-     * reviews"): a preference, never a pin. Routing tries it first while it
+     * A preferred model (`provider/model`): a review's, which the decision
+     * model picked from the person's standing directions (docs/delivery-rigor.md,
+     * "Which model reviews"), or the model of the crew the work started with
+     * (docs/special-crews.md). A preference, never a pin. Routing tries it first while it
      * passes the ladder's own checks, and otherwise chooses as usual and says
      * why; nothing ever waits for it.
      */
     review_model: string().optional(),
+    /**
+     * The special crew the work started with (docs/special-crews.md). Its level
+     * and reasoning are stamped into `intelligence` and `override_reasoning`
+     * unless the first mate named its own, and its preferred model rides
+     * `review_model`, so a crew never makes a start wait.
+     */
+    crew: string().optional(),
     /** Only the captain requests a faster speed; absent inherits the model default. */
     override_speed: crewSpeedSchema.optional(),
     /**
-     * The captain named this task's reasoning effort. It wins over the
+     * The captain, or the crew the work started with, named this task's
+     * reasoning effort; the first mate's own word beats the crew's. It wins over the
      * Settings → Models choice and the level's default for this task alone,
      * capped to what the serving model offers; absent inherits them.
      */
@@ -298550,6 +299211,8 @@ ${startersHtml()}`;
     override_model_id: true,
     override_speed: true,
     override_reasoning: true,
+    crew: true,
+    review_model: true,
     escalate_from: true,
     rigor_ask: true,
     delivery_ask: true,
@@ -300620,6 +301283,10 @@ ${startersHtml()}`;
     ...taskCardHoldsShape
   });
   taskViewSchema.extend({
+    score: object({
+      total: number(),
+      parts: array(object({ id: string(), name: string(), value: number() }))
+    }).optional(),
     cost: taskCostViewSchema.optional(),
     /**
      * Its parts, each as its Tasks row reads it, in the order they were filed

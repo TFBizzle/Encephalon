@@ -22042,7 +22042,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
     sideEffect: array(boolean()).optional(),
     /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
-    reader: array(boolean()).optional()
+    reader: array(boolean()).optional(),
+    /** The special crew the task started with (docs/special-crews.md); a task with none matches no id. */
+    crew: array(string()).optional()
   });
   const runbookSectionSchema = strictObject({
     file: string(),
@@ -22075,6 +22077,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     firstmateWhen: string().min(1).optional(),
     crew: union([runbookSectionSchema, array(runbookSectionSchema)]).optional(),
     skills: string().optional(),
+    /** A `crews.json` declaring this runbook's special crews, checked when the runbook is read. */
+    crews: string().optional(),
     parts: string().optional(),
     projects: array(string()).optional(),
     replaces: string().optional(),
@@ -22085,6 +22089,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       compose: string().optional(),
       footer: string().optional()
     }).optional(),
+    scoring: string().min(1).optional(),
     /** Off until its switch is turned on, for a runbook that ships as an experiment. */
     startsOff: literal(true).optional(),
     /**
