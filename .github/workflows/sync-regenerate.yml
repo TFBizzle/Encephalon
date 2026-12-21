@@ -37,7 +37,7 @@ jobs:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository &&
       startsWith(github.event.pull_request.title, 'chore(sync): merge upstream v')
-    name: Sync regenerate · Run the generators
+    name: Pull request · Regenerate the sync's generated files
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -69,7 +69,7 @@ jobs:
   push:
     needs: regenerate
     if: ${{ needs.regenerate.outputs.changed == 'true' }}
-    name: Sync regenerate · Push the regenerated files
+    name: Pull request · Push the sync's regenerated files
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
