@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join, win32 } from "node:path";
 import { hostEnv } from "../hostEnv";
+import { accountNumber, sameAccount, type ThisAccount } from "./sameAccount";
 
 /**
  * Owner-only folders on Windows (docs/windows-private-files.md).
@@ -46,19 +47,6 @@ export type AccessList = {
   readonly protected: boolean;
 };
 
-/** SDDL's short names for the accounts a judgment meets, with their numbers. */
-const SHORT_ACCOUNTS: Readonly<Record<string, string>> = {
-  SY: "S-1-5-18",
-  BA: "S-1-5-32-544",
-  CO: "S-1-3-0",
-  OW: "S-1-3-4",
-  AC: "S-1-15-2-1",
-};
-
-function accountNumber(account: string): string {
-  return SHORT_ACCOUNTS[account] ?? account;
-}
-
 /**
  * Accounts that may hold access besides this one: Windows itself (SYSTEM),
  * the PC's administrators, who can take any file anyway, and the creator and
@@ -69,7 +57,7 @@ function accountNumber(account: string): string {
  */
 function accountMayHold(account: string, user: string): boolean {
   const number = accountNumber(account);
-  if (number === user) return true;
+  if (sameAccount(account, user)) return true;
   if (["S-1-5-18", "S-1-5-32-544", "S-1-3-0", "S-1-3-4"].includes(number)) return true;
   return number.startsWith("S-1-15-");
 }
@@ -81,7 +69,7 @@ function accountMayHold(account: string, user: string): boolean {
 function ownerKeeps(owner: string | null, user: string): boolean {
   if (owner === null) return false;
   const number = accountNumber(owner);
-  return number === user || number === "S-1-5-18" || number === "S-1-5-32-544";
+  return sameAccount(owner, user) || number === "S-1-5-18" || number === "S-1-5-32-544";
 }
 
 /**
@@ -91,12 +79,6 @@ function ownerKeeps(owner: string | null, user: string): boolean {
  */
 const DESCRIPTOR =
   /^O:([^:()]+?)(?:G:([^:()]+?))?D:(?:(NO_ACCESS_CONTROL)|((?:P|AI|AR)*)((?:\([^()]*\))*))(?:S:.*)?$/s;
-
-/**
- * This account as an access list names it: its number, and how Windows writes it there
- * (`AccessAnswer`).
- */
-export type ThisAccount = Pick<AccessAnswer, "user" | "userWritten">;
 
 /**
  * Reads a security descriptor string's owner (`O:`) and access list (`D:`), taken apart in order
@@ -114,8 +96,10 @@ export type ThisAccount = Pick<AccessAnswer, "user" | "userWritten">;
 export function readAccessList(sddl: string, account?: ThisAccount): AccessList {
   // Only a two-letter name stands for this account's number: a number already is one, and an
   // answer naming anything else names no account a list can hold.
-  const alias = account && ACCOUNT_LETTERS.has(account.userWritten) ? account.userWritten : null;
-  const named = (name: string) => (name === alias && account ? account.user : name);
+  const named = (name: string) =>
+    account && ACCOUNT_LETTERS.has(account.userWritten) && sameAccount(name, account.userWritten)
+      ? account.user
+      : name;
   const read = DESCRIPTOR.exec(sddl);
   if (!read) {
     const owner = /^O:([^:()]+?)(?=[GDS]:|$)/.exec(sddl)?.[1] ?? null;
@@ -268,7 +252,7 @@ export function keepsToOwner(list: AccessList, user: string): boolean {
     (list.entries ?? []).some(
       (entry) =>
         allows(entry) &&
-        accountNumber(entry.account) === user &&
+        sameAccount(entry.account, user) &&
         hasFlag(entry, "OI") &&
         hasFlag(entry, "CI") &&
         !hasFlag(entry, "NP"),
@@ -306,7 +290,7 @@ export function ownerOnlyAccessList(list: AccessList, user: string): string {
     (entry) =>
       !hasFlag(entry, "ID") &&
       (!allows(entry) ||
-        (accountMayHold(entry.account, user) && accountNumber(entry.account) !== user)),
+        (accountMayHold(entry.account, user) && !sameAccount(entry.account, user))),
   );
   const denies = kept.filter((entry) => !allows(entry)).map((entry) => entry.text);
   const others = kept.filter(allows).map((entry) => entry.text);

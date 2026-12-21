@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "same-folder-same-account-by-identity",
+      "kind": "fix",
+      "area": "projects",
+      "title": "On Windows, a project's folder typed another way is the same folder",
+      "body": "Adding a project or moving its folder now treats a folder typed in other letter case, by a short name such as RUNNER~1, or through a link as the folder it is. Before, some checks, such as the one that a project's folder is the top of its own checkout, still read the path as text and refused it. The data folder's privacy check also reads the built-in Administrator by its account number however Windows writes it.",
+      "noPicture": "No screen changes how it looks: a folder that was refused is accepted.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -436,6 +436,12 @@ jobs:
       - name: Add a project by its folder's short name
         if: ${{ !steps.reuse.outputs.run }}
         run: pnpm exec vitest run src/core/workspace/repoRegistry.spelling.integration.test.ts
+      # One folder or account named another way (src/core/storage/samePlace.ts,
+      # sameAccount.ts): by an 8.3 short name, in other letter case, or by
+      # the two-letter name LA the hosted account's own list writes.
+      - name: Compare folders and accounts by what they are
+        if: ${{ !steps.reuse.outputs.run }}
+        run: pnpm exec vitest run src/core/storage/samePlace.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app

@@ -69,6 +69,7 @@ import {
   type ProjectRecord,
   ProjectStore,
 } from "../storage/projectStore";
+import { realPath, samePlace } from "../storage/samePlace";
 import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
 import { branchWhereProjectLives } from "./branchWhereProjectLives";
@@ -857,7 +858,7 @@ export class RepoRegistry {
       }
       // Only the fleet root's own entry for this name, under any spelling,
       // needs no link: the folder of a project made in the fleet root.
-      if (join(realPath(this.fleetRoot), name) !== realPath(path)) {
+      if (!samePlace(join(realPath(this.fleetRoot), name), path)) {
         if (nextLink === oldLink && oldTarget !== undefined) unlinkSync(oldLink);
         try {
           linkFolder(path, nextLink);
@@ -1007,9 +1008,9 @@ export class RepoRegistry {
         throw new Error("Choose an existing project folder with its full path.");
       }
       ownFolder = path;
-      if (this.list().some((other) => other.id !== id && realPath(other.path) === path))
+      if (this.list().some((other) => other.id !== id && samePlace(other.path, path)))
         throw new Error("That folder already belongs to another project.");
-      if (path !== realPath(repo.path) && existsSync(repo.path))
+      if (!samePlace(path, repo.path) && existsSync(repo.path))
         throw new Error("Move the project's folder first; changing its folder never moves files.");
     }
     // The delivery the project would have, against the host it would live on:
@@ -1058,7 +1059,7 @@ export class RepoRegistry {
     if (changes.path !== undefined) {
       if (
         !(await isGitRepo(path)) ||
-        realPath(await git(path, ["rev-parse", "--show-toplevel"])) !== realPath(path)
+        !samePlace(await git(path, ["rev-parse", "--show-toplevel"]), path)
       )
         throw insideCheckoutRefusal();
     }
@@ -1489,7 +1490,7 @@ export class RepoRegistry {
   private async insideCheckout(path: string): Promise<RepoView | undefined> {
     if (!(await isGitRepo(path))) return undefined;
     const top = await git(path, ["rev-parse", "--show-toplevel"]);
-    if (realPath(top) === realPath(path)) return undefined;
+    if (samePlace(top, path)) return undefined;
     const owner = this.ownerOf(top);
     if (!owner) throw insideCheckoutRefusal();
     return owner;
@@ -1505,8 +1506,7 @@ export class RepoRegistry {
 
   /** The registered repository whose working folder `path` is, however either path is spelled. */
   private ownerOf(path: string): RepoView | undefined {
-    const real = realPath(path);
-    return this.list().find((repo) => repo.path === path || realPath(repo.path) === real);
+    return this.list().find((repo) => repo.path === path || samePlace(repo.path, path));
   }
 
   /**
@@ -1638,8 +1638,7 @@ export class RepoRegistry {
         try {
           const entry = join(dir, name);
           const stat = lstatSync(entry);
-          if (ownFolder && stat.isDirectory() && realPath(entry) === realPath(ownFolder))
-            return false;
+          if (ownFolder && stat.isDirectory() && samePlace(entry, ownFolder)) return false;
           return true;
         } catch {
           return false;
@@ -1688,8 +1687,7 @@ function insideCheckoutRefusal(): Error {
 /** The remote a folder's own git repository names as origin; undefined inside another repository. */
 async function remoteOf(dir: string): Promise<string | undefined> {
   try {
-    if (realPath(await git(dir, ["rev-parse", "--show-toplevel"])) !== realPath(dir))
-      return undefined;
+    if (!samePlace(await git(dir, ["rev-parse", "--show-toplevel"]), dir)) return undefined;
     return (await git(dir, ["config", "--get", "remote.origin.url"])) || undefined;
   } catch {
     return undefined;
@@ -1711,27 +1709,6 @@ function sameProject(a: string, b: string, known: readonly KnownForgeHost[]): bo
   return changeRequestHost(one.kind)?.foldsNames
     ? path.toLowerCase() === otherPath.toLowerCase()
     : path === otherPath;
-}
-
-/**
- * A folder's path as the system names it, links followed, which is how git
- * names a checkout's top: each part under the name the disk keeps, so a folder
- * typed in other letter case on a Mac or a Windows PC, or by an 8.3 short name
- * such as RUNNER~1 on Windows, reads as the same folder. Node's own
- * `realpathSync` keeps those parts as typed; it still answers where the
- * system's call fails, as on a musl Linux without /proc. As given when
- * nothing is there.
- */
-function realPath(path: string): string {
-  try {
-    return realpathSync.native(path);
-  } catch {
-    try {
-      return realpathSync(path);
-    } catch {
-      return resolve(path);
-    }
-  }
 }
 
 function sameOrInside(path: string, parent: string): boolean {

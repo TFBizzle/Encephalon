@@ -1,7 +1,8 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { HERE } from "@shared/deviceNames";
+import { samePlace } from "../storage/samePlace";
 import { git } from "./git";
 
 /**
@@ -127,7 +128,7 @@ export async function countCommits(
  */
 export async function assertCheckoutRoot(cwd: string): Promise<void> {
   const top = await git(cwd, ["rev-parse", "--show-toplevel"]);
-  if (realpathSync(top) !== realpathSync(cwd)) {
+  if (!samePlace(top, cwd)) {
     throw new Error(`${cwd} is not a checkout of its own`);
   }
 }

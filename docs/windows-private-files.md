@@ -44,6 +44,7 @@ It starts with its module path pinned to its own modules folder, so a launch fro
 Lists travel as security descriptor strings (SDDL), a closed form that names accounts by number, so the judgment never reads an account's name in the PC's language.
 Windows writes some accounts there by a two-letter name of its own instead, such as `SY` for SYSTEM and `BA` for the administrators, and a few of those stand for an account of this PC, as `LA` does for its built-in Administrator, whose number ends in 500.
 So the same run asks Windows how it writes this account, from a descriptor this account owns written as `Get-Acl` writes a folder's, and reads a list naming this account by that name as naming it by its number (`userWritten`); every other two-letter name stays another account's.
+Two accounts are compared by number alone, in any letter case, through `sameAccount` (`src/core/storage/sameAccount.ts`); no judgment compares an account's text.
 The built-in Administrator's data folder is then kept private like any other account's, which the Windows check's build job shows on its hosted machine, signed in as that account (`src/core/storage/ownerOnly.integration.test.ts`).
 The folders and lists travel to PowerShell as JSON in its environment, never quoted into its script.
 Its answer comes back as plain ASCII JSON, every other letter escaped, since Windows PowerShell prints in the console's old code page; each answer is matched to what was asked by its order, never by the path printed back.

@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
+import { samePlace } from "../storage/samePlace";
 import { git } from "./git";
 
 /**
@@ -316,7 +317,7 @@ async function ownCheckout(dir: string): Promise<string> {
   const [top, common] = (
     await git(dir, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"])
   ).split("\n");
-  if (!top || !common || realpathSync(top) !== realpathSync(dir)) {
+  if (!top || !common || !samePlace(top, dir)) {
     throw new Error(`${dir} is not a checkout of its own`);
   }
   return realpathSync(common);
