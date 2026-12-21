@@ -11,7 +11,6 @@ import * as m from "@shared/i18n/messages.generated";
 import { NEARBY_OFF, type NearbyMacsView, nearbyMacsWords } from "@shared/nearbyMacs";
 import { type RemoteLoginRefusedAnswer, remoteLoginWords } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
-import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { sshConnectionWords } from "@shared/sshConnection";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -188,9 +187,8 @@ describe("Settings -> Devices", () => {
 
   // docs/encephalon/4-conversion-and-interface.md, A10: no phone app is published for this
   // build, so Devices offers no row that would send a person to the other app's store page.
-  it("offers no phone in this build, whose phone apps are parked", () => {
-    const offered = render();
-    expect(OFFER_PHONE_APP).toBe(false);
+  it("offers no phone when the phone offer is off", () => {
+    const offered = render({ offerPhone: false });
     expect(offered).toContain('data-device-add="mac"');
     expect(offered).toContain('data-device-add="user"');
     expect(offered).not.toContain('data-device-add="phone"');

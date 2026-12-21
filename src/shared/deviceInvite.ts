@@ -5,7 +5,7 @@ import { OFFER_PHONE_APP } from "./sitePages";
 
 /**
  * What the first mate hears when asked to connect a phone in a run that offers no phone app
- * (`offersPhoneApp`, ./sitePages.ts): the card would open a code for an app that refuses this
+ * (`OFFER_PHONE_APP`, ./sitePages.ts): the card would open a code for an app that refuses this
  * app's link, so none is offered.
  */
 // i18n-exempt: served only to the first mate, which stays English

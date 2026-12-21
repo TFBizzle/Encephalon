@@ -243977,6 +243977,39 @@ ${CARD_MAXIMIZED_STYLE}`;
     return { body, at };
   }
   array(strictObject({ text: string(), said: saidSchema }));
+  const encephalon = { "offerPhoneApp": false, "linkUpstreamSite": false, "promoteUpstream": false, "offerMoveFromFirstmate": false, "runbooksStartingOff": ["feedback", "from-firstmate"], "tapChannels": [], "oldCaskChannels": [] };
+  const upstream = { "offerPhoneApp": true, "linkUpstreamSite": true, "promoteUpstream": true, "offerMoveFromFirstmate": true, "runbooksStartingOff": [], "tapChannels": ["alpha", "stable"], "oldCaskChannels": ["alpha", "stable"] };
+  const profileFile = {
+    encephalon,
+    upstream
+  };
+  const PROFILE_SETTING = "INFINITARY_PROFILE";
+  const PROFILE_ATTRIBUTE = "data-profile";
+  const SECTIONS = {
+    encephalon: profileFile.encephalon,
+    upstream: profileFile.upstream
+  };
+  const ENCEPHALON_PROFILE = { name: "encephalon", ...SECTIONS.encephalon };
+  const UPSTREAM_PROFILE = { name: "upstream", ...SECTIONS.upstream };
+  function profileFor(run) {
+    return !run.packaged && run.asksForUpstream ? UPSTREAM_PROFILE : ENCEPHALON_PROFILE;
+  }
+  function runIsPackaged(execPath) {
+    return !/(^|[\\/])(electron|node)(\.exe)?$/i.test(execPath ?? "");
+  }
+  function profileOfProcess(execPath, env) {
+    return profileFor({
+      packaged: runIsPackaged(execPath),
+      asksForUpstream: env[PROFILE_SETTING] === "upstream"
+    });
+  }
+  function activeProfile() {
+    const node2 = globalThis.process;
+    if (node2?.versions?.node) return profileOfProcess(node2.execPath, node2.env);
+    const marked = typeof document !== "undefined" && document.documentElement?.getAttribute(PROFILE_ATTRIBUTE) === "upstream";
+    return marked ? UPSTREAM_PROFILE : ENCEPHALON_PROFILE;
+  }
+  const PROFILE = activeProfile();
   const english = (word) => inLanguage(SOURCE_LANGUAGE, word);
   english(() => welcomeTitle());
   function chapterWords() {
@@ -243995,6 +244028,7 @@ ${CARD_MAXIMIZED_STYLE}`;
       { label: welcomeStarterFolder(), words: welcomeStarterFolderWords() }
     ];
   }
+  const OFFER_MOVE_FROM_FIRSTMATE = PROFILE.offerMoveFromFirstmate;
   function firstmateStarter() {
     return {
       lead: welcomeStarterFirstmateLead(),
@@ -244191,11 +244225,12 @@ ${words$2(402, 88, 112, 98, said.tasks)}</g>
 })();
 <\/script>`;
   const startersHtml = () => {
+    const firstmate = firstmateStarter();
     return `<p>${welcomeStartersLead()}</p>
 <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">${starters().map(
       (starter) => `<button type="button" data-inf-draft="${starter.words}">${starter.label}</button>`
     ).join("")}</div>
-${""}`;
+${OFFER_MOVE_FROM_FIRSTMATE ? `<div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>` : ""}`;
   };
   const WELCOME_BODY_MARK = 'data-inf-app-body="welcome"';
   function welcomeBody() {

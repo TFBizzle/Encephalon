@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PROMOTE_UPSTREAM } from "../../shared/releaseTracking";
+import { ENCEPHALON_PROFILE } from "../../shared/encephalonProfile";
 import { StarRead } from "../forge/starRead";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
@@ -9,8 +9,8 @@ import { SettingsStore } from "../storage/settingsStore";
  * build ships with the star ask and the Follow on X line off.
  */
 describe("the upstream promotion", () => {
-  it("is off in this build", () => {
-    expect(PROMOTE_UPSTREAM).toBe(false);
+  it("is off in Encephalon's profile", () => {
+    expect(ENCEPHALON_PROFILE.promoteUpstream).toBe(false);
   });
 
   it("makes no GitHub request to read the star when it is off", async () => {
@@ -18,7 +18,7 @@ describe("the upstream promotion", () => {
     let requests = 0;
     const read = new StarRead({
       store,
-      promoteUpstream: PROMOTE_UPSTREAM,
+      promoteUpstream: ENCEPHALON_PROFILE.promoteUpstream,
       signedIn: () => true,
       get: async () => {
         requests += 1;

@@ -47,9 +47,9 @@ describe("the reader sheet's docs link", () => {
 
   // Encephalon's ask: it publishes no docs site, so its sheet links none
   // instead of the official Infinitary's.
-  it("is no link in this build, and the page in a build that links the docs site", () => {
-    expect(readerFormatLink("en")).toBeNull();
-    expect(readerFormatLink("ja")).toBeNull();
+  it("is no link when the docs site is not linked, and the page when it is", () => {
+    expect(readerFormatLink("en", false)).toBeNull();
+    expect(readerFormatLink("ja", false)).toBeNull();
     expect(readerFormatLink("en", true)).toBe(
       "https://docs.getinfinitary.com/subscriptions-and-quota/#claude-code-access-through-a-hub",
     );

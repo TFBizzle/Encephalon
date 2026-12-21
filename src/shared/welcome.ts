@@ -1,3 +1,4 @@
+import { PROFILE } from "./encephalonProfile";
 import { inLanguage } from "./i18n/current";
 import { SOURCE_LANGUAGE } from "./i18n/languages";
 import * as m from "./i18n/messages.generated";
@@ -46,7 +47,7 @@ function starters() {
  * the welcome starter, the greeting's row, Add project's button and the
  * command. Off in Encephalon, whose people did not come from it.
  */
-export const OFFER_MOVE_FROM_FIRSTMATE = false;
+export const OFFER_MOVE_FROM_FIRSTMATE = PROFILE.offerMoveFromFirstmate;
 
 /** The quieter starter under the three, for people moving from kunchenguid/firstmate. */
 function firstmateStarter() {

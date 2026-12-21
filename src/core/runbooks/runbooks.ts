@@ -16,6 +16,7 @@ import {
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import type { DeclaredCrew } from "@shared/crews";
+import { PROFILE } from "@shared/encephalonProfile";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type EffectivePolicy,
@@ -210,9 +211,13 @@ export class Runbooks {
       .sort()
       .map((name) => {
         const dir = join(root, name);
-        const manifest = runbookManifestSchema.parse(
+        const parsed = runbookManifestSchema.parse(
           JSON.parse(readFileSync(join(dir, "runbook.json"), "utf8")),
         );
+        // The profile names the built-ins this build starts off, so a manifest stays as upstream wrote it.
+        const manifest = PROFILE.runbooksStartingOff.includes(parsed.id)
+          ? { ...parsed, startsOff: true as const }
+          : parsed;
         // A built-in's sections are checked once here: a bad one fails every test that starts the app.
         readCardSections(dir, manifest);
         readReaderOffers(dir, manifest);

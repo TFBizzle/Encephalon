@@ -9,7 +9,7 @@ import {
   panelCommandId,
 } from "@shared/keyboard";
 import { DEFAULT_SAVED_KEYMAP, resolveBindings } from "@shared/keymap";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   commandMatches,
   commandOffered,
@@ -52,10 +52,19 @@ describe("command search's list", () => {
     ]);
   });
 
-  // Encephalon turns the move from kunchenguid/firstmate off (docs/encephalon/4, C2).
-  it("never lists Migrate a kunchenguid/firstmate setup, which this build does not offer", () => {
-    expect(commandRows("kunchenguid", () => null, DEFAULT_BINDINGS)).toEqual([]);
-    expect(commandOffered("projects.move-from-firstmate", {})).toBe(false);
+  // Encephalon turns the move from kunchenguid/firstmate off (docs/encephalon/4, C2). The tests read
+  // upstream's values, so this one loads the module again under Encephalon's profile.
+  it("never lists Migrate a kunchenguid/firstmate setup, which this build does not offer", async () => {
+    vi.stubEnv("INFINITARY_PROFILE", "encephalon");
+    vi.resetModules();
+    try {
+      const own = await import("./commandRows");
+      expect(own.commandRows("kunchenguid", () => null, DEFAULT_BINDINGS)).toEqual([]);
+      expect(own.commandOffered("projects.move-from-firstmate", {})).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   // INF-1690's accepted answer: no Secrets tab, and so no Open Secrets, until storage is enabled.

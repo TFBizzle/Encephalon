@@ -14,10 +14,10 @@ import { basename, dirname, join, resolve } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { runLabelOf } from "@shared/codeNames";
 import { HERE } from "@shared/deviceNames";
+import { ENCEPHALON_PROFILE } from "@shared/encephalonProfile";
 import { reportSummary } from "@shared/feed";
 import { PHONE_DOOR_FOLDER } from "@shared/phoneLink";
 import { AUTOMATIC_COMPUTER, placementReason } from "@shared/placement";
-import { OFFER_PHONE_APP } from "@shared/sitePages";
 import {
   STANDBY_FULL_ORDER,
   STANDBY_HELLO_ORDER,
@@ -359,7 +359,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     // it offers Git, and opens the door the command asks at only once the offer is answered.
     let said = "";
     const ask = () => {
-      const asked = OFFER_PHONE_APP ? ["link", "--phone"] : ["link"];
+      const asked = ENCEPHALON_PROFILE.offerPhoneApp ? ["link", "--phone"] : ["link"];
       const run = spawnSync(executable, asked, { encoding: "utf8", timeout: 60_000 });
       said = `exit ${run.status}\n${run.stdout ?? ""}${run.stderr ?? ""}`;
       keep("link-during-git-offer.txt", said);

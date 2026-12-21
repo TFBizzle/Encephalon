@@ -1,5 +1,5 @@
 import releaseSource from "../../packaging/release-source.json" with { type: "json" };
-import { settingFrom } from "./envSettings.ts";
+import { PROFILE } from "./encephalonProfile.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 
 /**
@@ -10,9 +10,9 @@ export const PRIVACY_POLICY_PAGE = "https://getinfinitary.com/privacy/";
 /**
  * Whether the app sends a person to the website and docs site of Infinitary's maker: the Sharing section's privacy
  * policy and the allowance reader's format page. Off in Encephalon, which has no site of its own and whose reports go
- * nowhere that policy covers (docs/encephalon/4-conversion-and-interface.md, B7).
+ * nowhere that policy covers (docs/encephalon/4-conversion-and-interface.md, B7); read from the profile.
  */
-export const LINK_UPSTREAM_SITE = false;
+export const LINK_UPSTREAM_SITE = PROFILE.linkUpstreamSite;
 /**
  * Where a person gets this app for their computer, which the phone's first screen names: the release page of the
  * project the releases come from (`packaging/release-source.json`).
@@ -34,28 +34,9 @@ export const UPDATE_FEED_HOST: string | null = updateFeedHostOf(releaseSource.do
 /**
  * Whether the desktop offers the phone app: Settings -> Devices -> + A phone, `link --phone` and the first mate's
  * Connect your phone card. Off in Encephalon while its phone apps are parked, since the store pages below are
- * Infinitary's and that app refuses an Encephalon link (docs/encephalon/4-conversion-and-interface.md, A10 and B4).
+ * Infinitary's and that app refuses an Encephalon link (docs/encephalon/4-conversion-and-interface.md, A10 and B4); read from the profile.
  */
-export const OFFER_PHONE_APP = false;
-/**
- * Whether this run offers the phone app. A development or end-to-end run may name `INFINITARY_OFFER_PHONE_APP=1`, so
- * the journeys of the phone panel, of the first mate's phone card and of `link --phone` keep running on every change
- * while the build's switch is off.
- * A packaged app follows the build's switch alone, whatever the environment says.
- */
-export function offersPhoneApp(
-  packaged: boolean,
-  env: Readonly<Record<string, string | undefined>>,
-  build: boolean = OFFER_PHONE_APP,
-): boolean {
-  return build || (!packaged && settingFrom(env, "OFFER_PHONE_APP") === "1");
-}
-/**
- * How a page learns that its run offers the phone app where the build's switch is off: the main process names it in
- * the page's arguments, and the preload marks the document with it, as it marks the page's desktop (./platform.ts).
- */
-export const OFFER_PHONE_ARG = "--inf-offer-phone";
-export const OFFER_PHONE_ATTRIBUTE = "data-offer-phone";
+export const OFFER_PHONE_APP = PROFILE.offerPhoneApp;
 /**
  * Infinitary for iPhone and iPad on the App Store: the phone's General settings open it, the desktop's phone panel
  * draws it as a code for the phone's camera, and `infinitary link --phone` prints it. The address names no country, so

@@ -16,7 +16,7 @@ import {
 import * as m from "../shared/i18n/messages.generated";
 import { PHONE_CODE_QUIET, phoneCodeModules } from "../shared/phoneCode";
 import { PHONE_DOOR_FOLDER } from "../shared/phoneLink";
-import { OFFER_PHONE_APP, phoneAppStores } from "../shared/sitePages";
+import { phoneAppStores } from "../shared/sitePages";
 import {
   askForLink,
   LINK_WORDS,
@@ -76,33 +76,32 @@ describe("the words after link", () => {
   });
 
   it("asks for a computer's link by default, a phone's with --phone, and JSON with --json", () => {
-    expect(linkAsked([], true)).toEqual({ for: "computer", json: false });
-    expect(linkAsked(["--phone"], true)).toEqual({ for: "phone", json: false });
-    expect(linkAsked(["--json", "--phone"], true)).toEqual({ for: "phone", json: true });
+    expect(linkAsked([])).toEqual({ for: "computer", json: false });
+    expect(linkAsked(["--phone"])).toEqual({ for: "phone", json: false });
+    expect(linkAsked(["--json", "--phone"])).toEqual({ for: "phone", json: true });
     for (const words of [["phone"], ["--computer"], ["--phone", "--phone"], ["--help"]])
-      expect(linkAsked(words, true), words.join(" ")).toBeNull();
+      expect(linkAsked(words), words.join(" ")).toBeNull();
   });
 
   it("says how to use it and ends with 2 for words it does not take", async () => {
-    const said = await runLinkCommand(
-      ["--qr"],
-      scratchDir("infinitary-link-command-"),
-      undefined,
-      undefined,
-      true,
-    );
+    const said = await runLinkCommand(["--qr"], scratchDir("infinitary-link-command-"));
     expect(said).toEqual({ code: 2, out: "", error: `${LINK_WORDS.usage.join("\n")}\n` });
   });
 
   // Encephalon's ask: while its phone apps are parked the command offers no
   // phone code, since the app the code would send a phone to is another project's.
   it("takes no --phone in a build that offers no phone app, and its usage names none", async () => {
-    expect(OFFER_PHONE_APP).toBe(false);
-    expect(linkAsked([])).toEqual({ for: "computer", json: false });
-    expect(linkAsked(["--json"])).toEqual({ for: "computer", json: true });
-    expect(linkAsked(["--phone"])).toBeNull();
-    expect(linkAsked(["--json", "--phone"])).toBeNull();
-    const said = await runLinkCommand(["--phone"], scratchDir("infinitary-link-command-"));
+    expect(linkAsked([], false)).toEqual({ for: "computer", json: false });
+    expect(linkAsked(["--json"], false)).toEqual({ for: "computer", json: true });
+    expect(linkAsked(["--phone"], false)).toBeNull();
+    expect(linkAsked(["--json", "--phone"], false)).toBeNull();
+    const said = await runLinkCommand(
+      ["--phone"],
+      scratchDir("infinitary-link-command-"),
+      undefined,
+      undefined,
+      false,
+    );
     expect(said).toEqual({
       code: 2,
       out: "",

@@ -50,7 +50,7 @@ name: release
 # virtual Mac uploads nothing.
 #
 # The old-cask switch (docs/alpha.md "The old-cask switch"): for each channel
-# packaging/old-cask-switch.json lists - none here: Firstmate 3000 became
+# packaging/encephalon-profile.json (oldCaskChannels) lists - none here: Firstmate 3000 became
 # Infinitary, never Encephalon - the release also publishes the same signed zip and
 # Linux files under Firstmate 3000's names on its tap, and moves Firstmate
 # 3000's cask and frozen-schema update files to it, so the usual Firstmate
@@ -58,7 +58,7 @@ name: release
 # writes what it would.
 #
 # The Homebrew tap (docs/alpha.md "Casks and update targets"): only a channel
-# packaging/tap-channels.json lists publishes on TAP_REPO - none here, where no
+# packaging/encephalon-profile.json (tapChannels) lists publishes on TAP_REPO - none here, where no
 # tap is published. A release of any other channel reads, uploads to, fetches
 # back from and commits to no tap, and its rehearsal rehearses no tap commit.
 #
@@ -677,6 +677,7 @@ jobs:
             scripts
             src/core
             src/shared
+            packaging
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -1077,7 +1078,7 @@ jobs:
               exit 1
             fi
             echo 'direct=false' >> "$GITHUB_OUTPUT"
-            # A channel packaging/tap-channels.json does not list has no tap either.
+            # A channel packaging/encephalon-profile.json (tapChannels) does not list has no tap either.
             if [[ "${TAP:-}" != true ]]; then
               echo 'Direct installers are not configured and no Homebrew tap takes this channel; publishing on the release record alone, and no builds file names the Windows installer.' >> "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -2696,6 +2697,7 @@ jobs:
             src/core/update/
             src/shared/
             packaging/mac-installation.json
+            packaging/encephalon-profile.json
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -2793,7 +2795,7 @@ jobs:
       # encephalon-builds.json, in one tap commit, re-read at the push
       # (scripts/publish-tap.sh, scripts/tap-publication.ts). A late, older
       # publication is refused.
-      # Only for a channel packaging/tap-channels.json lists.
+      # Only for a channel packaging/encephalon-profile.json (tapChannels) lists.
       - name: Publish the casks and update targets
         id: tap
         if: ${{ needs.resolve.outputs.dry_run == 'false' && needs.resolve.outputs.tap == 'true' }}
@@ -2812,7 +2814,7 @@ jobs:
       # 3000's cask and update files moved, in one commit on that tap, to the
       # same bytes under the tag an installed Firstmate 3000 accepts, which
       # were fetched back above as Homebrew and that app fetch them. Only for
-      # a channel packaging/old-cask-switch.json lists.
+      # a channel packaging/encephalon-profile.json (oldCaskChannels) lists.
       - name: Switch Firstmate 3000's cask to Infinitary
         id: old-tap
         if: ${{ needs.resolve.outputs.dry_run == 'false' && needs.resolve.outputs.old_cask == 'true' }}
@@ -2925,7 +2927,7 @@ jobs:
       # The tap commit a real release would make, from the live tap's
       # current state, in a scratch clone read without a credential: the
       # casks style-checked and kept on the run, never pushed.
-      # Only for a channel packaging/tap-channels.json lists.
+      # Only for a channel packaging/encephalon-profile.json (tapChannels) lists.
       - name: Rehearse the casks and update targets
         id: tap-rehearsal
         if: ${{ needs.resolve.outputs.dry_run == 'true' && needs.resolve.outputs.tap == 'true' }}
@@ -2939,7 +2941,7 @@ jobs:
             OUT="$RUNNER_TEMP/tap-rehearsal" scripts/publish-tap.sh rehearsal | tee "$RUNNER_TEMP/tap-result.txt"
 
       # What the old-cask switch would write to Firstmate 3000's tap, for a
-      # channel packaging/old-cask-switch.json lists: its casks install
+      # channel packaging/encephalon-profile.json (oldCaskChannels) lists: its casks install
       # Infinitary and say so in the channel marker they write. A channel
       # the switch does not list never clones that tap.
       - name: Rehearse the old-cask switch

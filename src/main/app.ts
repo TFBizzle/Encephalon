@@ -42,6 +42,7 @@ import {
   readSpellings,
   runLabelOf,
 } from "@shared/codeNames";
+import { PROFILE, PROFILE_ARG } from "@shared/encephalonProfile";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
 import { setComputerLocale } from "@shared/i18n/current";
@@ -64,7 +65,6 @@ import { platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
-import { OFFER_PHONE_ARG, offersPhoneApp } from "@shared/sitePages";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
 import { hostDesktop, hostPlatform } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
@@ -228,8 +228,8 @@ let keyReminders: KeyReminderStore | null = null;
 /**
  * What every app page learns from its preload's argv before its first paint:
  * its desktop (src/shared/platform.ts), its language (docs/i18n.md), the
- * computer's languages (docs/fonts.md) and whether its run offers the phone
- * app (src/shared/sitePages.ts).
+ * computer's languages (docs/fonts.md) and whether its run reads upstream's
+ * profile values (src/shared/encephalonProfile.ts).
  */
 function pageArguments(): string[] {
   return [
@@ -237,7 +237,7 @@ function pageArguments(): string[] {
     languageArgument(defaultLanguage(systemLanguage)),
     ...(computerLocale ? [localeArgument(computerLocale)] : []),
     computerLanguagesArgument(computerLanguages),
-    ...(offersPhoneApp(app.isPackaged, process.env) ? [OFFER_PHONE_ARG] : []),
+    ...(!app.isPackaged && PROFILE.name === "upstream" ? [PROFILE_ARG] : []),
   ];
 }
 

@@ -181,7 +181,7 @@ The status command itself never queries the Keychain or creates a display, so an
 
 `<app> link` prints a one-use link another computer's Infinitary joins with at its first launch, and `<app> link --phone` prints a code the phone app scans, with the same link under it (INF-1228's approved plan, piece 3).
 A build that offers no phone app (`OFFER_PHONE_APP` in `src/shared/sitePages.ts`, off in Encephalon's builds) takes no `--phone`: the word exits 2 with a usage that names none (`LINK_WORDS.usageWithoutPhone`).
-A development or end-to-end run of such a build takes `--phone` when it names `INFINITARY_OFFER_PHONE_APP=1` (`offersPhoneApp`), which a packaged app ignores.
+A development or test run reads upstream's profile, so it takes `--phone`; a packaged app reads Encephalon's (`docs/encephalon/2-fork-and-workflow.md`, "The profile").
 It asks the Infinitary running in this account, started by a command or with its window, so the link joins that app's first mate; it starts nothing, opens no window, takes no lock and works on Linux without a display.
 It finds the data folder as `status` does, and asks at that folder's phone door with the door's key (`docs/devices.md`, "A phone that joins by its address"), so `DevicePairing` makes the link exactly as Settings -> Devices does: one use, ten minutes, and for a phone the addresses a phone reaches first.
 The words above the link are the ones Settings -> Devices shows (`LINK_SAY`, `src/shared/devices.ts`), and the line under it says how long it works.

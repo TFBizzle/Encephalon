@@ -5,7 +5,7 @@ Its label names `kunchenguid/firstmate` explicitly so it is never confused with 
 A move starts from three places: the quieter line under the stage greeting's four starters ("Used kunchenguid/firstmate in a terminal before?" + Move my projects over, `src/renderer/src/app/StageGreeting.tsx`, and kept on saved welcome cards in `src/shared/welcome.ts`), the fourth Add project pill in Settings → Projects ("Migrate a kunchenguid/firstmate setup", `src/renderer/src/settings/AddProject.tsx`), or the `projects.move-from-firstmate` command with no default key (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`).
 On the first mate's own computer each opens the folder picker and drafts the migration ask with the chosen path in the message box without sending (Cancel changes nothing); in a view or on the phone it drafts the words alone, and the Settings button and command refuse while the message box is held.
 
-Encephalon turns the move off: `OFFER_MOVE_FROM_FIRSTMATE` in `src/shared/welcome.ts` is false, which removes the greeting line, the welcome starter and the Add project pill and makes `startFirstmateMove` do nothing, and the runbook declares `startsOff`.
+Encephalon turns the move off: `OFFER_MOVE_FROM_FIRSTMATE` in `src/shared/welcome.ts` is false, which removes the greeting line, the welcome starter and the Add project pill and makes `startFirstmateMove` do nothing, and the profile lists the runbook in `runbooksStartingOff`, so it starts off (`docs/encephalon/2-fork-and-workflow.md`, "The profile").
 
 ## What the runbook holds
 

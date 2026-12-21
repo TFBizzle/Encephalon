@@ -21,7 +21,7 @@ import {
   scrollToAdd,
   selectDevice,
 } from "./deviceFixtures";
-import { launchApp, PHONE_APP_OFFERED } from "./launch";
+import { launchApp } from "./launch";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import { pressKey } from "./windowKeys";
@@ -297,7 +297,7 @@ test("a phone joins as a view whichever link it used, and this Mac announces whi
 
 /** INF-64's accepted piece-2 scan-code choice: the phone panel works by keyboard and joins a view. */
 test("A phone opens its code by keyboard, joins read-only and can stop an unused link", async () => {
-  const app = await launchApp({ env: PHONE_APP_OFFERED });
+  const app = await launchApp();
   try {
     const { page } = app;
     await openDevices(page);
@@ -345,9 +345,7 @@ test("A phone opens its code by keyboard, joins read-only and can stop an unused
 /** INF-1156 accepted option A: keyboard opening explains the detected route without promising reachability. */
 test("phone links explain private preference and local-only fallback", async () => {
   for (const addresses of ["192.168.1.20,100.101.7.3", "192.168.1.20"]) {
-    const app = await launchApp({
-      env: { ...PHONE_APP_OFFERED, INFINITARY_STAND_IN_ADDRESSES: addresses },
-    });
+    const app = await launchApp({ env: { INFINITARY_STAND_IN_ADDRESSES: addresses } });
     try {
       const { page } = app;
       await openDevices(page);

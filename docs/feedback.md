@@ -33,7 +33,7 @@ The built-in Feedback runbook (`resources/runbooks/feedback/`) holds every judgm
 - its `feedback-report` skill is the crewmate's procedure: gather the diagnostics and similar issues, write a title and body a stranger can follow, keep the draft, and ask on one card.
 
 Turning the runbook off stops the first mate from starting feedback tasks; the command stays.
-Encephalon ships it off (`startsOff`, `docs/encephalon/4-conversion-and-interface.md`, C1), so the first mate starts no feedback task there until its switch is turned on.
+Encephalon ships it off (`runbooksStartingOff` in the profile, `docs/encephalon/2-fork-and-workflow.md`, "The profile"; `docs/encephalon/4-conversion-and-interface.md`, C1), so the first mate starts no feedback task there until its switch is turned on.
 
 ## When the first mate cannot answer
 

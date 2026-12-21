@@ -662,10 +662,10 @@ describe("the signed channel workflow", () => {
   );
 
   // ENCE-82: a release or a rehearsal runs no Homebrew tap step that cannot
-  // succeed. A channel packaging/tap-channels.json does not list has no tap
+  // succeed. A channel packaging/encephalon-profile.json (tapChannels) does not list has no tap
   // to fetch back from, commit to or rehearse, and the old-cask switch is
   // rehearsed, like it is made, only for a channel
-  // packaging/old-cask-switch.json lists. Every run there is: each channel,
+  // packaging/encephalon-profile.json (oldCaskChannels) lists. Every run there is: each channel,
   // live and rehearsed, each file listing it or not, with and without
   // download storage. What the upload job and the fetch-back then do with
   // each choice, tests/release-workflows-handoff.test.ts runs.
@@ -801,6 +801,7 @@ describe("the signed channel workflow", () => {
       "src/core/update/",
       "src/shared/",
       "packaging/mac-installation.json",
+      "packaging/encephalon-profile.json",
     ];
     for (const [job, jobSteps, tooling] of [
       ["release", signingSteps, [...gate, notarizer, zipsReader]],

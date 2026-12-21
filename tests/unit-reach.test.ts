@@ -71,7 +71,7 @@ describe("local direct unit reach", () => {
   it("selects joined paths and workflow template directory readers", () => {
     expect(
       directUnitReach(
-        ["packaging/old-cask-switch.json"],
+        ["packaging/encephalon-profile.json"],
         ["tests/release-workflows-resolve.test.ts"],
         root,
       ),

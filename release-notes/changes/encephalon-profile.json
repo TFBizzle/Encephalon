@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-profile",
+      "reason": "Project work: every on or off choice an app reads now lives in one profile file, which a packaged app reads whatever its environment says; every value and every screen stays as it was, and the tests read upstream's values by default."
+    }
+  ]
+}

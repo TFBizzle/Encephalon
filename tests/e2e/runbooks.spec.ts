@@ -68,7 +68,6 @@ test("runbook switches persist and the first mate uses the same named switch", a
       "architecture",
       "batches",
       "computer-cleanup",
-      "feedback",
       "formal-verification",
       "from-firstmate",
       "heartbeat",

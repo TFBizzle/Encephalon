@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROFILE } from "./encephalonProfile";
 import { isAlphaVersion } from "./semver";
 
 /**
@@ -58,7 +59,7 @@ export type StarAskRecord = z.infer<typeof starAskRecordSchema>;
  * Whether a note promotes the upstream project: the star ask and the closing
  * "follow on X" line. Off in Encephalon, which asks nothing for Kun's project.
  */
-export const PROMOTE_UPSTREAM = false;
+export const PROMOTE_UPSTREAM = PROFILE.promoteUpstream;
 
 /** The project the star ask names, as GitHub names it. */
 export const STAR_PROJECT = "infinitary-labs/infinitary-apps";

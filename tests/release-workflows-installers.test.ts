@@ -562,7 +562,7 @@ it("selects Homebrew/Linux-only for a stable before storage setup, refuses an al
 
 // ENCE-82: a release runs no Homebrew tap step that cannot succeed, so a
 // stable without download storage says where it publishes: on Homebrew only
-// when the resolver read the channel in packaging/tap-channels.json, and
+// when the resolver read the channel in packaging/encephalon-profile.json (tapChannels), and
 // otherwise on the release record alone.
 it("says a stable without storage publishes on Homebrew only where the tap file lists its channel", () => {
   const workflow = loadYamlFile(".github/workflows/release.yml") as {
