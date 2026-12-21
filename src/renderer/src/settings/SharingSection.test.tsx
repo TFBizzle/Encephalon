@@ -172,8 +172,8 @@ describe("SharingSectionView", () => {
   });
 
   // docs/sharing.md, "The update check's active mark": this build names its
-  // feed in `packaging/release-source.json`, so the section's line names that
-  // feed's host and never Infinitary's maker.
+  // feed in `packaging/release-source.json`, so the section's line names the
+  // host of that feed and never the official app's maker.
   it("names this build's own feed host as who the update check tells, with Diagnostics on or off", () => {
     const feedHost = new URL(releaseSource.downloadBase).hostname;
     for (const view of [OFF, ON, null]) {
