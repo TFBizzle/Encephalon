@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { DIAGNOSTICS_SUMMARY, type SharingPreview, type SharingView } from "@shared/sharing";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import releaseSource from "../../../../packaging/release-source.json" with { type: "json" };
 import {
   channelsAwaitingView,
   renderTerms,
@@ -158,15 +159,32 @@ describe("SharingSectionView", () => {
     }
   });
 
-  // ENCE-74's goal: this build has no update feed (`packaging/release-source.json`
-  // names a host under .invalid), so no update check reaches anyone and the
-  // section says nothing about one.
-  it("says nothing about an update check in this build, with Diagnostics on or off", () => {
+  // ENCE-74's goal: a build with no update feed (its download address is under
+  // .invalid, so its feed host is null) reaches no one with its update check,
+  // and the section says nothing about one.
+  it("says nothing about an update check in a build with no feed, with Diagnostics on or off", () => {
     for (const view of [OFF, ON, null]) {
-      const html = render(view, null);
+      const html = render(view, null, false, false, { updateFeedHost: null });
       expect(html).not.toContain("data-sharing-update-check");
       expect(html).not.toContain("update check");
       expect(html).not.toContain("Labs");
+    }
+  });
+
+  // docs/sharing.md, "The update check's active mark": this build names its
+  // feed in `packaging/release-source.json`, so the section's line names that
+  // feed's host and never Infinitary's maker.
+  it("names this build's own feed host as who the update check tells, with Diagnostics on or off", () => {
+    const feedHost = new URL(releaseSource.downloadBase).hostname;
+    for (const view of [OFF, ON, null]) {
+      const html = render(view, null);
+      expect(html).toMatch(
+        new RegExp(
+          `data-sharing-update-check[^>]*>Whatever Diagnostics says, the update check also tells ${feedHost.replaceAll(".", "\\.")} whether`,
+        ),
+      );
+      expect(html).not.toContain("Labs");
+      expect(html).not.toContain("getinfinitary");
     }
   });
 

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-sharing-test-feed-host",
+      "reason": "Test only: the Sharing section's tests check a feedless build explicitly and check that this build, which now names its own update feed, names that feed's host; nothing a person sees changes."
+    }
+  ]
+}
