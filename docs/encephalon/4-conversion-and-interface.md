@@ -83,7 +83,8 @@ Must be done **before Encephalon first runs on a Mac that also has Infinitary**.
 | B13 | Release notice in cask caveats and release notes | `packaging/alpha-notice.txt` | Encephalon's own: it names TFBizzle as the maker, Encephalon's repository as the public home and that repository's issues as the contact, and says the build sends no usage events while it has no Diagnostics destination, and names the update feed's host as who an update check tells (`docs/alpha.md`, "The alpha notice") | Done, and reworded with the feed (B1). Reword it again in the change that names a Diagnostics destination (B5) |
 | B14 | Card links' share service and page | `src/core/cardLinks/shareService.ts` (`SHARE_SERVICE_ADDRESS`), `scripts/build-share-page.ts`, `src/share-page/` | `share.encephalon.invalid`, a host that never resolves, so no card, vote or note reaches the official app's share service at `share.getinfinitary.com`. Sharing a card finds the service unreachable. The share page's build script and page still name the official app's addresses: they build the page that service hosts, and Encephalon publishes none | Switched off with upstream v0.8.20, which brought card links. Name Encephalon's own service if it ever runs one |
 
-The scan of every web address in the app's code found no other service Kun controls: everything else is a model provider, a code host, an integration or a test example. Each sync looks again at the addresses its release adds.
+The scan of every web address in the app's code found no other service Kun controls: everything else is a model provider, a code host, an integration or a test example.
+Each sync looks again at the addresses its release adds.
 
 ### C. Built-in behavior aimed at Kun's project
 

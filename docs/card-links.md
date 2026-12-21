@@ -1,7 +1,8 @@
 # Cards shared as links
 
 A card shared as a link opens on the web at `https://share.getinfinitary.com/c/<id>#<key>`.
-In Encephalon the app's share service address is `SHARE_SERVICE_ADDRESS` (`https://share.encephalon.invalid`, a host that never resolves: Encephalon runs no share service, so sharing a card finds the service unreachable and nothing reaches the official app's service; `docs/encephalon/4-conversion-and-interface.md`, B14). The rest of this page describes the service and page as upstream runs them.
+In Encephalon the app's share service address is `SHARE_SERVICE_ADDRESS` (`https://share.encephalon.invalid`, a host that never resolves: Encephalon runs no share service, so sharing a card finds the service unreachable and nothing reaches the official app's service; `docs/encephalon/4-conversion-and-interface.md`, B14).
+The rest of this page describes the service and page as upstream runs them.
 Whoever has the link sees the card drawn as the app draws it, votes on its options and buttons, and leaves notes on its words, parts and pictures, live with everyone else on the link.
 There are no accounts and no permissions: the link is the access.
 This page owns the web page and the app's side, where a card is shared from; the share service that keeps the sealed card, votes and notes lives in the `infinitary-infra` repository (its `docs/share-service.md` is the contract the page follows).
