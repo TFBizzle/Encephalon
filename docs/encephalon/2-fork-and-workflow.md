@@ -306,7 +306,8 @@ In Infinitary's Settings → Projects → Encephalon:
   This switch covers the whole project, including the captain's own changes.
   **Decided (12):** each daily sync task merges on its own through its own Merging setting, which overrides the project's.
 - [ ] Turn the rule on in Settings once the change that adds it reaches the default branch; it arrives turned off, as a draft.
-  A later edit to its files applies on its own only through a merge the captain clicks; otherwise Settings shows Apply.
+  A later edit to its files applies on its own through any merge the app makes, since every such merge counts as the captain's (`docs/project-files.md`, "Which text runs").
+  Settings shows Apply only for a merge made outside the app.
 
 ### Facts this design relies on (checked in the code)
 
