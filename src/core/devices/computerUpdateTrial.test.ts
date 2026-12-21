@@ -215,7 +215,7 @@ describe("a computer whose home moved to Infinitary", () => {
     await at.computers.update(at.deviceId);
     expect(await running.ended).toBe("updated");
     await expect.poll(() => existsSync(join(at.dataDir, "app", "Encephalon.app"))).toBe(false);
-    expect(existsSync(join(at.appData, "infinitary"))).toBe(false);
+    expect(existsSync(join(at.appData, "encephalon"))).toBe(false);
     expect(existsSync(join(older, "retired-profile.json"))).toBe(false);
     expect(readInstalled(at.dataDir)).toEqual({ service: before, app: kept });
     expect(at.kept()).toBe("the copy it kept");

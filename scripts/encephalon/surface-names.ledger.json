@@ -561,7 +561,6 @@
   ["src/core/devices/computerUpdateTrial.test.ts","code-string","\"keeping its work in Firstmate 3000's data folder, moves that folder into Infinitary's before its background moves to the copy there\"",1],
   ["src/core/devices/computerUpdateTrial.test.ts","code-string","\"keeps Infinitary's app, starts its background from it first, and takes its own copy and agent away last\"",1],
   ["src/core/devices/computerUpdateTrial.test.ts","code-string","`Infinitary.app`",1],
-  ["src/core/devices/computerUpdateTrial.test.ts","data-folder","infinitary",1],
   ["src/core/devices/computerUpdateTrial.test.ts","file-name","infinitary-update",4],
   ["src/core/devices/deviceUpdateNudge.test.ts","code-string","\"Infinitary 0.8.3\"",1],
   ["src/core/devices/dial.ts","code-string","\"Infinitary for another system\"",1],
