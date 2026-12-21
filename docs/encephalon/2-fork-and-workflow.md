@@ -156,6 +156,33 @@ A commit's age counts from when this repository first fetched it, not from the d
 If Kun has the fix, wait for its release, or cherry-pick it with `-x` once it is 3 days old by that count.
 Otherwise fix it here and add the trailer `Encephalon-carried: yes` to the commit.
 
+### Generated files
+
+A merge or rebase that clashes in a file marked `linguist-generated` (in `.gitattributes`) is settled by `scripts/encephalon/sync-generated.ts`, not by hand.
+Run it in the working copy, from the root, in three steps:
+
+1. **Take the incoming side** of every conflicting file that the branch's own `.gitattributes` (HEAD) marks generated: the merged-in branch in a merge, `main` in a rebase onto `main`.
+   This step runs git only and loads no module from the tree.
+   A file the incoming side deleted stays unmerged and is listed, never guessed at.
+2. **Resolve everything else by hand**, as the conflict rules above say, then run the script again.
+3. **Regenerate once**, when no conflict is left: the batch's generators (`scripts/batch-regenerate.ts`) run on the tree and the files they change are staged.
+   A generator that changes a file not marked generated stops the step, with nothing staged.
+   Commit the staged files with the merge or rebase.
+
+With no merge or rebase in progress, the script runs only step 3, so a crewmate can run it after a rebase or merge went through.
+`android/` and `ios/` are not edited by hand.
+A crew merge or rebase regenerates their generated files in step 3; a sync keeps the release's copies, as described below.
+
+An upstream sync runs step 1 only, with `--take-only`, because the sync rule forbids running a release's code on this computer.
+It runs the script from a copy taken from `origin/main`, outside the working copy:
+
+```sh
+git archive origin/main package.json scripts/encephalon | tar -x -C <folder>
+node <folder>/scripts/encephalon/sync-generated.ts --take-only
+```
+
+A sync keeps the release's copies of its generated files and never regenerates them on this computer.
+
 ### The upstream gate
 
 **Decided (2026-12-17):** a release merges on its own only when it passes four checks on its final commit; otherwise the sync asks the captain and names what stopped it.

@@ -32,6 +32,7 @@ Three things hold for the whole task:
 - This project's visuals win: keep its look, layout and components.
 - When the upstream changes an original component that this project replaced and keeps unused, copy every new or changed call to the core into the replacement, and say so on the card.
 - Never weaken, skip or delete a test to make a merge pass.
+- Every conflicting file marked `linguist-generated` takes the release's side. While the merge is stopped on its conflicts, take them with a copy of the script from `origin/main`, outside the working copy: `git archive origin/main package.json scripts/encephalon | tar -x -C <folder>`, then `node <folder>/scripts/encephalon/sync-generated.ts --take-only` from the working copy. It takes those files and leaves the rest to the rules above. The sync never regenerates here (`docs/encephalon/2-fork-and-workflow.md`, "Generated files").
 
 ## The gate, before the first push
 
