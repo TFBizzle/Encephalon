@@ -13,6 +13,7 @@
         "fr": "Quel que soit le réglage de Diagnostics, la recherche de mises à jour n’envoie rien sur cet ordinateur tant qu’Infinitary n’a pas de flux de mises à jour.",
         "ja": "診断の設定にかかわらず、Infinitary にアップデートの配信元がない間は、アップデートの確認でこのコンピューターの情報は何も送られません。",
         "ko": "진단 설정과 관계없이, Infinitary에 업데이트 피드가 없는 동안에는 업데이트 확인이 이 컴퓨터에 대한 정보를 아무것도 보내지 않아요.",
+        "pl": "Niezależnie od ustawienia Diagnostyki sprawdzanie aktualizacji nie wysyła nic o tym komputerze, dopóki Infinitary nie ma źródła aktualizacji.",
         "pt-BR": "Seja qual for o Diagnóstico, a verificação de atualizações não envia nada sobre este computador enquanto o Infinitary não tiver um feed de atualizações.",
         "ru": "Независимо от «Диагностики», проверка обновлений ничего не отправляет об этом компьютере, пока у Infinitary нет источника обновлений.",
         "vi": "Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật không gửi gì về máy tính này khi Infinitary chưa có nguồn cấp cập nhật.",

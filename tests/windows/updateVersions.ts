@@ -17,3 +17,13 @@ export const UPDATE_VERSIONS = {
   alpha: ["0.0.1-alpha.1", "0.0.1-alpha.2"],
   stable: ["0.0.1", "0.0.2"],
 } as const;
+
+/** The name electron-builder gives a version's installer (electron-builder.win.yml). */
+export function installerName(version: string): string {
+  return `Encephalon-${version}-windows-x64-setup.exe`;
+}
+
+/** The name electron-builder gives a version's zip of the same app folder (electron-builder.win.yml). */
+export function zipName(version: string): string {
+  return `Encephalon-${version}-windows-x64.zip`;
+}

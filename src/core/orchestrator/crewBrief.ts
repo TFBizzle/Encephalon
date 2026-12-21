@@ -16,6 +16,7 @@ import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import {
   type AppToolWordsMode,
+  appTool,
   renderKeptAppToolMentions,
   withAppToolWords,
 } from "../axi/appToolWords";
@@ -24,6 +25,7 @@ import { renderBriefKnowledge, renderReferenceImport, savedKnowledge } from "../
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { MessageFile } from "../overflow";
 import { crewmateSourceCardsDir } from "../paths";
+import { startDirectionCrewWords } from "../prompts/startDirection";
 import { type CrewServing, crewServing } from "../runbooks/runbooks";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { currentReceipt } from "../storage/changeProjection";
@@ -64,7 +66,7 @@ import {
   renderResultShapeSection,
   renderReviewedPlanSection,
   renderRigorSection,
-  UNSAFE_DATA_READER_WORDS,
+  unsafeDataReaderWords,
   withApprovalWords,
   withoutOriginReadLine,
 } from "./intentBrief";
@@ -457,6 +459,9 @@ export class CrewBrief {
     if (policies)
       sections.push([
         `Current task policies: ${JSON.stringify(policies)}. Read current policies before pushing or merging; later policy notices supersede this brief, not the scope.`,
+        ...(policies.autonomy.value && policies.autonomy.direction
+          ? [startDirectionCrewWords(policies.autonomy.direction)]
+          : []),
       ]);
     // Only a setting other than Ask me is news: Ask me is how every card has waited.
     const cards = record ? this.options.tasks.decisionCardsOf(record) : undefined;
@@ -468,7 +473,11 @@ export class CrewBrief {
     // builder's list in its own brief.
     const allowed =
       record && record.shape?.kind !== "review"
-        ? alreadyAllowedWords(alreadyAllowed(this.options.tasks, record), "crewmate")
+        ? alreadyAllowedWords(
+            alreadyAllowed(this.options.tasks, record),
+            "crewmate",
+            appTool("github_write"),
+          )
         : "";
     if (allowed) sections.push([allowed]);
     // An override on a task this one is part of shows as a labeled fact,
@@ -489,7 +498,7 @@ export class CrewBrief {
       sections.push([ANSWER_AUDIENCE]);
     }
     if (record?.shape?.unsafe_data_reader) {
-      sections.push([UNSAFE_DATA_READER_WORDS]);
+      sections.push([unsafeDataReaderWords()]);
     }
     if (deliverable === "operation") sections.push([OPERATION_AUDIENCE]);
     // The waits' closes are read now, at the start they cleared for.

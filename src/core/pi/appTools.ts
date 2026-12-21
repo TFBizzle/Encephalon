@@ -27,6 +27,7 @@ import type { ProjectView } from "@shared/tasks";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { Type } from "typebox";
+import { seatTool, seatWords } from "../axi/appToolWords";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
@@ -341,7 +342,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
             text: await runAppRead(delegate.dispatch, params.read, params.args, delegate),
           };
         }
-        if (params.area === "reads") return { text: appReadList() };
+        if (params.area === "reads") return { text: seatWords(appReadList()) };
         try {
           const namedWindow =
             params.computer !== undefined
@@ -364,8 +365,9 @@ export function createAppTools(delegate: AppToolsDelegate) {
                       ...delegate.actor(),
                       evidence: "permission preview",
                     }),
-                  line:
+                  line: seatWords(
                     line.lineOn?.(delegate.platform ?? "darwin", delegate.phoneApp) ?? line.line,
+                  ),
                   valueSchema: line.value.toJSONSchema(),
                   // A window's own setting: app_change's computer names which window.
                   ...(line.change && isWindowChannel(line.change) ? { window: true } : {}),
@@ -381,7 +383,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
           );
           return { text: JSON.stringify(lines) };
         } catch (error) {
-          return { text: error instanceof Error ? error.message : String(error) };
+          return { text: seatWords(error instanceof Error ? error.message : String(error)) };
         }
       },
     }),
@@ -398,7 +400,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
           Type.String({
             minLength: 1,
             description:
-              "For a window's own setting (window true in app_state): the Mac, by name or id, that controls this one and whose window the captain means, usually the one captain_at names. Omit it for this computer.",
+              "As app_state's computer, for the window the captain means, usually the one captain_at names.",
           }),
         ),
       }),
@@ -412,7 +414,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
             return {
               text: delegate.propose
                 ? await delegate.propose(action, params.value)
-                : ACTIONS[action].line,
+                : seatWords(ACTIONS[action].line),
             };
           const named = (params.value as { surface?: unknown } | undefined)?.surface;
           const window = await windowOf(
@@ -448,8 +450,8 @@ export function createAppTools(delegate: AppToolsDelegate) {
               if (!delegate.handover)
                 return {
                   text: isMultiMachineLine(line)
-                    ? line.line
-                    : `${line.line} Use emit_card with an open ${line.handover} button.`,
+                    ? seatWords(line.line)
+                    : `${seatWords(line.line)} Use ${seatTool("emit_card")} with an open ${line.handover} button.`,
                 };
               const offer = await handoverOffer(
                 delegate.dispatch,
@@ -460,10 +462,10 @@ export function createAppTools(delegate: AppToolsDelegate) {
               );
               return { text: delegate.handover(line.handover, offer) };
             }
-            return { text: `${refusal} ${line.line}` };
+            return { text: seatWords(`${refusal} ${line.line}`) };
           }
           const line = ACTIONS[action];
-          if (!line.change || !line.current) return { text: line.line };
+          if (!line.change || !line.current) return { text: seatWords(line.line) };
           // A window's request is built from one reading of its value, which
           // the change carries so the window changes only what it changes.
           const read = window ? await asked(line.current as CoreInvokeChannel, []) : undefined;
@@ -519,7 +521,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
         } catch (error) {
           if (error instanceof SignInRequiredError)
             return { text: renderSignInRefusal(error.refusal) };
-          return { text: error instanceof Error ? error.message : String(error) };
+          return { text: seatWords(error instanceof Error ? error.message : String(error)) };
         }
       },
     }),

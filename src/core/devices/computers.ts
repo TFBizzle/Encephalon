@@ -1,5 +1,6 @@
 import type { ActionActor } from "@shared/actions";
 import { APP_FOLLOW_ONLY, APP_UPDATE_LIVE, type AppFollowReport } from "@shared/appFollow";
+import type { AwakeLine } from "@shared/awake";
 import { sourceCommitOf } from "@shared/buildIdentity";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import type { DeviceRestartResult } from "@shared/deviceRestart";
@@ -104,6 +105,10 @@ import {
 export type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
 
 type Removing = { stage: DeviceRemovalStage; runs: string[] };
+
+function awakeOf(line: AwakeLine | undefined): { awake?: AwakeLine } {
+  return line ? { awake: line } : {};
+}
 
 /** Runs `run` once after `ms`, never holding the process open. */
 function schedule(ms: number, run: () => void): () => void {
@@ -350,6 +355,7 @@ export class Computers {
           deviceControls(device.kind) && !inReach && !version,
           !stranded,
         ),
+        ...awakeOf(this.options.awake?.(device.id)),
       };
     });
   }
@@ -422,12 +428,13 @@ export class Computers {
     if (!deviceRunsWork(device.kind))
       throw new Error(`${device.name} controls your first mate, and runs no work to update.`);
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
-    // No home sends a Windows PC a build: a newer Infinitary is installed there.
-    if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
-    // Refused before anything is asked there: no route has a build to bring. One
-    // already on this computer's version keeps the words that say so.
+    // A Windows PC whose work keeps no copy of its own, or one this computer has
+    // no build for, is updated by a newer version installed there.
     const running = this.options.work.version(deviceId);
     const gap = running ? compareOtherVersion(device, running, this.options) : undefined;
+    if (installedThere(device, gap)) throw new Error(installItThereWords(deviceLabel(device)));
+    // Refused before anything is asked there: no route has a build to bring. One
+    // already on this computer's version keeps the words that say so.
     if ((!running || gap) && this.hasNoBuildFor(device, gap))
       throw new Error(installItThereWords(deviceLabel(device), true));
     const homeApp = this.options.home?.app;

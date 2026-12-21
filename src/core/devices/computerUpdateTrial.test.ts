@@ -5,6 +5,7 @@ import { workLabelOf } from "@shared/codeNames";
 import { remoteLoginWords } from "@shared/remoteLogin";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundle, HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
+import { keepCrewGroupsOff } from "../../../tests/helpers/crewGroupsOff";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   type BackgroundContext,
@@ -17,6 +18,8 @@ import { setAsidePath } from "../helper/updateTrial";
 import * as platform from "../platform";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
 import { JoinedHome } from "./joinedHome";
+
+keepCrewGroupsOff();
 
 // Integration budget (docs/test-cohorts.md): real TLS on loopback and the
 // Mac's own tar, a computer's run started again on the real clock, and an
@@ -212,7 +215,7 @@ describe("a computer whose home moved to Infinitary", () => {
     await at.computers.update(at.deviceId);
     expect(await running.ended).toBe("updated");
     await expect.poll(() => existsSync(join(at.dataDir, "app", "Encephalon.app"))).toBe(false);
-    expect(existsSync(join(at.appData, "infinitary"))).toBe(false);
+    expect(existsSync(join(at.appData, "encephalon"))).toBe(false);
     expect(existsSync(join(older, "retired-profile.json"))).toBe(false);
     expect(readInstalled(at.dataDir)).toEqual({ service: before, app: kept });
     expect(at.kept()).toBe("the copy it kept");

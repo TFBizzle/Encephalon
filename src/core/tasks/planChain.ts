@@ -18,6 +18,7 @@ import { tagExpressionRefusal } from "@shared/tagExpression";
 import { zodRefusal } from "@shared/zodRefusal";
 import type { SpawnIntent } from "../orchestrator/intentBrief";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import { isWorkWait } from "./sideEffectMoment";
 import { TaskGraphRefusal } from "./taskGraph";
 import type { TaskService } from "./taskService";
 
@@ -176,8 +177,9 @@ export function eventWaitRefusal(
  * Why a part's or step's tag wait cannot stand, or undefined: `moment_tag`
  * comes with `moment` tag and compiles, as update_task checks it, and the
  * part or step waits on work a tag can hold - a part that ships a change or
- * an existing task - since a wait on answers and steps alone never merges
- * anything a tag could hold. `waitsOn` names its needs or prerequisites.
+ * an existing task that is work (`isWork`, filing's own reading) - since a
+ * wait on answers and steps alone never merges anything a tag could hold.
+ * `waitsOn` names its needs or prerequisites.
  */
 export function tagWaitRefusal(
   named: string,
@@ -185,6 +187,7 @@ export function tagWaitRefusal(
   waitsOn: readonly string[],
   parts: readonly PlanPart[],
   steps: readonly string[],
+  isWork: (id: string) => boolean,
 ): string | undefined {
   if (wait.moment_tag && wait.moment !== "tag")
     // i18n-exempt: served only to the model that declared or files the chain
@@ -195,7 +198,7 @@ export function tagWaitRefusal(
   if (badTag) return `${named}: ${badTag}`;
   const merges = waitsOn.some((on) => {
     const part = parts.find((one) => one.id === on);
-    return part ? !isAnswerPart(part) : !steps.includes(on);
+    return part ? !isAnswerPart(part) : !steps.includes(on) && isWork(on);
   });
   return merges
     ? undefined
@@ -241,6 +244,7 @@ export function planChainRefusal(
       part.needs.map((need) => need.on),
       parts,
       steps,
+      (on) => isWorkWait(deps.tasks.resolve(on)),
     );
     if (untagged) return untagged;
     for (const need of part.needs) {
@@ -613,6 +617,7 @@ export function startPlan(
       [...step.prerequisites, ...(resolved.stepNeeds[step.id] ?? [])],
       resolved.parts,
       resolved.steps.map((one) => one.id),
+      (on) => isWorkWait(deps.tasks.resolve(on)),
     );
     if (untagged) return { refused: untagged };
   }
@@ -731,21 +736,12 @@ export function startPlan(
           { ...offer, actions: steps, chain: { ...chain, filed: record } },
           true,
         );
-        const stepTasks = stepTasksOf(tasks, planId, offer.offerId);
-        // The tag wait update_task sets on a filed step, set in the same write.
-        for (const step of resolved.steps) {
-          const task = stepTasks.get(step.id);
-          if (task && step.moment === "tag")
-            tasks.updateFields(
-              task.id,
-              {
-                sideEffect: true,
-                moment: "tag",
-                ...(step.moment_tag ? { momentTag: step.moment_tag } : {}),
-              },
-              "host",
-            );
-        }
+        const stepTasks = stepTasksOf(
+          tasks,
+          planId,
+          offer.offerId,
+          new Set(steps.map((step) => step.id)),
+        );
         for (const part of resolved.parts)
           for (const need of part.needs) {
             const step = stepTasks.get(need.on);
@@ -808,16 +804,25 @@ export function tagWaitWords(expression: string | undefined): string {
   return `a tag${expression ? ` matching ${expression}` : ""} holding that merged work`;
 }
 
-/** The step tasks the plan's offer filed, by step id. */
+/**
+ * The step tasks the plan's offer filed, by step id: only the plan's own
+ * steps, since a step the same card filed at once (`stepsNow`) holds the same
+ * offer and is no step of the approved plan.
+ */
 function stepTasksOf(
   tasks: Pick<TaskService, "listWithRequirementFrom">,
   planId: string,
   offerId: string,
+  stepIds: ReadonlySet<string>,
 ): Map<string, TaskRecord> {
   const out = new Map<string, TaskRecord>();
   for (const row of tasks.listWithRequirementFrom(planId, []))
     for (const requirement of row.delivery?.captainAction?.requirements ?? [])
-      if (requirement.source === planId && requirement.offer === offerId)
+      if (
+        requirement.source === planId &&
+        requirement.offer === offerId &&
+        stepIds.has(requirement.action.id)
+      )
         out.set(requirement.action.id, row);
   return out;
 }

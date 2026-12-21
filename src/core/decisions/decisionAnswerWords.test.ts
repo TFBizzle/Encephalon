@@ -9,6 +9,7 @@ import {
   reviewerChoiceOptions,
   reviewerChoiceQuestions,
 } from "../orchestrator/reviewerChoice";
+import { type AwakeChoiceInput, awakeQuestions } from "../placed/awakeChoice";
 import {
   type ComputerChoiceComputer,
   computerChoiceOptions,
@@ -19,6 +20,7 @@ import { ACTION_REVIEW_QUESTION } from "./actionReview";
 import { CARD_READINGS } from "./cardReader";
 import { CORRECTION_QUESTION } from "./correctionQuestion";
 import { EVENT_SCREEN_QUESTION } from "./eventScreen";
+import { mergeQuestion, readingQuestion } from "./mergeQuestion";
 import { tagQuestions } from "./tagQuestion";
 
 /**
@@ -48,6 +50,16 @@ const computers: ComputerChoiceComputer[] = [
   },
 ];
 
+const awake: AwakeChoiceInput = {
+  computer: { name: "MacBook Pro", here: true },
+  power: "battery",
+  localTime: "Wed, Dec 16, 11:40 PM PST",
+  directions: [
+    "Never keep my MacBook awake on battery.",
+    "Keep the Mac mini awake at night so the crew can finish.",
+  ],
+};
+
 const models: ReviewerChoiceModel[] = [
   { key: "openai-codex/gpt-6.2-sol", name: "GPT-6.2 Sol", levels: ["high"] },
   {
@@ -67,12 +79,30 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
   kind: Object.values(KIND_QUESTIONS).map((question) => ({ kind: question })),
   "reply-checks": [{ correction: CORRECTION_QUESTION }],
   computer: [computerChoiceQuestions(computers)],
+  awake: [awakeQuestions(awake)],
   reviewer: [reviewerChoiceQuestions(models), reviewerChoiceQuestions(models, "Critique on Sol")],
   // Its questions come from each run's rubric and a scoring model answers them, so no option is a person's choice to word.
   "run-score": [],
   "event-screen": [{ screen: EVENT_SCREEN_QUESTION }],
   "card-reader": [CARD_READINGS],
   "saved-reset": [{ reset: SAVED_RESET_QUESTION }],
+  merge: [
+    {
+      merge: mergeQuestion([
+        {
+          id: "d-fixture",
+          origin: "captain-turn",
+          heard: { from: "turn" },
+          revision: 1,
+          scope: "everywhere",
+          text: "Merge changes limited to the README and its release note.",
+        },
+      ]),
+    },
+    {
+      reading: readingQuestion({ id: "d-radar-low" }),
+    },
+  ],
   tags: [
     tagQuestions([
       { name: "frontend", description: "Work on the window's screens." },
@@ -87,6 +117,8 @@ const ASKED: Record<DecisionUseId, Record<string, DecisionQuestion>[]> = {
 const NAMED = new Set([
   ...computerChoiceOptions(computers).map((option) => option.id),
   ...reviewerChoiceOptions(models).map((option) => option.id),
+  // The awake question names each direction it was sent, which all read as a named one.
+  ...Object.keys(awakeQuestions(awake).which?.criteria ?? {}).filter((id) => /^d[a-z]+$/.test(id)),
 ]);
 
 describe("decisionAnswerWords", () => {

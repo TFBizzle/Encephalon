@@ -1,15 +1,15 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "node:https";
 import { connect, type Socket } from "node:net";
 import { basename, join } from "node:path";
 import { RELEASE_REQUIREMENT } from "../../src/core/devices/remoteDownload";
-import { shellWord } from "../../src/core/devices/shellWord";
 import { BUILDS_FILE } from "../../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES } from "../../src/core/update/releaseSource";
 import { buildDownloadUrl, publicTagFor } from "../../src/core/update/updateChannels";
+import { writeNodeStandIn } from "./nodeStandIn";
 import { scratchDir } from "./scratchDirs";
 
 /** INF-322: a real zip, SHA-256 and HTTPS release, with no public connection.
@@ -49,19 +49,10 @@ export async function macRelease(bundle: string, version = "0.13.0", paceMs = 0)
   const verification = join(dir, "verification.jsonl");
   writeFileSync(signature, "valid");
   const verifier = join(dir, "verify-release");
-  const verifierScript = join(dir, "verify-release.cjs");
   // Appended to once a held verification starts, so a test may make it a `reachMark` first.
   const verificationReady = join(dir, "verification-ready");
-  // macOS ends a `#!` line's program at its first space, so a Node under a
-  // folder such as `Application Support` would never start; the shell takes
-  // its path quoted.
-  writeFileSync(
+  writeNodeStandIn(
     verifier,
-    `#!/bin/sh\nexec ${shellWord(process.execPath)} ${shellWord(verifierScript)} "$@"\n`,
-    { mode: 0o755 },
-  );
-  writeFileSync(
-    verifierScript,
     `const fs = require('node:fs');
 const args = process.argv.slice(2);
 fs.appendFileSync(${JSON.stringify(verification)}, JSON.stringify(args) + '\\n');
@@ -156,8 +147,13 @@ if (fs.readFileSync(${JSON.stringify(signature)}, 'utf8') === 'hold') {
     size: bytes.length,
     publicUrl,
     verificationReady,
-    signature: (value: "valid" | "invalid" | "wrong-team" | "hold") =>
-      writeFileSync(signature, value),
+    // Renamed into place whole: the stand-in codesign polls this file from its
+    // own process, and a write in place leaves it empty between truncating and
+    // writing, which the stand-in reads as a publisher that does not match.
+    signature: (value: "valid" | "invalid" | "wrong-team" | "hold") => {
+      writeFileSync(`${signature}.next`, value);
+      renameSync(`${signature}.next`, signature);
+    },
     verifications: () => {
       try {
         return readFileSync(verification, "utf8")

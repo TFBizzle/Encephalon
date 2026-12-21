@@ -89,7 +89,12 @@ export const RULES: readonly Rule[] = [
   {
     class: "parked",
     why: "the phone apps' build, test and release tooling and their docs: parked with the apps, classified only",
-    path: /^(scripts\/(affected-phone|android-|generate-phone|phone-|release-phone\.sh|app-store(-pictures)?\.ts|render-phone-icon|test-phone|virtual-mac\/phone)|tests\/(affected-android|android-|encephalon-android|phone-|app-store\.test\.ts|fixtures\/phone-|helpers\/phone)|packaging\/(phone-|play-store|app-store)|docs\/(ios|android|android-build|phone-push)\.md$|docs-site\/src\/content\/docs\/([a-z-]+\/)?iphone-and-ipad\.md$)/,
+    path: /^(scripts\/(affected-phone|android-|generate-phone|phone-|release-phone\.sh|app-store(-pictures)?\.ts|render-phone-icon|test-phone|virtual-mac\/phone)|tests\/(affected-android|android-|encephalon-android|phone-|app-store\.test\.ts|fixtures\/(phone|android)-|helpers\/phone)|packaging\/(phone-|play-store|app-store)|docs\/(ios|android|android-build|phone-push)\.md$|docs-site\/src\/content\/docs\/([a-z-]+\/)?iphone-and-ipad\.md$)/,
+  },
+  {
+    class: "parked",
+    why: "a path into the parked iPhone app, which desktop scripts and their tests name: parked on the lines that name it",
+    line: /ios\/Infinitary\//,
   },
   {
     class: "parked",
@@ -141,8 +146,8 @@ export const RULES: readonly Rule[] = [
   },
   {
     class: "plumbing",
-    why: "the git ref namespace the app publishes and fetches its practice and checkout refs under, which points at no one outside the project (§11 E)",
-    line: /refs\/infinitary\//,
+    why: "the git ref namespaces the app keeps its practice, checkout and hand-over refs under, which point at no one outside the project (§11 E)",
+    line: /refs\/(worktree\/)?infinitary\b/,
     families: ["data-folder"],
   },
   {
@@ -161,6 +166,11 @@ export const RULES: readonly Rule[] = [
     class: "official",
     why: "the official app's data folders, which Encephalon reads on purpose so it leaves the official app's keys and sign-ins alone",
     path: /^(src\/shared\/userDataFolders\.ts|src\/core\/placed\/infinitaryBeside\.ts|src\/main\/reset\/outside\.ts|src\/core\/files\/fileReach\.ts)$/,
+  },
+  {
+    class: "official",
+    why: "the official app's share page, its build script and its tests, which Encephalon publishes nowhere; the app's own share service address is switched off (docs/encephalon/4-conversion-and-interface.md, B14)",
+    path: /^(scripts\/build-share-page\.ts|src\/share-page\/|tests\/share-page\/)/,
   },
   {
     class: "official",

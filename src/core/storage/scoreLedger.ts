@@ -1,6 +1,7 @@
 import { type ScoringRubric, scoreParts } from "@shared/encephalonScoring";
 import { z } from "zod";
 import type { AppDatabase } from "./db";
+import { prepared } from "./statements";
 
 const modelSchema = z.strictObject({ provider: z.string().min(1), model: z.string().min(1) });
 export const savedScoreSchema = z
@@ -44,13 +45,13 @@ export function recordScore(
   );
 }
 
+/** Each task record's read asks this, so its statement is compiled once (`prepared`). */
 export function readScore(db: AppDatabase, taskId: string): SavedScore | undefined {
   // i18n-exempt: SQL, never shown to a person
-  const row = db
-    .prepare(
-      "SELECT facts_json FROM decisions WHERE kind = 'score' AND task_id = ? ORDER BY id LIMIT 1",
-    )
-    .get(taskId) as { facts_json: string | null } | undefined;
+  const row = prepared(
+    db,
+    "SELECT facts_json FROM decisions WHERE kind = 'score' AND task_id = ? ORDER BY id LIMIT 1",
+  ).get(taskId) as { facts_json: string | null } | undefined;
   if (!row?.facts_json) return undefined;
   try {
     const parsed = savedScoreSchema.safeParse(JSON.parse(row.facts_json));

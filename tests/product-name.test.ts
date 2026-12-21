@@ -85,6 +85,7 @@ describe("the product name rule on the compiled messages", () => {
       "fr",
       "ja",
       "ko",
+      "pl",
       "pt-BR",
       "ru",
       "vi",
@@ -133,6 +134,7 @@ describe("the product name rule on the compiled messages", () => {
       fr: "Commande Infinitary",
       ja: "Infinitary コマンド",
       ko: "Infinitary 명령",
+      pl: "Polecenie Infinitary",
       "pt-BR": "Comando do Infinitary",
       ru: "Команда Infinitary",
       vi: "Lệnh Infinitary",
@@ -180,9 +182,9 @@ describe("the product name rule on the compiled messages", () => {
     expect(
       ordinary(namedFunctions).match(/Encephalon(이에요|이라|이|을|은|으로|과)/g)?.length,
     ).toBe(attachedCount);
-    // Typed from the catalog's Korean "Infinitary가 …" and "Infinitary를 …" lines.
-    expect(plainFunctions.get("accountsAntigravityNotGemini")).toContain("Infinitary는");
-    expect(namedFunctions.get("accountsAntigravityNotGemini")).toContain("Encephalon은");
+    // Typed from the catalog's Korean "… Infinitary는 작업을 보내지 않았어요." line.
+    expect(plainFunctions.get("accountsAntigravityModelUnconfirmed")).toContain("Infinitary는");
+    expect(namedFunctions.get("accountsAntigravityModelUnconfirmed")).toContain("Encephalon은");
   });
 
   it("fails when a Korean catalog attaches a particle to the name that the swap neither handles nor knows to be neutral", () => {

@@ -55,6 +55,7 @@ function installer(
     onSpawn?: (dataRoot: string) => void;
     openedOn?: string;
     env?: NodeJS.ProcessEnv;
+    afterInstall?: () => readonly string[] | null;
   } = {},
 ) {
   const dataRoot = join(scratchDir("inf-windows-install-"), "data");
@@ -79,6 +80,7 @@ function installer(
     currentVersion: RUNNING,
     executable: EXECUTABLE,
     ...(options.openedOn ? { openedOn: options.openedOn } : {}),
+    ...(options.afterInstall ? { afterInstall: options.afterInstall } : {}),
     spawnImpl: spawnImpl as never,
   });
   const plan: WindowsInstallPlan = {
@@ -177,6 +179,46 @@ describe("the in-app Windows update", () => {
         marker: { file: join(f.dataRoot, UPDATE_CHANNEL_MARKER), earlier: null },
         page: PAGE,
       }),
+    );
+  });
+
+  it("hands over the work's entry start as it stands when it hands over, for the installer's end", async () => {
+    // INF-12171's plan, part 2 ("Give the Windows work its own copy, as on a
+    // Mac"): where PowerShell cannot answer, the installer stops the work's
+    // copy by name too, and the hand-over then starts the work's entry again.
+    const SCHTASKS = "C:\\Windows\\System32\\schtasks.exe";
+    let start: string[] | null = null;
+    const f = installer({ afterInstall: () => start });
+    start = [SCHTASKS, "/Run", "/TN", "Encephalon work"];
+    await f.install(f.plan, f.saved);
+    const [, , spawned] = f.spawnImpl.mock.calls[0] as [
+      string,
+      string[],
+      { env: NodeJS.ProcessEnv },
+    ];
+    const script = Buffer.from(
+      spawned.env.INFINITARY_UPDATE_HAND_OVER as string,
+      "base64",
+    ).toString("utf16le");
+    expect(script).toBe(
+      windowsHandOverScript({
+        pid: 4242,
+        installer: join(updatesIn(f.dataRoot), f.name),
+        executable: EXECUTABLE,
+        resultFile: join(f.dataRoot, WINDOWS_HAND_OVER_RESULT),
+        result: { from: RUNNING, to: VERSION },
+        marker: { file: join(f.dataRoot, UPDATE_CHANNEL_MARKER), earlier: null },
+        page: PAGE,
+        afterInstall: [SCHTASKS, "/Run", "/TN", "Encephalon work"],
+      }),
+    );
+    // Review INF-12312's F16: the start runs right after the installer ends,
+    // whatever it answered, before the copy opens again or the script exits.
+    const lines = script.split("\n");
+    const installed = lines.findIndex((line) => line.includes("$installer.WaitForExit()"));
+    expect(installed).toBeGreaterThan(-1);
+    expect(lines[installed + 1]).toBe(
+      "try { & 'C:\\Windows\\System32\\schtasks.exe' '/Run' '/TN' 'Encephalon work' *> $null } catch {}",
     );
   });
 

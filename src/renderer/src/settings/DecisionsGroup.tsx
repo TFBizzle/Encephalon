@@ -750,6 +750,10 @@ const USE_WORDS: Record<
     name: m.settingsDecisionUseComputerName,
     reads: m.settingsDecisionUseComputerReads,
   },
+  awake: {
+    name: m.settingsDecisionUseAwakeName,
+    reads: m.settingsDecisionUseAwakeReads,
+  },
   reviewer: {
     name: m.settingsDecisionUseReviewerName,
     reads: m.settingsDecisionUseReviewerReads,
@@ -787,6 +791,7 @@ const USE_WORDS: Record<
     ],
   },
   "run-score": { name: m.encephalonScoreUseName, reads: m.encephalonScoreUseReads },
+  merge: { name: m.settingsDecisionUseMergeName, reads: m.settingsDecisionUseMergeReads },
   "action-review": {
     name: m.settingsDecisionUseActionReviewName,
     reads: m.settingsDecisionUseActionReviewReads,

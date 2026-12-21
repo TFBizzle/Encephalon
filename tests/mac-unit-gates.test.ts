@@ -1,7 +1,8 @@
-import { globSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
+import { unitFiles } from "../scripts/unit-files.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 import { macOnlyFiles, macOnlyGates } from "./lint/macUnitGates";
 
@@ -15,32 +16,23 @@ import { macOnlyFiles, macOnlyGates } from "./lint/macUnitGates";
  * `remoteLogin.test.ts`'s macOS-only download cases into a file of their own.
  */
 
-/**
- * Every file Vitest's Node projects and browser project collect under `root`,
- * as `vitest.config.ts` includes them. Vitest collects files only, and a
- * failed browser test keeps its picture in a git-ignored folder that carries
- * its file's name (`tests/browser/__screenshots__/<file>.test.tsx/`), which
- * the patterns match too.
- */
-function testFiles(root = "."): string[] {
-  return globSync(["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"], {
-    cwd: root,
-    exclude: (path) => path.includes("node_modules"),
-  })
-    .filter((path) => statSync(join(root, path)).isFile())
-    .sort();
-}
-
 describe("Mac-only cases", () => {
   it("sit in files the Mac lane runs", () => {
     const listed = new Set<string>(MAC_UNIT_FILES);
-    const unlisted = [...macOnlyFiles(testFiles()).keys()].filter((file) => !listed.has(file));
+    // Every file Vitest collects, and only files: a failed browser test leaves
+    // its picture in a git-ignored folder named like its test file
+    // (tests/browser/__screenshots__/<file>/), which a match by name alone
+    // would hand to readFileSync, failing this check with EISDIR.
+    const files = unitFiles(process.cwd());
+    const unlisted = [...macOnlyFiles(files).keys()].filter((file) => !listed.has(file));
     expect(unlisted).toEqual([]);
   });
 
   // ENCE-77: a failed browser test leaves such a folder behind, and reading it as a file fails the check above.
   it("are looked for in files, never in a folder that carries a test file's name", () => {
     const root = scratchDir("mac-unit-gates-");
+    // unitFiles lists both src and tests, and refuses a root missing either.
+    mkdirSync(join(root, "src"));
     const browser = join("tests", "browser");
     const name = "devices-tab-phone-arrival.test.tsx";
     const pictures = join(root, browser, "__screenshots__", name);
@@ -56,7 +48,7 @@ describe("Mac-only cases", () => {
       join(root, browser, name),
       `test("the phone card opens at Get the app unless a phone is listed", () => {});\n`,
     );
-    expect(testFiles(root)).toEqual([join(browser, name)]);
+    expect(unitFiles(root)).toEqual([join(browser, name)]);
   });
 
   it("read each gate as Linux and macOS see it", () => {

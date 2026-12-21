@@ -68,7 +68,7 @@ describe("keys used when not typing", () => {
       for (const binding of [bare, { ...bare, shift: true }, { key: "F13" }]) {
         expect(bindingProblem(binding, id)).toBeNull();
         expect(bindingWarning(binding, id)).toBe(
-          "One press of this key can answer or close a card. This can also happen while typing inside a card if Encephalon does not recognize its text field.",
+          "One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.",
         );
         expect(recorderVerdict(id, binding, bindings).kind).toBe("free");
         const saved = savedAfterRecording(DEFAULT_SAVED_KEYMAP, bindings, id, binding, "replace");
@@ -97,9 +97,10 @@ describe("keys used when not typing", () => {
       });
       const installed = resolveBindings(read.saved);
       expect(commandFor({ ...press, key: "F13", code: "F13" }, {}, installed)).toBe(id);
-      const changed = withKeys(read.saved, "settings.open", [
-        { key: "s", meta: true, shift: true },
-      ]);
+      // The new key must be free in the loaded keymap, so only the saved function key could refuse the save.
+      const freeKey = { key: "y", meta: true, shift: true };
+      expect(commandFor({ ...press, ...freeKey, code: "KeyY" }, {}, installed)).toBeUndefined();
+      const changed = withKeys(read.saved, "settings.open", [freeKey]);
       expect(keymapRefusal(changed, read.saved)).toBeNull();
       expect(keysOf(resolveBindings(changed), id)).toEqual([functionKey]);
     }

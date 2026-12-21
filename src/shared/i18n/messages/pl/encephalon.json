@@ -1,0 +1,10 @@
+{
+  "encephalonCrewClosedEvent": "Zadanie załogi zostaje zamknięte",
+  "encephalonCrewClosedInvalidKinds": "Podaj rodzaje zadań oddzielone przecinkami: {kinds}.",
+  "encephalonCrewClosedKind": "Rodzaj",
+  "encephalonCrewClosedProject": "Projekt",
+  "encephalonCrewClosedUnknownProject": "Nie ma projektu o nazwie „{project}”. Podaj projekt przez jego prefiks zadań.",
+  "encephalonScoreLabel": "Ocena",
+  "encephalonScoreUseName": "Ocenianie zadań załogi",
+  "encephalonScoreUseReads": "Gdy zadanie załogi zostaje zamknięte, ocenia jego dziennik według włączonej rubryki oceniania."
+}

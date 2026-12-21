@@ -166,6 +166,12 @@ export const helperWords = {
 
   notKept: [`Could not keep ${OWN_APP_NAME} on ${HERE.this}.`, NOTHING_CHANGED],
 
+  /** The home spent the link and this computer could not save its grant; `reason` is the system's own. */
+  notSaved: (place: HomePlace, reason: string) => [
+    m.devicesTerminalJoinNotSaved({ here: HERE.This, home: there(place) }),
+    reason,
+  ],
+
   sameUser: [
     `This is the user ${OWN_APP_NAME} already runs as. Log in as another user on ${HERE.this}, and run it there.`,
     NOTHING_CHANGED_HERE,
@@ -304,6 +310,18 @@ export const helperWords = {
 
   quit: (place: HomePlace, name: string | null) => [
     `${OWN_APP_NAME} on ${place.thisMac ? HERE.this : (name ?? there(place))} quit. ${self(place)} keeps trying.`,
+  ],
+
+  /**
+   * What a welcome said - where the home answers, its name, where this
+   * computer runs - could not be saved; `reason` is the system's own.
+   */
+  welcomeNotSaved: (place: HomePlace, name: string | null, reason: string) => [
+    m.devicesWorkWelcomeNotSaved({
+      here: self(place),
+      home: place.thisMac ? homeLabel(place, name) : (name ?? there(place)),
+    }),
+    reason,
   ],
 
   noNewWork: (place: HomePlace, name: string | null) => [
