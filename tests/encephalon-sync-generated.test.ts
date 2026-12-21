@@ -163,6 +163,32 @@ describe("the generated-file step's take phase", () => {
     expect(unmerged(root)).toEqual(["gen/out.json"]);
   });
 
+  it("reads the marks from HEAD, so a release's own .gitattributes cannot pick the files taken", () => {
+    const root = repository();
+    git(root, "checkout", "-q", "-b", "release");
+    commit(
+      root,
+      {
+        ".gitattributes": "gen/** linguist-generated\nsrc/** linguist-generated\n",
+        "src/hand.ts": "export const hand = 7;\n",
+      },
+      "release marks src as generated",
+    );
+    git(root, "checkout", "-q", "main");
+    commit(root, { "src/hand.ts": "export const hand = 8;\n" }, "main edits src");
+    const merged = spawnSync("git", [...IDENTITY, "merge", "--no-edit", "release"], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    expect(merged.status).not.toBe(0);
+
+    const result = takeGenerated(root, operationOf(root));
+
+    expect(result).toEqual({ taken: [], left: [] });
+    expect(unmerged(root)).toEqual(["src/hand.ts"]);
+    expect(readFileSync(join(root, "src/hand.ts"), "utf8")).toContain("<<<<<<<");
+  });
+
   it("finds no operation outside a merge or a rebase", () => {
     expect(operation(repository())).toBeNull();
   });

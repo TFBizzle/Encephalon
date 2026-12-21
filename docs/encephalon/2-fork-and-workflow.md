@@ -161,7 +161,8 @@ Run it in the working copy, from the root, in three steps:
    Commit the staged files with the merge or rebase.
 
 With no merge or rebase in progress, the script runs only step 3, so a crewmate can run it after a rebase or merge went through.
-`android/` and `ios/` are not edited by hand; their generated files come from the generators in step 3.
+`android/` and `ios/` are not edited by hand.
+A crew merge or rebase regenerates their generated files in step 3; a sync keeps the release's copies, as described below.
 
 An upstream sync runs step 1 only, with `--take-only`, because the sync rule forbids running a release's code on this computer.
 It runs the script from a copy taken from `origin/main`, outside the working copy:
@@ -171,7 +172,7 @@ git archive origin/main package.json scripts/encephalon | tar -x -C <folder>
 node <folder>/scripts/encephalon/sync-generated.ts --take-only
 ```
 
-A sync's generated files stay the release's own until its regeneration runs on GitHub's machines, a separate task the captain starts; this sync never runs it here.
+A sync keeps the release's copies of its generated files and never regenerates them on this computer.
 
 ### The upstream gate
 
