@@ -14,8 +14,8 @@ import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 /**
- * The Mac release under the app's Secrets. The intent is the upstream sync
- * rule's Build it step (.infinitary/rules/upstream-sync.md), whose command
+ * The Mac release under the app's Secrets. The intent is the feed release's
+ * signing step (scripts/encephalon-release.mjs), whose command
  * runs `node scripts/encephalon-release-mac.mjs release ...` through
  * `infinitary-secrets-axi inject` from the root of a checkout. Secrets starts
  * a script named on its command line from a read-only private copy of that
