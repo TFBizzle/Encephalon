@@ -243983,15 +243983,7 @@ ${CARD_MAXIMIZED_STYLE}`;
     encephalon,
     upstream
   };
-  const SETTING_PREFIXES = ["INFINITARY_", "FM3000_"];
-  function settingFrom(env, name) {
-    for (const prefix of SETTING_PREFIXES) {
-      const value = env[`${prefix}${name}`];
-      if (value !== void 0) return value;
-    }
-    return void 0;
-  }
-  const PROFILE_SETTING = "PROFILE";
+  const PROFILE_SETTING = "INFINITARY_PROFILE";
   const PROFILE_ATTRIBUTE = "data-profile";
   const SECTIONS = {
     encephalon: profileFile.encephalon,
@@ -244008,7 +244000,7 @@ ${CARD_MAXIMIZED_STYLE}`;
   function profileOfProcess(execPath, env) {
     return profileFor({
       packaged: runIsPackaged(execPath),
-      asksForUpstream: settingFrom(env, PROFILE_SETTING) === "upstream"
+      asksForUpstream: env[PROFILE_SETTING] === "upstream"
     });
   }
   function activeProfile() {

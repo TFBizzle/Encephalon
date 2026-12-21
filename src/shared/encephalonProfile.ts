@@ -1,5 +1,4 @@
 import profileFile from "../../packaging/encephalon-profile.json" with { type: "json" };
-import { settingFrom } from "./envSettings.ts";
 
 /**
  * Every place Encephalon differs from Infinitary by an on or off choice is one value here, in
@@ -27,8 +26,8 @@ export type Profile = {
 
 type Values = Omit<Profile, "name">;
 
-/** The test-only setting that names upstream's values: `INFINITARY_PROFILE=upstream`. */
-export const PROFILE_SETTING = "PROFILE";
+/** The test-only setting that names upstream's values: `INFINITARY_PROFILE=upstream`. It has no legacy name, which would also reach every page's bundle. */
+export const PROFILE_SETTING = "INFINITARY_PROFILE";
 /** How a page learns it runs upstream's values: the main process names it in the page's arguments... */
 export const PROFILE_ARG = "--inf-profile=upstream";
 /** ...and the preload marks the document with it. */
@@ -68,7 +67,7 @@ export function profileOfProcess(
 ): Profile {
   return profileFor({
     packaged: runIsPackaged(execPath),
-    asksForUpstream: settingFrom(env, PROFILE_SETTING) === "upstream",
+    asksForUpstream: env[PROFILE_SETTING] === "upstream",
   });
 }
 

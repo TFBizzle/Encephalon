@@ -37,7 +37,6 @@ describe("every Encephalon switch in a packaged-mode run", () => {
   it("is off in a process whose executable is the app's own, even when its environment names upstream", () => {
     for (const env of [
       { INFINITARY_PROFILE: "upstream" },
-      { FM3000_PROFILE: "upstream" },
       { INFINITARY_PROFILE: "upstream", INFINITARY_OFFER_PHONE_APP: "1" },
     ])
       for (const execPath of [
@@ -53,7 +52,7 @@ describe("every Encephalon switch in a packaged-mode run", () => {
   it("is upstream's in a development run whose environment names upstream, and Encephalon's when it names nothing", () => {
     const electron = "/repo/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron";
     expect(profileOfProcess(electron, { INFINITARY_PROFILE: "upstream" })).toBe(UPSTREAM_PROFILE);
-    expect(profileOfProcess("/usr/local/bin/node", { FM3000_PROFILE: "upstream" })).toBe(
+    expect(profileOfProcess("/usr/local/bin/node", { INFINITARY_PROFILE: "upstream" })).toBe(
       UPSTREAM_PROFILE,
     );
     expect(profileOfProcess(electron, {})).toBe(ENCEPHALON_PROFILE);
