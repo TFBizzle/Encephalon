@@ -153,6 +153,7 @@ All of these must hold:
 
 - the setting is Decide automatically to answer it, or Recommend defaults to pick in it, and the card's author is a crewmate on an active work task in a project, not one reading strangers' words;
 - no action on the card carries an effect, a care or a passed hold, so a merge, a settle, a kept write, an opened setting or a standing yes always waits;
+- no action on the card is marked `by_hand`, its author's mark that the choice says the captain did a step by hand, such as I clicked Add it, so the app never tells a crewmate that a step nobody did was done;
 - the card has no `allows` yes, validation question, browser handoff, required actions or `design_only`;
 - exactly one action is the default, and it carries no Not until and does not decline;
 - every required question has an answer a skip would send (`recommendedAnswers` in `src/core/pi/cardLint.ts`, read as the frame bridge reads a skip: a marked option first, then a picked one, a select's opening option or a text field's prefill).
@@ -174,7 +175,7 @@ Its `action` observation carries `automatic`, the value, whether it was the task
 The crewmate hears the choice and every answer taken, and that the captain may still reply to change course; a review's finding card is chosen under the reviewed task's setting and reaches its builder as the captain's choice would (`reviewChoice`), and an answer task's close carries `automatic` to the first mate.
 Decide automatically then puts up a note (`<card id>-chosen`) naming the chosen action and each answer; a reply under it goes to the crewmate, and the note outlives its task's delivered close, as a crewmate's note does.
 
-`src/core/orchestrator/automaticChoice.test.ts` runs every combination of setting, task setting, repository kind, effect, consent and default flags through `decisionCardsFor`, `automaticChoice` and `recommendedPicks`; it refuses any choice on a card with a consent or an effect, or whose effective setting is not Decide automatically, and any pick on a card Decide automatically would not answer.
+`src/core/orchestrator/automaticChoice.test.ts` runs every combination of setting, task setting, repository kind, effect, consent and default flags through `decisionCardsFor`, `automaticChoice` and `recommendedPicks`, with a choice marked `by_hand` on the default, on another action or on none; it refuses any choice on a card with a consent, an effect or a choice marked `by_hand`, or whose effective setting is not Decide automatically, and any pick on a card Decide automatically would not answer.
 
 ## Notes
 

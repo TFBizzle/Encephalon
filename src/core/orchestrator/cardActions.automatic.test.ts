@@ -51,8 +51,11 @@ const UNRECOMMENDED_BODY = PLAN_BODY.replace(" data-inf-recommended>", ">");
 type Raised = {
   project: DecisionCards | undefined;
   task?: DecisionCards | null;
+  title?: string;
   body?: string;
   actions?: { id: string; label: string; default?: boolean; effect?: unknown }[];
+  /** Raise the card through the crewmate's emit_card tool, as its model calls it. */
+  throughTool?: true;
 };
 
 async function raised(given: Raised) {
@@ -75,15 +78,18 @@ async function raised(given: Raised) {
   if (given.task !== undefined)
     h.tasks.updateFields(taskId, { policies: { decisionCards: given.task } }, "firstmate");
   const before = crewmate.promptCalls.length;
-  await h.specs[0]?.onCard?.({
+  const declared = {
     id: "readings-store",
-    title: "Pick the readings store",
+    title: given.title ?? "Pick the readings store",
     body: given.body ?? PLAN_BODY,
     actions: (given.actions ?? [
       { id: "build", label: "Build it", default: true },
       { id: "not-now", label: "Not now", declines: true },
     ]) as never,
-  });
+  };
+  if (given.throughTool)
+    await bindTool(EMIT_CARD_TOOL, h.specs[0] as CrewmateSpec).run(declared as never);
+  else await h.specs[0]?.onCard?.(declared);
   await endTurn(crewmate, taskId, "The store question is up.");
   await tick();
   const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === taskId);
@@ -261,6 +267,40 @@ describe("a crewmate's decision card under the Decision cards setting", () => {
       body: PLAN_BODY.replace(" data-inf-recommended", ""),
     });
     expect(h.card?.title).toBe("Pick the readings store");
+  });
+
+  // A choice saying the captain did a step by hand is theirs alone to send: two such cards
+  // were chosen in a project set to Decide automatically for steps nobody had done, and
+  // their crewmates went on as if done.
+  it("leaves a card whose choice its crewmate marked as done by hand for the captain, with nothing chosen or heard", async () => {
+    const h = await raised({
+      project: "choose",
+      throughTool: true,
+      title: "Add the build server in Devices settings",
+      body: [
+        "<p>The build server is ready to join, and the one step left is your click on Add it.</p>",
+        "<ol><li>Open Settings and click the tab named <strong>Devices</strong>.</li>",
+        "<li>Click <strong>+ A computer</strong>, type <mark>build@203.0.113.7</mark> and click <strong>Add it</strong>.</li></ol>",
+        "<p>After your click I confirm the join on both computers.</p>",
+      ].join(""),
+      actions: [
+        { id: "not-now", label: "Not now", declines: true },
+        { id: "added", label: "I clicked Add it", default: true, by_hand: true },
+      ] as never,
+    });
+    expect(
+      h.supervisor.cards
+        .snapshot()
+        .filter((card) => card.taskId === h.taskId)
+        .map((card) => card.title),
+    ).toEqual(["Add the build server in Devices settings"]);
+    expect(h.card?.actions.find((action) => action.id === "added")).toMatchObject({
+      label: "I clicked Add it",
+      default: true,
+      byHand: true,
+    });
+    expect(h.supervisor.cards.newestResolutionForTask(h.taskId, undefined, true)).toBeUndefined();
+    expect(h.heard.join("\n")).not.toContain("I clicked Add it");
   });
 
   // The captain's answer on the plan: "Yes: Approve and build is taken too". A planner is an

@@ -78,6 +78,8 @@ describe("EMIT_CARD_TOOL_DESCRIPTION", () => {
       "declines",
       // INF-3846 piece 3: a choice the captain puts off until a task closes, a time, an event or their word.
       "until",
+      // A choice saying the captain did a step by hand, which Decide automatically never takes (docs/fleet.md, "Decision cards").
+      "by_hand",
     ]);
   });
 });

@@ -96,9 +96,10 @@ export type AutomaticChoice = {
 /**
  * The card's default action and every proposed answer, or undefined when
  * the card is not one the app may pick on: a crewmate's ready card on an
- * active work task in a repository, carrying no consent and no effect, with
- * one default and a proposal for every required question. Every check reads
- * a typed fact; the setting is the callers'.
+ * active work task in a repository, carrying no consent, no effect and no
+ * choice its author marked as the captain's own step by hand, with one
+ * default and a proposal for every required question. Every check reads a
+ * typed fact; the setting is the callers'.
  */
 function proposals(
   card: Card,
@@ -118,6 +119,10 @@ function proposals(
     card.actions.some((action) => action.effect || action.care || action.passes || action.sendDraft)
   )
     return undefined;
+  // A choice saying the captain did a step by hand, chosen or not: the card
+  // asks for that step, and the app's choice would tell its crewmate that a
+  // step nobody did was done.
+  if (card.actions.some((action) => action.byHand)) return undefined;
   const defaults = card.actions.filter((action) => action.default === true);
   const action = defaults.length === 1 ? defaults[0] : undefined;
   if (!action || action.until || action.declines) return undefined;
@@ -129,8 +134,8 @@ function proposals(
 /**
  * The automatic choice on a crewmate's decision card, or undefined when the
  * card waits for the captain. The rule this guards: an automatic choice never
- * resolves a card that carries a consent or an effect, or one whose
- * effective setting is not Decide automatically.
+ * resolves a card that carries a consent, an effect or a choice marked as
+ * done by hand, or one whose effective setting is not Decide automatically.
  */
 export function automaticChoice(
   card: Card,
@@ -145,8 +150,8 @@ export function automaticChoice(
 /**
  * The answers Recommend defaults picks in a card that still waits for the
  * captain, or undefined when it picks nothing: the same cards Decide
- * automatically would answer, so a card carrying a consent or an effect
- * arrives unpicked in every setting.
+ * automatically would answer, so a card carrying a consent, an effect or a
+ * choice marked as done by hand arrives unpicked in every setting.
  */
 export function recommendedPicks(
   card: Card,
@@ -174,7 +179,7 @@ export function decisionCardsBriefLine(value: DecisionCards, source: "task" | "p
   const from = source === "task" ? "this task's own setting" : "its project's setting";
   const what = value === "recommend" ? BRIEF_RECOMMEND : BRIEF_CHOOSE;
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `Decision cards: ${DECISION_CARDS_ENGLISH[value]} (${from}). ${what} A card that carries a consent or an effect still waits for the user, unpicked: mark the user's own yes with allows, and give a required question you cannot recommend no recommendation, so it waits.`;
+  return `Decision cards: ${DECISION_CARDS_ENGLISH[value]} (${from}). ${what} A card that carries a consent or an effect still waits for the user, unpicked: mark the user's own yes with allows, a choice saying they did a step by hand, such as I clicked Add it, with by_hand, and give a required question you cannot recommend no recommendation, so it waits.`;
 }
 
 /** The note a Decide automatically setting puts up for each card it chose on. */

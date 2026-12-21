@@ -1121,6 +1121,40 @@ describe("a task that runs on a computer that runs work", () => {
       ]);
   });
 
+  // A choice saying the captain did a step by hand is never the app's to take
+  // (docs/fleet.md, "Decision cards"); the home reads that only from the mark,
+  // so a crewmate there must not lose it on the way home.
+  it("keeps a crewmate's mark on a choice saying the captain did a step by hand", async () => {
+    const at = await world();
+    const home = at.home();
+    model([
+      {
+        tools: [
+          {
+            name: "emit_card",
+            args: {
+              id: "add-build-server",
+              title: "Add the build server in Devices settings",
+              body: "<p>The build server is ready to join, and the one step left is your click on Add it.</p>",
+              actions: [
+                { id: "not-now", label: "Not now", declines: true },
+                { id: "added", label: "I clicked Add it", default: true, by_hand: true },
+              ],
+            },
+          },
+        ],
+      },
+      { text: "The card is up." },
+    ]);
+    await at.start("t-by-hand", "Ask for the click that adds the build server.");
+    await expect
+      .poll(() => home.cards().find((card) => card.taskId === "t-by-hand")?.actions)
+      .toEqual([
+        expect.objectContaining({ id: "not-now", label: "Not now", declines: true }),
+        expect.objectContaining({ id: "added", label: "I clicked Add it", byHand: true }),
+      ]);
+  });
+
   // Intent: guardrail before the placedSessions.ts split (INF-2625's plan): a
   // file a computer hands this Mac comes in pieces and is kept only when it
   // arrives whole and unchanged; otherwise nothing of it is left here.

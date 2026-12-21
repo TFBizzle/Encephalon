@@ -34998,6 +34998,10 @@
                     "type": "boolean",
                     "const": true
                   },
+                  "byHand": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "until": {
                     "oneOf": [
                       {
@@ -37046,6 +37050,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "byHand": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "until": {
                       "oneOf": [
                         {
@@ -37964,6 +37972,10 @@
                       "type": "string"
                     },
                     "declines": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "byHand": {
                       "type": "boolean",
                       "const": true
                     },
@@ -44218,6 +44230,10 @@
                       "type": "boolean",
                       "const": true
                     },
+                    "byHand": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "until": {
                       "oneOf": [
                         {
@@ -46162,6 +46178,10 @@
                   "type": "string"
                 },
                 "declines": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "byHand": {
                   "type": "boolean",
                   "const": true
                 },
@@ -153651,6 +153671,10 @@
                           "type": "boolean",
                           "const": true
                         },
+                        "byHand": {
+                          "type": "boolean",
+                          "const": true
+                        },
                         "until": {
                           "oneOf": [
                             {
@@ -176332,6 +176356,10 @@
                     "type": "string"
                   },
                   "declines": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "byHand": {
                     "type": "boolean",
                     "const": true
                   },

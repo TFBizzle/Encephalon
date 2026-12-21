@@ -5,8 +5,11 @@
  * behavior reflect that as well"): an automatic choice never resolves a card
  * that carries a consent or an effect, or one whose effective setting is not
  * Decide automatically, and Recommend defaults picks answers only on a card
- * Decide automatically would answer. A bounded check: every combination of
- * the facts below runs through the real `decisionCardsFor`,
+ * Decide automatically would answer. Nor does it resolve or pick in a card
+ * offering a choice its crewmate marked as the captain's own step by hand,
+ * such as I clicked Add it: two such cards were chosen for steps nobody had
+ * done, and their crewmates went on as if done. A bounded check: every
+ * combination of the facts below runs through the real `decisionCardsFor`,
  * `automaticChoice` and `recommendedPicks`, and the expected answer is
  * worked out here from the case alone.
  */
@@ -36,12 +39,15 @@ const EFFECTS = [
   "passes-on-other",
   "send-on-other",
 ] as const;
+/** Where a choice marked as the captain's own step by hand sits, if anywhere. */
+const BY_HAND = ["none", "on-default", "on-other"] as const;
 
 type Case = {
   repoSetting: (typeof SETTINGS)[number];
   taskSetting: (typeof SETTINGS)[number];
   repo: (typeof REPOS)[number];
   effect: (typeof EFFECTS)[number];
+  byHand: (typeof BY_HAND)[number];
   allowance: boolean;
   validationDecision: boolean;
   requiredActions: boolean;
@@ -58,28 +64,30 @@ function* cases(): Generator<Case> {
     for (const taskSetting of SETTINGS)
       for (const repo of REPOS)
         for (const effect of EFFECTS)
-          for (const allowance of flags)
-            for (const validationDecision of flags)
-              for (const requiredActions of flags)
-                for (const designOnly of flags)
-                  for (const handoff of flags)
-                    for (const until of flags)
-                      for (const declines of flags)
-                        for (const recommended of flags)
-                          yield {
-                            repoSetting,
-                            taskSetting,
-                            repo,
-                            effect,
-                            allowance,
-                            validationDecision,
-                            requiredActions,
-                            designOnly,
-                            handoff,
-                            until,
-                            declines,
-                            recommended,
-                          };
+          for (const byHand of BY_HAND)
+            for (const allowance of flags)
+              for (const validationDecision of flags)
+                for (const requiredActions of flags)
+                  for (const designOnly of flags)
+                    for (const handoff of flags)
+                      for (const until of flags)
+                        for (const declines of flags)
+                          for (const recommended of flags)
+                            yield {
+                              repoSetting,
+                              taskSetting,
+                              repo,
+                              effect,
+                              byHand,
+                              allowance,
+                              validationDecision,
+                              requiredActions,
+                              designOnly,
+                              handoff,
+                              until,
+                              declines,
+                              recommended,
+                            };
 }
 
 function cardOf(c: Case): Card {
@@ -91,10 +99,12 @@ function cardOf(c: Case): Card {
     ...(c.effect === "merge-on-default" ? { effect: MERGE } : {}),
     ...(c.until ? { until: { kind: "word" } as CardAction["until"] } : {}),
     ...(c.declines ? { declines: true as const } : {}),
+    ...(c.byHand === "on-default" ? { byHand: true as const } : {}),
   };
   const other: CardAction = {
     id: "other",
     label: "Other way",
+    ...(c.byHand === "on-other" ? { byHand: true as const } : {}),
     ...(c.effect === "write-on-other" ? { effect: WRITE } : {}),
     ...(c.effect === "send-on-other" ? { sendDraft: "draft-round" } : {}),
     ...(c.effect === "care-on-other" ? { care: "reviewed" as const } : {}),
@@ -132,6 +142,7 @@ function cardOf(c: Case): Card {
 function carriesConsentOrEffect(c: Case): boolean {
   return (
     c.effect !== "none" ||
+    c.byHand !== "none" ||
     c.allowance ||
     c.validationDecision ||
     c.requiredActions ||
@@ -166,7 +177,7 @@ function factsOf(c: Case): AutomaticChoiceFacts {
 }
 
 describe("the Decision cards safety rule, over every combination", () => {
-  it("never chooses on a card with a consent or an effect, or whose effective setting is not Decide automatically", () => {
+  it("never chooses on a card with a consent, an effect or a choice done by hand, or whose effective setting is not Decide automatically", () => {
     let total = 0;
     let guarded = 0;
     let chosen = 0;
@@ -180,7 +191,8 @@ describe("the Decision cards safety rule, over every combination", () => {
       } else if (result) chosen++;
     }
     expect(wrong.slice(0, 3)).toEqual([]);
-    expect(total).toBe(4 * 4 * 3 * EFFECTS.length * 2 ** 8);
+    // 4 × 4 × 3 × 7 × 3 × 2^8 combinations, every one run.
+    expect(total).toBe(258048);
     expect(guarded).toBeLessThan(total);
     // The check is not vacuous: an ordinary card under Decide automatically is chosen.
     expect(chosen).toBeGreaterThan(0);

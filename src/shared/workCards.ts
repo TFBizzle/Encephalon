@@ -32,6 +32,8 @@ export const placedCardSchema = z.object({
       danger: z.boolean().optional(),
       /** Its author's own way to say no, so the home adds no Decline beside it (`card-action-declines.md`); an older home drops it. */
       declines: z.literal(true).optional(),
+      /** It says the captain did a step by hand, so the home never takes it for them (`card-action-by-hand.md`); an older home drops it. */
+      byHand: z.literal(true).optional(),
       until: putOffUntilSchema.optional(), // a put-off choice the home keeps and raises again
     }),
   ),
