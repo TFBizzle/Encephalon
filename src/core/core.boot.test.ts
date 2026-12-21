@@ -374,7 +374,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
           await vi.waitFor(
             () =>
               expect(existsSync(args) ? readFileSync(args, "utf8") : "").toMatch(
-                new RegExp(`^-R .+ _infinitary\\._tcp local\\. ${CONNECTION_PORT}$`, "m"),
+                new RegExp(`^-R .+ _encephalon\\._tcp local\\. ${CONNECTION_PORT}$`, "m"),
               ),
             { timeout: 10_000, interval: 50 },
           );

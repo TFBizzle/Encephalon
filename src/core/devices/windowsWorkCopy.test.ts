@@ -46,7 +46,7 @@ const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex
  * own fetch, and the download order names only an https address.
  */
 function downloadSite(bytes: Buffer) {
-  const url = `https://github.com/kunchenguid/infinitary/releases/download/v${HOME_APP}/Infinitary-${HOME_APP}-windows-x64.zip`;
+  const url = `https://github.com/TFBizzle/Encephalon/releases/download/v${HOME_APP}/Encephalon-${HOME_APP}-windows-x64.zip`;
   let asked = 0;
   const before = globalThis.fetch;
   vi.stubGlobal("fetch", (async (input, init) => {
