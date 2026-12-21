@@ -152,7 +152,8 @@ See 12, "Blocker found in verification", before switching the rule on.
 
 Before fixing code Encephalon shares with Kun, run `node scripts/encephalon/upstream-fix.mjs <paths...>`.
 It lists Kun's main commits since the last merged stable release that touch those paths, with each one's age and the first stable release holding it, and reads only the upstream remote.
-If Kun has the fix, wait for its release, or cherry-pick it with `-x` once it is 3 days old.
+A commit's age counts from when this repository first fetched it, not from the date its author wrote.
+If Kun has the fix, wait for its release, or cherry-pick it with `-x` once it is 3 days old by that count.
 Otherwise fix it here and add the trailer `Encephalon-carried: yes` to the commit.
 
 ### The upstream gate
