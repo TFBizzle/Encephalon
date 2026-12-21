@@ -2,33 +2,30 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BATCH_GENERATOR_ARGUMENTS, BATCH_GENERATORS, notGenerated } from "../batch-regenerate.ts";
 
 /**
- * Rebuilds the generated files after a merge of main into a branch, or a rebase onto main
- * (docs/encephalon/2-fork-and-workflow.md, "Generated files"). Upstream's batch did this with
- * scripts/batch-regenerate.ts; Encephalon's merges and rebases never ran it, so a clash in a
- * generated file was resolved by hand. Two phases:
+ * Keeps the generated files in step after a merge of main into a branch, or a rebase onto main
+ * (docs/encephalon/2-fork-and-workflow.md, "Generated files"). Two phases:
  *
- *   take        every conflicting file marked linguist-generated takes the incoming side: the
- *               merged-in branch in a merge (theirs), main in a rebase (ours). Git only; it runs
- *               no code from the tree.
- *   regenerate  once no conflict is left, the batch's generators run on the tree and the files
- *               they change, which must all be marked generated, are staged. It runs code from the
- *               tree it is given, so it never runs on a release's tree on this computer while the
- *               upstream sync rule forbids that.
+ *   take        every conflicting file that HEAD's .gitattributes marks linguist-generated takes
+ *               the incoming side: the merged-in branch in a merge (theirs), main in a rebase onto
+ *               main (ours). Git only: it loads no module from the tree.
+ *   regenerate  once no conflict is left, the batch's generators (scripts/batch-regenerate.ts) run
+ *               on the tree, and the files they change, all of which must be marked generated, are
+ *               staged.
  *
- * Run from the working copy in the middle of the merge or rebase:
+ * Run from the working copy:
  *
  *   node scripts/encephalon/sync-generated.ts [--take-only]
  *
- * Exit 0: nothing is left to resolve and the files are regenerated and staged (with --take-only,
- * nothing is regenerated). Exit 2: conflicts are left, resolve them by hand and run it again.
- * Exit 1: refused or failed. --take-only stops after the take phase; the upstream sync uses it
- * while the sync rule forbids running a release's code on this computer.
+ * With a merge or rebase stopped on a conflict, both phases run; with none in progress, only the
+ * regenerate phase runs, so a crewmate can run it after the merge or rebase went through. Exit 0:
+ * done. Exit 2: conflicts are left, resolve them by hand and run it again. Exit 1: refused or
+ * failed. --take-only stops after the take phase and never regenerates: the upstream sync runs it
+ * from a copy taken from origin/main, since the sync rule forbids running a release's code here.
  */
 
-const ROOT_SCRIPT_FILE = fileURLToPath(import.meta.url);
+const SCRIPT_FILE = fileURLToPath(import.meta.url);
 
 export type Operation = { kind: "merge" | "rebase"; incomingStage: 2 | 3 };
 
@@ -49,13 +46,14 @@ export function unmerged(root: string): string[] {
 export type TakeResult = { taken: string[]; left: string[] };
 
 /**
- * Takes the incoming side for every conflicting generated file that has that side. A file the
- * incoming side deleted (or the base side only) has no incoming side to take; it stays unmerged
- * and is reported in `left`, never guessed at.
+ * Takes the incoming side for every conflicting file that HEAD's .gitattributes marks generated.
+ * A file the incoming side deleted has no incoming side to take; it stays unmerged and is listed
+ * in `left`, never guessed at. The marks come from HEAD, not the merged index: a merge's own
+ * .gitattributes can be the release's, and the release must not pick which files Encephalon keeps.
  */
 export function takeGenerated(root: string, op: Operation): TakeResult {
   const conflicts = unmerged(root);
-  const generated = conflicts.filter((file) => !notGenerated(root, [file]).includes(file));
+  const generated = generatedAtHead(root, conflicts);
   const taken: string[] = [];
   const left: string[] = [];
   for (const file of generated) {
@@ -68,6 +66,18 @@ export function takeGenerated(root: string, op: Operation): TakeResult {
     taken.push(file);
   }
   return { taken, left };
+}
+
+/** The files of `files` that HEAD's .gitattributes marks linguist-generated, in one git call. */
+function generatedAtHead(root: string, files: readonly string[]): string[] {
+  if (files.length === 0) return [];
+  const answer = git(root, ["check-attr", "-z", "--source=HEAD", "linguist-generated", "--", ...files]).split("\0");
+  const generated: string[] = [];
+  for (let at = 0; at + 2 < answer.length; at += 3) {
+    const value = answer[at + 2];
+    if (value === "set" || value === "true") generated.push(answer[at] as string);
+  }
+  return generated;
 }
 
 /** The conflict stages git holds for a file: 1 base, 2 ours, 3 theirs. */
@@ -83,23 +93,27 @@ export type RegenerateResult = { staged: string[] };
 /**
  * Runs the generators on the tree and stages what they changed. Refuses when the tree holds
  * unstaged or untracked changes before the run, since the files it stages must be the generators'
- * alone, and when a generator changes a file the project does not mark generated.
+ * alone, and when a generator changes a file the project does not mark generated. The batch module
+ * is loaded here and only here, so the take phase never loads code from the tree.
  */
-export function regenerate(
+export async function regenerate(
   root: string,
-  generators: readonly string[] = BATCH_GENERATORS,
-  args: Partial<Record<string, readonly string[]>> = BATCH_GENERATOR_ARGUMENTS,
-): RegenerateResult {
+  generators?: readonly string[],
+  args?: Partial<Record<string, readonly string[]>>,
+): Promise<RegenerateResult> {
+  const batch = await import("../batch-regenerate.ts");
+  const scripts = generators ?? batch.BATCH_GENERATORS;
+  const generatorArgs = args ?? batch.BATCH_GENERATOR_ARGUMENTS;
   const before = changed(root);
   if (before.length > 0)
     throw new Refusal(
       `The working copy has changes that are not staged, so the regenerated files could not be told apart: ${before.join(", ")}. Stage or stash them, then run this again.`,
     );
-  for (const script of generators)
-    execFileSync(process.execPath, [script, ...(args[script] ?? [])], { cwd: root, stdio: "inherit" });
+  for (const script of scripts)
+    execFileSync(process.execPath, [script, ...(generatorArgs[script] ?? [])], { cwd: root, stdio: "inherit" });
   const files = changed(root);
   if (files.length === 0) return { staged: [] };
-  const outside = notGenerated(root, files);
+  const outside = batch.notGenerated(root, files);
   if (outside.length > 0)
     throw new Refusal(
       `A generator changed a file not marked generated: ${outside.join(", ")}. Mark it generated in .gitattributes or keep the generator to files that are. Nothing was staged.`,
@@ -125,14 +139,23 @@ function git(root: string, args: string[]): string {
   });
 }
 
-function main(): number {
+async function main(): Promise<number> {
   const root = git(process.cwd(), ["rev-parse", "--show-toplevel"]).trim();
+  const takeOnly = process.argv.includes("--take-only");
   const op = operation(root);
   if (!op) {
-    console.error("Not in a merge or a rebase: run this while the merge or rebase is stopped on a conflict.");
-    return 1;
+    if (takeOnly) {
+      console.error("--take-only needs a merge or rebase stopped on a conflict; none is in progress.");
+      return 1;
+    }
+    const { staged } = await regenerate(root);
+    console.log(
+      staged.length === 0
+        ? "No merge or rebase in progress; the generated files agree with the sources."
+        : `No merge or rebase in progress; regenerated and staged ${staged.length} file(s): ${staged.join(", ")}.`,
+    );
+    return 0;
   }
-  const takeOnly = process.argv.includes("--take-only");
   const { taken, left } = takeGenerated(root, op);
   console.log(`Took the ${op.kind === "merge" ? "merged-in" : "main"} side of ${taken.length} generated file(s).`);
   const conflicts = unmerged(root);
@@ -145,7 +168,7 @@ function main(): number {
     console.log("Take only: the generated files are not regenerated here.");
     return 0;
   }
-  const { staged } = regenerate(root);
+  const { staged } = await regenerate(root);
   console.log(
     staged.length === 0
       ? "The generated files agree with the sources; nothing to regenerate."
@@ -154,13 +177,16 @@ function main(): number {
   return 0;
 }
 
-if (process.argv[1] === ROOT_SCRIPT_FILE) {
-  try {
-    process.exitCode = main();
-  } catch (error) {
-    if (error instanceof Refusal) {
-      console.error(error.message);
-      process.exitCode = 1;
-    } else throw error;
-  }
+if (process.argv[1] === SCRIPT_FILE) {
+  main().then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error: unknown) => {
+      if (error instanceof Refusal) {
+        console.error(error.message);
+        process.exitCode = 1;
+      } else throw error;
+    },
+  );
 }

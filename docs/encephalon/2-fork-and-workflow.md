@@ -149,22 +149,28 @@ See 12, "Blocker found in verification", before switching the rule on.
 
 ### Generated files
 
-Upstream's batch regenerated the generated files after combining changes, and a merge that clashes in them has no way to be right by hand.
-Encephalon's merges and rebases do the same with one script, `scripts/encephalon/sync-generated.ts`, run while the merge or rebase is stopped on a conflict:
+A merge or rebase that clashes in a file marked `linguist-generated` (in `.gitattributes`) is settled by `scripts/encephalon/sync-generated.ts`, not by hand.
+Run it in the working copy, from the root, in three steps:
 
-1. **Take the incoming side** of every conflicting file that `.gitattributes` marks `linguist-generated`: the merged-in branch in a merge, `main` in a rebase onto `main`.
-   The script does this with git alone and runs no code from the tree.
-   A file the incoming side deleted stays unmerged and is reported, never guessed at.
+1. **Take the incoming side** of every conflicting file that the branch's own `.gitattributes` (HEAD) marks generated: the merged-in branch in a merge, `main` in a rebase onto `main`.
+   This step runs git only and loads no module from the tree.
+   A file the incoming side deleted stays unmerged and is listed, never guessed at.
 2. **Resolve everything else by hand**, as the conflict rules above say, then run the script again.
-3. **Regenerate once**, when no conflict is left: `scripts/batch-regenerate.ts`'s generators run on the tree and the files they change are staged.
+3. **Regenerate once**, when no conflict is left: the batch's generators (`scripts/batch-regenerate.ts`) run on the tree and the files they change are staged.
    A generator that changes a file not marked generated stops the step, with nothing staged.
    Commit the staged files with the merge or rebase.
 
-`android/` and `ios/` are never edited by hand: their generated files come only from the generators in step 3.
-A scratch merge of v0.8.20 into `main` clashes in 141 files, 34 of them generated; step 1 alone resolves those 34 (checked against the release's bytes), and 107 hand-written files remain for step 2.
+With no merge or rebase in progress, the script runs only step 3, so a crewmate can run it after a rebase or merge went through.
+`android/` and `ios/` are not edited by hand; their generated files come from the generators in step 3.
 
-The regeneration runs the tree's own generators.
-An upstream sync therefore runs `node scripts/encephalon/sync-generated.ts --take-only`, which stops after step 1, because the sync rule forbids running a release's code on this computer.
+An upstream sync runs step 1 only, with `--take-only`, because the sync rule forbids running a release's code on this computer.
+It runs the script from a copy taken from `origin/main`, outside the working copy:
+
+```sh
+git archive origin/main package.json scripts/encephalon | tar -x -C <folder>
+node <folder>/scripts/encephalon/sync-generated.ts --take-only
+```
+
 Where the sync's regeneration runs is the captain's decision; until it is made, a sync's generated files are the release's own.
 
 ### The upstream gate

@@ -109,9 +109,23 @@ describe("the generated-file step's take phase", () => {
   it("takes main's side during a rebase onto main, where the replayed commit is theirs", () => {
     const root = repository();
     git(root, "checkout", "-q", "-b", "work");
-    commit(root, { "gen/out.json": '{"version": 1, "from": "work"}\n' }, "work");
+    commit(
+      root,
+      {
+        "gen/out.json": '{"version": 1, "from": "work"}\n',
+        "src/hand.ts": "export const hand = 5;\n",
+      },
+      "work",
+    );
     git(root, "checkout", "-q", "main");
-    commit(root, { "gen/out.json": '{"version": 2, "from": "main"}\n' }, "main moves");
+    commit(
+      root,
+      {
+        "gen/out.json": '{"version": 2, "from": "main"}\n',
+        "src/hand.ts": "export const hand = 6;\n",
+      },
+      "main moves",
+    );
     git(root, "checkout", "-q", "work");
     const rebased = spawnSync("git", [...IDENTITY, "rebase", "main"], {
       cwd: root,
@@ -127,6 +141,7 @@ describe("the generated-file step's take phase", () => {
     expect(readFileSync(join(root, "gen/out.json"), "utf8")).toBe(
       '{"version": 2, "from": "main"}\n',
     );
+    expect(unmerged(root)).toEqual(["src/hand.ts"]);
   });
 
   it("leaves a generated file the incoming side deleted, unmerged and unguessed", () => {
@@ -154,7 +169,7 @@ describe("the generated-file step's take phase", () => {
 });
 
 describe("the generated-file step's regenerate phase", () => {
-  it("stages what a generator wrote to generated files", () => {
+  it("stages what a generator wrote to generated files", async () => {
     const root = repository();
     const generator = join(scratchDir("sync-generator-"), "write-generated.mjs");
     writeFileSync(
@@ -162,13 +177,13 @@ describe("the generated-file step's regenerate phase", () => {
       'import { writeFileSync } from "node:fs";\nwriteFileSync("gen/out.json", "{\\"version\\": 3}\\n");\n',
     );
 
-    const result = regenerate(root, [generator], {});
+    const result = await regenerate(root, [generator], {});
 
     expect(result).toEqual({ staged: ["gen/out.json"] });
     expect(git(root, "diff", "--cached", "--name-only")).toBe("gen/out.json");
   });
 
-  it("refuses a generator that writes a file the project does not mark generated, and stages nothing", () => {
+  it("refuses a generator that writes a file the project does not mark generated, and stages nothing", async () => {
     const root = repository();
     const generator = join(scratchDir("sync-generator-"), "write-hand.mjs");
     writeFileSync(
@@ -176,7 +191,9 @@ describe("the generated-file step's regenerate phase", () => {
       'import { writeFileSync } from "node:fs";\nwriteFileSync("src/hand.ts", "export const hand = 4;\\n");\n',
     );
 
-    expect(() => regenerate(root, [generator], {})).toThrow(/not marked generated: src\/hand\.ts/);
+    await expect(regenerate(root, [generator], {})).rejects.toThrow(
+      /not marked generated: src\/hand\.ts/,
+    );
     expect(git(root, "diff", "--cached", "--name-only")).toBe("");
   });
 });
