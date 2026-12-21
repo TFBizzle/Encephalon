@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "decision-cards-wait-for-hand-steps",
+      "kind": "fix",
+      "title": "Decide automatically waits for steps only you can do",
+      "body": "Under Decide automatically, a crewmate's card asking you to do a step yourself, such as clicking Add it in Settings or creating a sign-in, was answered at once with its choice saying you had done it, so the crewmate went on with a step nobody did. Such a card now waits for your own press, and Recommend defaults picks nothing in it.",
+      "area": "cards",
+      "picture": {
+        "dark": "decision-cards-wait-for-hand-steps-dark.webp",
+        "light": "decision-cards-wait-for-hand-steps-light.webp",
+        "alt": "A crewmate's decision card titled Add the build server in Devices settings, still waiting with Not now and I clicked Add it at the bottom right"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

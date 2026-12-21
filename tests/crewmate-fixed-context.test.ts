@@ -339,6 +339,12 @@ const PROTECTED: { intent: ProtectedIntent; rule: string; home: Home; says: stri
     says: "Whatever reaches the captain - a question, option or step - leaves them only what the fleet cannot do: choose what they want, give consent the app holds for their click, sign in, enter a password, approval or signing material, or reach a device the fleet cannot.",
   },
   {
+    intent: "what reaches the captain",
+    rule: "a choice saying the captain did a step by hand waits for their own press, never the app's automatic choice",
+    home: { command: CARD_AXI_COMMAND, verb: "emit", flag: "--actions" },
+    says: "by_hand true marks a choice saying the captain did a step by hand, such as I clicked Add it: only their own press sends it, never the app's automatic choice.",
+  },
+  {
     intent: "merges",
     rule: "a crewmate never merges or pushes to a default branch from its shell",
     home: "prompt",

@@ -791,6 +791,7 @@ export function buildEmittedCard(
         ...(action.effect ? { effect: action.effect } : {}),
         ...(danger ? { danger: true } : {}),
         ...(action.declines ? { declines: true as const } : {}),
+        ...(action.byHand ? { byHand: true as const } : {}),
         ...(action.care ? { care: action.care } : {}),
         ...(action.critique ? { critique: true as const } : {}),
         ...(action.until ? { until: action.until } : {}),
