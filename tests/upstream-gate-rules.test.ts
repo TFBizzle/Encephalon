@@ -6,6 +6,7 @@ import {
   binaryFindings,
   decide,
   installScriptFindings,
+  landVerdict,
   lockFindings,
   pathFindings,
   reviewVerdict,
@@ -573,6 +574,91 @@ describe("the review rule, in every case up to two parts and three reviews", () 
           }
     expect(cases).toBe(2 * 17 ** 3);
     expect(passes).toBeGreaterThan(0);
+  });
+});
+
+describe("the landing rule, in every case of its facts", () => {
+  // The rule, from the owner's standing choice for the daily sync (docs/encephalon/2-fork-and-workflow.md,
+  // "Whether a sync merges on its own"): a sync merges on its own only when no merge on its branch needed a hand,
+  // the fixed rules passed at its final commit without the owner's label, against a base on the
+  // default branch, and two makers passed the review packet of that same commit and base; in every
+  // other case it asks first and names what stopped it. Every combination below is run: the rules'
+  // output missing, of another commit, or of this one with each verdict and with or without the
+  // label; the base on the default branch or not; the packet missing, of another commit, of another
+  // base, or matching; the review passing or not; and no merge, a clean one, one with a conflict,
+  // one that could not be merged again, or a clean one beside one with a conflict.
+  const head = "581c7cf57d06b0e90ac18287c1c9d39a8ecc1664";
+  const base = "6e074ef620f975599bbe9c32d0928650056d6a09";
+  const other = "0b8c62cd459e95f19661e3d38ea4964c92ee1fe9";
+  const VERDICTS = ["pass", "ask", "wait", "not-a-sync"];
+  const rulesStates = [
+    null,
+    { base, head: other, verdict: "pass", approved: false },
+    ...VERDICTS.flatMap((verdict) =>
+      [false, true].map((approved) => ({ base, head, verdict, approved })),
+    ),
+  ];
+  const manifestStates = [null, { base, head: other }, { base: other, head }, { base, head }];
+  const reviewStates = [
+    { verdict: "pass", problems: [] },
+    { verdict: "ask", problems: ["The review needs two makers and has 1."] },
+  ];
+  const merge = (conflicts: string[] | null) => ({
+    commit: other,
+    subject: "chore(sync): merge upstream v0.8.19",
+    parents: [base, "ac237236fd452c1b22ccb0dd37105cf15c59eef2"],
+    conflicts,
+  });
+  const mergeStates = [
+    [],
+    [merge([])],
+    [merge(["src/core/update/feed.ts"])],
+    [merge(null)],
+    [merge([]), merge(["README.md"])],
+  ];
+
+  it("merges on its own only when every condition holds, and otherwise names each that failed", () => {
+    let cases = 0;
+    let passes = 0;
+    for (const rules of rulesStates)
+      for (const baseOnMain of [true, false])
+        for (const manifest of manifestStates)
+          for (const review of reviewStates)
+            for (const merges of mergeStates) {
+              cases += 1;
+              const result = landVerdict({ head, rules, manifest, review, merges, baseOnMain });
+              const rulesHold =
+                rules?.head === head && rules.verdict === "pass" && !rules.approved && baseOnMain;
+              const packetOfThis = manifest?.head === head && manifest.base === rules?.base;
+              const reviewHolds = packetOfThis && review.verdict === "pass";
+              const noHand = merges.every((entry) => entry.conflicts?.length === 0);
+              const facts = { rules, baseOnMain, manifest, review, merges };
+              if (rulesHold && reviewHolds && noHand) {
+                passes += 1;
+                expect(result, JSON.stringify(facts)).toEqual({
+                  verdict: "pass",
+                  reasons: [],
+                  asksFirst: null,
+                });
+                continue;
+              }
+              expect(result.verdict, JSON.stringify(facts)).toBe("ask");
+              const kinds = new Set(result.reasons.map((reason) => reason.kind));
+              if (!noHand) expect(kinds.has("conflict"), JSON.stringify(facts)).toBe(true);
+              if (!rulesHold)
+                expect(kinds.has("rules") || kinds.has("version"), JSON.stringify(facts)).toBe(
+                  true,
+                );
+              if (!reviewHolds)
+                expect(kinds.has("review") || kinds.has("version"), JSON.stringify(facts)).toBe(
+                  true,
+                );
+              // The app's merge effect takes an asks-first reason of at most 400 characters.
+              expect(result.asksFirst?.length ?? 0, JSON.stringify(facts)).toBeGreaterThan(0);
+              expect(result.asksFirst?.length ?? 0, JSON.stringify(facts)).toBeLessThanOrEqual(400);
+            }
+    expect(cases).toBe(10 * 2 * 4 * 2 * 5);
+    expect(passes).toBe(2);
   });
 });
 

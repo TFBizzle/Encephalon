@@ -128,7 +128,7 @@ Change the existing `inf` entry's values instead.
 
 ## §04 · Update factory
 
-Status: **Decided** · Last updated: 2026-12-18
+Status: **Decided** · Last updated: 2026-12-21
 
 The update factory keeps Encephalon current with Kun's Infinitary without the captain doing the merging.
 
@@ -139,9 +139,9 @@ The update factory keeps Encephalon current with Kun's Infinitary without the ca
 | What counts as an update | Kun's **stable releases only**. Not alphas (`vX.Y.Z-alpha.N`), not his `main` branch. |
 | What gets merged | The exact code of the release tag (`vX.Y.Z`), so Encephalon always knows which Kun version it is built on. |
 | How often | A **daily rule committed in the repo** (`.infinitary/rules/`), not a rule set up only in the app. |
-| Clean merge that passes the upstream gate | Lands in `main` with no click, as a merge commit, and the Mac app is then built and signed (see "The upstream gate"). Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, while "Ask before merging" stays on for the project (12) |
-| Clean merge that the gate stops | Card to the captain naming each rule, reviewer concern or check that stopped it. Lands only on the captain's yes. |
-| Conflict | The worker resolves it itself, takes it through the gate, then brings a card showing what clashed, how it combined both sides and the gate's results. Lands only on the captain's yes. |
+| Clean merge that passes the upstream gate | Lands in `main` with no click, as a merge commit, once `gate.mjs land` passed at its final commit, and the Mac app is then built and signed (see "The upstream gate"). Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, while "Ask before merging" stays on for the project (12) |
+| Clean merge that the gate stops | Merge card to the captain naming each rule, reviewer concern or check that stopped it, declared asks first. Lands only on the captain's click. |
+| Conflict | The worker resolves it itself, takes it through the gate, then brings a merge card declared asks first, showing what clashed, how it combined both sides and the gate's results. Lands only on the captain's click. |
 
 ### Warning: merge path
 
@@ -160,8 +160,8 @@ See 12, "Blocker found in verification", before switching the rule on.
    No fixed sync branch: each sync is its own task with its own pull request (merge path A, 12).
 5. It takes the merge through the upstream gate, below.
    Until the merge, it never installs or runs the release itself: the release's code first runs on GitHub's own machines.
-6. Clean and through the gate: it is merged into `main` by a merge commit, through its own pull request (merge path A, 12).
-   Otherwise it raises a card, as in the table above.
+6. Clean and through the gate, as `gate.mjs land` reads it at the final commit: it is merged into `main` by a merge commit, through its own pull request (merge path A, 12).
+   Otherwise its merge card declares asks first and waits for the captain's click, as in the table above (see "Whether a sync merges on its own").
 7. If several stable releases have come out since the last merge, it merges them one at a time, oldest first.
 
 ### Conflict rules for the worker
@@ -278,6 +278,24 @@ Its clone is whole, file contents included: without them the gate fetches each c
 - Building on its own means the release's install scripts and build run in the captain's account on the Mac that signs, after the gate and before the keychain opens, and the key signs with no click.
   A program already running as the captain could sign while the keychain is open.
 - The limits under "Guards on main" hold here too: a crewmate that is misled can add the label or change the rule set.
+- Holding a merge for the captain's click is the worker's step: `gate.mjs land` gives the answer, but a merge card shown without asks first merges on its own, since GitHub's checks cannot tell and the app has at most the card's words to go on.
+
+### Whether a sync merges on its own
+
+The sync merges on its own only when no merge on its branch needed a hand, the fixed rules passed at the final commit without the label, two makers passed the review of that commit, and every check passed.
+The app never merges at a failed or pending check; `gate.mjs land` reads the other three from git and from the gate's own output, never from the worker's account:
+
+- **A hand on a merge.**
+  Each merge commit the branch adds is merged again from its two parents with `git merge-tree`; one that git cannot make by itself is one a hand resolved, and its files are listed.
+  Merges upstream made inside its own release are left out, and a merge of more than two parents asks.
+- **The fixed rules.**
+  The rules' JSON must be of the final commit, read against a base on `main`, with a pass and no owner's label.
+- **The review.**
+  The packet must be of the same commit and base, and `gate.mjs review` must pass on the answers.
+
+Exit status `0` is the one answer that lets the sync merge on its own.
+Any other answer prints an `asks first:` line, and the sync's merge card declares asks first with it.
+On a task that merges on its own, the app merges from a merge card as the card goes up: it does not read these facts, only the card's asks first is sure to keep the merge for the captain's click, and changing the task's Merging after the card is up comes too late.
 
 ### Permissions to set in the app
 
@@ -404,7 +422,9 @@ Set up:
 4. The trial sync (10, first actions, step 6) must show that task's Info tab reading "Merges on its own" beside "This task".
 
 If the first mate does not apply the direction, the sync task asks first; nothing lands without the captain by mistake.
-One soft spot: a sync with conflicts asks first only because its worker declares it, citing the direction; the host does not enforce it.
+A sync that needed a hand on a merge, the owner's label or a review its two makers did not pass declares asks first on its merge card, from `gate.mjs land`'s answer at its final commit (04, "Whether a sync merges on its own").
+Once declared, the app holds the merge for the captain's click whatever the task's Merging says.
+One soft spot: the declaring is still the worker's step, and the host merges a card shown without it.
 
 ### Where tasks live
 

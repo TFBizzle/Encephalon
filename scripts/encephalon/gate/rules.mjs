@@ -431,3 +431,54 @@ export function reviewVerdict({ manifest, reviews, mergeModel }) {
   }
   return { verdict: problems.length ? "ask" : "pass", problems };
 }
+
+const files = (count) => `${count} ${count === 1 ? "file" : "files"}`;
+
+const RULES_ANSWERS = {
+  ask: ["The fixed rules asked at this version, so it needs the owner's label.", "the fixed rules asked, so it needs the owner's label"],
+  wait: ["The release is still in its wait.", "the release is still in its wait"],
+  "not-a-sync": ["The fixed rules found no upstream release in this change.", "the fixed rules found no upstream release in it"],
+};
+
+/**
+ * Whether an upstream sync merges on its own: the owner chose that it does
+ * only when its merge needed no hand, the fixed rules passed without the
+ * owner's label and two makers passed the review, all at the commit that
+ * merges; in every other case the owner clicks the merge. Every fact here
+ * is read from git or from the gate's own output for that commit, never from
+ * what a worker says about them, and anything unread asks.
+ */
+export function landVerdict({ head, rules, manifest, review, merges, baseOnMain }) {
+  const reasons = [];
+  const ask = (kind, detail, short, files = []) => reasons.push({ kind, detail, short, files });
+  const versions = "the gate's readings are not all of this version";
+  const clashed = new Set();
+  for (const { commit, subject, conflicts } of merges) {
+    const named = `Merge ${commit.slice(0, 12)} (${subject})`;
+    if (conflicts === null) ask("conflict", `${named} could not be merged again to see whether it had conflicts.`, "a merge could not be checked for conflicts");
+    else if (conflicts.length) {
+      for (const path of conflicts) clashed.add(path);
+      ask("conflict", `${named} had conflicts in ${files(conflicts.length)}, resolved by hand on this branch.`, null, conflicts);
+    }
+  }
+  if (!rules || rules.head !== head) ask("version", "The fixed rules were not run on this version.", versions);
+  else if (rules.approved) ask("rules", "The fixed rules passed only on the owner's label.", RULES_ANSWERS.ask[1]);
+  else if (rules.verdict !== "pass") {
+    const [detail, short] = RULES_ANSWERS[rules.verdict] ?? [`The fixed rules answered ${rules.verdict}.`, `the fixed rules answered ${rules.verdict}`];
+    ask("rules", detail, short);
+  }
+  if (rules && !baseOnMain)
+    ask("version", `The fixed rules read this version against ${String(rules.base).slice(0, 12)}, which is not on the default branch.`, versions);
+  if (!manifest || !rules || manifest.head !== head || manifest.base !== rules.base)
+    ask("version", "The review packet is not of this version against the base the fixed rules read.", versions);
+  else if (review?.verdict !== "pass")
+    for (const problem of review?.problems?.length ? review.problems : ["The review did not pass."])
+      ask("review", problem, "the review is not a two-maker pass of this version");
+  const shorts = new Set(reasons.map((reason) => reason.short).filter(Boolean));
+  const summary = [...(clashed.size ? [`the sync resolved conflicts in ${files(clashed.size)}`] : []), ...shorts];
+  return {
+    verdict: reasons.length ? "ask" : "pass",
+    reasons: reasons.map(({ kind, detail, files }) => ({ kind, detail, files })),
+    asksFirst: reasons.length ? `The upstream gate leaves this merge to the owner's click: ${summary.join("; ")}.` : null,
+  };
+}
