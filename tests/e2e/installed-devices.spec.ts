@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { NO_PHONE_APP_REFUSAL } from "@shared/deviceInvite";
+import { ENCEPHALON_PROFILE } from "@shared/encephalonProfile";
 import { phoneOffer } from "@shared/phoneInviteOffer";
-import { OFFER_PHONE_APP } from "@shared/sitePages";
 import { chooseWhereFirstMateLives } from "./firstLaunch";
 import { handoverCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
-import { launchApp, PHONE_APP_OFFERED } from "./launch";
+import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { latestServedTurn } from "./providerRequest";
 import { expectNoCard } from "./stack";
@@ -40,7 +40,9 @@ test("an installed build offers joining at its first launch, Settings -> Devices
     // as you chose for TestFlight", INF-279) and no phone row where it offers none
     // (docs/encephalon/4-conversion-and-interface.md, A10).
     await expect(page.locator('[data-device-add="user"]')).toBeVisible();
-    await expect(page.locator('[data-device-add="phone"]')).toHaveCount(OFFER_PHONE_APP ? 1 : 0);
+    await expect(page.locator('[data-device-add="phone"]')).toHaveCount(
+      ENCEPHALON_PROFILE.offerPhoneApp ? 1 : 0,
+    );
   } finally {
     await app.close();
   }
@@ -64,10 +66,10 @@ test("asking an installed Firstmate to connect a Mac offers its card", async () 
 });
 
 // ENCE-73: a build that does not offer the phone app raises no Connect your phone card, and its
-// first mate is told that this build pairs no phone. The launch names the development setting
-// that offers the phone app, which an installed build ignores: its own switch alone decides.
+// first mate is told that this build pairs no phone. An installed build reads Encephalon's profile
+// whatever the launch's environment names (src/shared/encephalonProfile.ts).
 test("asking an installed first mate to connect a phone offers its card only where the build offers the phone app", async () => {
-  const app = await launchApp({ packaged: true, withMockProvider: true, env: PHONE_APP_OFFERED });
+  const app = await launchApp({ packaged: true, withMockProvider: true });
   try {
     const { page, mockProvider } = app;
     await askFirstmate(
@@ -76,7 +78,7 @@ test("asking an installed first mate to connect a phone offers its card only whe
         JSON.stringify({ action: "device-invite", value: { how: "phone" } }),
     );
     const offer = phoneOffer(null);
-    if (OFFER_PHONE_APP) {
+    if (ENCEPHALON_PROFILE.offerPhoneApp) {
       await handoverCard(page, offer);
       return;
     }

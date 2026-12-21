@@ -28,6 +28,10 @@ const BROWSER_ENTRIES = [/^playwright_chromiumdev_profile-/, /^playwright-artifa
  * (tests/helpers/runnerSession.ts).
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
+  // Every test reads upstream's values for the on or off choices Encephalon makes, so the
+  // tests are upstream's own (src/shared/encephalonProfile.ts); a test of Encephalon's values
+  // asks the resolver for a packaged run instead.
+  process.env.INFINITARY_PROFILE = "upstream";
   leaveRunnerSession();
   // Every project inherits this global setup; the first one to run owns the
   // root and the rest share it.

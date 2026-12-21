@@ -152,14 +152,6 @@ export function shippedChromiumEntry(appDir = builtAppDir()): string {
  */
 export const SHORT_TICK = { INFINITARY_TICK_PERIOD_MS: "2000" };
 
-/**
- * A run that offers the phone app where the build's own switch is off
- * (`offersPhoneApp`, src/shared/sitePages.ts), for a journey of Settings ->
- * Devices' phone panel, of the first mate's phone card or of `link --phone`.
- * A spec spreads it into `env`; a packaged launch ignores it.
- */
-export const PHONE_APP_OFFERED = { INFINITARY_OFFER_PHONE_APP: "1" };
-
 export type LaunchOptions = {
   /** A test-only main entry injecting host capabilities; the real built renderer and isolation stay unchanged. */
   entry?: string;
@@ -509,6 +501,10 @@ export function hermeticEnv(input: {
     ...(withoutAwsEnvironment(withoutRunnerSession(process.env)) as Record<string, string>),
     // Never inherit a leftover Vite dev server: e2e must load the bundle.
     ELECTRON_RENDERER_URL: "",
+    // Every journey reads upstream's values for the on or off choices Encephalon makes
+    // (src/shared/encephalonProfile.ts); a packaged launch ignores it. A spec that tests
+    // Encephalon's own values names `INFINITARY_PROFILE: "encephalon"` in `env`.
+    INFINITARY_PROFILE: "upstream",
     INFINITARY_USER_DATA_DIR: userDataDir,
     HOME: homeDir,
     // Chromium's own Linux temporary files belong to this app, not the

@@ -11,7 +11,7 @@ The host does not decide which subject an ask belongs to.
 ## Serving and switches
 
 `Runbooks` in `src/core/runbooks/runbooks.ts` reads the app bundle's `resources/runbooks` root through the existing self-source location, the installer's committed runbook folders and the personal workspace's `runbooks/` folders.
-`SettingsStore` owns the saved on/off map; an absent entry is on, so an update's new built-ins start on, unless the manifest declares `startsOff`.
+`SettingsStore` owns the saved on/off map; an absent entry is on, so an update's new built-ins start on, unless the manifest declares `startsOff` or the build's profile lists the runbook in `runbooksStartingOff`.
 A runbook that ships as an experiment, or one a new person need not meet while setting up, declares it, and stays off on a fresh install and after the update that brings it until its switch turns it on; turning it on saves the entry like any other switch.
 Settings → Runbooks sits immediately after Intelligence and shares its visibility rules.
 Built in lists the bundled runbooks; Yours lists installed and personal ones, including an unreadable folder with its reason and no switch.
@@ -244,9 +244,9 @@ It names `fseventsd-watch` too, so the home reads no computer's file change serv
 Disabling it removes both guides through the existing instruction-refresh and new-session doors; pressure facts and the unconditional no-kill instruction remain, and already running conversations keep what they received.
 Moving secrets in holds only the `bring-secrets` skill, with no first-mate or crew section, so no session is served its guidance: a crewmate opens it when its task moves secrets from another tool into Secrets, and reads only the recipe file for that tool (`docs/secrets.md`, "How a move starts").
 Moving from kunchenguid/firstmate supplies the first mate's six-sentence guide and the `from-firstmate` skill (with its layout, mapping, live-work and survey schema files) for moving projects, queued work, standing preferences and secrets files from a `kunchenguid/firstmate` folder without changing that folder (`docs/from-firstmate.md`).
-It starts off (`startsOff`) in Encephalon.
+It starts off in Encephalon, which lists it in `runbooksStartingOff` of its profile, not in its manifest (`docs/encephalon/2-fork-and-workflow.md`, "The profile").
 Feedback supplies the first mate's guide for a `/feedback` request, which starts one feedback task at once with no card, and the `feedback-report` skill, the crewmate's drafting procedure (`docs/feedback.md`).
-It starts off (`startsOff`) in Encephalon, so the first mate starts no feedback task there until its switch is turned on.
+It starts off in Encephalon (`runbooksStartingOff` of its profile), so the first mate starts no feedback task there until its switch is turned on.
 Advanced architecture is an experiment and starts off (`startsOff`).
 It maps a project as flat diagrams of its parts, the links between them and the state machines inside them, and shows what a change moves on that map.
 A project's map lives in its own `.architecture.json` files, one per mapped folder, holding names, groups, links and machines but never files, lines or counts, which come from git each time the map is drawn.

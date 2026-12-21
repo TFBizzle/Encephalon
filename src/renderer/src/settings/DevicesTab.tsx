@@ -37,7 +37,7 @@ import {
   remoteLoginRefusalLines,
 } from "@shared/remoteLogin";
 import type { DeviceSignIns } from "@shared/signIns";
-import { OFFER_PHONE_APP, OFFER_PHONE_ATTRIBUTE } from "@shared/sitePages";
+import { OFFER_PHONE_APP } from "@shared/sitePages";
 import type { DeviceTailscale, TailscaleStatus } from "@shared/tailscale";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
@@ -217,14 +217,6 @@ export function DevicesTab() {
 type AddWith = { leave?: boolean; confirm?: string; password?: string; abilities?: AbilityChoice };
 
 /** What an add sends of a choice: only one that turned a switch off, so an older home still adds. */
-/** Whether this page offers the phone app: the build's switch, or the mark its run made (`offersPhoneApp`). */
-function pageOffersPhone(): boolean {
-  return (
-    OFFER_PHONE_APP ||
-    globalThis.document?.documentElement?.hasAttribute(OFFER_PHONE_ATTRIBUTE) === true
-  );
-}
-
 function abilitiesToSend(choice: AbilityChoice | undefined): { abilities?: AbilityChoice } {
   return choice && grantOnly(choice) ? { abilities: choice } : {};
 }
@@ -1005,7 +997,7 @@ function HomeDevicesTab({
       return;
     }
     // A phone card put up where the phone app was offered opens no panel on a page that offers none.
-    if ("make" in arrival && !pageOffersPhone()) {
+    if ("make" in arrival && !OFFER_PHONE_APP) {
       takeArrival();
       return;
     }
@@ -1745,7 +1737,7 @@ export function DevicesTabView(
               <span>{m.settingsDevicesAddComputer()}</span>
             </button>
           )}
-          {(props.offerPhone ?? pageOffersPhone()) && addOpen(props.remoteAllows, "phone") && (
+          {(props.offerPhone ?? OFFER_PHONE_APP) && addOpen(props.remoteAllows, "phone") && (
             <button
               type="button"
               className="fm-connect-chip"

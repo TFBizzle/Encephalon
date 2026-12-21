@@ -26,13 +26,15 @@
 # usage: resolve-release.sh       (run in a clone with main as origin/main, the v tags and the candidate)
 #
 # The old-cask switch (docs/alpha.md "The old-cask switch"): when the
-# workflow commit's packaging/old-cask-switch.json lists this channel, the
+# workflow commit's packaging/encephalon-profile.json lists this channel under
+# encephalon.oldCaskChannels, the
 # release also publishes Infinitary under Firstmate 3000's cask on
 # OLD_TAP_REPO, with OLD_TAP_TAG_PREFIX's tags, the only ones an installed
 # Firstmate 3000 accepts.
 #
 # The Homebrew tap (docs/alpha.md "Casks and update targets"): only when the
-# workflow commit's packaging/tap-channels.json lists this channel does the
+# workflow commit's packaging/encephalon-profile.json lists this channel under
+# encephalon.tapChannels does the
 # release publish on TAP_REPO. The tap's names are written out either way.
 #
 # Environment: CHANNEL (stable or alpha), DRY_RUN (true or false), REF (the
@@ -57,8 +59,25 @@ PROMOTE="${PROMOTE:-}"
 HIGHLIGHTS="$(tr -d '[:space:]' <<<"${HIGHLIGHTS:-}")"
 NOTES_DIR=release-notes
 ARCHIVE="$NOTES_DIR/archive.json"
-SWITCH=packaging/old-cask-switch.json
-TAP_CHANNELS=packaging/tap-channels.json
+PROFILE=packaging/encephalon-profile.json
+
+# Whether the profile's Encephalon section lists this channel under the given
+# key. Only that section is read, whatever else the file holds: a release is
+# always Encephalon's own. A missing or unreadable file, another schema or a
+# key that is not a list lists none.
+profile_lists() {
+  [[ -f "$PROFILE" ]] || return 1
+  node -e '
+    const [file, key, channel] = process.argv.slice(1);
+    try {
+      const { schemaVersion, encephalon } = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
+      const list = encephalon?.[key];
+      process.exit(schemaVersion === 1 && Array.isArray(list) && list.includes(channel) ? 0 : 1);
+    } catch {
+      process.exit(1);
+    }
+  ' "$PROFILE" "$1" "$CHANNEL"
+}
 
 # Bare v tags only: a component tag slipping through can ship an empty
 # release.
@@ -265,14 +284,10 @@ ZIP_NAME="Infinitary-${VERSION}-universal.zip"
 # became Infinitary, never Encephalon. A missing or unreadable file
 # switches nothing.
 OLD_CASK=false
-if [[ -f "$SWITCH" ]] && node -e '
-  const [file, channel] = process.argv.slice(1);
-  const { schemaVersion, channels } = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
-  process.exit(schemaVersion === 1 && Array.isArray(channels) && channels.includes(channel) ? 0 : 1);
-' "$SWITCH" "$CHANNEL"; then
+if profile_lists oldCaskChannels; then
   OLD_CASK=true
   [[ -n "${OLD_TAP_REPO:-}" && -n "${OLD_TAP_TAG_PREFIX:-}" ]] \
-    || fail "$SWITCH switches the $CHANNEL cask, but OLD_TAP_REPO or OLD_TAP_TAG_PREFIX is not set"
+    || fail "$PROFILE switches the $CHANNEL cask, but OLD_TAP_REPO or OLD_TAP_TAG_PREFIX is not set"
 fi
 
 # Whether this channel's release publishes on the Homebrew tap: the file
@@ -280,11 +295,7 @@ fi
 # or unreadable file publishes on none: a release writes to a tap only where
 # the workflow's commit says so.
 TAP=false
-if [[ -f "$TAP_CHANNELS" ]] && node -e '
-  const [file, channel] = process.argv.slice(1);
-  const { schemaVersion, channels } = JSON.parse(require("node:fs").readFileSync(file, "utf8"));
-  process.exit(schemaVersion === 1 && Array.isArray(channels) && channels.includes(channel) ? 0 : 1);
-' "$TAP_CHANNELS" "$CHANNEL"; then
+if profile_lists tapChannels; then
   TAP=true
 fi
 {
@@ -316,5 +327,5 @@ if [[ "$DRY_RUN" == true ]]; then
 else
   echo "Releasing infinitary $VERSION ($CHANNEL) from $SOURCE_COMMIT"
 fi
-[[ "$TAP" == true ]] || echo "The $CHANNEL release publishes on no Homebrew tap: $TAP_CHANNELS does not list $CHANNEL"
+[[ "$TAP" == true ]] || echo "The $CHANNEL release publishes on no Homebrew tap: $PROFILE does not list $CHANNEL"
 [[ "$OLD_CASK" != true ]] || echo "The $CHANNEL release also switches Firstmate 3000's cask on $OLD_TAP_REPO ($OLD_PUBLIC_TAG)"

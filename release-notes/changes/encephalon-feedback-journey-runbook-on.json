@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "encephalon-feedback-journey-runbook-on",
-      "reason": "The /feedback journeys now turn the Feedback runbook on before they start, as a home that turned it on does, since Encephalon ships that runbook off and the app starts a feedback task only while it is on; only how the project is tested changes."
-    }
-  ]
-}

@@ -1,9 +1,0 @@
-{
-  "entries": [],
-  "exclusions": [
-    {
-      "id": "managed-remote-allow-list-phone-offer",
-      "reason": "The remote allow list journey now launches with the phone app offered, as the other phone panel journeys do, so it can see the + A phone entry the list opens and closes in a build whose own switch offers no phone app; no app behavior changes."
-    }
-  ]
-}

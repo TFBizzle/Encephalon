@@ -2148,8 +2148,7 @@ A click from a script in a card's frame names no window.
 
 Every build offers the tab and the first mate's device cards: `inf:devices:shown` answers yes on every home, stable, alpha and development alike.
 The tab offers **+ A phone** on every build that offers the phone app (`OFFER_PHONE_APP`); no other flag gates it.
-A development or end-to-end run of a build that offers none may name `INFINITARY_OFFER_PHONE_APP=1` (`offersPhoneApp` in `src/shared/sitePages.ts`), so the phone panel's journeys run there too: the main process names it in each page's arguments, the preload marks the document with `data-offer-phone`, and the tab draws the row.
-A packaged app follows the build's switch alone, whatever the environment says.
+Encephalon's profile turns it off (`offerPhoneApp` in `packaging/encephalon-profile.json`); a development or test run reads upstream's value instead (`docs/encephalon/2-fork-and-workflow.md`, "The profile"), so the phone panel's journeys run on every change, and a packaged app reads Encephalon's whatever its environment says.
 The first mate's phone card follows the same rule ("Asking the first mate" below), and a phone card's arrival on a page that offers no phone app opens no panel.
 On an app that controls another Mac the tab is that Mac's row with Leave, Reach MacBook Pro at another address under it while that Mac is out of reach, then that Mac's own Devices, read and changed there; one too old to answer a view's devices shows "Update Infinitary on Mac mini to do this from here." in its place (`docs/view.md`, "Settings on a view").
 
@@ -2281,7 +2280,7 @@ Asked to add a computer without being told which way, the first mate never picks
 It says a link suits a computer the captain sits at or a Windows PC, and a command one where they can type in Terminal but SSH is off.
 Given an address with no account name, it asks for the account name before it offers the card, since SSH would otherwise sign in with the captain's user name on this computer.
 On a Windows home its line leaves the address out and recommends a link instead (`ActionLine.lineOn`, `src/shared/actionLine.ts`; `src/core/orchestrator/firstmateAgent.addressWay.test.ts` holds both recommendations).
-In a run that offers no phone app (`offersPhoneApp`, `src/shared/sitePages.ts`) its line says that this build has no phone app and pairs no phone, in place of the phone way, and `how: "phone"` is refused with words the first mate passes on and no card (`NO_PHONE_APP_REFUSAL`, `src/shared/deviceInvite.ts`).
+In a run that offers no phone app (`OFFER_PHONE_APP`, `src/shared/sitePages.ts`) its line says that this build has no phone app and pairs no phone, in place of the phone way, and `how: "phone"` is refused with words the first mate passes on and no card (`NO_PHONE_APP_REFUSAL`, `src/shared/deviceInvite.ts`).
 The home tells the first mate's tools whether its run offers the phone app (`phoneApp`, `src/core/orchestrator/homeFirstmate.ts`); `src/core/orchestrator/firstmateAgent.phoneWay.test.ts` holds the line and the refusal, and `src/shared/deviceInvite.test.ts` that no value gets a card that opens the phone panel there.
 Asked to connect a Mac, or to remove one, the first mate calls `app_change`, and the host files one card for the captain from typed facts, never the first mate's words (`HandoverOffer`, `src/shared/actionLine.ts`):
 

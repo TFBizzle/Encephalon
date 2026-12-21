@@ -21,7 +21,7 @@ Each release carries the finalized universal ZIP, a signed and notarized disk im
 The ZIP remains the native updater's payload and the download paired computers use.
 The disk image places Infinitary on the left, an instruction to drag it across, and the Applications shortcut on the right; its artwork and dimensions are owned by the design skill and `electron-builder.yml`.
 The release publishes the verified ZIP to the Homebrew tap as well as the configured direct-download destination, then advances each path after its own credential-free fetch-back.
-With or without download storage, a release publishes on the Homebrew tap only for a channel `packaging/tap-channels.json` lists, and the file lists none ("Casks and update targets").
+With or without download storage, a release publishes on the Homebrew tap only for a channel `tapChannels` in `packaging/encephalon-profile.json` lists, and the file lists none ("Casks and update targets").
 Cask publication keeps its style, compatibility, immutability and channel-isolation gates; direct installation and native updates do not require Homebrew.
 Historical download URLs of an app that has a feed stay available.
 The readers keep no fallback to another app's tap.
@@ -260,12 +260,12 @@ Every cask's homepage is Infinitary's website, `https://getinfinitary.com/` (`HO
 The app's offered Homebrew command runs `brew update` and upgrades the installed channel's fully qualified cask (`upgradeCommandFor`), including the old Firstmate tap.
 Naming the tap and cask lets Homebrew 6 and later trust that cask when the installation predates tap trust, without trusting the whole tap, and works on older Homebrew too.
 
-A release publishes on the Homebrew tap only for a channel `packaging/tap-channels.json` lists: the resolver reads that file from the workflow's own commit and hands its answer on as `tap` (`scripts/resolve-release.sh`).
+A release publishes on the Homebrew tap only for a channel `tapChannels` in `packaging/encephalon-profile.json` lists: the resolver reads that file from the workflow's own commit and hands its answer on as `tap` (`scripts/resolve-release.sh`).
 The file lists no channel: no tap is published for Encephalon (`docs/encephalon/4-conversion-and-interface.md`, B8), so a release of either channel resolves `tap=false`.
 Such a release reads no tap for files to adopt, uploads to none, fetches back from none and makes no tap commit, and its rehearsal rehearses none.
 Its Linux recipes name the release source's address (`RECIPE_HOST=downloads`), never a tap's.
 The tap's names are resolved either way (`public_tag`, `download_url`, `cask_token`), and a missing or unreadable file publishes on no tap.
-A rehearsal rehearses the old-cask switch only for a channel `packaging/old-cask-switch.json` lists, so a rehearsal of any other channel never clones Firstmate 3000's tap.
+A rehearsal rehearses the old-cask switch only for a channel `oldCaskChannels` in `packaging/encephalon-profile.json` lists, so a rehearsal of any other channel never clones Firstmate 3000's tap.
 The tap's code stays as Infinitary wrote it, so Infinitary's later changes to it still merge in cleanly; listing a channel publishes it once a tap exists and `HOMEBREW_TAP_TOKEN` can write to it.
 `tests/release-workflows-rehearsal.test.ts` evaluates every kind of run's steps, `tests/release-workflows-handoff.test.ts` runs the upload job and `tests/release-workflows-fetch-back.test.ts` the fetch-back with each choice, and `tests/release-workflows-resolve.test.ts` runs the resolver on the repository's own file for both channels.
 
@@ -282,7 +282,7 @@ Historical releases, tags and checksum sidecars stay intact, and unrelated produ
 Existing Firstmate 3000 users install an Infinitary disk image directly, without a final Homebrew upgrade.
 The existing saved-folder handover preserves their work and explicit channel choice; the new updater replaces the marker's legacy routing fields with its persistent subscription.
 Optional Homebrew ownership cleanup happens before copying the new app and never uses `--zap` (`docs/mac-installation.md`).
-For channels activated in `packaging/old-cask-switch.json`, the release also mirrors the finalized ZIP and Linux assets to the old tap, verifies their public downloads, and advances its casks and frozen-schema metadata.
+For channels activated in `oldCaskChannels` in `packaging/encephalon-profile.json`, the release also mirrors the finalized ZIP and Linux assets to the old tap, verifies their public downloads, and advances its casks and frozen-schema metadata.
 People who keep their Homebrew installation continue upgrading the same cask; the app's offered command names its tap explicitly so it also works after Homebrew begins requiring tap trust.
 Moving to a disk image remains optional.
 The switch lists no channel: Firstmate 3000 became Infinitary, never Encephalon, and its tap belongs to Infinitary's maintainer, so an Encephalon release of either channel resolves `old_cask=false`, uploads nothing to the old tap and leaves both older casks as they are.
@@ -381,7 +381,7 @@ The code of the switch stays as Infinitary wrote it, so Infinitary's later chang
   A keyless download fails on any answer about the file, such as the 404 a private or missing asset gets, after the same five more tries 15 seconds apart; a server error or a lost connection says nothing about the file, so it waits that out for up to 30 minutes a file, since GitHub has answered most keyless downloads 504 for over twenty minutes during its own incidents (`scripts/fetch-without-credential.sh`, the workflow's own copy).
   Every Mac check there - signature, Gatekeeper, launch and version, the disk image against the zip - still runs on the fetched copies, never replaced by a checksum.
   Only after every check passed does it switch the Homebrew casks, the old cask and the feeds; a rehearsal runs its tap and feed rehearsals on the handoff's own copies instead.
-  Each tap is a place only for a channel its file lists (`packaging/tap-channels.json`, `packaging/old-cask-switch.json`): neither job reads, uploads to, fetches back from or commits to an unlisted tap, and a rehearsal rehearses no commit to it ("Casks and update targets").
+  Each tap is a place only for a channel its file lists (`tapChannels` and `oldCaskChannels` in `packaging/encephalon-profile.json`): neither job reads, uploads to, fetches back from or commits to an unlisted tap, and a rehearsal rehearses no commit to it ("Casks and update targets").
   The Apple signing material stays on the real Mac; the upload job holds the upload keys - the workflow token that writes, the storage keys and both tap tokens - and the virtual Mac holds only the tap tokens and storage keys its switch steps write with (`tests/release-workflows-resolve.test.ts`, "pins which machine holds which key").
   Rerunning only the upload or publication job reuses the signing job's handoff from whichever attempt produced it; rerunning the signing job hands off anew, and the record's immutable adoption still decides which bytes publish.
   The handoff and upload code lives in the workflow itself, though promoting an alpha cut before ARM64 Linux release publication is refused early in `resolve` with a message asking for a new alpha first.
@@ -515,7 +515,7 @@ The endpoint stays secret because it contains the Cloudflare account identifier;
 With all four absent, a live stable skips the disk image and direct feeds but still publishes Homebrew and Linux to both activated taps, and puts its Windows installer and zip on the release record alone.
 A live alpha with all four absent refuses before anything is signed or written: its Windows installer and zip reach testers only through download storage (`docs/windows.md`).
 Its Linux recipes use the tap's download URLs in that mode (`RECIPE_HOST=tap`), never the not-yet-configured storage address.
-A channel `packaging/tap-channels.json` does not list has no tap to name, so its recipes keep the release source's address in every mode (`RECIPE_HOST=downloads`).
+A channel `tapChannels` in `packaging/encephalon-profile.json` does not list has no tap to name, so its recipes keep the release source's address in every mode (`RECIPE_HOST=downloads`).
 A partial configuration fails before publication.
 Upload credentials are passed only through the recipient's environment and signed HTTPS request headers; they are never placed on a command line or printed.
 
@@ -977,7 +977,7 @@ They name Encephalon and promise only the update a copy can get.
 While `packaging/release-source.json` names no update feed, a copy on any system offers no update of its own, so the notes say that a later version is downloaded from the repository's releases and installed over the copy at hand, keeping saved work.
 With a feed named, as this fork's is, the notes say that Encephalon updates from a private feed only its maker's own computers reach, and that a copy anywhere else installs a later version by hand the same way.
 The record's notes name no Homebrew, since no tap is published (`docs/encephalon/4-conversion-and-interface.md`, B8).
-No release is created on the tap while `packaging/tap-channels.json` lists no channel, so the tap's title and lines reach no one ("Casks and update targets").
+No release is created on the tap while `tapChannels` in `packaging/encephalon-profile.json` lists no channel, so the tap's title and lines reach no one ("Casks and update targets").
 Naming an update feed moves these lines in the same change: they then say how a copy updates from it.
 `tests/release-workflows-handoff.test.ts` runs the upload job's own steps and holds the titles and the lines against the feed.
 The release the old-cask switch would put on Firstmate 3000's tap keeps the title and the line Infinitary gave it; the switch lists no channel, so no release carries them ("The old-cask switch").

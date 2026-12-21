@@ -4,6 +4,5 @@
   "description": "Turns /feedback into an issue for Infinitary's maker that you review before it is published.",
   "firstmate": "guide.md",
   "firstmateWhen": "a [feedback request] message, or someone describing a problem with Infinitary itself.",
-  "skills": "skills",
-  "startsOff": true
+  "skills": "skills"
 }

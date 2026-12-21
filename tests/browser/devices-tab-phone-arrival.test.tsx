@@ -1,19 +1,9 @@
 import type { DeviceInvite, DeviceInviteRequest, DeviceView } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
-import { OFFER_PHONE_ATTRIBUTE } from "@shared/sitePages";
-import { afterAll, beforeAll, expect, test } from "vitest";
+import { expect, test } from "vitest";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
-import {
-  ADDRESSES,
-  AIR,
-  afterNextFrame,
-  button,
-  gone,
-  openDevices,
-  refusedAs,
-  shown,
-} from "./devicesTab";
+import { ADDRESSES, AIR, button, gone, openDevices, refusedAs, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
@@ -23,15 +13,8 @@ import { openSize, openWindow } from "./window";
  * trust"): its click opens the phone panel by + A phone's rule, so a first
  * phone gets the app before any link exists and a listed phone goes straight
  * to Join, which makes the link. On a page that offers no phone app the same
- * click opens nothing (ENCE-73: a build that does not offer the phone app
- * opens no phone pairing from the first mate's card).
+ * click opens nothing (ENCE-73, in devices-tab-phone-arrival-off.test.tsx).
  */
-
-// This build offers no phone app (`OFFER_PHONE_APP`); the page of a run that
-// offers one carries the mark the preload makes (`offersPhoneApp`), which the
-// last section takes off again.
-beforeAll(() => document.documentElement.setAttribute(OFFER_PHONE_ATTRIBUTE, ""));
-afterAll(() => document.documentElement.removeAttribute(OFFER_PHONE_ATTRIBUTE));
 
 const PHONE: DeviceView = { ...AIR, id: "pocket", name: "Pocket phone", system: "ios" };
 const LINK = `encephalon://join?as=mac&at=192.168.1.20%3A47623&key=${"K".repeat(43)}&code=${"1".repeat(43)}`;
@@ -93,15 +76,6 @@ test("the phone card opens at Get the app unless a phone is listed, and only Joi
   expect(invites()).toHaveLength(1);
   await expect.poll(() => bridge.requests("inf:devices:stop")).toEqual([["link-1"]]);
 
-  // Section: on a page that offers no phone app, a card put up before opens
-  // no panel and makes no link, even with a phone listed, which went straight
-  // to Join above.
   button(getApp, m.settingsDevicesCancel()).click();
   await gone("[data-panel-state]");
-  document.documentElement.removeAttribute(OFFER_PHONE_ATTRIBUTE);
-  list.refuse = false;
-  await arrive();
-  expect(invites()).toHaveLength(1);
-  await afterNextFrame();
-  expect(document.querySelector("[data-panel-state]")).toBeNull();
 });

@@ -696,8 +696,8 @@ describe("resolving a release", () => {
     expect(resolve(clone, { CANDIDATE: head }).outputs.old_cask).toBe("false");
     mkdirSync(join(clone, "packaging"), { recursive: true });
     writeFileSync(
-      join(clone, "packaging", "old-cask-switch.json"),
-      JSON.stringify({ schemaVersion: 1, channels: ["alpha"] }),
+      join(clone, "packaging", "encephalon-profile.json"),
+      JSON.stringify({ schemaVersion: 1, encephalon: { oldCaskChannels: ["alpha"] } }),
     );
     const alpha = resolve(clone, { CANDIDATE: head });
     expect(alpha.status, alpha.stderr).toBe(0);
@@ -714,8 +714,8 @@ describe("resolving a release", () => {
     const { clone, head } = fixture();
     mkdirSync(join(clone, "packaging"), { recursive: true });
     writeFileSync(
-      join(clone, "packaging", "old-cask-switch.json"),
-      read("packaging/old-cask-switch.json"),
+      join(clone, "packaging", "encephalon-profile.json"),
+      read("packaging/encephalon-profile.json"),
     );
     const releases = {
       alpha: resolve(clone, { CANDIDATE: head }),
@@ -730,7 +730,7 @@ describe("resolving a release", () => {
       expect(released.outputs.channel).toBe(channel);
       expect(
         released.outputs.old_cask,
-        `packaging/old-cask-switch.json lists ${channel}: an Encephalon ${channel} release would publish under Firstmate 3000's names on ${release.env.OLD_TAP_REPO}`,
+        `packaging/encephalon-profile.json lists ${channel} under oldCaskChannels: an Encephalon ${channel} release would publish under Firstmate 3000's names on ${release.env.OLD_TAP_REPO}`,
       ).toBe("false");
     }
   });
@@ -888,15 +888,15 @@ describe("resolving a release", () => {
 
   // ENCE-82: a release or a rehearsal runs no Homebrew tap step that cannot
   // succeed, so a channel publishes on the tap only where the workflow
-  // commit's packaging/tap-channels.json lists it. No file, another channel
+  // commit's packaging/encephalon-profile.json lists it under tapChannels. No file, another channel
   // or a file the resolver cannot read as that list publishes on none. Every
   // state of the file, for each channel, live and rehearsed.
   it("publishes on the Homebrew tap only for a channel the tap file lists", () => {
     const { clone, head } = fixture();
     mkdirSync(join(clone, "packaging"), { recursive: true });
-    const file = join(clone, "packaging", "tap-channels.json");
+    const file = join(clone, "packaging", "encephalon-profile.json");
     const listing = (channels: unknown, schemaVersion = 1) =>
-      JSON.stringify({ schemaVersion, channels });
+      JSON.stringify({ schemaVersion, encephalon: { tapChannels: channels } });
     const states: { content: string | null; lists: string[] }[] = [
       { content: null, lists: [] },
       { content: listing([]), lists: [] },
@@ -907,6 +907,15 @@ describe("resolving a release", () => {
       { content: listing(["alpha", "stable"], 2), lists: [] },
       { content: listing("alpha stable"), lists: [] },
       { content: JSON.stringify({ schemaVersion: 1 }), lists: [] },
+      // A release is Encephalon's own: upstream's section never lists a channel.
+      {
+        content: JSON.stringify({
+          schemaVersion: 1,
+          encephalon: { tapChannels: [] },
+          upstream: { tapChannels: ["alpha", "stable"] },
+        }),
+        lists: [],
+      },
       { content: listing(["alpha", "stable"]).slice(0, -2), lists: [] },
     ];
     const releases: { channel: string; tag: string; env: Record<string, string> }[] = [
@@ -936,7 +945,7 @@ describe("resolving a release", () => {
     }
     // This repository publishes no tap (docs/encephalon/4-conversion-and-interface.md,
     // B8): its own file sends neither channel's release there.
-    cpSync(join(root, "packaging", "tap-channels.json"), file);
+    cpSync(join(root, "packaging", "encephalon-profile.json"), file);
     expect(releases.map((each) => tapOf(each, "the repository's own file"))).toEqual([
       "alpha false",
       "alpha false",

@@ -19,7 +19,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
 import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
-import { launchApp, PHONE_APP_OFFERED } from "./launch";
+import { launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { projectSettings } from "./projects";
@@ -256,12 +256,10 @@ test("the phone and kept-job cards, a panel's calls and the asked lines point at
   );
   jobs.note(null, folder, { removeFailed: { at: 1, outcome: "failed", exitCode: 3 } });
   seedPersonalWorkspace(userDataDir, POINTER_FIXTURE, POINTER);
-  // The phone card is a run's that offers the phone app, which this build's own switch does not.
   const launched = await launchApp({
     userDataDir,
     withMockProvider: true,
     scenarios: [askedWithoutEvidence],
-    env: PHONE_APP_OFFERED,
   });
   try {
     const { page } = launched;

@@ -205,7 +205,7 @@ describe("SharingSectionView", () => {
   // none instead of the official Infinitary's.
   it("links no privacy policy in this build, with Diagnostics on or off", () => {
     for (const view of [OFF, ON, null]) {
-      const html = render(view, null);
+      const html = render(view, null, false, false, { privacyPage: null });
       expect(html).not.toContain("data-sharing-privacy");
       expect(html).not.toContain(m.settingsSharingPrivacyPolicy());
     }

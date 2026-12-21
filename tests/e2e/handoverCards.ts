@@ -13,8 +13,7 @@ import { showCard, shownCard } from "./stack";
 
 /**
  * The card a hands line offers for this value, as the host words it; throws its refusal.
- * `phoneApp` says the launch offers the phone app (`PHONE_APP_OFFERED`, ./launch.ts), where the
- * build's own switch would not.
+ * `phoneApp` says whether the launch offers the phone app, as the journeys' own profile does (./launch.ts).
  */
 export function offeredCard(
   action: keyof typeof ACTIONS,

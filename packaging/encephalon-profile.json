@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "encephalon": {
+    "offerPhoneApp": false,
+    "linkUpstreamSite": false,
+    "promoteUpstream": false,
+    "offerMoveFromFirstmate": false,
+    "runbooksStartingOff": ["feedback", "from-firstmate"],
+    "tapChannels": [],
+    "oldCaskChannels": []
+  },
+  "upstream": {
+    "offerPhoneApp": true,
+    "linkUpstreamSite": true,
+    "promoteUpstream": true,
+    "offerMoveFromFirstmate": true,
+    "runbooksStartingOff": [],
+    "tapChannels": ["alpha", "stable"],
+    "oldCaskChannels": ["alpha", "stable"]
+  }
+}

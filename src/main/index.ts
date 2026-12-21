@@ -1,6 +1,5 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { offersPhoneApp } from "@shared/sitePages";
 import { armWatchdog, isFreezeRecorderEnabled } from "../core/freeze/watchdog";
 import { statSync } from "../core/plainFs";
 import { hostPlatform } from "../core/platform";
@@ -187,23 +186,17 @@ if (word) {
   const { POLICY_ADDRESS_FOLDER, policyUserAgent } = await import("../core/policy/policyAddress");
   const { readStandIns } = await import("../core/standIns");
   const dataDir = await commandDataDir();
-  const result = await runLinkCommand(
-    link,
-    dataDir,
-    undefined,
-    async () => {
-      const policy = await readManagedPolicy({
-        standIns: readStandIns(app.isPackaged, process.env),
-        address: {
-          folder: join(dataDir, POLICY_ADDRESS_FOLDER),
-          userAgent: policyUserAgent(app.getVersion()),
-          loadOnly: true,
-        },
-      });
-      return policy.effective;
-    },
-    offersPhoneApp(app.isPackaged, process.env),
-  );
+  const result = await runLinkCommand(link, dataDir, undefined, async () => {
+    const policy = await readManagedPolicy({
+      standIns: readStandIns(app.isPackaged, process.env),
+      address: {
+        folder: join(dataDir, POLICY_ADDRESS_FOLDER),
+        userAgent: policyUserAgent(app.getVersion()),
+        loadOnly: true,
+      },
+    });
+    return policy.effective;
+  });
   if (result.out) await new Promise((done) => process.stdout.write(result.out, done));
   if (result.error) await new Promise((done) => process.stderr.write(result.error, done));
   process.exit(result.code);

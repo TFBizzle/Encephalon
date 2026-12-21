@@ -1,4 +1,5 @@
 import { CARD_OVERLAY_ATTRIBUTE, isCardOverlayArgv } from "@shared/cardOverlay";
+import { PROFILE_ARG, PROFILE_ATTRIBUTE } from "@shared/encephalonProfile";
 import { COMPUTER_LANGUAGES_ATTRIBUTE, computerLanguagesFromArgv } from "@shared/fonts";
 import {
   COMPUTER_LOCALE_ATTRIBUTE,
@@ -7,7 +8,6 @@ import {
   textDirection,
 } from "@shared/i18n/languages";
 import { PLATFORM_ATTRIBUTE, platformFromArgv } from "@shared/platform";
-import { OFFER_PHONE_ARG, OFFER_PHONE_ATTRIBUTE } from "@shared/sitePages";
 import { WINDOW_MATERIAL_ATTRIBUTE, windowMaterialFromArgv } from "@shared/windowMaterial";
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { createApi } from "./api";
@@ -67,13 +67,13 @@ const computerLocale = localeFromArgv(process.argv);
 const computerLanguages = computerLanguagesFromArgv(process.argv);
 // The card overlay's page draws the stack alone (docs/card-overlay.md).
 const cardOverlay = isCardOverlayArgv(process.argv);
-// Whether this run offers the phone app where the build's switch is off (src/shared/sitePages.ts).
-const offerPhone = process.argv.includes(OFFER_PHONE_ARG);
+// Whether this run reads upstream's values, which only a development or test run names (src/shared/encephalonProfile.ts).
+const upstreamProfile = process.argv.includes(PROFILE_ARG);
 const markWindowMaterial = () => {
   document.documentElement?.setAttribute(WINDOW_MATERIAL_ATTRIBUTE, windowMaterial);
   if (platform) document.documentElement?.setAttribute(PLATFORM_ATTRIBUTE, platform);
   if (cardOverlay) document.documentElement?.setAttribute(CARD_OVERLAY_ATTRIBUTE, "");
-  if (offerPhone) document.documentElement?.setAttribute(OFFER_PHONE_ATTRIBUTE, "");
+  if (upstreamProfile) document.documentElement?.setAttribute(PROFILE_ATTRIBUTE, "upstream");
   document.documentElement?.setAttribute("lang", language);
   document.documentElement?.setAttribute("dir", textDirection(language));
   if (computerLocale)

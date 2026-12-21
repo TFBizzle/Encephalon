@@ -982,8 +982,8 @@ describe("the signed channel workflow", () => {
 
     // ENCE-82: a release runs no Homebrew tap step that cannot succeed. The
     // upload job reads and uploads to a tap only when the resolver says that
-    // tap's file lists the channel (packaging/tap-channels.json for the
-    // product's own, packaging/old-cask-switch.json for Firstmate 3000's):
+    // tap's file lists the channel (packaging/encephalon-profile.json (tapChannels) for the
+    // product's own, packaging/encephalon-profile.json (oldCaskChannels) for Firstmate 3000's):
     // every pairing of the two, with and without download storage.
     const either = ["true", "false"] as const;
     it.each(

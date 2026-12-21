@@ -55,6 +55,30 @@ Corrected 2026-12-09: an earlier plan had a fixed `upstream-sync` branch; it wou
 | `main` | The product: Kun's code plus Encephalon's changes |
 | task branches | Every change, including each upstream sync, on the task's own branch created by Infinitary. Under Kun's batched workflow (12) only a task's own branch can join a batch, so there is no fixed sync branch |
 
+### The profile
+
+**Decided:** every place Encephalon differs from Infinitary by an on or off choice is one value in one Encephalon-owned file, `packaging/encephalon-profile.json`, and nowhere else.
+The shared code keeps upstream's logic and reads its switch from the active profile (`src/shared/encephalonProfile.ts`), so a sync never clashes with a switch and no test carries a workaround for one.
+
+| Value | What it switches | Encephalon | Upstream |
+| --- | --- | --- | --- |
+| `offerPhoneApp` | `OFFER_PHONE_APP`: + A phone, `link --phone`, the first mate's phone card | off | on |
+| `linkUpstreamSite` | `LINK_UPSTREAM_SITE`: the privacy policy and the allowance reader's format page | off | on |
+| `promoteUpstream` | `PROMOTE_UPSTREAM`: the star ask and the follow-on-X line | off | on |
+| `offerMoveFromFirstmate` | `OFFER_MOVE_FROM_FIRSTMATE`: the move from kunchenguid/firstmate | off | on |
+| `runbooksStartingOff` | built-in runbooks that start off in this build, whatever their manifest says | `feedback`, `from-firstmate` | none |
+| `tapChannels` | the channels whose release publishes on the product's Homebrew tap | none | alpha, stable |
+| `oldCaskChannels` | the channels whose release also switches Firstmate 3000's cask | none | alpha, stable |
+
+The file holds both sections, `encephalon` and `upstream`, with the same keys.
+A packaged app fails closed: it ignores every setting and reads the `encephalon` section.
+A run that is not packaged (a development run, a unit, browser or end-to-end test) reads the `upstream` section only when `INFINITARY_PROFILE=upstream` names it, which the vitest global setup and `tests/e2e/launch.ts` set by default, so the tests are upstream's own and a test of Encephalon's values asks `profileFor({ packaged: true, ... })` or names `INFINITARY_PROFILE=encephalon`.
+The main process passes the choice to each page (`--inf-profile=upstream`) and the preload marks the document (`data-profile`), and only for a run that is not packaged.
+A release always reads the `encephalon` section: `scripts/resolve-release.sh` reads `tapChannels` and `oldCaskChannels` from it.
+`src/shared/encephalonProfile.test.ts` checks that every switch is off in a packaged-mode run, with the executable named as the app's own.
+A new Encephalon switch is a new key in both sections and a line in that test, never a constant of its own.
+`packaging/tap-channels.json` and `packaging/old-cask-switch.json` are gone: a sync that brings a change to `packaging/old-cask-switch.json` keeps the file deleted and carries the change into the profile only when it should.
+
 ### Rules adopted from Kun
 
 **Decided:** keep his `AGENTS.md`, `docs/`, `primitives/README.md`, checks, test rules and delivery workflow unchanged.

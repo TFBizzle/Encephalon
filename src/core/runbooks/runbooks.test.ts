@@ -16,6 +16,7 @@ import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ACTIONS } from "../../shared/actions";
+import { ENCEPHALON_PROFILE } from "../../shared/encephalonProfile";
 import { NO_POLICY, PolicyLocked, type PolicyLocks, policyOf } from "../../shared/managedPolicy";
 import { repoDeliverySchema } from "../../shared/repos";
 import { rigorSchema } from "../../shared/rigor";
@@ -55,6 +56,33 @@ function fixture() {
 function switches(books: Runbooks): Record<string, boolean> {
   return Object.fromEntries(books.list().map((book) => [book.id, book.enabled]));
 }
+// Intent: Encephalon starts the Feedback runbook and the move from kunchenguid/firstmate off, from its
+// profile alone; their manifests stay as upstream wrote them. Fixture: the real bundle under the profile
+// a packaged app reads.
+describe("the built-ins Encephalon's profile starts off", () => {
+  it("starts exactly the profile's runbooks off beside upstream's own experiments", () => {
+    const settings = new SettingsStore(openInMemoryDatabase());
+    const own = new Runbooks(
+      root,
+      settings,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      ENCEPHALON_PROFILE,
+    );
+    const upstream = fixture().books;
+    const off = (books: Runbooks) =>
+      books.list().flatMap((book) => (book.enabled ? [] : [book.id]));
+    expect(off(own).filter((id) => !off(upstream).includes(id))).toEqual([
+      "from-firstmate",
+      "feedback",
+    ]);
+    expect(off(upstream)).not.toContain("feedback");
+  });
+});
 function cleanupOn(books: Runbooks): boolean | undefined {
   return switches(books)["computer-cleanup"];
 }
@@ -205,8 +233,6 @@ describe("runbooks over existing prompt and skill doors", () => {
       "pull-comments",
       "heartbeat",
       "computer-cleanup",
-      "from-firstmate",
-      "feedback",
       "architecture",
       "formal-verification",
     ]);
@@ -220,8 +246,6 @@ describe("runbooks over existing prompt and skill doors", () => {
       "computer-cleanup": false,
       architecture: false,
       "formal-verification": false,
-      "from-firstmate": false,
-      feedback: false,
     });
     const off = { text: runbookGuidesRead(books), crew: books.crew(code) };
     expect(off.text).not.toContain("# Advanced architecture");
@@ -240,8 +264,6 @@ describe("runbooks over existing prompt and skill doors", () => {
       "computer-cleanup": false,
       architecture: false,
       "formal-verification": false,
-      "from-firstmate": false,
-      feedback: false,
     });
     const beforeOn = runbookGuidesRead(updated);
     updated.set("architecture", true);
@@ -1108,11 +1130,13 @@ describe("runbooks over existing prompt and skill doors", () => {
       readFileSync(join(root, "lessons/skills/lessons/parts/quiz.html"), "utf8"),
     );
     books.set("lessons", false);
-    // A skill rides its runbook, not a care: the care runbook's, the programs', and the secrets move's stay (the kunchenguid/firstmate move and the feedback report start off in Encephalon).
+    // A skill rides its runbook, not a care: the care runbook's, the programs', the secrets move's, the kunchenguid/firstmate move's and the feedback report's stay.
     expect(books.crew(code).skills.map((skill) => skill.name)).toEqual([
       "careful-change",
       "programs",
       "bring-secrets",
+      "from-firstmate",
+      "feedback-report",
     ]);
   });
   // Intent: the captain's "for new installs, let's turn off the computer cleanup runbook. some new users
@@ -1310,9 +1334,8 @@ describe("runbooks over existing prompt and skill doors", () => {
       BUILTIN_RUNBOOK_ORDER.indexOf("bring-secrets") + 1,
     );
     const listed = books.list().find((entry) => entry.id === "from-firstmate");
-    expect(listed?.enabled).toBe(false);
+    expect(listed?.enabled).toBe(true);
     expect(listed?.name).toBe("Moving from kunchenguid/firstmate");
-    books.set("from-firstmate", true);
 
     const guide = readFileSync(join(root, "from-firstmate/guide.md"), "utf8").trim();
     expect(runbookGuidesRead(books)).toContain(guide);
