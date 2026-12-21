@@ -43285,6 +43285,10 @@
                         "type": "boolean",
                         "const": true
                       },
+                      "byHand": {
+                        "type": "boolean",
+                        "const": true
+                      },
                       "until": {
                         "oneOf": [
                           {
