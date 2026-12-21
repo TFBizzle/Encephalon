@@ -544,6 +544,13 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
+  // The surface-name ledger (surface-names.yml, docs/encephalon/4-conversion-and-interface.md
+  // section H): every pull request runs the check.
+  {
+    file: "surface-names.yml",
+    trigger: "Pull request",
+    scenario: { github: { event_name: "pull_request" } },
+  },
   // The upstream gate (upstream-gate.yml, docs/encephalon/2-fork-and-workflow.md
   // "The upstream gate"): every pull request, from the default branch's files.
   {
