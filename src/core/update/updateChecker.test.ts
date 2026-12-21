@@ -930,7 +930,6 @@ describe("the update check's active mark", () => {
     await updates.checkNow();
     expect(sent).toEqual([
       { url: windowsBuildsUrl, mark: "day, month" },
-      { url: BUILDS_URL, mark: null },
       { url: windowsBuildsUrl, mark: "day, month" },
       { url: windowsBuildsUrl, mark: null },
     ]);

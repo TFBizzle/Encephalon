@@ -240,6 +240,7 @@ describe("a refused launch's word to the person", () => {
       (local?: Record<string, string>) =>
       async ({ read }: { read: readonly string[] }) => ({
         user: admin,
+        userWritten: admin,
         ...(local ? { local } : {}),
         set: [],
         read: read.map((path) => ({ path, sddl: kept, error: null })),

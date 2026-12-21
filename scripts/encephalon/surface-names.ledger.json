@@ -1642,8 +1642,6 @@
   ["tests/ci-job-names.test.ts","bundle-id","com.getinfinitary.app.journeys.WordsOnDeviceJourney",2],
   ["tests/ci-job-names.test.ts","data-folder","infinitary",2],
   ["tests/contract-client.test.ts","data-folder","infinitary",3],
-  ["tests/crew-shell-git-half.test.ts","code-string","\"/Applications/Infinitary.app/Contents/Resources/git-askpass\"",1],
-  ["tests/crew-shell-git-half.test.ts","data-folder","infinitary",1],
   ["tests/crewmate-fixed-context.test.ts","code-string","\"/Applications/Infinitary.app/Contents/Resources/self-source\"",1],
   ["tests/crewmate-fixed-context.test.ts","code-string","\"/Applications/Infinitary.app/Contents/Resources/self-source/self-map.json\"",1],
   ["tests/crewmate-fixed-context.test.ts","data-folder","infinitary",3],
