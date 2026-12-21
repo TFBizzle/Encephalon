@@ -9,7 +9,7 @@ import { SettingsStore } from "../storage/settingsStore";
  * build ships with the star ask and the Follow on X line off.
  */
 describe("the upstream promotion", () => {
-  it("is off in this build", () => {
+  it("is off in Encephalon's profile", () => {
     expect(ENCEPHALON_PROFILE.promoteUpstream).toBe(false);
   });
 

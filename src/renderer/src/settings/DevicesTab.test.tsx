@@ -187,7 +187,7 @@ describe("Settings -> Devices", () => {
 
   // docs/encephalon/4-conversion-and-interface.md, A10: no phone app is published for this
   // build, so Devices offers no row that would send a person to the other app's store page.
-  it("offers no phone in this build, whose phone apps are parked", () => {
+  it("offers no phone when the phone offer is off", () => {
     const offered = render({ offerPhone: false });
     expect(offered).toContain('data-device-add="mac"');
     expect(offered).toContain('data-device-add="user"');

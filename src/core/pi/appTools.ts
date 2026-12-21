@@ -64,7 +64,7 @@ export type AppToolsDelegate = {
   ) => ((saved: KnowledgeDirectionChanged) => string) | undefined;
   /** The home's system, for an offer whose words name its settings; a Mac's unless named. */
   platform?: string;
-  /** Whether the home's run offers the phone app (`offersPhoneApp`); absent, the build's own switch decides. */
+  /** Whether the home's run offers the phone app; absent, the profile's `offerPhoneApp` decides. */
   phoneApp?: boolean;
   /** The window's installed keys, which `keyboard.keys` reads; null or absent with no window open, which reads the saved keys. */
   installedKeys?: () => KeymapSnapshot | null;

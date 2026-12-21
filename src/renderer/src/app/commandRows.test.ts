@@ -67,6 +67,7 @@ describe("command search's list", () => {
     }
   });
 
+  // INF-1690's accepted answer: no Secrets tab, and so no Open Secrets, until storage is enabled.
   it("lists Open Secrets only where this build keeps protected storage", () => {
     const ids = (secrets: boolean) =>
       commandRows("open secrets", () => null, DEFAULT_BINDINGS, { secrets }).map((row) => row.id);

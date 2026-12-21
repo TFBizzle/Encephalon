@@ -57,7 +57,7 @@ Corrected 2026-12-09: an earlier plan had a fixed `upstream-sync` branch; it wou
 
 ### The profile
 
-**Decided:** every place Encephalon differs from Infinitary by an on or off choice is one value in one Encephalon-owned file, `packaging/encephalon-profile.json`, and nowhere else.
+**Decided:** every place Encephalon differs from Infinitary by an on or off choice is one value in one Encephalon-owned file, `packaging/encephalon-profile.json`, and nowhere else but one: `ANNOUNCE_RELEASES` stays a constant in `scripts/release-announce.ts`, which no app reads.
 The shared code keeps upstream's logic and reads its switch from the active profile (`src/shared/encephalonProfile.ts`), so a sync never clashes with a switch and no test carries a workaround for one.
 
 | Value | What it switches | Encephalon | Upstream |

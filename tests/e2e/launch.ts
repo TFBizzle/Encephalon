@@ -502,7 +502,7 @@ export function hermeticEnv(input: {
     // Never inherit a leftover Vite dev server: e2e must load the bundle.
     ELECTRON_RENDERER_URL: "",
     // Every journey reads upstream's values for the on or off choices Encephalon makes
-    // (src/shared/encephalonProfile.ts); a packaged launch ignores it. A spec that tests
+    // (src/shared/encephalonProfile.ts); a packaged launch (`packaged: true`) names none. A spec that tests
     // Encephalon's own values names `INFINITARY_PROFILE: "encephalon"` in `env`.
     INFINITARY_PROFILE: "upstream",
     INFINITARY_USER_DATA_DIR: userDataDir,
@@ -691,6 +691,10 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     ],
     env: {
       ...hermeticEnv({ userDataDir, homeDir, loopbackPort }),
+      // An emulated installed build runs Electron's own executable, which the profile reads as
+      // not packaged; it names no upstream profile so its main process and its pages both read
+      // Encephalon's values, as an installed app does.
+      ...(options.packaged ? { INFINITARY_PROFILE: "" } : {}),
       INFINITARY_VOICE_MODEL_READY: options.voiceModelReady === false ? "0" : "1",
       // macOS's microphone answer is the spec's, never this Mac's own
       // (src/main/voice/micAccess.ts); a spec names another in `env`.

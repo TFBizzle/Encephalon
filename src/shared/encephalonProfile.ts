@@ -2,7 +2,7 @@ import profileFile from "../../packaging/encephalon-profile.json" with { type: "
 
 /**
  * Every place Encephalon differs from Infinitary by an on or off choice is one value here, in
- * `packaging/encephalon-profile.json`, and nowhere else (docs/encephalon/2-fork-and-workflow.md, "The profile").
+ * `packaging/encephalon-profile.json`, and nowhere else but `ANNOUNCE_RELEASES`, which stays in its script (docs/encephalon/2-fork-and-workflow.md, "The profile").
  * The shared code keeps upstream's logic and reads its switch from the active profile.
  */
 export type Profile = {

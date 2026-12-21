@@ -16,7 +16,7 @@ import {
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import type { DeclaredCrew } from "@shared/crews";
-import { PROFILE, type Profile } from "@shared/encephalonProfile";
+import { PROFILE } from "@shared/encephalonProfile";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type EffectivePolicy,
@@ -206,8 +206,6 @@ export class Runbooks {
      * row offers only Remove.
      */
     private readonly blocked: (computer?: ManagedPolicy) => ReadonlySet<string> = () => new Set(),
-    /** The values the built-ins' starting switches follow (src/shared/encephalonProfile.ts). */
-    profile: Profile = PROFILE,
   ) {
     this.bundled = readdirSync(root)
       .sort()
@@ -217,7 +215,7 @@ export class Runbooks {
           JSON.parse(readFileSync(join(dir, "runbook.json"), "utf8")),
         );
         // The profile names the built-ins this build starts off, so a manifest stays as upstream wrote it.
-        const manifest = profile.runbooksStartingOff.includes(parsed.id)
+        const manifest = PROFILE.runbooksStartingOff.includes(parsed.id)
           ? { ...parsed, startsOff: true as const }
           : parsed;
         // A built-in's sections are checked once here: a bad one fails every test that starts the app.

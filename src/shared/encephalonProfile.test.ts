@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ENCEPHALON_PROFILE,
   profileFor,
@@ -59,6 +59,35 @@ describe("every Encephalon switch in a packaged-mode run", () => {
     expect(profileOfProcess(electron, { INFINITARY_PROFILE: "encephalon" })).toBe(
       ENCEPHALON_PROFILE,
     );
+  });
+});
+
+describe("every switch that reads the profile, in a run that reads Encephalon's values", () => {
+  // Intent: "Add one Encephalon test that checks every switch is off in a packaged-mode run." The
+  // run's tests read upstream's values by default, so each switch's module loads again under
+  // Encephalon's, which is what a packaged app reads.
+  it("is off in every module that holds one", async () => {
+    vi.stubEnv("INFINITARY_PROFILE", "encephalon");
+    vi.resetModules();
+    try {
+      const sitePages = await import("./sitePages");
+      const releaseTracking = await import("./releaseTracking");
+      const welcome = await import("./welcome");
+      expect({
+        OFFER_PHONE_APP: sitePages.OFFER_PHONE_APP,
+        LINK_UPSTREAM_SITE: sitePages.LINK_UPSTREAM_SITE,
+        PROMOTE_UPSTREAM: releaseTracking.PROMOTE_UPSTREAM,
+        OFFER_MOVE_FROM_FIRSTMATE: welcome.OFFER_MOVE_FROM_FIRSTMATE,
+      }).toEqual({
+        OFFER_PHONE_APP: false,
+        LINK_UPSTREAM_SITE: false,
+        PROMOTE_UPSTREAM: false,
+        OFFER_MOVE_FROM_FIRSTMATE: false,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 

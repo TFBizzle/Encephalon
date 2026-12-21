@@ -11,12 +11,11 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import Ajv2020 from "ajv/dist/2020";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ACTIONS } from "../../shared/actions";
-import { ENCEPHALON_PROFILE } from "../../shared/encephalonProfile";
 import { NO_POLICY, PolicyLocked, type PolicyLocks, policyOf } from "../../shared/managedPolicy";
 import { repoDeliverySchema } from "../../shared/repos";
 import { rigorSchema } from "../../shared/rigor";
@@ -57,30 +56,29 @@ function switches(books: Runbooks): Record<string, boolean> {
   return Object.fromEntries(books.list().map((book) => [book.id, book.enabled]));
 }
 // Intent: Encephalon starts the Feedback runbook and the move from kunchenguid/firstmate off, from its
-// profile alone; their manifests stay as upstream wrote them. Fixture: the real bundle under the profile
-// a packaged app reads.
+// profile alone; their manifests stay as upstream wrote them. Fixture: the real bundle, loaded again under
+// the profile a packaged app reads (the tests read upstream's by default).
 describe("the built-ins Encephalon's profile starts off", () => {
-  it("starts exactly the profile's runbooks off beside upstream's own experiments", () => {
-    const settings = new SettingsStore(openInMemoryDatabase());
-    const own = new Runbooks(
-      root,
-      settings,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      ENCEPHALON_PROFILE,
-    );
-    const upstream = fixture().books;
-    const off = (books: Runbooks) =>
-      books.list().flatMap((book) => (book.enabled ? [] : [book.id]));
-    expect(off(own).filter((id) => !off(upstream).includes(id))).toEqual([
-      "from-firstmate",
-      "feedback",
-    ]);
-    expect(off(upstream)).not.toContain("feedback");
+  it("starts exactly the profile's runbooks off beside upstream's own experiments", async () => {
+    vi.stubEnv("INFINITARY_PROFILE", "encephalon");
+    vi.resetModules();
+    try {
+      const own = new (await import("./runbooks")).Runbooks(
+        root,
+        new SettingsStore(openInMemoryDatabase()),
+      );
+      const upstream = fixture().books;
+      const off = (books: Runbooks) =>
+        books.list().flatMap((book) => (book.enabled ? [] : [book.id]));
+      expect(off(own).filter((id) => !off(upstream).includes(id))).toEqual([
+        "from-firstmate",
+        "feedback",
+      ]);
+      expect(off(upstream)).not.toContain("feedback");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 function cleanupOn(books: Runbooks): boolean | undefined {
