@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-apply-at-app-merge",
+      "reason": "Corrects the Encephalon planning page's Permissions line on when a project file edit applies; internal documentation, no app behavior changes."
+    }
+  ]
+}

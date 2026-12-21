@@ -139,7 +139,7 @@ The update factory keeps Encephalon current with Kun's Infinitary without the ca
 | What counts as an update | Kun's **stable releases only**. Not alphas (`vX.Y.Z-alpha.N`), not his `main` branch. |
 | What gets merged | The exact code of the release tag (`vX.Y.Z`), so Encephalon always knows which Kun version it is built on. |
 | How often | A **daily rule committed in the repo** (`.infinitary/rules/`), not a rule set up only in the app. |
-| Clean merge that passes the upstream gate | Lands in `main` with no click, as a merge commit, once `gate.mjs land` passed at its final commit, and the Mac app is then built and signed (see "The upstream gate"). Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, while "Ask before merging" stays on for the project (12) |
+| Clean merge that passes the upstream gate | Lands in `main` with no click, as a merge commit, once `gate.mjs land` passed at its final commit, and the Mac app is then built and signed (see "The upstream gate"). Shows in the activity feed with Kun's version number. The sync task merges on its own through its own Merging setting, and passing changes merge on their own while the project's autonomy is on (12) |
 | Clean merge that the gate stops | Merge card to the captain naming each rule, reviewer concern or check that stopped it, declared asks first. Lands only on the captain's click. |
 | Conflict | The worker resolves it itself, takes it through the gate, then brings a merge card declared asks first, showing what clashed, how it combined both sides and the gate's results. Lands only on the captain's click. |
 
@@ -302,8 +302,8 @@ On a task that merges on its own, the app merges from a merge card as the card g
 Files in `.infinitary/` can declare a rule but never grant permissions.
 In Infinitary's Settings → Projects → Encephalon:
 
-- [ ] **Ask before merging**: leave it on ("Asks first").
-  This switch covers the whole project, including the captain's own changes.
+- [ ] **Merging**: leave the project's autonomy on, so a change that passes merges on its own.
+  This setting covers the whole project, including the captain's own changes.
   **Decided (12):** each daily sync task merges on its own through its own Merging setting, which overrides the project's.
 - [ ] Turn the rule on in Settings once the change that adds it reaches the default branch; it arrives turned off, as a draft.
   A later edit to its files applies on its own through any merge the app makes, since every such merge counts as the captain's (`docs/project-files.md`, "Which text runs").
@@ -408,15 +408,17 @@ Do not turn on Batched pull requests for Encephalon.
 
 ### Merging on its own
 
-**Decided (2026-12-09):** "Ask before merging" stays on ("Asks first"); each daily Kun sync task merges on its own.
+**Decided (2026-12-09):** each daily Kun sync task merges on its own.
+**Decided (2026-12-21):** passing changes merge on their own: the project's autonomy is on, so each of the captain's own changes merges as it passes, with no card.
+Upstream syncs still wait for the captain when the landing check does not pass (04), and a card asking to let a release past a tripped gate rule always waits for the captain's own click.
 **Decided (2026-12-17):** it does so only when the release passed the upstream gate (04).
 
-"Ask before merging" is one switch for the whole project, but each Infinitary task has its own Merging setting that overrides the project's.
-So a clean Kun sync that passed the gate lands with no tap, while each of the captain's own changes still brings a merge card, as Kun works.
+Merging is one setting for the whole project, but each Infinitary task has its own Merging setting that overrides the project's.
+So a clean Kun sync that passed the gate lands with no tap, and so does each of the captain's own changes that passes its checks.
 
 Set up:
 
-1. Infinitary, Settings → Projects → Encephalon: leave "Ask before merging" on ("Asks first").
+1. Infinitary, Settings → Projects → Encephalon: the project's autonomy is on.
 2. Save one standing direction for the project, in the captain's words, for example: "In Encephalon, the daily Kun sync task merges on its own when its merge is clean and checks pass.
    If the worker resolved a conflict, it asks me first."
 3. The first mate then files each sync task with its own Merging set to merge on its own.
