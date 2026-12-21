@@ -29,7 +29,8 @@ A folder dropped on the main message box puts up the same card with today's defa
 A task's working copy is always a whole repository, so a folder below the top of a git checkout is never a project of its own.
 Adding one, in Settings or through the first mate's `adopt`, answers the project already added at the checkout's top, and the setup card's check names that project as already on the list (`RepoRegistry.insideCheckout`, `src/core/workspace/repoRegistry.ts`).
 With none added there, both refuse it with the words a changed project folder gets, asking for the git project's main folder instead.
-Two folders are one folder when `samePlace` (`src/core/storage/samePlace.ts`) says so: the same device and file number, or where a file system keeps none or a folder is missing, the same name from the system (`realPath`), as git names a checkout's top. So a folder typed in other letter case on a Mac or a Windows PC, or on Windows by an 8.3 short name such as `C:\Users\RUNNER~1\...`, is the top of its own checkout and is added under the path as typed.
+Two folders are one folder when `samePlace` (`src/core/storage/samePlace.ts`) says so: the same device and file number, or where a file system keeps none or a folder is missing, the same name from the system (`realPath`), as git names a checkout's top.
+So a folder typed in other letter case on a Mac or a Windows PC, or on Windows by an 8.3 short name such as `C:\Users\RUNNER~1\...`, is the top of its own checkout and is added under the path as typed.
 Once a project is added there, naming its folder either way answers that project.
 
 ## A folder that is not there
