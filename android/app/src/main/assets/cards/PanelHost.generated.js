@@ -233813,6 +233813,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     critique: literal(true).optional(),
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
+    /**
+     * Its author declared that the choice says the captain did a step by hand,
+     * such as I clicked Add it: only the captain's own press can say that, so
+     * the Decision cards setting never takes it or picks in a card offering
+     * it (docs/fleet.md, "Decision cards"). The host never infers it from the
+     * label.
+     */
+    byHand: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
     until: putOffUntilSchema.optional()
   });
