@@ -70,7 +70,7 @@
   "shellGateCommandsHead": "Skonfiguruj mnie na innym komputerze za pomocą poleceń",
   "shellGateCommandsInstall": "Zainstaluj tam Infinitary.",
   "shellGateCommandsLink": "Utwórz tam link dla tego komputera:",
-  "shellGateCommandsMac": "Na Macu wpisz {path} zamiast infinitary.",
+  "shellGateCommandsMac": "Na Macu wpisz {path} zamiast {command}.",
   "shellGateCommandsPaste": "Wklej tutaj link, który zostanie tam wypisany.",
   "shellGateCommandsStart": "Uruchom mnie tam:",
   "shellGateConnecting": "Łączenie: {name}",
