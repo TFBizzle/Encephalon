@@ -103,7 +103,7 @@ describe("the surface-name ledger", () => {
     ]);
   });
 
-  it("takes the first rule that matches, and none for a name no rule takes", () => {
+  it("gives a name its rule's class, and none for a name no rule takes", () => {
     const code = { family: "code-string", name: '"Infinitary"', at: 0 };
     expect(ruleFor("ios/Infinitary/App.swift", '"Infinitary"', code)?.class).toBe("parked");
     expect(
@@ -184,15 +184,18 @@ describe("the surface-name ledger", () => {
 
   /**
    * A bounded check, not a proof: every sequence of up to three names drawn from
-   * four real lines (one per class the rules can give, plus one no rule takes),
-   * under each ledger count 0 to 3 for the unruled name. 85 sequences times 4
-   * counts is 340 cases. It states, for each name, the class its rule or the
-   * ledger gives, typed here rather than read back from the code, and whether
-   * the ledger row is stale.
+   * five lines, under each ledger count 0 to 3 for the first line's file. The
+   * lines are the same unruled name in two files (the ledger row covers only
+   * the first), and one line each that the parked, official and plumbing rules
+   * take. 156 sequences times 4 counts is 624 cases. Each line's expected class
+   * is typed here, not read back from the code.
    */
   it("classifies every bounded case: a rule's class, or open only within the ledger's count", () => {
+    const ledgered = "src/core/new.ts";
+    const app = 'export const APP = "Infinitary.app";';
     const pool = [
-      { path: "src/core/new.ts", text: 'export const APP = "Infinitary.app";', expect: null },
+      { path: ledgered, text: app, expect: "open-if-covered" },
+      { path: "src/core/other.ts", text: app, expect: null },
       { path: "ios/Infinitary/App.swift", text: 'let name = "Infinitary";', expect: "parked" },
       {
         path: "src/shared/userDataFolders.ts",
@@ -212,33 +215,25 @@ describe("the surface-name ledger", () => {
     }
     let cases = 0;
     for (const sequence of sequences)
-      for (let ledgered = 0; ledgered <= 3; ledgered++) {
+      for (let count = 0; count <= 3; count++) {
         cases += 1;
         const found = sequence.flatMap((pick, index) =>
           scanLine(at(pool, pick).path, at(pool, pick).text, index + 1),
         );
         const entries: LedgerEntry[] = [
-          {
-            path: "src/core/new.ts",
-            family: "code-string",
-            name: '"Infinitary.app"',
-            count: ledgered,
-          },
+          { path: ledgered, family: "code-string", name: '"Infinitary.app"', count },
         ];
         const rows = classifyScan(found, entries);
         expect(rows.length).toBe(sequence.length);
-        const unruledHere = sequence.filter((p) => p === 0).length;
-        expect(staleRows(found, entries).length).toBe(ledgered > unruledHere ? 1 : 0);
+        const sameKey = sequence.filter((p) => at(pool, p).path === ledgered).length;
+        expect(staleRows(found, entries).length).toBe(count > sameKey ? 1 : 0);
         sequence.forEach((pick, index) => {
           const expected = at(pool, pick).expect;
-          const row = at(rows, index);
-          if (expected !== null) expect(row.class).toBe(expected);
-          else {
-            const want = ledgered >= unruledHere ? "open" : null;
-            expect(row.class).toBe(want);
-          }
+          const want =
+            expected === "open-if-covered" ? (count >= sameKey ? "open" : null) : expected;
+          expect(at(rows, index).class).toBe(want);
         });
       }
-    expect(cases).toBe(340);
+    expect(cases).toBe(624);
   });
 });

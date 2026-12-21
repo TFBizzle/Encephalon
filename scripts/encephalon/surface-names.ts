@@ -89,7 +89,13 @@ export const RULES: readonly Rule[] = [
   {
     class: "parked",
     why: "the phone apps' build, test and release tooling and their docs: parked with the apps, classified only",
-    path: /^(scripts\/(affected-phone|android-|generate-phone|generate-messages|phone-|render-phone-icon|test-phone|virtual-mac\/phone)|tests\/(affected-android|android-|encephalon-android|generate-messages|phone-|fixtures\/phone-|helpers\/phone)|packaging\/(phone-|play-store|app-store)|docs\/(ios|android|android-build|phone-push)\.md$|docs-site\/src\/content\/docs\/([a-z-]+\/)?iphone-and-ipad\.md$)/,
+    path: /^(scripts\/(affected-phone|android-|generate-phone|phone-|release-phone\.sh|app-store(-pictures)?\.ts|render-phone-icon|test-phone|virtual-mac\/phone)|tests\/(affected-android|android-|encephalon-android|phone-|app-store\.test\.ts|fixtures\/phone-|helpers\/phone)|packaging\/(phone-|play-store|app-store)|docs\/(ios|android|android-build|phone-push)\.md$|docs-site\/src\/content\/docs\/([a-z-]+\/)?iphone-and-ipad\.md$)/,
+  },
+  {
+    class: "parked",
+    why: "the phone apps' names in the desktop's message compiler and its test: parked on the lines that name a phone app",
+    path: /^(scripts\/generate-messages\.ts|tests\/generate-messages\.test\.ts)$/,
+    line: /ios\/Infinitary|InfinitaryKit|InfinitaryApp|com\.getinfinitary\.kit/,
   },
   {
     class: "history",
