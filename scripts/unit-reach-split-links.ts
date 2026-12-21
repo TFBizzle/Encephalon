@@ -135,6 +135,7 @@ export const SPLIT_OWNER_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/orchestrator/taskMoves.test.ts",
       "src/core/orchestrator/taskPlacement.test.ts",
       "src/core/orchestrator/wakes.envelopes.test.ts",
+      "src/core/pi/crewParam.test.ts",
       "src/core/pi/crewTools.test.ts",
       "src/core/pi/piResources.crewmate.test.ts",
       "src/core/pi/piResources.firstmate.test.ts",

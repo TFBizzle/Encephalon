@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { writeInstalled } from "../helper/background";
 import { beginTrial, endTrial, setAside, setAsidePath } from "../helper/updateTrial";
+import { PUBLIC_RELEASE_NAMES } from "./releaseSource";
 import { buildDownloadUrl, buildUpdateTarget } from "./updateChannels";
 import { createInstalledUpdateChecker, WINDOWS_COPY_LOOK_MS } from "./updateChecker";
 
@@ -25,13 +26,17 @@ function windowsWindow(keepsOwnCopy: () => boolean) {
   const userDataDir = join(scratchDir("inf-windows-follow-"), "data");
   mkdirSync(userDataDir);
   const name = `Encephalon-${HOME_VERSION}-windows-x64-setup.exe`;
-  const url = buildDownloadUrl(HOME_VERSION, name);
-  const release = buildUpdateTarget({
-    version: HOME_VERSION,
-    assetName: `Encephalon-${HOME_VERSION}-universal.zip`,
-    sha256: "a".repeat(64),
-    sourceCommit: "c".repeat(40),
-  });
+  // This build reads only its own release source's builds (`PublishedBuilds`).
+  const url = buildDownloadUrl(HOME_VERSION, name, PUBLIC_RELEASE_NAMES);
+  const release = buildUpdateTarget(
+    {
+      version: HOME_VERSION,
+      assetName: `Encephalon-${HOME_VERSION}-universal.zip`,
+      sha256: "a".repeat(64),
+      sourceCommit: "c".repeat(40),
+    },
+    PUBLIC_RELEASE_NAMES,
+  );
   const asked: string[] = [];
   const fetchImpl = vi.fn(async (input: string | URL | Request) => {
     const href = String(input);

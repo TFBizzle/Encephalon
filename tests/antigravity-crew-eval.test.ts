@@ -418,9 +418,10 @@ describe("an evaluated Antigravity crewmate's own shell", { timeout: 15_000 }, (
   it("reaches no app in the tools arm, where its task commands have no channel", async () => {
     const { app, ran, file } = await liveCase("tools", progressThenCard);
     expect(app.reached).toEqual([]);
-    expect(ran[0]).toMatchObject({ exitCode: 1 });
-    expect(ran[0]!.output).toContain("code: NO_CHANNEL");
-    expect(ran[1]!.output).toContain("Encephalon is not open");
+    // Encephalon hands no child a folder of task commands on its path (`hostPath`), and a case in
+    // this arm gets none of its own, so the program's shell finds neither command: 127 is the
+    // shell's exit code for a command it cannot find.
+    expect(ran.map(({ exitCode }) => exitCode)).toEqual([127, 127]);
     expect(file.results).toEqual([]);
     expect(file.state.antigravity.cards).toEqual([]);
   });

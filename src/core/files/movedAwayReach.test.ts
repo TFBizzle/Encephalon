@@ -1,5 +1,7 @@
 import { mkdirSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
+import { LOCAL_DOOR_FILES, LOCAL_DOOR_FOLDER } from "@shared/connection";
+import { LOCAL_YES_DOOR_FILE } from "@shared/localYes";
 import { PHONE_DOOR_FOLDER } from "@shared/phoneLink";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -84,6 +86,15 @@ function computer() {
   writeJson(join(homeData, "web-sign-ins", "docs.example.com.json"), {});
   writeJson(join(homeData, "task-channel", "key.json"), {});
   writeJson(join(homeData, PHONE_DOOR_FOLDER, "door.json"), {});
+  writeFileSync(join(mkdirAt(homeData, LOCAL_DOOR_FOLDER), LOCAL_DOOR_FILES.key), "door key");
+  writeJson(join(homeData, "tailscale", "owner.json"), {});
+  writeFileSync(
+    join(
+      mkdirAt(homeData, "firstmate", "antigravity", "antigravity-cli"),
+      "antigravity-oauth-token",
+    ),
+    "token",
+  );
   writeJson(join(homeData, "pi-agent", "auth.json"), {});
   writeJson(join(homeData, "joined", "home.json"), { grant: "the window's" });
   writeJson(join(homeData, "decisions", "kept.json"), {});
@@ -121,6 +132,7 @@ function computer() {
   writeJson(join(workDir, "forges", "gitlab.com", "sign-in.json"), { from: "service" });
   writeJson(join(workDir, "pi-agent", "auth.json"), {});
   writeJson(join(workDir, "task-channel", "key.json"), {});
+  writeJson(join(workDir, LOCAL_YES_DOOR_FILE), { port: 53818, key: "door key", pid: 4243 });
   writeFileSync(join(workDir, "display.auth"), "display key");
   writeFileSync(join(workDir, "display.auth.4243.part"), "display key");
   writeJson(join(workDir, "chromium", "task-browser-chrome-kept", "Cookies.json"), {});

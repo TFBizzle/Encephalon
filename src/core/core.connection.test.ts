@@ -1377,7 +1377,7 @@ describe("a core a unit test boots announces only to the run's own dns-sd stand-
     // The stand-in writes each run's arguments beside itself (tests/helpers/dnsSdStandIn.ts);
     // other test files share it, so this core's run is the one at its own port.
     const args = join(dirname(dnsSd ?? ""), "args");
-    const announced = (line: string) => /^-R .+ _infinitary\._tcp local\. (\d+)$/.exec(line)?.[1];
+    const announced = (line: string) => /^-R .+ _encephalon\._tcp local\. (\d+)$/.exec(line)?.[1];
     await vi.waitFor(
       () =>
         expect(

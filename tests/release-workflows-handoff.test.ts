@@ -1026,7 +1026,11 @@ describe("the signed channel workflow", () => {
           [windowsZipName]: _windowsZip,
           ...tapFiles
         } = files;
-        expect(held(releaseFiles(places, recordRepository, tag))).toEqual(files);
+        // The test above owns the shared card page's archive, which the record alone keeps.
+        const { [`share-page-${version}.tar.gz`]: _sharePage, ...recordFiles } = held(
+          releaseFiles(places, recordRepository, tag),
+        );
+        expect(recordFiles).toEqual(files);
         // An unlisted tap gets no release, and no step so much as asks it for one.
         expect(
           places.published(tapRepository, tapTag) &&

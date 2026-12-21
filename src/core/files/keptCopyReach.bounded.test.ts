@@ -310,6 +310,9 @@ function sendTo(at: Computer, look: () => Promise<void>) {
 describe.each(["in its data folder", "a folder of its own"] as const)(
   "the files command on a computer that keeps a copy of the record, its work folder %s",
   (layout) => {
+    // Encephalon refuses the data folders of the official Infinitary beside its own as well
+    // (`APP_FOLDER_NAMES`), so each file the walk asks is checked against half as many places
+    // again, and the walk runs past the default 5 seconds on a Linux runner.
     it("refuses the record's sign-ins and keys in every state the copy passes through, as the data folder does", async () => {
       const from = home();
       const at = computer(layout);
@@ -401,6 +404,6 @@ describe.each(["in its data folder", "a folder of its own"] as const)(
       expect([...seen].sort()).toEqual(
         ["blobs", "blobs, part written", STANDBY_COPY, "copy-old", "incoming", "redo.json"].sort(),
       );
-    });
+    }, 30_000);
   },
 );
