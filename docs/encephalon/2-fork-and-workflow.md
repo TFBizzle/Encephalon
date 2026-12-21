@@ -146,6 +146,12 @@ See 12, "Blocker found in verification", before switching the rule on.
 - Encephalon's visuals win: keep Encephalon's look, layout and components.
 - When Kun changes an original component that Encephalon replaced (kept unused, see 08), copy any new or changed calls to the core into Encephalon's replacement, and say so on the card.
 - Never weaken or delete a test to make a merge pass.
+- A clash on a change Encephalon carried itself (trailer `Encephalon-carried: yes`) or cherry-picked from Kun (`-x` line `cherry picked from commit`) takes the release's side when the release brings that fix itself.
+
+### Shared fixes: look upstream first
+
+Before fixing code Encephalon shares with Kun, run `node scripts/encephalon/upstream-fix.mjs <paths...>`. It lists Kun's main commits since the last merged stable release that touch those paths, with each one's age and the first stable release holding it, and reads only the upstream remote.
+If Kun has the fix, wait for its release, or cherry-pick it with `-x` once it is 3 days old. Otherwise fix it here and add the trailer `Encephalon-carried: yes` to the commit.
 
 ### The upstream gate
 

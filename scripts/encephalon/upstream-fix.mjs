@@ -6,9 +6,9 @@
 //   node scripts/encephalon/upstream-fix.mjs <paths...>
 //
 // It reads the public `upstream` remote only: it fetches its main and tags into
-// its own refs and never pushes. Run it before fixing code this project shares
-// with upstream; a commit it lists is the fix, so wait for its release or
-// cherry-pick it once it is old enough, instead of writing the same fix here.
+// its own refs and never pushes. A listed commit may hold the fix or only touch
+// the same files, so read each one before deciding. A cherry-pick uses `-x`,
+// which the sync rule relies on.
 
 import { spawnSync } from "node:child_process";
 import { STABLE_TAG } from "./gate/rules.mjs";
@@ -41,7 +41,7 @@ function fetchUpstream() {
 function stableTags(containing = null) {
   const args = ["for-each-ref", "--format=%(refname)", `${REFS}/tags/`];
   if (containing) args.push(`--contains=${containing}`);
-  return git(args, { allowFail: true })
+  return git(args)
     .split("\n")
     .filter(Boolean)
     .map((ref) => ref.slice(`${REFS}/tags/`.length))
@@ -69,7 +69,7 @@ function main() {
   const last = lastMergedTag(tags, mainRef);
   const range = last ? `${REFS}/tags/${last}..${upstreamMain}` : upstreamMain;
 
-  const log = git(["log", "--format=%H%x09%cI%x09%s", range, "--", ...paths], { allowFail: true }) ?? "";
+  const log = git(["log", "--format=%H%x09%cI%x09%s", range, "--", ...paths]);
   const now = Date.now();
   const rows = log.split("\n").filter(Boolean).map((line) => {
     const [sha, committed, subject] = line.split("\t");
