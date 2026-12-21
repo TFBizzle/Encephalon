@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "On this computer";
 "devicesHandOverRunsOn" = "Runs on: this computer, which now runs your first mate and its work";
 "devicesHandOverTask" = "Runs here now: your first mate arrived on the computer that ran it and took its work over, with the same working copy and files";
-"devicesHomeAccountAsk" = "Make an account named infinitary there for your first mate?";
+"devicesHomeAccountAsk" = "Make an account named %1$@ there for your first mate?";
 "devicesHomeAccountMake" = "Make it";
 "devicesHomeAddressHead" = "Set me up on another computer";
 "devicesHomeAskAgain" = "Ask again";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "Remote Login must be on there.";
 "devicesNearbySshOn" = "Its SSH server, or Remote Login on a Mac, must be on.";
+"devicesNoBuild" = "This computer cannot update Infinitary on %1$@: it has no Infinitary for that computer's system, and none is published.";
+"devicesNoBuildAdd" = "This computer cannot set up Infinitary on %1$@: it has no Infinitary for that computer's system, and none is published.";
+"devicesNoBuildAddNext" = "Install this computer's version of Infinitary on %1$@ by hand, then add it with Run a command there. Nothing changed there.";
+"devicesNoBuildInstall" = "Install this computer's version of Infinitary on %1$@ by hand, then choose Restart Infinitary on its row in Settings → Devices.";
+"devicesNoBuildRow" = "This computer has no Infinitary for its system to update it with. Install this computer's version there by hand, then choose Restart Infinitary.";
 "devicesPackageAdminLine" = "Nothing changed there. Ask someone who can install software there to run this line: %1$@";
 "devicesPackageAdminUpdate" = "Nothing changed there. Ask someone who can install software there to update Infinitary.";
 "devicesPackageByAddress" = "On Ubuntu, installing its package may ask for the password of its account there.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "A temporary host error prevented sending the draft for review.";
 "draftOnlyUnknown" = "The app could not confirm the draft became ready. It will not send the request again.";
 "draftOnlyUnsupported" = "The host does not support sending this draft for review.";
+"encephalonCrewClosedEvent" = "A crew task closes";
+"encephalonCrewClosedInvalidKinds" = "Name task kinds separated by commas: %1$@.";
+"encephalonCrewClosedKind" = "Kind";
+"encephalonCrewClosedProject" = "Project";
+"encephalonCrewClosedUnknownProject" = "No project is named “%1$@”. Name a project by its key.";
+"encephalonScoreLabel" = "Score";
+"encephalonScoreUseName" = "Score crew tasks";
+"encephalonScoreUseReads" = "When a crew task closes, score its record using an enabled scoring rubric.";
 "feedAddRefusedNowhere" = "Could not add \"%1$@\": your organization's policy allows adding runbooks and panels from nowhere.";
 "feedAddRefusedSources" = "Could not add \"%2$@\": your organization's policy allows adding runbooks and panels only from %1$@.";
 "feedAddRefusedUnreadable" = "Could not add \"%1$@\": a source of your organization's policy could not be read, so no runbook or panel can be added from anywhere.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "Nothing is being found in this card";
 "refuseOnlyOneFirstMate" = "Only one first mate is kept here";
 "refuseRunbooksFolderOn" = "Your runbooks folder is on %1$@";
+"refuseSavedDataMessage" = "Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.";
+"refuseSavedDataNext" = "You can close this window and use a compatible version.";
+"refuseSavedDataTitle" = "This version cannot open your saved work";
 "refuseSecretsIsNotInThisBuild" = "Secrets is not in this build";
 "refuseSecretsTab" = "Secrets";
 "refuseSettingsIsAlreadyOpen" = "Settings is already open";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "Your devices";
 "settingsDevicesLastAbilityAsk" = "%1$@ would have nothing left to do. Remove it?";
 "settingsDevicesLeaveAndAdd" = "Leave it and add";
+"settingsDevicesLinkCommandUsage" = "Prints a one-use link for another computer from Infinitary running here.";
 "settingsDevicesListMode" = "List";
 "settingsDevicesLivesHere" = "Your first mate lives here";
 "settingsDevicesLivesThere" = "Your first mate lives there";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "Only a paired phone sends a report of a model’s words.";
 "settingsSharingTerms" = "The terms";
 "settingsSharingUpdateCheck" = "Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.";
+"settingsSharingUpdateCheckTo" = "Whatever Diagnostics says, the update check also tells %1$@ whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.";
 "settingsSharingWhatWouldLeave" = "What would leave %1$@";
 "settingsSoundAmbientMusic" = "Ambient music";
 "settingsSoundAmbientMusicDescription" = "Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "Set me up on another computer with commands";
 "shellGateCommandsInstall" = "Install Infinitary there.";
 "shellGateCommandsLink" = "Make a link there for this computer:";
-"shellGateCommandsMac" = "On a Mac, type %1$@ in place of infinitary.";
+"shellGateCommandsMac" = "On a Mac, type %2$@ in place of %1$@.";
 "shellGateCommandsPaste" = "Paste the link it prints here.";
 "shellGateCommandsStart" = "Start me there:";
 "shellGateConnecting" = "Connecting %1$@";

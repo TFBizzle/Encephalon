@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "Neste computador";
 "devicesHandOverRunsOn" = "Roda em: este computador, que agora roda o seu imediato e o trabalho dele";
 "devicesHandOverTask" = "Roda aqui agora: o seu imediato chegou ao computador que a rodava e assumiu o trabalho dela, com a mesma cópia de trabalho e os mesmos arquivos";
-"devicesHomeAccountAsk" = "Criar lá uma conta chamada infinitary para o seu imediato?";
+"devicesHomeAccountAsk" = "Criar lá uma conta chamada %1$@ para o seu imediato?";
 "devicesHomeAccountMake" = "Criar";
 "devicesHomeAddressHead" = "Me configure em outro computador";
 "devicesHomeAskAgain" = "Pedir de novo";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "Porta 22";
 "devicesNearbyRemoteLoginOn" = "O Login Remoto precisa estar ativado lá.";
 "devicesNearbySshOn" = "O servidor SSH dele, ou o Login Remoto em um Mac, precisa estar ativado.";
+"devicesNoBuild" = "Este computador não consegue atualizar o Infinitary em %1$@: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.";
+"devicesNoBuildAdd" = "Este computador não consegue configurar o Infinitary em %1$@: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.";
+"devicesNoBuildAddNext" = "Instale manualmente em %1$@ a versão do Infinitary deste computador e depois adicione-o com “Executar um comando lá”. Nada mudou lá.";
+"devicesNoBuildInstall" = "Instale manualmente em %1$@ a versão do Infinitary deste computador e depois escolha “Reiniciar o Infinitary” na linha dele em Ajustes → Dispositivos.";
+"devicesNoBuildRow" = "Este computador não tem o Infinitary para o sistema dele, então não consegue atualizá-lo. Instale lá manualmente a versão deste computador e depois escolha “Reiniciar o Infinitary”.";
 "devicesPackageAdminLine" = "Nada mudou lá. Peça a alguém que possa instalar programas lá para executar esta linha: %1$@";
 "devicesPackageAdminUpdate" = "Nada mudou lá. Peça a alguém que possa instalar programas lá para atualizar o Infinitary.";
 "devicesPackageByAddress" = "No Ubuntu, instalar o pacote dele pode pedir a senha da conta dele lá.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "Um erro temporário do servidor impediu o envio do rascunho para revisão.";
 "draftOnlyUnknown" = "O aplicativo não conseguiu confirmar se o rascunho ficou pronto. Não repetirá o pedido.";
 "draftOnlyUnsupported" = "O servidor não permite enviar este rascunho para revisão.";
+"encephalonCrewClosedEvent" = "Uma tarefa da tripulação é encerrada";
+"encephalonCrewClosedInvalidKinds" = "Informe os tipos de tarefa separados por vírgulas: %1$@.";
+"encephalonCrewClosedKind" = "Tipo";
+"encephalonCrewClosedProject" = "Projeto";
+"encephalonCrewClosedUnknownProject" = "Não há projeto chamado “%1$@”. Informe a chave do projeto.";
+"encephalonScoreLabel" = "Pontuação";
+"encephalonScoreUseName" = "Pontuar tarefas da equipe";
+"encephalonScoreUseReads" = "Ao encerrar uma tarefa da equipe, pontua seu registro usando uma rubrica de pontuação ativada.";
 "feedAddRefusedNowhere" = "Não foi possível adicionar \"%1$@\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.";
 "feedAddRefusedSources" = "Não foi possível adicionar \"%2$@\": a política da sua organização só permite adicionar manuais e painéis de %1$@.";
 "feedAddRefusedUnreadable" = "Não foi possível adicionar \"%1$@\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "Nada está sendo buscado neste cartão";
 "refuseOnlyOneFirstMate" = "Só há um imediato aqui";
 "refuseRunbooksFolderOn" = "Sua pasta de manuais está em %1$@";
+"refuseSavedDataMessage" = "Uma versão mais recente do Infinitary abriu seu trabalho salvo. Mantenha ou reinstale uma versão alfa compatível, ou aguarde uma versão estável compatível. Seu trabalho salvo não foi alterado.";
+"refuseSavedDataNext" = "Você pode fechar esta janela e usar uma versão compatível.";
+"refuseSavedDataTitle" = "Esta versão não pode abrir seu trabalho salvo";
 "refuseSecretsIsNotInThisBuild" = "Segredos não está nesta versão";
 "refuseSecretsTab" = "Segredos";
 "refuseSettingsIsAlreadyOpen" = "Ajustes já está aberto";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "Seus dispositivos";
 "settingsDevicesLastAbilityAsk" = "%1$@ ficaria sem nada para fazer. Remover?";
 "settingsDevicesLeaveAndAdd" = "Sair dele e adicionar";
+"settingsDevicesLinkCommandUsage" = "Imprime um link de uso único para outro computador a partir do Infinitary em execução aqui.";
 "settingsDevicesListMode" = "Lista";
 "settingsDevicesLivesHere" = "Seu imediato mora aqui";
 "settingsDevicesLivesThere" = "Seu imediato mora lá";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "Só um celular pareado envia uma denúncia sobre as palavras de um modelo.";
 "settingsSharingTerms" = "Os termos";
 "settingsSharingUpdateCheck" = "Seja qual for o Diagnóstico, a verificação de atualizações também informa à Infinitary Labs se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.";
+"settingsSharingUpdateCheckTo" = "Seja qual for o Diagnóstico, a verificação de atualizações também informa a %1$@ se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.";
 "settingsSharingWhatWouldLeave" = "O que sairia de %1$@";
 "settingsSoundAmbientMusic" = "Música ambiente";
 "settingsSoundAmbientMusicDescription" = "Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "Configure-me em outro computador com comandos";
 "shellGateCommandsInstall" = "Instale o Infinitary lá.";
 "shellGateCommandsLink" = "Crie lá um link para este computador:";
-"shellGateCommandsMac" = "Em um Mac, digite %1$@ no lugar de infinitary.";
+"shellGateCommandsMac" = "Em um Mac, digite %2$@ no lugar de %1$@.";
 "shellGateCommandsPaste" = "Cole aqui o link que aparecer.";
 "shellGateCommandsStart" = "Inicie-me lá:";
 "shellGateConnecting" = "Conectando %1$@";

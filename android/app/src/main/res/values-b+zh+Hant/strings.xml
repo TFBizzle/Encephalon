@@ -1926,7 +1926,7 @@
     <string name="devicesFirstMatesThisComputer">在這台電腦上</string>
     <string name="devicesHandOverRunsOn">執行位置：這台電腦，現在由它執行你的大副及其工作</string>
     <string name="devicesHandOverTask">現在在這裡執行：你的大副來到了原本執行它的電腦，並接手了它的工作，工作副本和檔案維持不變</string>
-    <string name="devicesHomeAccountAsk">要在那裡為你的大副建立一個名為 infinitary 的帳號嗎？</string>
+    <string name="devicesHomeAccountAsk">要在那裡為你的大副建立一個名為 %1$s 的帳號嗎？</string>
     <string name="devicesHomeAccountMake">建立</string>
     <string name="devicesHomeAddressHead">把我設定在另一台電腦上</string>
     <string name="devicesHomeAskAgain">再要求一次</string>
@@ -2109,6 +2109,11 @@
     <string name="devicesNearbyPortPlaceholder">連接埠 22</string>
     <string name="devicesNearbyRemoteLoginOn">那台電腦必須開啟「遠端登入」。</string>
     <string name="devicesNearbySshOn">它的 SSH 伺服器（在 Mac 上是「遠端登入」）必須開啟。</string>
+    <string name="devicesNoBuild">這台電腦無法更新 %1$s 上的 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。</string>
+    <string name="devicesNoBuildAdd">這台電腦無法在 %1$s 上設定 Infinitary：它沒有適合那台電腦系統的 Infinitary，也沒有已發布的版本。</string>
+    <string name="devicesNoBuildAddNext">請在 %1$s 上手動安裝這台電腦所用版本的 Infinitary，然後用「在那裡執行指令」加入它。那裡沒有任何變更。</string>
+    <string name="devicesNoBuildInstall">請在 %1$s 上手動安裝這台電腦所用版本的 Infinitary，然後在「設定 → 裝置」中它那一列選擇「重新啟動 Infinitary」。</string>
+    <string name="devicesNoBuildRow">這台電腦沒有適合其系統的 Infinitary，無法更新它。請在那裡手動安裝這台電腦所用的版本，然後選擇「重新啟動 Infinitary」。</string>
     <string name="devicesPackageAdminLine">那邊沒有任何變化。請能在那邊安裝軟體的人執行這一行： %1$s</string>
     <string name="devicesPackageAdminUpdate">那邊沒有任何變化。請能在那邊安裝軟體的人更新 Infinitary。</string>
     <string name="devicesPackageByAddress">在 Ubuntu 上，安裝它的套件時可能會要求輸入它那邊帳號的密碼。</string>
@@ -2255,6 +2260,14 @@
     <string name="draftOnlyUnavailable">託管平台發生暫時性錯誤，草稿未能送審。</string>
     <string name="draftOnlyUnknown">應用程式無法確認草稿已就緒，不會再次送出要求。</string>
     <string name="draftOnlyUnsupported">託管平台不支援將此草稿送審。</string>
+    <string name="encephalonCrewClosedEvent">船員任務關閉</string>
+    <string name="encephalonCrewClosedInvalidKinds">請以逗號分隔任務類型：%1$s。</string>
+    <string name="encephalonCrewClosedKind">類型</string>
+    <string name="encephalonCrewClosedProject">專案</string>
+    <string name="encephalonCrewClosedUnknownProject">沒有名為「%1$s」的專案。請輸入專案鍵。</string>
+    <string name="encephalonScoreLabel">評分</string>
+    <string name="encephalonScoreUseName">為團隊任務評分</string>
+    <string name="encephalonScoreUseReads">團隊任務結束時，使用已啟用的評分標準為任務紀錄評分。</string>
     <string name="feedAddRefusedNowhere">無法新增「%1$s」：你所在組織的政策不允許從任何位置新增作業手冊和面板。</string>
     <string name="feedAddRefusedSources">無法新增「%2$s」：你所在組織的政策只允許從 %1$s 新增作業手冊和面板。</string>
     <string name="feedAddRefusedUnreadable">無法新增「%1$s」：無法讀取你所在組織政策的某個來源，因此無法從任何位置新增作業手冊或面板。</string>
@@ -5030,6 +5043,9 @@
     <string name="refuseNothingIsBeingFound">這張卡片中沒有正在尋找的內容</string>
     <string name="refuseOnlyOneFirstMate">這裡只有一位大副</string>
     <string name="refuseRunbooksFolderOn">你的作業手冊資料夾在 %1$s 上</string>
+    <string name="refuseSavedDataMessage">你儲存的工作已由較新版本的 Infinitary 開啟。請保留或重新安裝相容的 alpha 版本，或等待相容的穩定版本。你儲存的工作未被更改。</string>
+    <string name="refuseSavedDataNext">你可以關閉此視窗並使用相容的版本。</string>
+    <string name="refuseSavedDataTitle">此版本無法開啟你儲存的工作</string>
     <string name="refuseSecretsIsNotInThisBuild">這個版本沒有機密功能</string>
     <string name="refuseSecretsTab">機密</string>
     <string name="refuseSettingsIsAlreadyOpen">設定已經開啟</string>
@@ -5934,6 +5950,7 @@
     <string name="settingsDevicesLabel">你的裝置</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s 將無事可做。要移除它嗎？</string>
     <string name="settingsDevicesLeaveAndAdd">退出它並加入</string>
+    <string name="settingsDevicesLinkCommandUsage">從這裡執行中的 Infinitary 印出一個只能用一次的連結，供另一台電腦使用。</string>
     <string name="settingsDevicesListMode">列表</string>
     <string name="settingsDevicesLivesHere">你的大副在這裡</string>
     <string name="settingsDevicesLivesThere">你的大副在那裡</string>
@@ -7584,6 +7601,7 @@
     <string name="settingsSharingReportOnlyPhone">只有已配對的手機可以傳送對模型文字的檢舉。</string>
     <string name="settingsSharingTerms">條款</string>
     <string name="settingsSharingUpdateCheck">無論診斷是否開啟，檢查更新時也會告訴 Infinitary Labs 這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。</string>
+    <string name="settingsSharingUpdateCheckTo">無論診斷是否開啟，檢查更新時也會告訴 %1$s 這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。</string>
     <string name="settingsSharingWhatWouldLeave">會離開 %1$s 的內容</string>
     <string name="settingsSoundAmbientMusic">環境音樂</string>
     <string name="settingsSoundAmbientMusicDescription">在你的電腦上邊播放邊程序化生成的舒緩音樂，因此從不循環。它隨船員的工作變化，有事等你時會輕聲提示。</string>
@@ -8373,7 +8391,7 @@
     <string name="shellGateCommandsHead">用指令把我設定在另一台電腦上</string>
     <string name="shellGateCommandsInstall">在那裡安裝 Infinitary。</string>
     <string name="shellGateCommandsLink">在那裡為這台電腦產生連結：</string>
-    <string name="shellGateCommandsMac">在 Mac 上，輸入 %1$s 代替 infinitary。</string>
+    <string name="shellGateCommandsMac">在 Mac 上，輸入 %2$s 代替 %1$s。</string>
     <string name="shellGateCommandsPaste">把它輸出的連結貼到這裡。</string>
     <string name="shellGateCommandsStart">在那裡啟動我：</string>
     <string name="shellGateConnecting">正在連結 %1$s</string>

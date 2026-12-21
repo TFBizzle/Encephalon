@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "Auf diesem Computer";
 "devicesHandOverRunsOn" = "Läuft auf: diesem Computer, der jetzt deinen ersten Offizier und seine Arbeit ausführt";
 "devicesHandOverTask" = "Läuft jetzt hier: Dein erster Offizier ist auf dem Computer angekommen, der sie ausgeführt hat, und hat ihre Arbeit übernommen, mit derselben Arbeitskopie und denselben Dateien";
-"devicesHomeAccountAsk" = "Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?";
+"devicesHomeAccountAsk" = "Dort ein Konto namens %1$@ für deinen ersten Offizier anlegen?";
 "devicesHomeAccountMake" = "Anlegen";
 "devicesHomeAddressHead" = "Richte mich auf einem anderen Computer ein";
 "devicesHomeAskAgain" = "Erneut fragen";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "Dort muss „Entfernte Anmeldung“ aktiviert sein.";
 "devicesNearbySshOn" = "Sein SSH-Server muss aktiviert sein, auf einem Mac die „Entfernte Anmeldung“.";
+"devicesNoBuild" = "Dieser Computer kann Infinitary auf %1$@ nicht aktualisieren: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.";
+"devicesNoBuildAdd" = "Dieser Computer kann Infinitary auf %1$@ nicht einrichten: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.";
+"devicesNoBuildAddNext" = "Installiere die Infinitary-Version dieses Computers von Hand auf %1$@ und füge ihn dann mit „Dort einen Befehl ausführen“ hinzu. Dort hat sich nichts geändert.";
+"devicesNoBuildInstall" = "Installiere die Infinitary-Version dieses Computers von Hand auf %1$@ und wähle dann „Infinitary neu starten“ in seiner Zeile unter Einstellungen → Geräte.";
+"devicesNoBuildRow" = "Dieser Computer hat kein Infinitary für sein System und kann ihn daher nicht aktualisieren. Installiere dort die Version dieses Computers von Hand und wähle dann „Infinitary neu starten“.";
 "devicesPackageAdminLine" = "Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, diese Zeile auszuführen: %1$@";
 "devicesPackageAdminUpdate" = "Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, Infinitary zu aktualisieren.";
 "devicesPackageByAddress" = "Unter Ubuntu kann das Installieren seines Pakets nach dem Passwort seines Kontos dort fragen.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "Ein vorübergehender Fehler beim Host hat das Senden des Entwurfs zur Prüfung verhindert.";
 "draftOnlyUnknown" = "Die App konnte nicht bestätigen, dass der Entwurf zum Review bereit ist. Sie sendet die Anfrage nicht erneut.";
 "draftOnlyUnsupported" = "Der Host unterstützt das Senden dieses Entwurfs zur Prüfung nicht.";
+"encephalonCrewClosedEvent" = "Eine Crew-Aufgabe wird geschlossen";
+"encephalonCrewClosedInvalidKinds" = "Gib Aufgabenarten durch Kommas getrennt an: %1$@.";
+"encephalonCrewClosedKind" = "Art";
+"encephalonCrewClosedProject" = "Projekt";
+"encephalonCrewClosedUnknownProject" = "Es gibt kein Projekt mit dem Namen „%1$@“. Gib den Projektschlüssel an.";
+"encephalonScoreLabel" = "Bewertung";
+"encephalonScoreUseName" = "Crew-Aufgaben bewerten";
+"encephalonScoreUseReads" = "Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel.";
 "feedAddRefusedNowhere" = "„%1$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.";
 "feedAddRefusedSources" = "„%2$@“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$@.";
 "feedAddRefusedUnreadable" = "„%1$@“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "In dieser Karte wird gerade nichts gesucht";
 "refuseOnlyOneFirstMate" = "Hier gibt es nur einen ersten Offizier";
 "refuseRunbooksFolderOn" = "Dein Leitfäden-Ordner ist auf %1$@";
+"refuseSavedDataMessage" = "Deine gespeicherte Arbeit wurde mit einer neueren Version von Infinitary geöffnet. Behalte oder installiere eine kompatible Alpha-Version, oder warte auf eine kompatible stabile Version. Deine gespeicherte Arbeit wurde nicht verändert.";
+"refuseSavedDataNext" = "Du kannst dieses Fenster schließen und eine kompatible Version verwenden.";
+"refuseSavedDataTitle" = "Diese Version kann deine gespeicherte Arbeit nicht öffnen";
 "refuseSecretsIsNotInThisBuild" = "Geheimnisse ist in diesem Build nicht enthalten";
 "refuseSecretsTab" = "Geheimnisse";
 "refuseSettingsIsAlreadyOpen" = "Die Einstellungen sind schon offen";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "Deine Geräte";
 "settingsDevicesLastAbilityAsk" = "%1$@ hätte nichts mehr zu tun. Entfernen?";
 "settingsDevicesLeaveAndAdd" = "Verlassen und hinzufügen";
+"settingsDevicesLinkCommandUsage" = "Gibt aus dem hier laufenden Infinitary einen einmal nutzbaren Link für einen anderen Computer aus.";
 "settingsDevicesListMode" = "Liste";
 "settingsDevicesLivesHere" = "Dein erster Offizier lebt hier";
 "settingsDevicesLivesThere" = "Dein erster Offizier lebt dort";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "Nur ein verbundenes Telefon sendet eine Meldung zu den Worten eines Modells.";
 "settingsSharingTerms" = "Die Bedingungen";
 "settingsSharingUpdateCheck" = "Unabhängig von Diagnose teilt die Suche nach Updates Infinitary Labs außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit Infinitary Labs zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.";
+"settingsSharingUpdateCheckTo" = "Unabhängig von Diagnose teilt die Suche nach Updates %1$@ außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit gezählt werden kann, wie viele Computer die App nutzen. Sie enthält keine ID.";
 "settingsSharingWhatWouldLeave" = "Was %1$@ verlassen würde";
 "settingsSoundAmbientMusic" = "Ambient-Musik";
 "settingsSoundAmbientMusicDescription" = "Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "Richte mich mit Befehlen auf einem anderen Computer ein";
 "shellGateCommandsInstall" = "Installiere dort Infinitary.";
 "shellGateCommandsLink" = "Erstelle dort einen Link für diesen Computer:";
-"shellGateCommandsMac" = "Auf einem Mac tippst du %1$@ statt infinitary.";
+"shellGateCommandsMac" = "Auf einem Mac tippst du %2$@ statt %1$@.";
 "shellGateCommandsPaste" = "Füge den ausgegebenen Link hier ein.";
 "shellGateCommandsStart" = "Starte mich dort:";
 "shellGateConnecting" = "%1$@ wird verbunden";
@@ -8021,10 +8039,10 @@
 "updateNotFollowed" = "Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.";
 "updateNotInstalled" = "Das Update konnte nicht installiert werden, daher hat sich nichts geändert.";
 "updatePasswordFreeAsk" = "Updates ab jetzt ohne Passwort installieren";
-"updatePasswordFreeAskHint" = "Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.";
+"updatePasswordFreeAskHint" = "Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.";
 "updatePasswordFreeHelp" = "Damit Updates ohne Passwort installiert werden, führe dies einmal aus. Es fragt dieses eine Mal nach deinem Passwort:";
 "updatePasswordFreeLine" = "Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:";
-"updatePasswordFreeOn" = "Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.";
+"updatePasswordFreeOn" = "Updates werden ohne Passwort installiert. Dieses Konto darf den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.";
 "updatePasswordFreeTurnOff" = "Ausschalten";
 "updateRootAllowFailed" = "Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.";
 "updateRootAsksAgain" = "Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.";
@@ -8035,7 +8053,7 @@
 "updateRootNothingNewer" = "Die Release-Quelle veröffentlicht auf diesem Kanal gerade nichts Neueres, daher wurde nichts installiert.";
 "updateRootPromptClosed" = "Die Passwortabfrage wurde geschlossen, daher wurde nichts installiert.";
 "updateRootRuleRefused" = "sudo auf diesem Computer hat die Regel abgelehnt, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.";
-"updateRootSourceUnreadable" = "Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.";
+"updateRootSourceUnreadable" = "Der Updater von Infinitary konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.";
 "updateRootStopped" = "Das Update hat angehalten, daher hat sich nichts geändert. Es meldete: %1$@";
 "updateRootStoppedSilent" = "Das Update hat angehalten, daher hat sich nichts geändert.";
 "updateRootTurnOffFailed" = "Infinitary konnte Updates ohne Passwort nicht ausschalten. Führe dies in einem Terminal aus, um sie auszuschalten: %1$@";

@@ -1926,7 +1926,7 @@
     <string name="devicesFirstMatesThisComputer">Trên máy tính này</string>
     <string name="devicesHandOverRunsOn">Chạy trên: máy tính này, nơi giờ chạy thuyền phó của bạn và công việc của nó</string>
     <string name="devicesHandOverTask">Giờ chạy ở đây: thuyền phó của bạn đã chuyển đến máy tính đang chạy nó và tiếp quản công việc, vẫn bản làm việc và các tệp cũ</string>
-    <string name="devicesHomeAccountAsk">Tạo một tài khoản tên infinitary ở đó cho thuyền phó của bạn?</string>
+    <string name="devicesHomeAccountAsk">Tạo một tài khoản tên %1$s ở đó cho thuyền phó của bạn?</string>
     <string name="devicesHomeAccountMake">Tạo tài khoản</string>
     <string name="devicesHomeAddressHead">Thiết lập tôi trên một máy tính khác</string>
     <string name="devicesHomeAskAgain">Hỏi lại</string>
@@ -2109,6 +2109,11 @@
     <string name="devicesNearbyPortPlaceholder">Cổng 22</string>
     <string name="devicesNearbyRemoteLoginOn">Đăng nhập từ xa phải được bật ở đó.</string>
     <string name="devicesNearbySshOn">Máy chủ SSH của máy, hoặc Đăng nhập từ xa trên máy Mac, phải được bật.</string>
+    <string name="devicesNoBuild">Máy tính này không thể cập nhật Infinitary trên %1$s: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.</string>
+    <string name="devicesNoBuildAdd">Máy tính này không thể thiết lập Infinitary trên %1$s: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.</string>
+    <string name="devicesNoBuildAddNext">Hãy tự cài đặt phiên bản Infinitary của máy tính này trên %1$s, sau đó thêm máy bằng “Chạy một lệnh ở máy đó”. Chưa có gì thay đổi ở đó.</string>
+    <string name="devicesNoBuildInstall">Hãy tự cài đặt phiên bản Infinitary của máy tính này trên %1$s, sau đó chọn “Khởi động lại Infinitary” ở dòng của máy trong Cài đặt → Thiết bị.</string>
+    <string name="devicesNoBuildRow">Máy tính này không có Infinitary dành cho hệ điều hành của máy đó nên không thể cập nhật máy. Hãy tự cài đặt phiên bản của máy tính này ở đó, sau đó chọn “Khởi động lại Infinitary”.</string>
     <string name="devicesPackageAdminLine">Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó chạy dòng lệnh này: %1$s</string>
     <string name="devicesPackageAdminUpdate">Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó cập nhật Infinitary.</string>
     <string name="devicesPackageByAddress">Trên Ubuntu, việc cài đặt gói của ứng dụng có thể yêu cầu mật khẩu của tài khoản ở đó.</string>
@@ -2255,6 +2260,14 @@
     <string name="draftOnlyUnavailable">Lỗi tạm thời của máy chủ khiến bản nháp không thể gửi đi xét duyệt.</string>
     <string name="draftOnlyUnknown">Ứng dụng không xác nhận được bản nháp đã sẵn sàng. Ứng dụng sẽ không gửi lại yêu cầu.</string>
     <string name="draftOnlyUnsupported">Máy chủ không hỗ trợ gửi bản nháp này để xét duyệt.</string>
+    <string name="encephalonCrewClosedEvent">Một tác vụ của thành viên đội ngũ đóng lại</string>
+    <string name="encephalonCrewClosedInvalidKinds">Nhập các loại tác vụ, cách nhau bằng dấu phẩy: %1$s.</string>
+    <string name="encephalonCrewClosedKind">Loại</string>
+    <string name="encephalonCrewClosedProject">Dự án</string>
+    <string name="encephalonCrewClosedUnknownProject">Không có dự án nào tên “%1$s”. Hãy nhập khóa dự án.</string>
+    <string name="encephalonScoreLabel">Điểm</string>
+    <string name="encephalonScoreUseName">Chấm điểm việc của đội</string>
+    <string name="encephalonScoreUseReads">Khi việc của đội kết thúc, chấm điểm hồ sơ theo bảng tiêu chí đang bật.</string>
     <string name="feedAddRefusedNowhere">Không thể thêm \"%1$s\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.</string>
     <string name="feedAddRefusedSources">Không thể thêm \"%2$s\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ %1$s.</string>
     <string name="feedAddRefusedUnreadable">Không thể thêm \"%1$s\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.</string>
@@ -5030,6 +5043,9 @@
     <string name="refuseNothingIsBeingFound">Không có nội dung nào đang được tìm trong thẻ này</string>
     <string name="refuseOnlyOneFirstMate">Ở đây chỉ giữ một thuyền phó</string>
     <string name="refuseRunbooksFolderOn">Thư mục quy trình của bạn nằm trên %1$s</string>
+    <string name="refuseSavedDataMessage">Công việc đã lưu của bạn đã được mở bằng phiên bản Infinitary mới hơn. Hãy giữ hoặc cài đặt lại phiên bản alpha tương thích, hoặc đợi phiên bản ổn định tương thích. Công việc đã lưu của bạn không bị thay đổi.</string>
+    <string name="refuseSavedDataNext">Bạn có thể đóng cửa sổ này và dùng phiên bản tương thích.</string>
+    <string name="refuseSavedDataTitle">Phiên bản này không thể mở công việc đã lưu</string>
     <string name="refuseSecretsIsNotInThisBuild">Bí mật không có trong bản dựng này</string>
     <string name="refuseSecretsTab">Bí mật</string>
     <string name="refuseSettingsIsAlreadyOpen">Cài đặt đã mở rồi</string>
@@ -5934,6 +5950,7 @@
     <string name="settingsDevicesLabel">Thiết bị của bạn</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s sẽ không còn việc gì để làm. Gỡ bỏ?</string>
     <string name="settingsDevicesLeaveAndAdd">Rời khỏi và thêm</string>
+    <string name="settingsDevicesLinkCommandUsage">In ra một liên kết dùng một lần cho máy tính khác, từ Infinitary đang chạy ở đây.</string>
     <string name="settingsDevicesListMode">Danh sách</string>
     <string name="settingsDevicesLivesHere">Thuyền phó của bạn chạy ở đây</string>
     <string name="settingsDevicesLivesThere">Thuyền phó của bạn chạy ở đó</string>
@@ -7584,6 +7601,7 @@
     <string name="settingsSharingReportOnlyPhone">Chỉ điện thoại đã ghép nối mới gửi được báo cáo về lời của một mô hình.</string>
     <string name="settingsSharingTerms">Điều khoản</string>
     <string name="settingsSharingUpdateCheck">Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho Infinitary Labs biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.</string>
+    <string name="settingsSharingUpdateCheckTo">Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho %1$s biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.</string>
     <string name="settingsSharingWhatWouldLeave">Những gì sẽ rời khỏi %1$s</string>
     <string name="settingsSoundAmbientMusic">Nhạc nền</string>
     <string name="settingsSoundAmbientMusicDescription">Nhạc dịu nhẹ, được tạo trực tiếp theo thuật toán trên máy tính của bạn khi phát nên không bao giờ lặp lại. Nhạc đi theo nhịp thủy thủ đoàn và ngân chuông khi có việc chờ bạn.</string>
@@ -8373,7 +8391,7 @@
     <string name="shellGateCommandsHead">Thiết lập tôi trên máy tính khác bằng lệnh</string>
     <string name="shellGateCommandsInstall">Cài đặt Infinitary trên máy đó.</string>
     <string name="shellGateCommandsLink">Tạo liên kết trên máy đó cho máy tính này:</string>
-    <string name="shellGateCommandsMac">Trên Mac, nhập %1$s thay cho infinitary.</string>
+    <string name="shellGateCommandsMac">Trên Mac, nhập %2$s thay cho %1$s.</string>
     <string name="shellGateCommandsPaste">Dán liên kết được in ra vào đây.</string>
     <string name="shellGateCommandsStart">Khởi chạy tôi trên máy đó:</string>
     <string name="shellGateConnecting">Đang kết nối %1$s</string>

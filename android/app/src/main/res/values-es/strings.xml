@@ -2088,7 +2088,7 @@
     <string name="devicesFirstMatesThisComputer">En este ordenador</string>
     <string name="devicesHandOverRunsOn">Se ejecuta en: este ordenador, que ahora ejecuta tu primer oficial y su trabajo</string>
     <string name="devicesHandOverTask">Se ejecuta aquí ahora: tu primer oficial llegó al ordenador que la ejecutaba y se hizo cargo de su trabajo, con la misma copia de trabajo y los mismos archivos</string>
-    <string name="devicesHomeAccountAsk">¿Crear allí una cuenta llamada infinitary para tu primer oficial?</string>
+    <string name="devicesHomeAccountAsk">¿Crear allí una cuenta llamada %1$s para tu primer oficial?</string>
     <string name="devicesHomeAccountMake">Crearla</string>
     <string name="devicesHomeAddressHead">Configúrame en otra computadora</string>
     <string name="devicesHomeAskAgain">Volver a pedirlo</string>
@@ -2281,6 +2281,11 @@
     <string name="devicesNearbyPortPlaceholder">Puerto 22</string>
     <string name="devicesNearbyRemoteLoginOn">Allí debe estar activada la Sesión remota.</string>
     <string name="devicesNearbySshOn">Debe estar activado su servidor SSH, o la Sesión remota en una Mac.</string>
+    <string name="devicesNoBuild">Esta computadora no puede actualizar Infinitary en %1$s: no tiene Infinitary para el sistema de esa computadora, y no hay ninguno publicado.</string>
+    <string name="devicesNoBuildAdd">Esta computadora no puede configurar Infinitary en %1$s: no tiene Infinitary para el sistema de esa computadora, y no hay ninguno publicado.</string>
+    <string name="devicesNoBuildAddNext">Instala a mano en %1$s la versión de Infinitary de esta computadora y luego agrégala con «Ejecutar un comando allí». No cambió nada allí.</string>
+    <string name="devicesNoBuildInstall">Instala a mano en %1$s la versión de Infinitary de esta computadora y luego elige «Reiniciar Infinitary» en su fila de Configuración → Dispositivos.</string>
+    <string name="devicesNoBuildRow">Esta computadora no tiene Infinitary para su sistema, así que no puede actualizarla. Instala allí a mano la versión de esta computadora y luego elige «Reiniciar Infinitary».</string>
     <string name="devicesPackageAdminLine">No cambió nada allí. Pide a alguien que pueda instalar software allí que ejecute esta línea: %1$s</string>
     <string name="devicesPackageAdminUpdate">No cambió nada allí. Pide a alguien que pueda instalar software allí que actualice Infinitary.</string>
     <string name="devicesPackageByAddress">En Ubuntu, instalar su paquete puede pedir la contraseña de su cuenta allí.</string>
@@ -2427,6 +2432,14 @@
     <string name="draftOnlyUnavailable">Un error temporal del servidor impidió enviar el borrador a revisión.</string>
     <string name="draftOnlyUnknown">La aplicación no pudo confirmar que el borrador estuviera listo. No repetirá la solicitud.</string>
     <string name="draftOnlyUnsupported">El servidor no admite enviar este borrador a revisión.</string>
+    <string name="encephalonCrewClosedEvent">Se cierra una tarea de la tripulación</string>
+    <string name="encephalonCrewClosedInvalidKinds">Indica los tipos de tarea separados por comas: %1$s.</string>
+    <string name="encephalonCrewClosedKind">Tipo</string>
+    <string name="encephalonCrewClosedProject">Proyecto</string>
+    <string name="encephalonCrewClosedUnknownProject">No hay ningún proyecto llamado «%1$s». Indica su clave.</string>
+    <string name="encephalonScoreLabel">Puntuación</string>
+    <string name="encephalonScoreUseName">Puntuar tareas del equipo</string>
+    <string name="encephalonScoreUseReads">Al cerrar una tarea del equipo, puntúa su registro con una rúbrica de puntuación activada.</string>
     <string name="feedAddRefusedNowhere">No se pudo agregar «%1$s»: la política de tu organización no permite agregar manuales ni paneles desde ningún lugar.</string>
     <string name="feedAddRefusedSources">No se pudo agregar «%2$s»: la política de tu organización solo permite agregar manuales y paneles desde %1$s.</string>
     <string name="feedAddRefusedUnreadable">No se pudo agregar «%1$s»: no se pudo leer un origen de la política de tu organización, así que no se puede agregar ningún manual ni panel desde ningún lugar.</string>
@@ -5420,6 +5433,9 @@
     <string name="refuseNothingIsBeingFound">No se está buscando nada en esta tarjeta</string>
     <string name="refuseOnlyOneFirstMate">Aquí solo hay un primer oficial</string>
     <string name="refuseRunbooksFolderOn">Tu carpeta de manuales está en %1$s</string>
+    <string name="refuseSavedDataMessage">Una versión más reciente de Infinitary abrió tu trabajo guardado. Conserva o reinstala una versión alfa compatible, o espera una versión estable compatible. Tu trabajo guardado no se ha modificado.</string>
+    <string name="refuseSavedDataNext">Puedes cerrar esta ventana y usar una versión compatible.</string>
+    <string name="refuseSavedDataTitle">Esta versión no puede abrir tu trabajo guardado</string>
     <string name="refuseSecretsIsNotInThisBuild">Secretos no está en esta compilación</string>
     <string name="refuseSecretsTab">Secretos</string>
     <string name="refuseSettingsIsAlreadyOpen">Configuración ya está abierta</string>
@@ -6364,6 +6380,7 @@
     <string name="settingsDevicesLabel">Tus dispositivos</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s se quedaría sin nada que hacer. ¿Quitarlo?</string>
     <string name="settingsDevicesLeaveAndAdd">Salir y agregarla</string>
+    <string name="settingsDevicesLinkCommandUsage">Imprime un enlace de un solo uso para otra computadora desde Infinitary, que se está ejecutando aquí.</string>
     <string name="settingsDevicesListMode">Lista</string>
     <string name="settingsDevicesLivesHere">Tu primer oficial vive aquí</string>
     <string name="settingsDevicesLivesThere">Tu primer oficial vive allí</string>
@@ -8096,6 +8113,7 @@
     <string name="settingsSharingReportOnlyPhone">Solo un teléfono vinculado envía una denuncia sobre las palabras de un modelo.</string>
     <string name="settingsSharingTerms">Las condiciones</string>
     <string name="settingsSharingUpdateCheck">Diga lo que diga Diagnósticos, la búsqueda de actualizaciones también le indica a Infinitary Labs si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID.</string>
+    <string name="settingsSharingUpdateCheckTo">Diga lo que diga Diagnósticos, la búsqueda de actualizaciones también le indica a %1$s si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID.</string>
     <string name="settingsSharingWhatWouldLeave">Lo que saldría de %1$s</string>
     <string name="settingsSoundAmbientMusic">Música ambiental</string>
     <string name="settingsSoundAmbientMusicDescription">Música tranquila, generada de forma procedural en tu computadora mientras suena, así que nunca se repite. Sigue a la tripulación y suena una campanilla cuando algo te espera.</string>
@@ -8919,7 +8937,7 @@
     <string name="shellGateCommandsHead">Configúrame en otra computadora con comandos</string>
     <string name="shellGateCommandsInstall">Instala Infinitary allí.</string>
     <string name="shellGateCommandsLink">Crea allí un enlace para esta computadora:</string>
-    <string name="shellGateCommandsMac">En una Mac, escribe %1$s en lugar de infinitary.</string>
+    <string name="shellGateCommandsMac">En una Mac, escribe %2$s en lugar de %1$s.</string>
     <string name="shellGateCommandsPaste">Pega aquí el enlace que muestra.</string>
     <string name="shellGateCommandsStart">Iníciame allí:</string>
     <string name="shellGateConnecting">Conectando %1$s</string>

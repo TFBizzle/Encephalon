@@ -2007,7 +2007,7 @@
     <string name="devicesFirstMatesThisComputer">Auf diesem Computer</string>
     <string name="devicesHandOverRunsOn">Läuft auf: diesem Computer, der jetzt deinen ersten Offizier und seine Arbeit ausführt</string>
     <string name="devicesHandOverTask">Läuft jetzt hier: Dein erster Offizier ist auf dem Computer angekommen, der sie ausgeführt hat, und hat ihre Arbeit übernommen, mit derselben Arbeitskopie und denselben Dateien</string>
-    <string name="devicesHomeAccountAsk">Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?</string>
+    <string name="devicesHomeAccountAsk">Dort ein Konto namens %1$s für deinen ersten Offizier anlegen?</string>
     <string name="devicesHomeAccountMake">Anlegen</string>
     <string name="devicesHomeAddressHead">Richte mich auf einem anderen Computer ein</string>
     <string name="devicesHomeAskAgain">Erneut fragen</string>
@@ -2195,6 +2195,11 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">Dort muss „Entfernte Anmeldung“ aktiviert sein.</string>
     <string name="devicesNearbySshOn">Sein SSH-Server muss aktiviert sein, auf einem Mac die „Entfernte Anmeldung“.</string>
+    <string name="devicesNoBuild">Dieser Computer kann Infinitary auf %1$s nicht aktualisieren: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.</string>
+    <string name="devicesNoBuildAdd">Dieser Computer kann Infinitary auf %1$s nicht einrichten: Er hat kein Infinitary für das System des anderen Computers, und es ist keines veröffentlicht.</string>
+    <string name="devicesNoBuildAddNext">Installiere die Infinitary-Version dieses Computers von Hand auf %1$s und füge ihn dann mit „Dort einen Befehl ausführen“ hinzu. Dort hat sich nichts geändert.</string>
+    <string name="devicesNoBuildInstall">Installiere die Infinitary-Version dieses Computers von Hand auf %1$s und wähle dann „Infinitary neu starten“ in seiner Zeile unter Einstellungen → Geräte.</string>
+    <string name="devicesNoBuildRow">Dieser Computer hat kein Infinitary für sein System und kann ihn daher nicht aktualisieren. Installiere dort die Version dieses Computers von Hand und wähle dann „Infinitary neu starten“.</string>
     <string name="devicesPackageAdminLine">Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, diese Zeile auszuführen: %1$s</string>
     <string name="devicesPackageAdminUpdate">Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, Infinitary zu aktualisieren.</string>
     <string name="devicesPackageByAddress">Unter Ubuntu kann das Installieren seines Pakets nach dem Passwort seines Kontos dort fragen.</string>
@@ -2341,6 +2346,14 @@
     <string name="draftOnlyUnavailable">Ein vorübergehender Fehler beim Host hat das Senden des Entwurfs zur Prüfung verhindert.</string>
     <string name="draftOnlyUnknown">Die App konnte nicht bestätigen, dass der Entwurf zum Review bereit ist. Sie sendet die Anfrage nicht erneut.</string>
     <string name="draftOnlyUnsupported">Der Host unterstützt das Senden dieses Entwurfs zur Prüfung nicht.</string>
+    <string name="encephalonCrewClosedEvent">Eine Crew-Aufgabe wird geschlossen</string>
+    <string name="encephalonCrewClosedInvalidKinds">Gib Aufgabenarten durch Kommas getrennt an: %1$s.</string>
+    <string name="encephalonCrewClosedKind">Art</string>
+    <string name="encephalonCrewClosedProject">Projekt</string>
+    <string name="encephalonCrewClosedUnknownProject">Es gibt kein Projekt mit dem Namen „%1$s“. Gib den Projektschlüssel an.</string>
+    <string name="encephalonScoreLabel">Bewertung</string>
+    <string name="encephalonScoreUseName">Crew-Aufgaben bewerten</string>
+    <string name="encephalonScoreUseReads">Bewertet den Eintrag einer abgeschlossenen Crew-Aufgabe anhand einer aktivierten Bewertungsregel.</string>
     <string name="feedAddRefusedNowhere">„%1$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels von nirgendwo.</string>
     <string name="feedAddRefusedSources">„%2$s“ konnte nicht hinzugefügt werden: Die Richtlinie deiner Organisation erlaubt Leitfäden und Panels nur von %1$s.</string>
     <string name="feedAddRefusedUnreadable">„%1$s“ konnte nicht hinzugefügt werden: Eine Quelle der Richtlinie deiner Organisation ließ sich nicht lesen, daher lässt sich kein Leitfaden und kein Panel von irgendwo hinzufügen.</string>
@@ -5225,6 +5238,9 @@
     <string name="refuseNothingIsBeingFound">In dieser Karte wird gerade nichts gesucht</string>
     <string name="refuseOnlyOneFirstMate">Hier gibt es nur einen ersten Offizier</string>
     <string name="refuseRunbooksFolderOn">Dein Leitfäden-Ordner ist auf %1$s</string>
+    <string name="refuseSavedDataMessage">Deine gespeicherte Arbeit wurde mit einer neueren Version von Infinitary geöffnet. Behalte oder installiere eine kompatible Alpha-Version, oder warte auf eine kompatible stabile Version. Deine gespeicherte Arbeit wurde nicht verändert.</string>
+    <string name="refuseSavedDataNext">Du kannst dieses Fenster schließen und eine kompatible Version verwenden.</string>
+    <string name="refuseSavedDataTitle">Diese Version kann deine gespeicherte Arbeit nicht öffnen</string>
     <string name="refuseSecretsIsNotInThisBuild">Geheimnisse ist in diesem Build nicht enthalten</string>
     <string name="refuseSecretsTab">Geheimnisse</string>
     <string name="refuseSettingsIsAlreadyOpen">Die Einstellungen sind schon offen</string>
@@ -6149,6 +6165,7 @@
     <string name="settingsDevicesLabel">Deine Geräte</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s hätte nichts mehr zu tun. Entfernen?</string>
     <string name="settingsDevicesLeaveAndAdd">Verlassen und hinzufügen</string>
+    <string name="settingsDevicesLinkCommandUsage">Gibt aus dem hier laufenden Infinitary einen einmal nutzbaren Link für einen anderen Computer aus.</string>
     <string name="settingsDevicesListMode">Liste</string>
     <string name="settingsDevicesLivesHere">Dein erster Offizier lebt hier</string>
     <string name="settingsDevicesLivesThere">Dein erster Offizier lebt dort</string>
@@ -7840,6 +7857,7 @@
     <string name="settingsSharingReportOnlyPhone">Nur ein verbundenes Telefon sendet eine Meldung zu den Worten eines Modells.</string>
     <string name="settingsSharingTerms">Die Bedingungen</string>
     <string name="settingsSharingUpdateCheck">Unabhängig von Diagnose teilt die Suche nach Updates Infinitary Labs außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit Infinitary Labs zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.</string>
+    <string name="settingsSharingUpdateCheckTo">Unabhängig von Diagnose teilt die Suche nach Updates %1$s außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit gezählt werden kann, wie viele Computer die App nutzen. Sie enthält keine ID.</string>
     <string name="settingsSharingWhatWouldLeave">Was %1$s verlassen würde</string>
     <string name="settingsSoundAmbientMusic">Ambient-Musik</string>
     <string name="settingsSoundAmbientMusicDescription">Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.</string>
@@ -8646,7 +8664,7 @@
     <string name="shellGateCommandsHead">Richte mich mit Befehlen auf einem anderen Computer ein</string>
     <string name="shellGateCommandsInstall">Installiere dort Infinitary.</string>
     <string name="shellGateCommandsLink">Erstelle dort einen Link für diesen Computer:</string>
-    <string name="shellGateCommandsMac">Auf einem Mac tippst du %1$s statt infinitary.</string>
+    <string name="shellGateCommandsMac">Auf einem Mac tippst du %2$s statt %1$s.</string>
     <string name="shellGateCommandsPaste">Füge den ausgegebenen Link hier ein.</string>
     <string name="shellGateCommandsStart">Starte mich dort:</string>
     <string name="shellGateConnecting">%1$s wird verbunden</string>
@@ -9168,10 +9186,10 @@
     <string name="updateNotFollowed">Diese App folgt dieser Version nicht mehr, daher wurde nichts installiert.</string>
     <string name="updateNotInstalled">Das Update konnte nicht installiert werden, daher hat sich nichts geändert.</string>
     <string name="updatePasswordFreeAsk">Updates ab jetzt ohne Passwort installieren</string>
-    <string name="updatePasswordFreeAskHint">Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
+    <string name="updatePasswordFreeAskHint">Dein Passwort wird dieses eine Mal abgefragt. Danach darf dieses Konto den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
     <string name="updatePasswordFreeHelp">Damit Updates ohne Passwort installiert werden, führe dies einmal aus. Es fragt dieses eine Mal nach deinem Passwort:</string>
     <string name="updatePasswordFreeLine">Auf einem Computer ohne Bildschirm führe dies einmal aus, um ohne Passwort zu aktualisieren:</string>
-    <string name="updatePasswordFreeOn">Updates werden ohne Passwort installiert. Dieses Konto darf Infinitarys eigenen Updater ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
+    <string name="updatePasswordFreeOn">Updates werden ohne Passwort installiert. Dieses Konto darf den eigenen Updater von Infinitary ausführen, der nur ein neueres, von Infinitary veröffentlichtes Paket installiert.</string>
     <string name="updatePasswordFreeTurnOff">Ausschalten</string>
     <string name="updateRootAllowFailed">Infinitary konnte Updates ohne Passwort nicht einschalten, daher wurde nichts installiert.</string>
     <string name="updateRootAsksAgain">Dieser Computer fragt bei Updates wieder nach deinem Passwort, daher wurde nichts installiert. Installiere erneut, um gefragt zu werden.</string>
@@ -9182,7 +9200,7 @@
     <string name="updateRootNothingNewer">Die Release-Quelle veröffentlicht auf diesem Kanal gerade nichts Neueres, daher wurde nichts installiert.</string>
     <string name="updateRootPromptClosed">Die Passwortabfrage wurde geschlossen, daher wurde nichts installiert.</string>
     <string name="updateRootRuleRefused">sudo auf diesem Computer hat die Regel abgelehnt, daher fragen Updates weiter nach deinem Passwort. Es wurde nichts installiert.</string>
-    <string name="updateRootSourceUnreadable">Infinitarys Updater konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="updateRootSourceUnreadable">Der Updater von Infinitary konnte die Release-Quelle nicht lesen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="updateRootStopped">Das Update hat angehalten, daher hat sich nichts geändert. Es meldete: %1$s</string>
     <string name="updateRootStoppedSilent">Das Update hat angehalten, daher hat sich nichts geändert.</string>
     <string name="updateRootTurnOffFailed">Infinitary konnte Updates ohne Passwort nicht ausschalten. Führe dies in einem Terminal aus, um sie auszuschalten: %1$s</string>

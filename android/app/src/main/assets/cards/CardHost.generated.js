@@ -65286,7 +65286,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `일등항해사를 위해 그곳에 ${account}(이)라는 계정을 만들까요?`;
       case "pl":
-        return `Utworzyć tam konto o nazwie infinitary dla twojego pierwszego oficera?`;
+        return `Utworzyć tam konto o nazwie ${account} dla twojego pierwszego oficera?`;
       case "pt-BR":
         return `Criar lá uma conta chamada ${account} para o seu imediato?`;
       case "ru":
@@ -71565,6 +71565,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このコンピューターからは ${device} の Infinitary をアップデートできません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。`;
       case "ko":
         return `이 컴퓨터에서는 ${device}의 Infinitary를 업데이트할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.`;
+      case "pl":
+        return `Ten komputer nie może zaktualizować Infinitary na komputerze ${device}: nie ma Infinitary dla systemu tamtego komputera, a żadna taka wersja nie jest opublikowana.`;
       case "pt-BR":
         return `Este computador não consegue atualizar o Infinitary em ${device}: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.`;
       case "ru":
@@ -71597,6 +71599,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このコンピューターからは ${device} に Infinitary を準備できません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。`;
       case "ko":
         return `이 컴퓨터에서는 ${device}에 Infinitary를 설정할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.`;
+      case "pl":
+        return `Ten komputer nie może skonfigurować Infinitary na komputerze ${device}: nie ma Infinitary dla systemu tamtego komputera, a żadna taka wersja nie jest opublikowana.`;
       case "pt-BR":
         return `Este computador não consegue configurar o Infinitary em ${device}: ele não tem o Infinitary para o sistema daquele computador, e nenhum está publicado.`;
       case "ru":
@@ -71629,6 +71633,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このコンピューターと同じバージョンの Infinitary を ${device} に手動でインストールしてから、「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。`;
       case "ko":
         return `${device}에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, ‘그곳에서 명령 실행’으로 추가하세요. 그곳에서는 아무것도 바뀌지 않았어요.`;
+      case "pl":
+        return `Zainstaluj ręcznie wersję Infinitary z tego komputera na komputerze ${device}, a potem dodaj go przez „Uruchom tam polecenie”. Nic się tam nie zmieniło.`;
       case "pt-BR":
         return `Instale manualmente em ${device} a versão do Infinitary deste computador e depois adicione-o com “Executar um comando lá”. Nada mudou lá.`;
       case "ru":
@@ -71661,6 +71667,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このコンピューターと同じバージョンの Infinitary を ${device} に手動でインストールしてから、設定 → デバイスのその行で「Infinitary を再起動」を選んでください。`;
       case "ko":
         return `${device}에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, 설정 → 기기의 해당 행에서 ‘Infinitary 다시 시작’을 선택하세요.`;
+      case "pl":
+        return `Zainstaluj ręcznie wersję Infinitary z tego komputera na komputerze ${device}, a potem wybierz „Uruchom ponownie Infinitary” w jego wierszu w sekcji Ustawienia → Urządzenia.`;
       case "pt-BR":
         return `Instale manualmente em ${device} a versão do Infinitary deste computador e depois escolha “Reiniciar o Infinitary” na linha dele em Ajustes → Dispositivos.`;
       case "ru":
@@ -71692,6 +71700,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このコンピューターには、そのシステム用の Infinitary がないため、アップデートできません。このコンピューターと同じバージョンをそこで手動でインストールしてから、「Infinitary を再起動」を選んでください。`;
       case "ko":
         return `이 컴퓨터에는 그 시스템용 Infinitary가 없어서 업데이트할 수 없어요. 그곳에 이 컴퓨터와 같은 버전을 직접 설치한 뒤 ‘Infinitary 다시 시작’을 선택하세요.`;
+      case "pl":
+        return `Ten komputer nie ma Infinitary dla systemu tamtego komputera, więc nie może go nim zaktualizować. Zainstaluj tam ręcznie wersję z tego komputera, a potem wybierz „Uruchom ponownie Infinitary”.`;
       case "pt-BR":
         return `Este computador não tem o Infinitary para o sistema dele, então não consegue atualizá-lo. Instale lá manualmente a versão deste computador e depois escolha “Reiniciar o Infinitary”.`;
       case "ru":
@@ -76620,6 +76630,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `クルーのタスクが終了する`;
       case "ko":
         return `크루 작업이 닫힘`;
+      case "pl":
+        return `Zadanie załogi zostaje zamknięte`;
       case "pt-BR":
         return `Uma tarefa da tripulação é encerrada`;
       case "ru":
@@ -76652,6 +76664,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `タスクの種類をカンマで区切って指定してください: ${kinds}。`;
       case "ko":
         return `작업 종류를 쉼표로 구분해 입력하세요: ${kinds}.`;
+      case "pl":
+        return `Podaj rodzaje zadań oddzielone przecinkami: ${kinds}.`;
       case "pt-BR":
         return `Informe os tipos de tarefa separados por vírgulas: ${kinds}.`;
       case "ru":
@@ -76683,6 +76697,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `種類`;
       case "ko":
         return `종류`;
+      case "pl":
+        return `Rodzaj`;
       case "pt-BR":
         return `Tipo`;
       case "ru":
@@ -76714,6 +76730,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `プロジェクト`;
       case "ko":
         return `프로젝트`;
+      case "pl":
+        return `Projekt`;
       case "pt-BR":
         return `Projeto`;
       case "ru":
@@ -76746,6 +76764,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `「${project}」というプロジェクトはありません。プロジェクトキーを指定してください。`;
       case "ko":
         return `이름이 ‘${project}’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.`;
+      case "pl":
+        return `Nie ma projektu o nazwie „${project}”. Podaj projekt przez jego prefiks zadań.`;
       case "pt-BR":
         return `Não há projeto chamado “${project}”. Informe a chave do projeto.`;
       case "ru":
@@ -76777,6 +76797,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `スコア`;
       case "ko":
         return `점수`;
+      case "pl":
+        return `Ocena`;
       case "pt-BR":
         return `Pontuação`;
       case "ru":
@@ -76808,6 +76830,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `クルーのタスクを採点`;
       case "ko":
         return `크루 작업 점수 매기기`;
+      case "pl":
+        return `Ocenianie zadań załogi`;
       case "pt-BR":
         return `Pontuar tarefas da equipe`;
       case "ru":
@@ -76839,6 +76863,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。`;
       case "ko":
         return `크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.`;
+      case "pl":
+        return `Gdy zadanie załogi zostaje zamknięte, ocenia jego dziennik według włączonej rubryki oceniania.`;
       case "pt-BR":
         return `Ao encerrar uma tarefa da equipe, pontua seu registro usando uma rubrica de pontuação ativada.`;
       case "ru":
@@ -126120,6 +126146,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `保存した作業は、より新しいバージョンの Infinitary で開かれました。互換性のあるアルファ版を使い続けるか再インストールするか、互換性のある安定版をお待ちください。保存した作業は変更されていません。`;
       case "ko":
         return `저장된 작업을 더 최신 버전의 Infinitary에서 열었어요. 호환되는 알파 버전을 유지하거나 다시 설치하거나, 호환되는 안정 버전을 기다려 주세요. 저장된 작업은 변경되지 않았어요.`;
+      case "pl":
+        return `Twoją zapisaną pracę otworzyła nowsza wersja Infinitary. Zachowaj albo zainstaluj ponownie zgodną wersję Alpha lub poczekaj na zgodne wydanie stabilne. Twoja zapisana praca nie została zmieniona.`;
       case "pt-BR":
         return `Uma versão mais recente do Infinitary abriu seu trabalho salvo. Mantenha ou reinstale uma versão alfa compatível, ou aguarde uma versão estável compatível. Seu trabalho salvo não foi alterado.`;
       case "ru":
@@ -126151,6 +126179,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このウィンドウを閉じて、互換性のあるバージョンを使えます。`;
       case "ko":
         return `이 창을 닫고 호환되는 버전을 사용할 수 있어요.`;
+      case "pl":
+        return `Możesz zamknąć to okno i użyć zgodnej wersji.`;
       case "pt-BR":
         return `Você pode fechar esta janela e usar uma versão compatível.`;
       case "ru":
@@ -126182,6 +126212,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このバージョンでは保存した作業を開けません`;
       case "ko":
         return `이 버전에서는 저장된 작업을 열 수 없어요`;
+      case "pl":
+        return `Ta wersja nie może otworzyć twojej zapisanej pracy`;
       case "pt-BR":
         return `Esta versão não pode abrir seu trabalho salvo`;
       case "ru":
@@ -156764,6 +156796,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `ここで動いている Infinitary から、別のコンピューター用の1回だけ有効なリンクを出力します。`;
       case "ko":
         return `여기서 실행 중인 Infinitary에서 한 번만 쓸 수 있는 다른 컴퓨터용 링크를 출력해요.`;
+      case "pl":
+        return `Wypisuje jednorazowy link dla innego komputera z Infinitary działającego na tym komputerze.`;
       case "pt-BR":
         return `Imprime um link de uso único para outro computador a partir do Infinitary em execução aqui.`;
       case "ru":
@@ -212742,6 +212776,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも ${destination} に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。`;
       case "ko":
         return `진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 ${destination}에 알려요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.`;
+      case "pl":
+        return `Niezależnie od ustawienia Diagnostyki sprawdzanie aktualizacji informuje też serwer ${destination}, czy Infinitary na tym komputerze sprawdzało już aktualizacje dzisiaj i w tym miesiącu, aby można było policzyć komputery, na których aplikacja jest używana. Nie zawiera żadnego identyfikatora.`;
       case "pt-BR":
         return `Seja qual for o Diagnóstico, a verificação de atualizações também informa a ${destination} se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.`;
       case "ru":
@@ -239403,7 +239439,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `Mac에서는 ${command} 대신 ${path}를 입력하세요.`;
       case "pl":
-        return `Na Macu wpisz ${path} zamiast infinitary.`;
+        return `Na Macu wpisz ${path} zamiast ${command}.`;
       case "pt-BR":
         return `Em um Mac, digite ${path} no lugar de ${command}.`;
       case "ru":

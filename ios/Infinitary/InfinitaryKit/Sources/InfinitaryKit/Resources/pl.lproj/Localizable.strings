@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "Na tym komputerze";
 "devicesHandOverRunsOn" = "Działa na: ten komputer, na którym działa teraz twój pierwszy oficer i jego praca";
 "devicesHandOverTask" = "Działa teraz tutaj: twój pierwszy oficer przybył na komputer, który wykonywał to zadanie, i przejął jego pracę, z tą samą kopią roboczą i tymi samymi plikami";
-"devicesHomeAccountAsk" = "Utworzyć tam konto o nazwie infinitary dla twojego pierwszego oficera?";
+"devicesHomeAccountAsk" = "Utworzyć tam konto o nazwie %1$@ dla twojego pierwszego oficera?";
 "devicesHomeAccountMake" = "Utwórz";
 "devicesHomeAddressHead" = "Skonfiguruj mnie na innym komputerze";
 "devicesHomeAskAgain" = "Zapytaj ponownie";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "„Zdalne logowanie” musi być tam włączone.";
 "devicesNearbySshOn" = "Jego serwer SSH, a na Macu „Zdalne logowanie”, musi być włączony.";
+"devicesNoBuild" = "Ten komputer nie może zaktualizować Infinitary na komputerze %1$@: nie ma Infinitary dla systemu tamtego komputera, a żadna taka wersja nie jest opublikowana.";
+"devicesNoBuildAdd" = "Ten komputer nie może skonfigurować Infinitary na komputerze %1$@: nie ma Infinitary dla systemu tamtego komputera, a żadna taka wersja nie jest opublikowana.";
+"devicesNoBuildAddNext" = "Zainstaluj ręcznie wersję Infinitary z tego komputera na komputerze %1$@, a potem dodaj go przez „Uruchom tam polecenie”. Nic się tam nie zmieniło.";
+"devicesNoBuildInstall" = "Zainstaluj ręcznie wersję Infinitary z tego komputera na komputerze %1$@, a potem wybierz „Uruchom ponownie Infinitary” w jego wierszu w sekcji Ustawienia → Urządzenia.";
+"devicesNoBuildRow" = "Ten komputer nie ma Infinitary dla systemu tamtego komputera, więc nie może go nim zaktualizować. Zainstaluj tam ręcznie wersję z tego komputera, a potem wybierz „Uruchom ponownie Infinitary”.";
 "devicesPackageAdminLine" = "Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o uruchomienie tego wiersza: %1$@";
 "devicesPackageAdminUpdate" = "Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o zaktualizowanie Infinitary.";
 "devicesPackageByAddress" = "W Ubuntu instalacja pakietu może wymagać podania hasła do konta na tamtym komputerze.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "Tymczasowy błąd serwera uniemożliwił wysłanie wersji roboczej do recenzji.";
 "draftOnlyUnknown" = "Aplikacja nie mogła potwierdzić, że wersję roboczą oznaczono jako gotową. Nie wyśle prośby ponownie.";
 "draftOnlyUnsupported" = "Serwer nie obsługuje wysyłania tej wersji roboczej do recenzji.";
+"encephalonCrewClosedEvent" = "Zadanie załogi zostaje zamknięte";
+"encephalonCrewClosedInvalidKinds" = "Podaj rodzaje zadań oddzielone przecinkami: %1$@.";
+"encephalonCrewClosedKind" = "Rodzaj";
+"encephalonCrewClosedProject" = "Projekt";
+"encephalonCrewClosedUnknownProject" = "Nie ma projektu o nazwie „%1$@”. Podaj projekt przez jego prefiks zadań.";
+"encephalonScoreLabel" = "Ocena";
+"encephalonScoreUseName" = "Ocenianie zadań załogi";
+"encephalonScoreUseReads" = "Gdy zadanie załogi zostaje zamknięte, ocenia jego dziennik według włączonej rubryki oceniania.";
 "feedAddRefusedNowhere" = "Nie udało się dodać „%1$@”: zasady twojej organizacji nie pozwalają dodawać procedur ani paneli z żadnego miejsca.";
 "feedAddRefusedSources" = "Nie udało się dodać „%2$@”: zasady twojej organizacji pozwalają dodawać procedury i panele tylko z tych miejsc: %1$@.";
 "feedAddRefusedUnreadable" = "Nie udało się dodać „%1$@”: jedno ze źródeł zasad twojej organizacji jest nieczytelne, więc żadnej procedury ani panelu nie można dodać z żadnego miejsca.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "Na tej karcie nic nie jest teraz wyszukiwane";
 "refuseOnlyOneFirstMate" = "Tutaj jest tylko jeden pierwszy oficer";
 "refuseRunbooksFolderOn" = "Twój folder procedur jest na komputerze %1$@";
+"refuseSavedDataMessage" = "Twoją zapisaną pracę otworzyła nowsza wersja Infinitary. Zachowaj albo zainstaluj ponownie zgodną wersję Alpha lub poczekaj na zgodne wydanie stabilne. Twoja zapisana praca nie została zmieniona.";
+"refuseSavedDataNext" = "Możesz zamknąć to okno i użyć zgodnej wersji.";
+"refuseSavedDataTitle" = "Ta wersja nie może otworzyć twojej zapisanej pracy";
 "refuseSecretsIsNotInThisBuild" = "W tym wydaniu aplikacji nie ma Sekretów";
 "refuseSecretsTab" = "Sekrety";
 "refuseSettingsIsAlreadyOpen" = "Ustawienia są już otwarte";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "Twoje urządzenia";
 "settingsDevicesLastAbilityAsk" = "Urządzenie %1$@ nie miałoby już nic do zrobienia. Usunąć je?";
 "settingsDevicesLeaveAndAdd" = "Opuść i dodaj";
+"settingsDevicesLinkCommandUsage" = "Wypisuje jednorazowy link dla innego komputera z Infinitary działającego na tym komputerze.";
 "settingsDevicesListMode" = "Lista";
 "settingsDevicesLivesHere" = "Twój pierwszy oficer mieszka tutaj";
 "settingsDevicesLivesThere" = "Twój pierwszy oficer mieszka tam";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "Zgłoszenie słów modelu wysyła tylko sparowany telefon.";
 "settingsSharingTerms" = "Warunki";
 "settingsSharingUpdateCheck" = "Niezależnie od ustawienia Diagnostyki sprawdzanie aktualizacji informuje też Infinitary Labs, czy Infinitary na tym komputerze sprawdzało już aktualizacje dzisiaj i w tym miesiącu, aby można było policzyć, na ilu komputerach aplikacja jest używana. Nie zawiera żadnego identyfikatora.";
+"settingsSharingUpdateCheckTo" = "Niezależnie od ustawienia Diagnostyki sprawdzanie aktualizacji informuje też serwer %1$@, czy Infinitary na tym komputerze sprawdzało już aktualizacje dzisiaj i w tym miesiącu, aby można było policzyć komputery, na których aplikacja jest używana. Nie zawiera żadnego identyfikatora.";
 "settingsSharingWhatWouldLeave" = "Co opuściłoby %1$@";
 "settingsSoundAmbientMusic" = "Muzyka w tle";
 "settingsSoundAmbientMusicDescription" = "Spokojna muzyka, generowana proceduralnie na twoim komputerze w trakcie odtwarzania, więc nigdy się nie zapętla. Podąża za załogą i odzywa się dzwonkiem, gdy coś na ciebie czeka.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "Skonfiguruj mnie na innym komputerze za pomocą poleceń";
 "shellGateCommandsInstall" = "Zainstaluj tam Infinitary.";
 "shellGateCommandsLink" = "Utwórz tam link dla tego komputera:";
-"shellGateCommandsMac" = "Na Macu wpisz %1$@ zamiast infinitary.";
+"shellGateCommandsMac" = "Na Macu wpisz %2$@ zamiast %1$@.";
 "shellGateCommandsPaste" = "Wklej tutaj link, który zostanie tam wypisany.";
 "shellGateCommandsStart" = "Uruchom mnie tam:";
 "shellGateConnecting" = "Łączenie: %1$@";

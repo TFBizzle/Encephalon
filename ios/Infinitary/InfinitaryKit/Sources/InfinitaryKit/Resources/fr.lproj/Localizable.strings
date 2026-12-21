@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "Sur cet ordinateur";
 "devicesHandOverRunsOn" = "S’exécute sur : cet ordinateur, qui exécute désormais votre second et son travail";
 "devicesHandOverTask" = "S’exécute ici désormais : votre second est arrivé sur l’ordinateur qui l’exécutait et a repris son travail, avec la même copie de travail et les mêmes fichiers";
-"devicesHomeAccountAsk" = "Créer là-bas un compte nommé infinitary pour votre second ?";
+"devicesHomeAccountAsk" = "Créer là-bas un compte nommé %1$@ pour votre second ?";
 "devicesHomeAccountMake" = "Le créer";
 "devicesHomeAddressHead" = "Installez-moi sur un autre ordinateur";
 "devicesHomeAskAgain" = "Redemander";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "La Session à distance doit y être activée.";
 "devicesNearbySshOn" = "Son serveur SSH, ou la Session à distance sur un Mac, doit être activé.";
+"devicesNoBuild" = "Cet ordinateur ne peut pas mettre à jour Infinitary sur %1$@ : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.";
+"devicesNoBuildAdd" = "Cet ordinateur ne peut pas installer Infinitary sur %1$@ : il n’a pas d’Infinitary pour le système de l’autre ordinateur, et aucun n’est publié.";
+"devicesNoBuildAddNext" = "Installez à la main sur %1$@ la version d’Infinitary de cet ordinateur, puis ajoutez-le avec « Exécuter une commande là-bas ». Rien n’a changé là-bas.";
+"devicesNoBuildInstall" = "Installez à la main sur %1$@ la version d’Infinitary de cet ordinateur, puis choisissez « Redémarrer Infinitary » sur sa ligne dans Réglages → Appareils.";
+"devicesNoBuildRow" = "Cet ordinateur n’a pas d’Infinitary pour son système et ne peut donc pas le mettre à jour. Installez-y à la main la version de cet ordinateur, puis choisissez « Redémarrer Infinitary ».";
 "devicesPackageAdminLine" = "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels d’exécuter cette ligne : %1$@";
 "devicesPackageAdminUpdate" = "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels de mettre à jour Infinitary.";
 "devicesPackageByAddress" = "Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "Une erreur temporaire de l’hébergeur a empêché l’envoi du brouillon en revue.";
 "draftOnlyUnknown" = "L’application n’a pas pu confirmer que le brouillon était prêt. Elle ne renverra pas la demande.";
 "draftOnlyUnsupported" = "L’hébergeur ne permet pas d’envoyer ce brouillon en revue.";
+"encephalonCrewClosedEvent" = "Une tâche de membre d’équipage se termine";
+"encephalonCrewClosedInvalidKinds" = "Indiquez les types de tâches séparés par des virgules : %1$@.";
+"encephalonCrewClosedKind" = "Type";
+"encephalonCrewClosedProject" = "Projet";
+"encephalonCrewClosedUnknownProject" = "Aucun projet ne s’appelle « %1$@ ». Indiquez sa clé.";
+"encephalonScoreLabel" = "Note";
+"encephalonScoreUseName" = "Noter les tâches de l’équipe";
+"encephalonScoreUseReads" = "À la clôture d’une tâche de l’équipe, note sa fiche selon une grille de notation activée.";
 "feedAddRefusedNowhere" = "Impossible d’ajouter « %1$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux depuis aucun emplacement.";
 "feedAddRefusedSources" = "Impossible d’ajouter « %2$@ » : la politique de votre organisation n’autorise l’ajout de procédures et de panneaux que depuis %1$@.";
 "feedAddRefusedUnreadable" = "Impossible d’ajouter « %1$@ » : une source de la politique de votre organisation est illisible, donc aucune procédure ni aucun panneau ne peut être ajouté depuis où que ce soit.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "Aucune recherche n’est en cours dans cette carte";
 "refuseOnlyOneFirstMate" = "Un seul second est gardé ici";
 "refuseRunbooksFolderOn" = "Votre dossier de procédures est sur %1$@";
+"refuseSavedDataMessage" = "Une version plus récente d’Infinitary a ouvert votre travail enregistré. Conservez ou réinstallez une version alpha compatible, ou attendez une version stable compatible. Votre travail enregistré n’a pas été modifié.";
+"refuseSavedDataNext" = "Vous pouvez fermer cette fenêtre et utiliser une version compatible.";
+"refuseSavedDataTitle" = "Cette version ne peut pas ouvrir votre travail enregistré";
 "refuseSecretsIsNotInThisBuild" = "Secrets n’est pas inclus dans cette version";
 "refuseSecretsTab" = "Secrets";
 "refuseSettingsIsAlreadyOpen" = "Les Réglages sont déjà ouverts";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "Vos appareils";
 "settingsDevicesLastAbilityAsk" = "%1$@ n’aurait plus rien à faire. Le retirer ?";
 "settingsDevicesLeaveAndAdd" = "Le quitter et l’ajouter";
+"settingsDevicesLinkCommandUsage" = "Affiche un lien à usage unique pour un autre ordinateur, depuis Infinitary en cours d’exécution ici.";
 "settingsDevicesListMode" = "Liste";
 "settingsDevicesLivesHere" = "Votre second se trouve ici";
 "settingsDevicesLivesThere" = "Votre second se trouve là-bas";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "Seul un téléphone associé envoie un signalement des mots d’un modèle.";
 "settingsSharingTerms" = "Les conditions";
 "settingsSharingUpdateCheck" = "Quel que soit le réglage de Diagnostics, la recherche de mises à jour indique aussi à Infinitary Labs si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.";
+"settingsSharingUpdateCheckTo" = "Quel que soit le réglage de Diagnostics, la recherche de mises à jour indique aussi à %1$@ si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.";
 "settingsSharingWhatWouldLeave" = "Ce qui quitterait %1$@";
 "settingsSoundAmbientMusic" = "Musique d’ambiance";
 "settingsSoundAmbientMusicDescription" = "Une musique apaisante, générée de façon procédurale sur votre ordinateur au fil de l’écoute, si bien qu’elle ne tourne jamais en boucle. La musique suit l’équipage et sonne un carillon quand quelque chose vous attend.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "Configurez-moi sur un autre ordinateur avec des commandes";
 "shellGateCommandsInstall" = "Installez Infinitary là-bas.";
 "shellGateCommandsLink" = "Créez là-bas un lien pour cet ordinateur :";
-"shellGateCommandsMac" = "Sur un Mac, tapez %1$@ à la place de infinitary.";
+"shellGateCommandsMac" = "Sur un Mac, tapez %2$@ à la place de %1$@.";
 "shellGateCommandsPaste" = "Collez ici le lien affiché.";
 "shellGateCommandsStart" = "Démarrez-moi là-bas :";
 "shellGateConnecting" = "Connexion de %1$@";

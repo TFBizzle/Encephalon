@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "على هذا الكمبيوتر";
 "devicesHandOverRunsOn" = "يعمل على: هذا الحاسوب، الذي يشغّل الآن نائب القبطان وعمله";
 "devicesHandOverTask" = "يعمل هنا الآن: وصل نائب القبطان إلى الحاسوب الذي كان يشغّلها وتولّى عملها، بنسخة العمل نفسها والملفات نفسها";
-"devicesHomeAccountAsk" = "أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟";
+"devicesHomeAccountAsk" = "أأنشئ هناك حسابًا باسم %1$@ لنائب القبطان؟";
 "devicesHomeAccountMake" = "أنشئه";
 "devicesHomeAddressHead" = "أعدّني على حاسوب آخر";
 "devicesHomeAskAgain" = "اطلب مجددًا";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "المنفذ 22";
 "devicesNearbyRemoteLoginOn" = "يجب أن يكون «تسجيل الدخول عن بُعد» مفعّلًا هناك.";
 "devicesNearbySshOn" = "يجب أن يكون خادم SSH فيه مفعّلًا، أو «تسجيل الدخول عن بُعد» على Mac.";
+"devicesNoBuild" = "لا يستطيع هذا الحاسوب تحديث Infinitary على %1$@: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.";
+"devicesNoBuildAdd" = "لا يستطيع هذا الحاسوب إعداد Infinitary على %1$@: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.";
+"devicesNoBuildAddNext" = "ثبِّت يدويًا على %1$@ إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم أضفه عبر «تشغيل أمر هناك». لم يتغيّر شيء هناك.";
+"devicesNoBuildInstall" = "ثبِّت يدويًا على %1$@ إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary» في صفّه ضمن الإعدادات ← الأجهزة.";
+"devicesNoBuildRow" = "ليس لدى هذا الحاسوب Infinitary مناسب لنظامه، لذا لا يستطيع تحديثه. ثبِّت هناك يدويًا الإصدار الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary».";
 "devicesPackageAdminLine" = "لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يشغّل هذا السطر: %1$@";
 "devicesPackageAdminUpdate" = "لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يحدّث Infinitary.";
 "devicesPackageByAddress" = "على Ubuntu، قد يطلب تثبيت حزمته كلمة مرور حسابه هناك.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "منع خطأ مؤقت لدى المضيف إرسال المسودة للمراجعة.";
 "draftOnlyUnknown" = "لم يتمكن التطبيق من تأكيد جاهزية المسودة. لن يعيد إرسال الطلب.";
 "draftOnlyUnsupported" = "لا يدعم المضيف إرسال هذه المسودة للمراجعة.";
+"encephalonCrewClosedEvent" = "تُغلق مهمة للطاقم";
+"encephalonCrewClosedInvalidKinds" = "أدخل أنواع المهام مفصولة بفواصل: %1$@.";
+"encephalonCrewClosedKind" = "النوع";
+"encephalonCrewClosedProject" = "المشروع";
+"encephalonCrewClosedUnknownProject" = "لا يوجد مشروع باسم «%1$@». أدخل مفتاح المشروع.";
+"encephalonScoreLabel" = "النتيجة";
+"encephalonScoreUseName" = "تقييم مهام الطاقم";
+"encephalonScoreUseReads" = "عند إغلاق مهمة للطاقم، يقيّم سجلها وفق معيار تقييم مفعّل.";
 "feedAddRefusedNowhere" = "تعذّرت إضافة \"%1$@\": لا تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من أي مكان.";
 "feedAddRefusedSources" = "تعذّرت إضافة \"%2$@\": تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من %1$@ فقط.";
 "feedAddRefusedUnreadable" = "تعذّرت إضافة \"%1$@\": تعذّرت قراءة أحد مصادر سياسة مؤسستك، لذا لا يمكن إضافة أي دليل تشغيل أو لوحة من أي مكان.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "لا يجري البحث عن شيء في هذه البطاقة";
 "refuseOnlyOneFirstMate" = "لا يوجد هنا سوى نائب قبطان واحد";
 "refuseRunbooksFolderOn" = "مجلد أدلة التشغيل على %1$@";
+"refuseSavedDataMessage" = "فُتح عملك المحفوظ بإصدار أحدث من Infinitary. احتفظ بإصدار ألفا متوافق أو أعد تثبيته، أو انتظر إصدارًا مستقرًا متوافقًا. لم يتغير عملك المحفوظ.";
+"refuseSavedDataNext" = "يمكنك إغلاق هذه النافذة واستخدام إصدار متوافق.";
+"refuseSavedDataTitle" = "لا يمكن لهذا الإصدار فتح عملك المحفوظ";
 "refuseSecretsIsNotInThisBuild" = "الأسرار غير موجودة في هذا الإصدار";
 "refuseSecretsTab" = "الأسرار";
 "refuseSettingsIsAlreadyOpen" = "الإعدادات مفتوحة بالفعل";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "أجهزتك";
 "settingsDevicesLastAbilityAsk" = "لن يبقى لـ %1$@ ما يفعله. إزالته؟";
 "settingsDevicesLeaveAndAdd" = "المغادرة والإضافة";
+"settingsDevicesLinkCommandUsage" = "يطبع رابطًا يعمل مرة واحدة لحاسوب آخر من Infinitary الذي يعمل هنا.";
 "settingsDevicesListMode" = "القائمة";
 "settingsDevicesLivesHere" = "يقيم نائب القبطان هنا";
 "settingsDevicesLivesThere" = "يقيم نائب القبطان هناك";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "لا يرسل البلاغ عن كلمات نموذج إلا هاتف مقترن.";
 "settingsSharingTerms" = "الشروط";
 "settingsSharingUpdateCheck" = "أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات Infinitary Labs أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي تُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.";
+"settingsSharingUpdateCheckTo" = "أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات %1$@ أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصى عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.";
 "settingsSharingWhatWouldLeave" = "ما الذي سيخرج من %1$@";
 "settingsSoundAmbientMusic" = "موسيقى هادئة";
 "settingsSoundAmbientMusicDescription" = "موسيقى هادئة تُولَّد إجرائيًا على حاسوبك أثناء تشغيلها، فلا تتكرر أبدًا. تتبع الطاقم وترن نغمة عندما ينتظرك شيء.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "أعدّني على حاسوب آخر بالأوامر";
 "shellGateCommandsInstall" = "ثبّت Infinitary هناك.";
 "shellGateCommandsLink" = "أنشئ هناك رابطًا لهذا الحاسوب:";
-"shellGateCommandsMac" = "على حاسوب Mac، اكتب %1$@ بدلًا من infinitary.";
+"shellGateCommandsMac" = "على حاسوب Mac، اكتب %2$@ بدلًا من %1$@.";
 "shellGateCommandsPaste" = "الصق هنا الرابط الذي يطبعه.";
 "shellGateCommandsStart" = "شغّلني هناك:";
 "shellGateConnecting" = "جارٍ ربط %1$@";

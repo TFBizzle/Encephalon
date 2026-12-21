@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "이 컴퓨터에 있어요";
 "devicesHandOverRunsOn" = "실행 위치: 이 컴퓨터. 이제 일등항해사와 그 작업을 여기서 실행합니다";
 "devicesHandOverTask" = "이제 여기서 실행됨: 일등항해사가 이 작업을 실행하던 컴퓨터로 옮겨 와 같은 작업 사본과 파일로 작업을 넘겨받았습니다";
-"devicesHomeAccountAsk" = "일등항해사를 위해 그곳에 infinitary라는 계정을 만들까요?";
+"devicesHomeAccountAsk" = "일등항해사를 위해 그곳에 %1$@(이)라는 계정을 만들까요?";
 "devicesHomeAccountMake" = "만들기";
 "devicesHomeAddressHead" = "다른 컴퓨터에 나를 설정하기";
 "devicesHomeAskAgain" = "다시 요청";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "포트 22";
 "devicesNearbyRemoteLoginOn" = "그 컴퓨터에서 원격 로그인이 켜져 있어야 해요.";
 "devicesNearbySshOn" = "그 컴퓨터의 SSH 서버가 켜져 있어야 해요. Mac에서는 원격 로그인을 켜면 돼요.";
+"devicesNoBuild" = "이 컴퓨터에서는 %1$@의 Infinitary를 업데이트할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.";
+"devicesNoBuildAdd" = "이 컴퓨터에서는 %1$@에 Infinitary를 설정할 수 없어요. 그 컴퓨터 시스템용 Infinitary가 이 컴퓨터에 없고, 공개된 것도 없어요.";
+"devicesNoBuildAddNext" = "%1$@에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, ‘그곳에서 명령 실행’으로 추가하세요. 그곳에서는 아무것도 바뀌지 않았어요.";
+"devicesNoBuildInstall" = "%1$@에 이 컴퓨터와 같은 버전의 Infinitary를 직접 설치한 뒤, 설정 → 기기의 해당 행에서 ‘Infinitary 다시 시작’을 선택하세요.";
+"devicesNoBuildRow" = "이 컴퓨터에는 그 시스템용 Infinitary가 없어서 업데이트할 수 없어요. 그곳에 이 컴퓨터와 같은 버전을 직접 설치한 뒤 ‘Infinitary 다시 시작’을 선택하세요.";
 "devicesPackageAdminLine" = "그곳에서는 아무것도 바뀌지 않았어요. 그곳에 소프트웨어를 설치할 수 있는 사람에게 이 줄을 실행해 달라고 하세요: %1$@";
 "devicesPackageAdminUpdate" = "그곳에서는 아무것도 바뀌지 않았어요. 그곳에 소프트웨어를 설치할 수 있는 사람에게 Infinitary를 업데이트해 달라고 하세요.";
 "devicesPackageByAddress" = "Ubuntu에서는 패키지를 설치할 때 그 컴퓨터 계정의 암호를 물어볼 수 있어요.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "호스트의 일시적인 오류로 초안을 검토 요청으로 보내지 못했습니다.";
 "draftOnlyUnknown" = "초안이 검토 준비 상태인지 확인할 수 없습니다. 요청을 다시 보내지 않습니다.";
 "draftOnlyUnsupported" = "호스트가 이 초안의 검토 요청을 지원하지 않습니다.";
+"encephalonCrewClosedEvent" = "크루 작업이 닫힘";
+"encephalonCrewClosedInvalidKinds" = "작업 종류를 쉼표로 구분해 입력하세요: %1$@.";
+"encephalonCrewClosedKind" = "종류";
+"encephalonCrewClosedProject" = "프로젝트";
+"encephalonCrewClosedUnknownProject" = "이름이 ‘%1$@’인 프로젝트가 없습니다. 프로젝트 키를 입력하세요.";
+"encephalonScoreLabel" = "점수";
+"encephalonScoreUseName" = "크루 작업 점수 매기기";
+"encephalonScoreUseReads" = "크루 작업이 종료되면 켜진 채점 기준으로 작업 기록을 평가합니다.";
 "feedAddRefusedNowhere" = "\"%1$@\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 어디에서도 추가할 수 없어요.";
 "feedAddRefusedSources" = "\"%2$@\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 %1$@에서만 추가할 수 있어요.";
 "feedAddRefusedUnreadable" = "\"%1$@\"을(를) 추가하지 못했어요: 조직 정책의 소스 하나를 읽을 수 없어서 어디에서도 런북이나 패널을 추가할 수 없어요.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "이 카드에서 찾고 있는 것이 없어요";
 "refuseOnlyOneFirstMate" = "여기에는 일등항해사가 한 명뿐이에요";
 "refuseRunbooksFolderOn" = "런북 폴더는 %1$@에 있어요";
+"refuseSavedDataMessage" = "저장된 작업을 더 최신 버전의 Infinitary에서 열었어요. 호환되는 알파 버전을 유지하거나 다시 설치하거나, 호환되는 안정 버전을 기다려 주세요. 저장된 작업은 변경되지 않았어요.";
+"refuseSavedDataNext" = "이 창을 닫고 호환되는 버전을 사용할 수 있어요.";
+"refuseSavedDataTitle" = "이 버전에서는 저장된 작업을 열 수 없어요";
 "refuseSecretsIsNotInThisBuild" = "이 빌드에는 비밀 정보가 없어요";
 "refuseSecretsTab" = "비밀 정보";
 "refuseSettingsIsAlreadyOpen" = "설정이 이미 열려 있어요";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "내 기기";
 "settingsDevicesLastAbilityAsk" = "%1$@ 컴퓨터에 할 일이 남지 않아요. 제거할까요?";
 "settingsDevicesLeaveAndAdd" = "나가고 추가";
+"settingsDevicesLinkCommandUsage" = "여기서 실행 중인 Infinitary에서 한 번만 쓸 수 있는 다른 컴퓨터용 링크를 출력해요.";
 "settingsDevicesListMode" = "목록";
 "settingsDevicesLivesHere" = "일등항해사는 여기에 있어요";
 "settingsDevicesLivesThere" = "일등항해사는 그곳에 있어요";
@@ -6815,6 +6832,7 @@
 "settingsSharingReportOnlyPhone" = "모델이 쓴 말에 대한 신고는 페어링된 휴대폰에서만 보낼 수 있어요.";
 "settingsSharingTerms" = "약관";
 "settingsSharingUpdateCheck" = "진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 Infinitary Labs에 알려요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.";
+"settingsSharingUpdateCheckTo" = "진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 %1$@에 알려요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.";
 "settingsSharingWhatWouldLeave" = "%1$@에서 나가게 될 내용";
 "settingsSoundAmbientMusic" = "앰비언트 음악";
 "settingsSoundAmbientMusicDescription" = "이 컴퓨터에서 재생하는 동안 절차적으로 생성하는 잔잔한 음악이라 반복되지 않아요. 선원들의 작업을 따라 바뀌고, 선장님을 기다리는 일이 있으면 차임이 울려요.";
@@ -7553,7 +7571,7 @@
 "shellGateCommandsHead" = "명령으로 다른 컴퓨터에 저를 설정하기";
 "shellGateCommandsInstall" = "그곳에 Infinitary를 설치하세요.";
 "shellGateCommandsLink" = "그곳에서 이 컴퓨터용 링크를 만드세요:";
-"shellGateCommandsMac" = "Mac에서는 infinitary 대신 %1$@를 입력하세요.";
+"shellGateCommandsMac" = "Mac에서는 %1$@ 대신 %2$@를 입력하세요.";
 "shellGateCommandsPaste" = "출력된 링크를 여기에 붙여넣으세요.";
 "shellGateCommandsStart" = "그곳에서 저를 시작하세요:";
 "shellGateConnecting" = "%1$@ 연결 중";

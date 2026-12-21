@@ -2169,7 +2169,7 @@
     <string name="devicesFirstMatesThisComputer">На этом компьютере</string>
     <string name="devicesHandOverRunsOn">Где выполняется: этот компьютер, на котором теперь работают ваш старпом и его задачи</string>
     <string name="devicesHandOverTask">Теперь выполняется здесь: ваш старпом перешёл на компьютер, где она выполнялась, и принял её работу — с той же рабочей копией и теми же файлами</string>
-    <string name="devicesHomeAccountAsk">Создать там для старпома аккаунт с именем infinitary?</string>
+    <string name="devicesHomeAccountAsk">Создать там для старпома аккаунт с именем %1$s?</string>
     <string name="devicesHomeAccountMake">Создать</string>
     <string name="devicesHomeAddressHead">Настройте меня на другом компьютере</string>
     <string name="devicesHomeAskAgain">Спросить снова</string>
@@ -2367,6 +2367,11 @@
     <string name="devicesNearbyPortPlaceholder">Порт 22</string>
     <string name="devicesNearbyRemoteLoginOn">Там должен быть включён «Удаленный вход».</string>
     <string name="devicesNearbySshOn">На нём должен быть включён SSH-сервер (на Mac — «Удаленный вход»).</string>
+    <string name="devicesNoBuild">Этот компьютер не может обновить Infinitary на компьютере %1$s: у него нет Infinitary для системы того компьютера, и опубликованной версии тоже нет.</string>
+    <string name="devicesNoBuildAdd">Этот компьютер не может настроить Infinitary на компьютере %1$s: у него нет Infinitary для системы того компьютера, и опубликованной версии тоже нет.</string>
+    <string name="devicesNoBuildAddNext">Установите на компьютере %1$s вручную ту же версию Infinitary, что и на этом компьютере, затем добавьте его с помощью «Выполнить там команду». Там ничего не изменилось.</string>
+    <string name="devicesNoBuildInstall">Установите на компьютере %1$s вручную ту же версию Infinitary, что и на этом компьютере, затем выберите «Перезапустить Infinitary» в его строке в разделе Настройки → Устройства.</string>
+    <string name="devicesNoBuildRow">У этого компьютера нет Infinitary для его системы, поэтому обновить его отсюда нельзя. Установите там вручную ту же версию, что и на этом компьютере, затем выберите «Перезапустить Infinitary».</string>
     <string name="devicesPackageAdminLine">Там ничего не изменилось. Попросите того, кто может устанавливать там программы, выполнить эту строку: %1$s</string>
     <string name="devicesPackageAdminUpdate">Там ничего не изменилось. Попросите того, кто может устанавливать там программы, обновить Infinitary.</string>
     <string name="devicesPackageByAddress">В Ubuntu при установке пакета может потребоваться пароль от аккаунта на том компьютере.</string>
@@ -2513,6 +2518,14 @@
     <string name="draftOnlyUnavailable">Временная ошибка сервера помешала отправить черновик на проверку.</string>
     <string name="draftOnlyUnknown">Приложению не удалось подтвердить готовность черновика. Запрос не будет отправлен повторно.</string>
     <string name="draftOnlyUnsupported">Сервер не поддерживает отправку этого черновика на проверку.</string>
+    <string name="encephalonCrewClosedEvent">Задача участника экипажа закрыта</string>
+    <string name="encephalonCrewClosedInvalidKinds">Укажите виды задач через запятую: %1$s.</string>
+    <string name="encephalonCrewClosedKind">Тип</string>
+    <string name="encephalonCrewClosedProject">Проект</string>
+    <string name="encephalonCrewClosedUnknownProject">Проект «%1$s» не найден. Укажите ключ проекта.</string>
+    <string name="encephalonScoreLabel">Оценка</string>
+    <string name="encephalonScoreUseName">Оценивать задачи команды</string>
+    <string name="encephalonScoreUseReads">После закрытия задачи команды оценивает её запись по включённой шкале.</string>
     <string name="feedAddRefusedNowhere">Не удалось добавить «%1$s»: политика вашей организации не разрешает добавлять руководства и панели ниоткуда.</string>
     <string name="feedAddRefusedSources">Не удалось добавить «%2$s»: политика вашей организации разрешает добавлять руководства и панели только из %1$s.</string>
     <string name="feedAddRefusedUnreadable">Не удалось добавить «%1$s»: один из источников политики вашей организации не читается, поэтому ни руководство, ни панель нельзя добавить ниоткуда.</string>
@@ -5615,6 +5628,9 @@
     <string name="refuseNothingIsBeingFound">Поиск в этой карточке не идёт</string>
     <string name="refuseOnlyOneFirstMate">Здесь хранится только один старпом</string>
     <string name="refuseRunbooksFolderOn">Папка ваших руководств находится на компьютере %1$s</string>
+    <string name="refuseSavedDataMessage">Сохранённая работа была открыта в более новой версии Infinitary. Сохраните или переустановите совместимую альфа-версию либо дождитесь совместимой стабильной версии. Сохранённая работа не изменена.</string>
+    <string name="refuseSavedDataNext">Вы можете закрыть это окно и использовать совместимую версию.</string>
+    <string name="refuseSavedDataTitle">Эта версия не может открыть сохранённую работу</string>
     <string name="refuseSecretsIsNotInThisBuild">Раздела «Секреты» нет в этой сборке</string>
     <string name="refuseSecretsTab">Секреты</string>
     <string name="refuseSettingsIsAlreadyOpen">Настройки уже открыты</string>
@@ -6579,6 +6595,7 @@
     <string name="settingsDevicesLabel">Ваши устройства</string>
     <string name="settingsDevicesLastAbilityAsk">Компьютеру %1$s больше нечего будет делать. Удалить его?</string>
     <string name="settingsDevicesLeaveAndAdd">Покинуть и добавить</string>
+    <string name="settingsDevicesLinkCommandUsage">Выводит одноразовую ссылку для другого компьютера из Infinitary, запущенного здесь.</string>
     <string name="settingsDevicesListMode">Список</string>
     <string name="settingsDevicesLivesHere">Здесь живёт ваш старпом</string>
     <string name="settingsDevicesLivesThere">Там живёт ваш старпом</string>
@@ -8352,6 +8369,7 @@
     <string name="settingsSharingReportOnlyPhone">Жалобу на слова модели отправляет только подключённый телефон.</string>
     <string name="settingsSharingTerms">Условия</string>
     <string name="settingsSharingUpdateCheck">Независимо от «Диагностики», проверка обновлений также сообщает Infinitary Labs, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт.</string>
+    <string name="settingsSharingUpdateCheckTo">Независимо от «Диагностики», проверка обновлений также сообщает серверу %1$s, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт.</string>
     <string name="settingsSharingWhatWouldLeave">Что покинет %1$s</string>
     <string name="settingsSoundAmbientMusic">Фоновая музыка</string>
     <string name="settingsSoundAmbientMusicDescription">Спокойная музыка, которую ваш компьютер создаёт прямо во время звучания, поэтому она никогда не повторяется по кругу. Она следует за работой экипажа и подаёт сигнал, когда что-то ждёт вас.</string>
@@ -9192,7 +9210,7 @@
     <string name="shellGateCommandsHead">Настройте меня на другом компьютере с помощью команд</string>
     <string name="shellGateCommandsInstall">Установите там Infinitary.</string>
     <string name="shellGateCommandsLink">Создайте там ссылку для этого компьютера:</string>
-    <string name="shellGateCommandsMac">На Mac введите %1$s вместо infinitary.</string>
+    <string name="shellGateCommandsMac">На Mac введите %2$s вместо %1$s.</string>
     <string name="shellGateCommandsPaste">Вставьте сюда ссылку, которую выведет команда.</string>
     <string name="shellGateCommandsStart">Запустите меня там:</string>
     <string name="shellGateConnecting">Подключение: %1$s</string>

@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "Trên máy tính này";
 "devicesHandOverRunsOn" = "Chạy trên: máy tính này, nơi giờ chạy thuyền phó của bạn và công việc của nó";
 "devicesHandOverTask" = "Giờ chạy ở đây: thuyền phó của bạn đã chuyển đến máy tính đang chạy nó và tiếp quản công việc, vẫn bản làm việc và các tệp cũ";
-"devicesHomeAccountAsk" = "Tạo một tài khoản tên infinitary ở đó cho thuyền phó của bạn?";
+"devicesHomeAccountAsk" = "Tạo một tài khoản tên %1$@ ở đó cho thuyền phó của bạn?";
 "devicesHomeAccountMake" = "Tạo tài khoản";
 "devicesHomeAddressHead" = "Thiết lập tôi trên một máy tính khác";
 "devicesHomeAskAgain" = "Hỏi lại";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "Cổng 22";
 "devicesNearbyRemoteLoginOn" = "Đăng nhập từ xa phải được bật ở đó.";
 "devicesNearbySshOn" = "Máy chủ SSH của máy, hoặc Đăng nhập từ xa trên máy Mac, phải được bật.";
+"devicesNoBuild" = "Máy tính này không thể cập nhật Infinitary trên %1$@: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.";
+"devicesNoBuildAdd" = "Máy tính này không thể thiết lập Infinitary trên %1$@: máy không có Infinitary dành cho hệ điều hành của máy tính đó, và cũng chưa có bản nào được phát hành.";
+"devicesNoBuildAddNext" = "Hãy tự cài đặt phiên bản Infinitary của máy tính này trên %1$@, sau đó thêm máy bằng “Chạy một lệnh ở máy đó”. Chưa có gì thay đổi ở đó.";
+"devicesNoBuildInstall" = "Hãy tự cài đặt phiên bản Infinitary của máy tính này trên %1$@, sau đó chọn “Khởi động lại Infinitary” ở dòng của máy trong Cài đặt → Thiết bị.";
+"devicesNoBuildRow" = "Máy tính này không có Infinitary dành cho hệ điều hành của máy đó nên không thể cập nhật máy. Hãy tự cài đặt phiên bản của máy tính này ở đó, sau đó chọn “Khởi động lại Infinitary”.";
 "devicesPackageAdminLine" = "Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó chạy dòng lệnh này: %1$@";
 "devicesPackageAdminUpdate" = "Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó cập nhật Infinitary.";
 "devicesPackageByAddress" = "Trên Ubuntu, việc cài đặt gói của ứng dụng có thể yêu cầu mật khẩu của tài khoản ở đó.";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "Lỗi tạm thời của máy chủ khiến bản nháp không thể gửi đi xét duyệt.";
 "draftOnlyUnknown" = "Ứng dụng không xác nhận được bản nháp đã sẵn sàng. Ứng dụng sẽ không gửi lại yêu cầu.";
 "draftOnlyUnsupported" = "Máy chủ không hỗ trợ gửi bản nháp này để xét duyệt.";
+"encephalonCrewClosedEvent" = "Một tác vụ của thành viên đội ngũ đóng lại";
+"encephalonCrewClosedInvalidKinds" = "Nhập các loại tác vụ, cách nhau bằng dấu phẩy: %1$@.";
+"encephalonCrewClosedKind" = "Loại";
+"encephalonCrewClosedProject" = "Dự án";
+"encephalonCrewClosedUnknownProject" = "Không có dự án nào tên “%1$@”. Hãy nhập khóa dự án.";
+"encephalonScoreLabel" = "Điểm";
+"encephalonScoreUseName" = "Chấm điểm việc của đội";
+"encephalonScoreUseReads" = "Khi việc của đội kết thúc, chấm điểm hồ sơ theo bảng tiêu chí đang bật.";
 "feedAddRefusedNowhere" = "Không thể thêm \"%1$@\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.";
 "feedAddRefusedSources" = "Không thể thêm \"%2$@\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ %1$@.";
 "feedAddRefusedUnreadable" = "Không thể thêm \"%1$@\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "Không có nội dung nào đang được tìm trong thẻ này";
 "refuseOnlyOneFirstMate" = "Ở đây chỉ giữ một thuyền phó";
 "refuseRunbooksFolderOn" = "Thư mục quy trình của bạn nằm trên %1$@";
+"refuseSavedDataMessage" = "Công việc đã lưu của bạn đã được mở bằng phiên bản Infinitary mới hơn. Hãy giữ hoặc cài đặt lại phiên bản alpha tương thích, hoặc đợi phiên bản ổn định tương thích. Công việc đã lưu của bạn không bị thay đổi.";
+"refuseSavedDataNext" = "Bạn có thể đóng cửa sổ này và dùng phiên bản tương thích.";
+"refuseSavedDataTitle" = "Phiên bản này không thể mở công việc đã lưu";
 "refuseSecretsIsNotInThisBuild" = "Bí mật không có trong bản dựng này";
 "refuseSecretsTab" = "Bí mật";
 "refuseSettingsIsAlreadyOpen" = "Cài đặt đã mở rồi";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "Thiết bị của bạn";
 "settingsDevicesLastAbilityAsk" = "%1$@ sẽ không còn việc gì để làm. Gỡ bỏ?";
 "settingsDevicesLeaveAndAdd" = "Rời khỏi và thêm";
+"settingsDevicesLinkCommandUsage" = "In ra một liên kết dùng một lần cho máy tính khác, từ Infinitary đang chạy ở đây.";
 "settingsDevicesListMode" = "Danh sách";
 "settingsDevicesLivesHere" = "Thuyền phó của bạn chạy ở đây";
 "settingsDevicesLivesThere" = "Thuyền phó của bạn chạy ở đó";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "Chỉ điện thoại đã ghép nối mới gửi được báo cáo về lời của một mô hình.";
 "settingsSharingTerms" = "Điều khoản";
 "settingsSharingUpdateCheck" = "Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho Infinitary Labs biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.";
+"settingsSharingUpdateCheckTo" = "Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho %1$@ biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.";
 "settingsSharingWhatWouldLeave" = "Những gì sẽ rời khỏi %1$@";
 "settingsSoundAmbientMusic" = "Nhạc nền";
 "settingsSoundAmbientMusicDescription" = "Nhạc dịu nhẹ, được tạo trực tiếp theo thuật toán trên máy tính của bạn khi phát nên không bao giờ lặp lại. Nhạc đi theo nhịp thủy thủ đoàn và ngân chuông khi có việc chờ bạn.";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "Thiết lập tôi trên máy tính khác bằng lệnh";
 "shellGateCommandsInstall" = "Cài đặt Infinitary trên máy đó.";
 "shellGateCommandsLink" = "Tạo liên kết trên máy đó cho máy tính này:";
-"shellGateCommandsMac" = "Trên Mac, nhập %1$@ thay cho infinitary.";
+"shellGateCommandsMac" = "Trên Mac, nhập %2$@ thay cho %1$@.";
 "shellGateCommandsPaste" = "Dán liên kết được in ra vào đây.";
 "shellGateCommandsStart" = "Khởi chạy tôi trên máy đó:";
 "shellGateConnecting" = "Đang kết nối %1$@";

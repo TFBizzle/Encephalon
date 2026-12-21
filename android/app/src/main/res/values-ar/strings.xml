@@ -2331,7 +2331,7 @@
     <string name="devicesFirstMatesThisComputer">على هذا الكمبيوتر</string>
     <string name="devicesHandOverRunsOn">يعمل على: هذا الحاسوب، الذي يشغّل الآن نائب القبطان وعمله</string>
     <string name="devicesHandOverTask">يعمل هنا الآن: وصل نائب القبطان إلى الحاسوب الذي كان يشغّلها وتولّى عملها، بنسخة العمل نفسها والملفات نفسها</string>
-    <string name="devicesHomeAccountAsk">أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟</string>
+    <string name="devicesHomeAccountAsk">أأنشئ هناك حسابًا باسم %1$s لنائب القبطان؟</string>
     <string name="devicesHomeAccountMake">أنشئه</string>
     <string name="devicesHomeAddressHead">أعدّني على حاسوب آخر</string>
     <string name="devicesHomeAskAgain">اطلب مجددًا</string>
@@ -2539,6 +2539,11 @@
     <string name="devicesNearbyPortPlaceholder">المنفذ 22</string>
     <string name="devicesNearbyRemoteLoginOn">يجب أن يكون «تسجيل الدخول عن بُعد» مفعّلًا هناك.</string>
     <string name="devicesNearbySshOn">يجب أن يكون خادم SSH فيه مفعّلًا، أو «تسجيل الدخول عن بُعد» على Mac.</string>
+    <string name="devicesNoBuild">لا يستطيع هذا الحاسوب تحديث Infinitary على %1$s: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.</string>
+    <string name="devicesNoBuildAdd">لا يستطيع هذا الحاسوب إعداد Infinitary على %1$s: ليس لديه Infinitary مناسب لنظام ذلك الحاسوب، ولا يوجد إصدار منشور له.</string>
+    <string name="devicesNoBuildAddNext">ثبِّت يدويًا على %1$s إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم أضفه عبر «تشغيل أمر هناك». لم يتغيّر شيء هناك.</string>
+    <string name="devicesNoBuildInstall">ثبِّت يدويًا على %1$s إصدار Infinitary الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary» في صفّه ضمن الإعدادات ← الأجهزة.</string>
+    <string name="devicesNoBuildRow">ليس لدى هذا الحاسوب Infinitary مناسب لنظامه، لذا لا يستطيع تحديثه. ثبِّت هناك يدويًا الإصدار الذي يعمل به هذا الحاسوب، ثم اختر «إعادة تشغيل Infinitary».</string>
     <string name="devicesPackageAdminLine">لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يشغّل هذا السطر: %1$s</string>
     <string name="devicesPackageAdminUpdate">لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يحدّث Infinitary.</string>
     <string name="devicesPackageByAddress">على Ubuntu، قد يطلب تثبيت حزمته كلمة مرور حسابه هناك.</string>
@@ -2685,6 +2690,14 @@
     <string name="draftOnlyUnavailable">منع خطأ مؤقت لدى المضيف إرسال المسودة للمراجعة.</string>
     <string name="draftOnlyUnknown">لم يتمكن التطبيق من تأكيد جاهزية المسودة. لن يعيد إرسال الطلب.</string>
     <string name="draftOnlyUnsupported">لا يدعم المضيف إرسال هذه المسودة للمراجعة.</string>
+    <string name="encephalonCrewClosedEvent">تُغلق مهمة للطاقم</string>
+    <string name="encephalonCrewClosedInvalidKinds">أدخل أنواع المهام مفصولة بفواصل: %1$s.</string>
+    <string name="encephalonCrewClosedKind">النوع</string>
+    <string name="encephalonCrewClosedProject">المشروع</string>
+    <string name="encephalonCrewClosedUnknownProject">لا يوجد مشروع باسم «%1$s». أدخل مفتاح المشروع.</string>
+    <string name="encephalonScoreLabel">النتيجة</string>
+    <string name="encephalonScoreUseName">تقييم مهام الطاقم</string>
+    <string name="encephalonScoreUseReads">عند إغلاق مهمة للطاقم، يقيّم سجلها وفق معيار تقييم مفعّل.</string>
     <string name="feedAddRefusedNowhere">تعذّرت إضافة \"%1$s\": لا تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من أي مكان.</string>
     <string name="feedAddRefusedSources">تعذّرت إضافة \"%2$s\": تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من %1$s فقط.</string>
     <string name="feedAddRefusedUnreadable">تعذّرت إضافة \"%1$s\": تعذّرت قراءة أحد مصادر سياسة مؤسستك، لذا لا يمكن إضافة أي دليل تشغيل أو لوحة من أي مكان.</string>
@@ -6005,6 +6018,9 @@
     <string name="refuseNothingIsBeingFound">لا يجري البحث عن شيء في هذه البطاقة</string>
     <string name="refuseOnlyOneFirstMate">لا يوجد هنا سوى نائب قبطان واحد</string>
     <string name="refuseRunbooksFolderOn">مجلد أدلة التشغيل على %1$s</string>
+    <string name="refuseSavedDataMessage">فُتح عملك المحفوظ بإصدار أحدث من Infinitary. احتفظ بإصدار ألفا متوافق أو أعد تثبيته، أو انتظر إصدارًا مستقرًا متوافقًا. لم يتغير عملك المحفوظ.</string>
+    <string name="refuseSavedDataNext">يمكنك إغلاق هذه النافذة واستخدام إصدار متوافق.</string>
+    <string name="refuseSavedDataTitle">لا يمكن لهذا الإصدار فتح عملك المحفوظ</string>
     <string name="refuseSecretsIsNotInThisBuild">الأسرار غير موجودة في هذا الإصدار</string>
     <string name="refuseSecretsTab">الأسرار</string>
     <string name="refuseSettingsIsAlreadyOpen">الإعدادات مفتوحة بالفعل</string>
@@ -7009,6 +7025,7 @@
     <string name="settingsDevicesLabel">أجهزتك</string>
     <string name="settingsDevicesLastAbilityAsk">لن يبقى لـ %1$s ما يفعله. إزالته؟</string>
     <string name="settingsDevicesLeaveAndAdd">المغادرة والإضافة</string>
+    <string name="settingsDevicesLinkCommandUsage">يطبع رابطًا يعمل مرة واحدة لحاسوب آخر من Infinitary الذي يعمل هنا.</string>
     <string name="settingsDevicesListMode">القائمة</string>
     <string name="settingsDevicesLivesHere">يقيم نائب القبطان هنا</string>
     <string name="settingsDevicesLivesThere">يقيم نائب القبطان هناك</string>
@@ -8864,6 +8881,7 @@
     <string name="settingsSharingReportOnlyPhone">لا يرسل البلاغ عن كلمات نموذج إلا هاتف مقترن.</string>
     <string name="settingsSharingTerms">الشروط</string>
     <string name="settingsSharingUpdateCheck">أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات Infinitary Labs أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي تُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.</string>
+    <string name="settingsSharingUpdateCheckTo">أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات %1$s أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصى عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.</string>
     <string name="settingsSharingWhatWouldLeave">ما الذي سيخرج من %1$s</string>
     <string name="settingsSoundAmbientMusic">موسيقى هادئة</string>
     <string name="settingsSoundAmbientMusicDescription">موسيقى هادئة تُولَّد إجرائيًا على حاسوبك أثناء تشغيلها، فلا تتكرر أبدًا. تتبع الطاقم وترن نغمة عندما ينتظرك شيء.</string>
@@ -9738,7 +9756,7 @@
     <string name="shellGateCommandsHead">أعدّني على حاسوب آخر بالأوامر</string>
     <string name="shellGateCommandsInstall">ثبّت Infinitary هناك.</string>
     <string name="shellGateCommandsLink">أنشئ هناك رابطًا لهذا الحاسوب:</string>
-    <string name="shellGateCommandsMac">على حاسوب Mac، اكتب %1$s بدلًا من infinitary.</string>
+    <string name="shellGateCommandsMac">على حاسوب Mac، اكتب %2$s بدلًا من %1$s.</string>
     <string name="shellGateCommandsPaste">الصق هنا الرابط الذي يطبعه.</string>
     <string name="shellGateCommandsStart">شغّلني هناك:</string>
     <string name="shellGateConnecting">جارٍ ربط %1$s</string>

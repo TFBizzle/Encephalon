@@ -2007,7 +2007,7 @@
     <string name="devicesFirstMatesThisComputer">On this computer</string>
     <string name="devicesHandOverRunsOn">Runs on: this computer, which now runs your first mate and its work</string>
     <string name="devicesHandOverTask">Runs here now: your first mate arrived on the computer that ran it and took its work over, with the same working copy and files</string>
-    <string name="devicesHomeAccountAsk">Make an account named infinitary there for your first mate?</string>
+    <string name="devicesHomeAccountAsk">Make an account named %1$s there for your first mate?</string>
     <string name="devicesHomeAccountMake">Make it</string>
     <string name="devicesHomeAddressHead">Set me up on another computer</string>
     <string name="devicesHomeAskAgain">Ask again</string>
@@ -2195,6 +2195,11 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">Remote Login must be on there.</string>
     <string name="devicesNearbySshOn">Its SSH server, or Remote Login on a Mac, must be on.</string>
+    <string name="devicesNoBuild">This computer cannot update Infinitary on %1$s: it has no Infinitary for that computer\'s system, and none is published.</string>
+    <string name="devicesNoBuildAdd">This computer cannot set up Infinitary on %1$s: it has no Infinitary for that computer\'s system, and none is published.</string>
+    <string name="devicesNoBuildAddNext">Install this computer\'s version of Infinitary on %1$s by hand, then add it with Run a command there. Nothing changed there.</string>
+    <string name="devicesNoBuildInstall">Install this computer\'s version of Infinitary on %1$s by hand, then choose Restart Infinitary on its row in Settings → Devices.</string>
+    <string name="devicesNoBuildRow">This computer has no Infinitary for its system to update it with. Install this computer\'s version there by hand, then choose Restart Infinitary.</string>
     <string name="devicesPackageAdminLine">Nothing changed there. Ask someone who can install software there to run this line: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nothing changed there. Ask someone who can install software there to update Infinitary.</string>
     <string name="devicesPackageByAddress">On Ubuntu, installing its package may ask for the password of its account there.</string>
@@ -2341,6 +2346,14 @@
     <string name="draftOnlyUnavailable">A temporary host error prevented sending the draft for review.</string>
     <string name="draftOnlyUnknown">The app could not confirm the draft became ready. It will not send the request again.</string>
     <string name="draftOnlyUnsupported">The host does not support sending this draft for review.</string>
+    <string name="encephalonCrewClosedEvent">A crew task closes</string>
+    <string name="encephalonCrewClosedInvalidKinds">Name task kinds separated by commas: %1$s.</string>
+    <string name="encephalonCrewClosedKind">Kind</string>
+    <string name="encephalonCrewClosedProject">Project</string>
+    <string name="encephalonCrewClosedUnknownProject">No project is named “%1$s”. Name a project by its key.</string>
+    <string name="encephalonScoreLabel">Score</string>
+    <string name="encephalonScoreUseName">Score crew tasks</string>
+    <string name="encephalonScoreUseReads">When a crew task closes, score its record using an enabled scoring rubric.</string>
     <string name="feedAddRefusedNowhere">Could not add \"%1$s\": your organization\'s policy allows adding runbooks and panels from nowhere.</string>
     <string name="feedAddRefusedSources">Could not add \"%2$s\": your organization\'s policy allows adding runbooks and panels only from %1$s.</string>
     <string name="feedAddRefusedUnreadable">Could not add \"%1$s\": a source of your organization\'s policy could not be read, so no runbook or panel can be added from anywhere.</string>
@@ -5225,6 +5238,9 @@
     <string name="refuseNothingIsBeingFound">Nothing is being found in this card</string>
     <string name="refuseOnlyOneFirstMate">Only one first mate is kept here</string>
     <string name="refuseRunbooksFolderOn">Your runbooks folder is on %1$s</string>
+    <string name="refuseSavedDataMessage">Your saved work was opened by a newer version of Infinitary. Keep or reinstall a compatible alpha version, or wait for a compatible stable version. Your saved work has not been changed.</string>
+    <string name="refuseSavedDataNext">You can close this window and use a compatible version.</string>
+    <string name="refuseSavedDataTitle">This version cannot open your saved work</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets is not in this build</string>
     <string name="refuseSecretsTab">Secrets</string>
     <string name="refuseSettingsIsAlreadyOpen">Settings is already open</string>
@@ -6149,6 +6165,7 @@
     <string name="settingsDevicesLabel">Your devices</string>
     <string name="settingsDevicesLastAbilityAsk">%1$s would have nothing left to do. Remove it?</string>
     <string name="settingsDevicesLeaveAndAdd">Leave it and add</string>
+    <string name="settingsDevicesLinkCommandUsage">Prints a one-use link for another computer from Infinitary running here.</string>
     <string name="settingsDevicesListMode">List</string>
     <string name="settingsDevicesLivesHere">Your first mate lives here</string>
     <string name="settingsDevicesLivesThere">Your first mate lives there</string>
@@ -7840,6 +7857,7 @@
     <string name="settingsSharingReportOnlyPhone">Only a paired phone sends a report of a model’s words.</string>
     <string name="settingsSharingTerms">The terms</string>
     <string name="settingsSharingUpdateCheck">Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.</string>
+    <string name="settingsSharingUpdateCheckTo">Whatever Diagnostics says, the update check also tells %1$s whether Infinitary on this computer already checked today and this month, so the computers that use the app can be counted. It carries no ID.</string>
     <string name="settingsSharingWhatWouldLeave">What would leave %1$s</string>
     <string name="settingsSoundAmbientMusic">Ambient music</string>
     <string name="settingsSoundAmbientMusicDescription">Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.</string>
@@ -8646,7 +8664,7 @@
     <string name="shellGateCommandsHead">Set me up on another computer with commands</string>
     <string name="shellGateCommandsInstall">Install Infinitary there.</string>
     <string name="shellGateCommandsLink">Make a link there for this computer:</string>
-    <string name="shellGateCommandsMac">On a Mac, type %1$s in place of infinitary.</string>
+    <string name="shellGateCommandsMac">On a Mac, type %2$s in place of %1$s.</string>
     <string name="shellGateCommandsPaste">Paste the link it prints here.</string>
     <string name="shellGateCommandsStart">Start me there:</string>
     <string name="shellGateConnecting">Connecting %1$s</string>

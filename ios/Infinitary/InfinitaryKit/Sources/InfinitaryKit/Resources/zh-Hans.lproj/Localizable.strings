@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "在这台电脑上";
 "devicesHandOverRunsOn" = "运行位置：这台电脑，现在由它运行你的大副及其工作";
 "devicesHandOverTask" = "现在在这里运行：你的大副来到了原本运行它的电脑，并接管了它的工作，工作副本和文件保持不变";
-"devicesHomeAccountAsk" = "要在那里为你的大副建一个名为 infinitary 的账户吗？";
+"devicesHomeAccountAsk" = "要在那里为你的大副建一个名为 %1$@ 的账户吗？";
 "devicesHomeAccountMake" = "建立";
 "devicesHomeAddressHead" = "把我设置在另一台电脑上";
 "devicesHomeAskAgain" = "再请求一次";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "端口 22";
 "devicesNearbyRemoteLoginOn" = "那台电脑必须打开“远程登录”。";
 "devicesNearbySshOn" = "它的 SSH 服务器（在 Mac 上为“远程登录”）必须打开。";
+"devicesNoBuild" = "这台电脑无法更新 %1$@ 上的 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。";
+"devicesNoBuildAdd" = "这台电脑无法在 %1$@ 上设置 Infinitary：它没有适合那台电脑系统的 Infinitary，也没有已发布的版本。";
+"devicesNoBuildAddNext" = "请在 %1$@ 上手动安装这台电脑所用版本的 Infinitary，然后用“在那里运行命令”添加它。那里没有任何改动。";
+"devicesNoBuildInstall" = "请在 %1$@ 上手动安装这台电脑所用版本的 Infinitary，然后在“设置 → 设备”中它那一行选择“重启 Infinitary”。";
+"devicesNoBuildRow" = "这台电脑没有适合其系统的 Infinitary，无法更新它。请在那里手动安装这台电脑所用的版本，然后选择“重启 Infinitary”。";
 "devicesPackageAdminLine" = "那边没有任何变化。请能在那边安装软件的人运行这一行： %1$@";
 "devicesPackageAdminUpdate" = "那边没有任何变化。请能在那边安装软件的人更新 Infinitary。";
 "devicesPackageByAddress" = "在 Ubuntu 上，安装它的软件包时可能会要求输入它那边账户的密码。";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "托管平台发生临时错误，草稿未能送审。";
 "draftOnlyUnknown" = "应用无法确认草稿已就绪，不会再次发送请求。";
 "draftOnlyUnsupported" = "托管平台不支持将此草稿送审。";
+"encephalonCrewClosedEvent" = "船员任务关闭";
+"encephalonCrewClosedInvalidKinds" = "请用逗号分隔任务类型：%1$@。";
+"encephalonCrewClosedKind" = "类型";
+"encephalonCrewClosedProject" = "项目";
+"encephalonCrewClosedUnknownProject" = "没有名为“%1$@”的项目。请输入项目键。";
+"encephalonScoreLabel" = "评分";
+"encephalonScoreUseName" = "为团队任务评分";
+"encephalonScoreUseReads" = "团队任务结束时，使用已启用的评分标准为任务记录评分。";
 "feedAddRefusedNowhere" = "无法添加“%1$@”：你所在组织的策略不允许从任何位置添加操作手册和面板。";
 "feedAddRefusedSources" = "无法添加“%2$@”：你所在组织的策略只允许从 %1$@ 添加操作手册和面板。";
 "feedAddRefusedUnreadable" = "无法添加“%1$@”：无法读取你所在组织策略的某个来源，因此无法从任何位置添加操作手册或面板。";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "此卡片中没有正在查找的内容";
 "refuseOnlyOneFirstMate" = "这里只有一位大副";
 "refuseRunbooksFolderOn" = "你的操作手册文件夹在 %1$@ 上";
+"refuseSavedDataMessage" = "你保存的工作已由较新版本的 Infinitary 打开。请保留或重新安装兼容的 alpha 版本，或等待兼容的稳定版本。你保存的工作未被更改。";
+"refuseSavedDataNext" = "你可以关闭此窗口并使用兼容的版本。";
+"refuseSavedDataTitle" = "此版本无法打开你保存的工作";
 "refuseSecretsIsNotInThisBuild" = "此版本不包含机密功能";
 "refuseSecretsTab" = "机密";
 "refuseSettingsIsAlreadyOpen" = "设置已经打开";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "你的设备";
 "settingsDevicesLastAbilityAsk" = "%1$@ 将无事可做。要移除它吗？";
 "settingsDevicesLeaveAndAdd" = "离开它并添加";
+"settingsDevicesLinkCommandUsage" = "从这里运行的 Infinitary 打印一个仅可使用一次的链接，供另一台电脑使用。";
 "settingsDevicesListMode" = "列表";
 "settingsDevicesLivesHere" = "你的大副在这里";
 "settingsDevicesLivesThere" = "你的大副在那里";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "只有已配对的手机可以发送对模型文字的举报。";
 "settingsSharingTerms" = "条款";
 "settingsSharingUpdateCheck" = "无论诊断是否开启，检查更新时也会告诉 Infinitary Labs 这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。";
+"settingsSharingUpdateCheckTo" = "无论诊断是否开启，检查更新时也会告诉 %1$@ 这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。";
 "settingsSharingWhatWouldLeave" = "会离开 %1$@ 的内容";
 "settingsSoundAmbientMusic" = "环境音乐";
 "settingsSoundAmbientMusicDescription" = "在你的电脑上边播放边程序化生成的舒缓音乐，因此从不循环。它随船员的工作变化，有事等你时会轻声提示。";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "用命令把我设置在另一台电脑上";
 "shellGateCommandsInstall" = "在那里安装 Infinitary。";
 "shellGateCommandsLink" = "在那里为这台电脑生成链接：";
-"shellGateCommandsMac" = "在 Mac 上，输入 %1$@ 代替 infinitary。";
+"shellGateCommandsMac" = "在 Mac 上，输入 %2$@ 代替 %1$@。";
 "shellGateCommandsPaste" = "把它输出的链接粘贴到这里。";
 "shellGateCommandsStart" = "在那里启动我：";
 "shellGateConnecting" = "正在连接 %1$@";

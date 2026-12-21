@@ -1680,7 +1680,7 @@
 "devicesFirstMatesThisComputer" = "このコンピュータ上";
 "devicesHandOverRunsOn" = "実行場所: このコンピュータ。一等航海士とその作業をここで実行しています";
 "devicesHandOverTask" = "ここで実行中: 一等航海士がこのタスクを実行していたコンピュータに移り、同じ作業コピーとファイルのまま作業を引き継ぎました";
-"devicesHomeAccountAsk" = "一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？";
+"devicesHomeAccountAsk" = "一等航海士用に、そちらに %1$@ という名前のアカウントを作りますか？";
 "devicesHomeAccountMake" = "作成する";
 "devicesHomeAddressHead" = "別のコンピューターに私を準備する";
 "devicesHomeAskAgain" = "もう一度頼む";
@@ -1848,6 +1848,11 @@
 "devicesNearbyPortPlaceholder" = "ポート 22";
 "devicesNearbyRemoteLoginOn" = "そのコンピューターで「リモートログイン」をオンにする必要があります。";
 "devicesNearbySshOn" = "SSH サーバー（Mac では「リモートログイン」）がオンになっている必要があります。";
+"devicesNoBuild" = "このコンピューターからは %1$@ の Infinitary をアップデートできません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。";
+"devicesNoBuildAdd" = "このコンピューターからは %1$@ に Infinitary を準備できません。そのコンピューターのシステム用の Infinitary がここになく、公開もされていません。";
+"devicesNoBuildAddNext" = "このコンピューターと同じバージョンの Infinitary を %1$@ に手動でインストールしてから、「そちらでコマンドを実行する」で追加してください。そちらでは何も変わっていません。";
+"devicesNoBuildInstall" = "このコンピューターと同じバージョンの Infinitary を %1$@ に手動でインストールしてから、設定 → デバイスのその行で「Infinitary を再起動」を選んでください。";
+"devicesNoBuildRow" = "このコンピューターには、そのシステム用の Infinitary がないため、アップデートできません。このコンピューターと同じバージョンをそこで手動でインストールしてから、「Infinitary を再起動」を選んでください。";
 "devicesPackageAdminLine" = "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、次の行を実行してもらってください: %1$@";
 "devicesPackageAdminUpdate" = "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、Infinitary をアップデートしてもらってください。";
 "devicesPackageByAddress" = "Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。";
@@ -1994,6 +1999,14 @@
 "draftOnlyUnavailable" = "ホストの一時的なエラーで下書きをレビューに送信できませんでした。";
 "draftOnlyUnknown" = "ドラフトがレビュー可能になったか確認できませんでした。リクエストは再送しません。";
 "draftOnlyUnsupported" = "このホストでは下書きをレビューに送信できません。";
+"encephalonCrewClosedEvent" = "クルーのタスクが終了する";
+"encephalonCrewClosedInvalidKinds" = "タスクの種類をカンマで区切って指定してください: %1$@。";
+"encephalonCrewClosedKind" = "種類";
+"encephalonCrewClosedProject" = "プロジェクト";
+"encephalonCrewClosedUnknownProject" = "「%1$@」というプロジェクトはありません。プロジェクトキーを指定してください。";
+"encephalonScoreLabel" = "スコア";
+"encephalonScoreUseName" = "クルーのタスクを採点";
+"encephalonScoreUseReads" = "クルーのタスクが終了すると、有効な採点基準を使って記録を採点します。";
 "feedAddRefusedNowhere" = "「%1$@」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。";
 "feedAddRefusedSources" = "「%2$@」を追加できませんでした：組織のポリシーで、ランブックとパネルは %1$@ からのみ追加できます。";
 "feedAddRefusedUnreadable" = "「%1$@」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。";
@@ -4442,6 +4455,9 @@
 "refuseNothingIsBeingFound" = "このカードでは何も検索していません";
 "refuseOnlyOneFirstMate" = "ここにある一等航海士は1人だけです";
 "refuseRunbooksFolderOn" = "ランブックのフォルダは %1$@ にあります";
+"refuseSavedDataMessage" = "保存した作業は、より新しいバージョンの Infinitary で開かれました。互換性のあるアルファ版を使い続けるか再インストールするか、互換性のある安定版をお待ちください。保存した作業は変更されていません。";
+"refuseSavedDataNext" = "このウィンドウを閉じて、互換性のあるバージョンを使えます。";
+"refuseSavedDataTitle" = "このバージョンでは保存した作業を開けません";
 "refuseSecretsIsNotInThisBuild" = "このビルドにはシークレットがありません";
 "refuseSecretsTab" = "シークレット";
 "refuseSettingsIsAlreadyOpen" = "設定はすでに開いています";
@@ -5286,6 +5302,7 @@
 "settingsDevicesLabel" = "あなたのデバイス";
 "settingsDevicesLastAbilityAsk" = "%1$@ にはできることがなくなります。削除しますか？";
 "settingsDevicesLeaveAndAdd" = "離脱して追加";
+"settingsDevicesLinkCommandUsage" = "ここで動いている Infinitary から、別のコンピューター用の1回だけ有効なリンクを出力します。";
 "settingsDevicesListMode" = "リスト";
 "settingsDevicesLivesHere" = "一等航海士はここにいます";
 "settingsDevicesLivesThere" = "一等航海士はそちらにいます";
@@ -6813,6 +6830,7 @@
 "settingsSharingReportOnlyPhone" = "モデルの言葉の報告を送れるのは、ペアリングしたスマートフォンだけです。";
 "settingsSharingTerms" = "規約";
 "settingsSharingUpdateCheck" = "診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも Infinitary Labs に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。";
+"settingsSharingUpdateCheckTo" = "診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも %1$@ に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。";
 "settingsSharingWhatWouldLeave" = "%1$@ から送られる内容";
 "settingsSoundAmbientMusic" = "アンビエント音楽";
 "settingsSoundAmbientMusicDescription" = "あなたのコンピューターで再生しながらプロシージャル生成する穏やかな音楽なので、ループしません。乗組員の動きに合わせて変わり、あなたを待つものがあるとチャイムが鳴ります。";
@@ -7551,7 +7569,7 @@
 "shellGateCommandsHead" = "コマンドで別のコンピューターに私を準備する";
 "shellGateCommandsInstall" = "そちらに Infinitary をインストールします。";
 "shellGateCommandsLink" = "そちらでこのコンピューター用のリンクを作ります:";
-"shellGateCommandsMac" = "Mac では infinitary の代わりに %1$@ と入力します。";
+"shellGateCommandsMac" = "Mac では %1$@ の代わりに %2$@ と入力します。";
 "shellGateCommandsPaste" = "表示されたリンクをここに貼り付けます。";
 "shellGateCommandsStart" = "そちらで私を起動します:";
 "shellGateConnecting" = "%1$@ に接続中";

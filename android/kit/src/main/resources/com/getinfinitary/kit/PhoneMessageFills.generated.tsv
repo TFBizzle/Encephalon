@@ -1760,7 +1760,7 @@ devicesFirstMatesSwitchNamed	name
 devicesFirstMatesThisComputer		
 devicesHandOverRunsOn		
 devicesHandOverTask		
-devicesHomeAccountAsk		
+devicesHomeAccountAsk	account	
 devicesHomeAccountMake		
 devicesHomeAddressHead		
 devicesHomeAskAgain		
@@ -1933,6 +1933,11 @@ devicesNearbyPort
 devicesNearbyPortPlaceholder		
 devicesNearbyRemoteLoginOn		
 devicesNearbySshOn		
+devicesNoBuild	device	
+devicesNoBuildAdd	device	
+devicesNoBuildAddNext	device	
+devicesNoBuildInstall	device	
+devicesNoBuildRow		
 devicesPackageAdminLine	line	
 devicesPackageAdminUpdate		
 devicesPackageByAddress		
@@ -2079,6 +2084,14 @@ draftOnlySignIn
 draftOnlyUnavailable		
 draftOnlyUnknown		
 draftOnlyUnsupported		
+encephalonCrewClosedEvent		
+encephalonCrewClosedInvalidKinds	kinds	
+encephalonCrewClosedKind		
+encephalonCrewClosedProject		
+encephalonCrewClosedUnknownProject	project	
+encephalonScoreLabel		
+encephalonScoreUseName		
+encephalonScoreUseReads		
 feedAddRefusedNowhere	title	
 feedAddRefusedSources	entries,title	
 feedAddRefusedUnreadable	title	
@@ -4636,6 +4649,9 @@ refuseNoUpdateIsSavingWorkNow
 refuseNothingIsBeingFound		
 refuseOnlyOneFirstMate		
 refuseRunbooksFolderOn	computer	
+refuseSavedDataMessage		
+refuseSavedDataNext		
+refuseSavedDataTitle		
 refuseSecretsIsNotInThisBuild		
 refuseSecretsTab		
 refuseSettingsIsAlreadyOpen		
@@ -5500,6 +5516,7 @@ settingsDevicesKeepsCopyOnly
 settingsDevicesLabel		
 settingsDevicesLastAbilityAsk	device	
 settingsDevicesLeaveAndAdd		
+settingsDevicesLinkCommandUsage		
 settingsDevicesListMode		
 settingsDevicesLivesHere		
 settingsDevicesLivesThere		
@@ -7068,6 +7085,7 @@ settingsSharingReportNoCard
 settingsSharingReportOnlyPhone		
 settingsSharingTerms		
 settingsSharingUpdateCheck		
+settingsSharingUpdateCheckTo	destination	
 settingsSharingWhatWouldLeave	place	
 settingsSoundAmbientMusic		
 settingsSoundAmbientMusicDescription		
@@ -7823,7 +7841,7 @@ shellGateChoiceRunningSub
 shellGateCommandsHead		
 shellGateCommandsInstall		
 shellGateCommandsLink		
-shellGateCommandsMac	path	
+shellGateCommandsMac	command,path	
 shellGateCommandsPaste		
 shellGateCommandsStart		
 shellGateConnecting	name	
