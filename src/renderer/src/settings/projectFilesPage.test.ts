@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { projectFilesPage } from "./ProjectFilesLink";
+import { projectFilesLink, projectFilesPage } from "./ProjectFilesLink";
 
 /**
  * Learn more, beside a setting or an automation that comes from a
@@ -65,6 +65,16 @@ describe("the project files Learn more link", () => {
     );
     expect(sectionOf(new URL(projectFilesPage("automations", language)))).toContain(
       "project-rule.schema.json",
+    );
+  });
+
+  // Encephalon's ask: it publishes no docs site, so Learn more links none
+  // instead of the official Infinitary's (docs/encephalon/4-conversion-and-interface.md, B7).
+  it("is no link when the docs site is not linked, and the page when it is", () => {
+    expect(projectFilesLink("settings", "en", false)).toBeNull();
+    expect(projectFilesLink("automations", "fr", false)).toBeNull();
+    expect(projectFilesLink("settings", "en", true)).toBe(
+      "https://docs.getinfinitary.com/project-files/#settings",
     );
   });
 });
