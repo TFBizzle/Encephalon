@@ -127,8 +127,8 @@ export const RULES: readonly Rule[] = [
   // --- readers named by the old name itself, or by the sentence around it ---
   {
     class: "reader",
-    why: "this ledger, which names the old names to find them, and its test",
-    path: /^(scripts\/old-names\.ts|tests\/old-names\.test\.ts)$/,
+    why: "this ledger, which names the old names to find them, and its test; Encephalon's surface-name ledger, which copies the old names it finds in its own rows",
+    path: /^(scripts\/old-names\.ts|tests\/old-names\.test\.ts|scripts\/encephalon\/surface-names\.(ts|ledger\.json))$/,
   },
   {
     class: "reader",

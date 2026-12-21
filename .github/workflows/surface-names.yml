@@ -1,0 +1,31 @@
+name: surface-names
+
+# The surface-name ledger of Encephalon (scripts/encephalon/surface-names.ts):
+# every Infinitary name the files still carry is classified, and a new one
+# that no rule or ledger entry takes fails this check. It runs on every pull
+# request, as the sync rule runs it before a sync's review
+# (.infinitary/rules/upstream-sync.md). It runs from this workflow rather than
+# from package.json's check line, which upstream edits often and would clash on
+# every sync.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  surface-names:
+    name: Pull request · Surface-name ledger
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      # Plain Node type stripping: the script needs no install.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: node scripts/encephalon/surface-names.ts

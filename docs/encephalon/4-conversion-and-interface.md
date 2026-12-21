@@ -181,6 +181,7 @@ Bare `vX.Y.Z` tags stay Kun's alone; the update factory syncs only those.
 | Check | Effect |
 | --- | --- |
 | `scripts/old-names.ts` (old-name ledger) | Watches Firstmate 3000 names only; will not refuse Encephalon |
+| `scripts/encephalon/surface-names.ts` (Encephalon's name ledger) | Fails any Infinitary name no rule or ledger row classifies; runs in the sync's step 5 and on every pull request (`.github/workflows/surface-names.yml`) |
 | `tests` for `codeNames.ts` and folder names | Must be updated with A1 and A2 |
 | `scripts/raw-words.ts` | New words go through the catalog |
 | Card and frame snapshots | May show the new name; regenerate |
