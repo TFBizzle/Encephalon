@@ -4,10 +4,12 @@
 //   node scripts/encephalon/gate/gate.mjs rules  --base <commit> --head <commit> [--pull <n> --repo <owner/name>] [--json <file>]
 //   node scripts/encephalon/gate/gate.mjs packet --base <commit> --head <commit> --out <folder>
 //   node scripts/encephalon/gate/gate.mjs review --manifest <file> --merge-model <id> <review.json>...
+//   node scripts/encephalon/gate/gate.mjs land   --head <commit> --rules <rules.json> --manifest <file> --merge-model <id> [--main <ref>] [--json <file>] <review.json>...
 //
 // It reads commits as data through git and never checks out, installs or runs
 // what it reads, so run the copy on the default branch, never a release's own.
 // Exit status: 0 pass, 2 wait, 3 ask, 1 the gate itself failed (treat as ask).
+// For land, 0 is the one answer that lets a sync merge on its own.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,6 +22,7 @@ import {
   binaryFindings,
   decide,
   installScriptFindings,
+  landVerdict,
   lockFindings,
   pathFindings,
   reviewVerdict,
@@ -122,11 +125,15 @@ function findRelease(base, head) {
   return { tags: names, refs: brought, unreleased };
 }
 
+function fetchUpstream(options) {
+  if (!options["no-fetch"])
+    git(["fetch", "--quiet", "--no-tags", "--force", options["upstream-url"] ?? UPSTREAM_URL, `+refs/tags/*:${UPSTREAM_REFS}/tags/*`, `+refs/heads/main:${UPSTREAM_REFS}/main`]);
+}
+
 async function rules(options) {
   const base = commit(options.base);
   const head = commit(options.head);
-  if (!options["no-fetch"])
-    git(["fetch", "--quiet", "--no-tags", "--force", options["upstream-url"] ?? UPSTREAM_URL, `+refs/tags/*:${UPSTREAM_REFS}/tags/*`, `+refs/heads/main:${UPSTREAM_REFS}/main`]);
+  fetchUpstream(options);
   const now = options.now ? Date.parse(options.now) : Date.now();
   const release = findRelease(base, head);
   const result = { base, head, release: release.tags[0] ?? null, findings: [], wait: null, approved: false };
@@ -262,6 +269,72 @@ function review(options, files) {
   return result.verdict === "pass" ? 0 : 3;
 }
 
+/**
+ * The change's own merges, never upstream's: each is merged again from its
+ * two parents, and a merge git could not make by itself is one a hand
+ * resolved. A merge of more than two parents is not read, so it asks.
+ */
+function ownMerges(base, head) {
+  return git(["rev-list", "--merges", "--parents", head, `^${base}`, "--not", `--glob=${UPSTREAM_REFS}/*`])
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => {
+      const [merge, ...parents] = line.split(" ");
+      const subject = git(["show", "-s", "--format=%s", merge]).trim();
+      return { commit: merge, subject, parents, conflicts: parents.length === 2 ? conflictsOf(parents) : null };
+    });
+}
+
+function conflictsOf([ours, theirs]) {
+  const ran = spawnSync("git", ["-c", "core.quotePath=false", "merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", ours, theirs], {
+    encoding: "utf8",
+    maxBuffer: 2 ** 31 - 1,
+  });
+  // 0 is a clean merge and 1 a merge with conflicts, its tree first and the conflicted paths after it.
+  if (ran.status === 0) return [];
+  if (ran.status === 1) return ran.stdout.split("\0").slice(1).filter(Boolean);
+  return null;
+}
+
+const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
+
+/**
+ * Whether the sync may merge on its own, read at the commit that merges
+ * from git and from the gate's own output for that commit (`landVerdict`).
+ */
+function land(options, files) {
+  const head = commit(options.head);
+  const main = commit(options.main ?? "origin/main");
+  fetchUpstream(options);
+  const rules = readJson(options.rules);
+  const manifest = readJson(options.manifest);
+  const review = reviewVerdict({ manifest, reviews: files.map(readJson), mergeModel: options["merge-model"] });
+  const base = git(["rev-parse", "--verify", "--quiet", `${rules.base}^{commit}`], { allowFail: true })?.trim();
+  const result = landVerdict({
+    head,
+    rules,
+    manifest,
+    review,
+    merges: ownMerges(base ?? git(["merge-base", main, head]).trim(), head),
+    baseOnMain: Boolean(base) && isAncestor(base, main),
+  });
+  const lines = [];
+  if (result.verdict === "pass")
+    lines.push(`Merges on its own: ${head.slice(0, 12)} brings in ${rules.release} with no conflict, the fixed rules passed without the owner's label, and two makers passed every part of its review.`);
+  else {
+    lines.push(`Waits for the owner's click: ${head.slice(0, 12)} brings in ${rules.release ?? "no single release"}.`);
+    for (const { kind, detail, files: paths } of result.reasons) {
+      lines.push(`- [${kind}] ${detail}`);
+      for (const path of paths.slice(0, 20)) lines.push(`    ${path}`);
+      if (paths.length > 20) lines.push(`    and ${paths.length - 20} more`);
+    }
+    lines.push(`asks first: ${result.asksFirst}`);
+  }
+  console.log(lines.join("\n"));
+  if (options.json) writeFileSync(options.json, `${JSON.stringify({ head, main, ...result }, null, 2)}\n`);
+  return result.verdict === "pass" ? 0 : 3;
+}
+
 function parse(argv) {
   const options = {};
   const rest = [];
@@ -288,7 +361,10 @@ try {
   } else if (command === "review") {
     need("manifest", "merge-model");
     process.exitCode = review(options, rest);
-  } else throw new Error("Use rules, packet or review.");
+  } else if (command === "land") {
+    need("head", "rules", "manifest", "merge-model");
+    process.exitCode = land(options, rest);
+  } else throw new Error("Use rules, packet, review or land.");
 } catch (error) {
   console.error(`The gate could not finish, which counts as ask: ${error.message}`);
   process.exitCode = 1;

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-sync-land-check",
+      "reason": "Adds a landing check to Encephalon's own upstream gate and has its repository rule hold a sync's merge card for the maintainer's click when the check does not pass; no app behavior changes."
+    }
+  ]
+}

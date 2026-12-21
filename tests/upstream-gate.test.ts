@@ -210,6 +210,178 @@ describe("the review packet", () => {
 });
 
 /**
+ * Whether a sync merges on its own (docs/encephalon/2-fork-and-workflow.md, "Whether a sync merges on its own"):
+ * the owner's standing choice that the daily sync merges by itself only when the gate's wait,
+ * fixed rules, two-maker review and tests all pass, and otherwise asks first. Its sync rule holds
+ * the merge card for the owner's click whenever `gate.mjs land` does not pass. Each case merges
+ * a scratch upstream's release into a fork as the sync does and runs the gate's own rules, packet
+ * and land on it. The release is answered as published, and the rules are run four days later.
+ */
+describe("the landing check, run against a sync", () => {
+  const published = join(scratchDir("gate-published-"), "published.mjs");
+  writeFileSync(
+    published,
+    [
+      "globalThis.fetch = async (url) =>",
+      "  String(url).includes('/releases/tags/')",
+      "    ? Response.json({ draft: false, prerelease: false, published_at: new Date().toISOString() })",
+      "    : new Response(null, { status: 404 });",
+      "",
+    ].join("\n"),
+  );
+  const later = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString();
+  const gateRun = (cwd: string, ...args: string[]) => {
+    const ran = spawnSync(process.execPath, [gate, ...args], {
+      cwd,
+      encoding: "utf8",
+      env: {
+        ...hostEnv(),
+        GITHUB_STEP_SUMMARY: "",
+        GITHUB_TOKEN: "",
+        NODE_OPTIONS: `--import=${pathToFileURL(published).href}`,
+      },
+    });
+    return { status: ran.status, out: ran.stdout + ran.stderr };
+  };
+
+  /** A release 1.1.0 upstream, merged on the fork's sync branch; with `clash`, both sides changed one line. */
+  function sync({ clash = false, upstreamMerge = false } = {}) {
+    const { upstream, fork } = repositories();
+    if (upstreamMerge) {
+      // Upstream's own merge, its conflict resolved by upstream before the release.
+      git(upstream, "checkout", "-q", "-b", "side");
+      commit(upstream, { "feed.json": '{\n  "channel": "beta"\n}\n' }, "upstream's side work");
+      git(upstream, "checkout", "-q", "main");
+      commit(upstream, { "feed.json": '{\n  "channel": "edge"\n}\n' }, "upstream's main work");
+      expect(spawnSync("git", [...IDENTITY, "merge", "-q", "side"], { cwd: upstream }).status).toBe(
+        1,
+      );
+      commit(upstream, { "feed.json": '{\n  "channel": "stable"\n}\n' }, "merge side");
+    }
+    commit(upstream, { "src/main/index.ts": "export const start = () => 2;\n" }, "release 1.1.0");
+    git(upstream, "tag", "v1.1.0");
+    if (clash)
+      commit(
+        fork,
+        { "src/main/index.ts": "export const start = () => 10;\n" },
+        "the fork's own start",
+      );
+    const base = git(fork, "rev-parse", "HEAD");
+    git(fork, "fetch", "-q", "--tags", "origin");
+    git(fork, "checkout", "-q", "-b", "sync");
+    const merged = spawnSync(
+      "git",
+      [...IDENTITY, "merge", "-q", "--no-ff", "-m", "chore(sync): merge upstream v1.1.0", "v1.1.0"],
+      { cwd: fork, encoding: "utf8" },
+    );
+    if (merged.status !== 0) {
+      writeFileSync(join(fork, "src/main/index.ts"), "export const start = () => 2 + 10;\n");
+      git(fork, "add", "src/main/index.ts");
+      git(fork, "commit", "-q", "--no-edit");
+    }
+    return { upstream, fork, base, head: git(fork, "rev-parse", "HEAD") };
+  }
+
+  /** The gate's rules, packet and land on one commit, as the sync rule's "Land it" runs them. */
+  function land(
+    { upstream, fork, base, head }: ReturnType<typeof sync>,
+    { makers = ["Anthropic", "OpenAI"], rulesAt = head } = {},
+  ) {
+    const out = scratchDir("gate-land-");
+    const rules = join(out, "rules.json");
+    const from = ["--upstream-url", upstream];
+    gateRun(
+      fork,
+      "rules",
+      "--base",
+      base,
+      "--head",
+      rulesAt,
+      "--now",
+      later,
+      "--json",
+      rules,
+      ...from,
+    );
+    gateRun(fork, "packet", "--base", base, "--head", head, "--out", out);
+    const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
+    const models: Record<string, string> = { Anthropic: "claude-sonnet-5-5", OpenAI: "gpt-5.5" };
+    const reviews = makers.map((maker) => {
+      const path = join(out, `${maker}.json`);
+      writeFileSync(
+        path,
+        JSON.stringify({
+          reviewer: { maker, model: models[maker] },
+          parts: manifest.parts.map((part: object) => ({ ...part, verdict: "pass" })),
+        }),
+      );
+      return path;
+    });
+    const asked = [
+      "land",
+      "--head",
+      head,
+      "--main",
+      "main",
+      "--rules",
+      rules,
+      "--manifest",
+      join(out, "manifest.json"),
+      "--merge-model",
+      "claude-opus-5-5",
+      ...from,
+      ...reviews,
+    ];
+    return gateRun(fork, ...asked);
+  }
+  const lastLine = (out: string) => out.trimEnd().split("\n").at(-1);
+
+  it("lets a clean sync through only when the rules passed and two makers passed every part", () => {
+    const merged = sync();
+    const ran = land(merged);
+    expect(ran).toEqual({
+      status: 0,
+      out: `Merges on its own: ${merged.head.slice(0, 12)} brings in v1.1.0 with no conflict, the fixed rules passed without the owner's label, and two makers passed every part of its review.\n`,
+    });
+  });
+
+  it("holds a sync whose merge needed a hand, naming the file", () => {
+    const merged = sync({ clash: true });
+    const ran = land(merged);
+    expect(ran.status).toBe(3);
+    expect(ran.out).toContain(
+      `- [conflict] Merge ${merged.head.slice(0, 12)} (chore(sync): merge upstream v1.1.0) had conflicts in 1 file, resolved by hand on this branch.\n    src/main/index.ts\n`,
+    );
+    expect(lastLine(ran.out)).toBe(
+      "asks first: The upstream gate leaves this merge to the owner's click: the sync resolved conflicts in 1 file.",
+    );
+  });
+
+  it("holds a sync that one maker reviewed", () => {
+    const ran = land(sync(), { makers: ["Anthropic"] });
+    expect(ran.status).toBe(3);
+    expect(ran.out).toContain("- [review] The review needs two makers and has 1.\n");
+    expect(lastLine(ran.out)).toBe(
+      "asks first: The upstream gate leaves this merge to the owner's click: the review is not a two-maker pass of this version.",
+    );
+  });
+
+  it("holds a sync whose fixed rules were read at an earlier commit", () => {
+    const merged = sync();
+    commit(merged.fork, { "docs/sync.md": "Merged upstream 1.1.0.\n" }, "a note after the merge");
+    const head = git(merged.fork, "rev-parse", "HEAD");
+    const ran = land({ ...merged, head }, { rulesAt: merged.head });
+    expect(ran.status).toBe(3);
+    expect(ran.out).toContain("- [version] The fixed rules were not run on this version.\n");
+  });
+
+  it("does not count a merge upstream made inside its own release", () => {
+    const merged = sync({ upstreamMerge: true });
+    expect(land(merged).status).toBe(0);
+  });
+});
+
+/**
  * ENCE-119: the check's first run on GitHub failed on a pull request opened before the gate
  * reached the default branch. The event's `pull_request.base.sha` was still the default branch's
  * commit from when the pull request opened, and the workflow read both the gate's script and the

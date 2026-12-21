@@ -41,3 +41,12 @@ export function waitFinding(input: {
 }): { ask?: Finding; wait?: string };
 export function decide(input: { findings: Finding[]; wait: string | null }): "ask" | "wait" | "pass";
 export function reviewVerdict(input: { manifest: { parts: PacketPart[] }; reviews: Review[]; mergeModel: string }): { verdict: "ask" | "pass"; problems: string[] };
+export type LandMerge = { commit: string; subject: string; parents: string[]; conflicts: string[] | null };
+export function landVerdict(input: {
+  head: string;
+  rules: { base: string; head: string; verdict: string; approved: boolean } | null;
+  manifest: { base: string; head: string } | null;
+  review: { verdict: string; problems: string[] } | null;
+  merges: LandMerge[];
+  baseOnMain: boolean;
+}): { verdict: "ask" | "pass"; reasons: { kind: string; detail: string; files: string[] }[]; asksFirst: string | null };
