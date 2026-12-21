@@ -183,6 +183,15 @@ node <folder>/scripts/encephalon/sync-generated.ts --take-only
 
 A sync keeps the release's copies of its generated files and never regenerates them on this computer.
 
+### Generated files in a sync
+
+A release carries upstream's generated files, which leave out Encephalon's own messages, so the pull request's words check fails on them.
+While a sync's pull request is open, `.github/workflows/sync-regenerate.yml` runs `scripts/batch-regenerate.ts` on its head on GitHub's machines, never on a work computer.
+When the generators change files marked `linguist-generated`, it pushes one regenerated commit to the sync's branch.
+It starts from the default branch's copy, runs the release's generators in a job with a read-only token, and pushes from a second job that runs none of the release's code and takes only files the default branch's `.gitattributes` marks generated.
+A push with the workflow's own token starts no pull request check, so the sync re-pushes that commit under a new id, and its fixed rules run again with a new label for it, as "The upstream gate" says.
+The re-pushed commit keeps the regenerated trailer, so the workflow leaves it alone.
+
 ### The upstream gate
 
 **Decided (2026-12-17):** a release merges on its own only when it passes four checks on its final commit; otherwise the sync asks the captain and names what stopped it.
