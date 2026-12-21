@@ -1,5 +1,6 @@
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
+import { samePlace } from "../storage/samePlace";
 import { defaultBranchName, isAncestor } from "./changeReading";
 import { git, withWorktreeFiles } from "./git";
 
@@ -187,9 +188,8 @@ async function branchLeftUnmarked(
     ).split("\n");
     const own = await git(repoDir, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
     // `git -C` walks up to an enclosing repository, so only the root of a checkout of this one counts.
-    if (!top || !common || realpathSync(top) !== realpathSync(copy)) return undefined;
-    if (realpathSync(common) !== realpathSync(own) || !head?.startsWith("refs/heads/"))
-      return undefined;
+    if (!top || !common || !samePlace(top, copy)) return undefined;
+    if (!samePlace(common, own) || !head?.startsWith("refs/heads/")) return undefined;
     const branch = head.slice("refs/heads/".length);
     const names = "name" in request ? [request.name] : generatedNames(request.stem, taskId);
     if (!names.includes(branch) || request.savedByAnother(branch)) return undefined;
