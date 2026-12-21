@@ -150,8 +150,10 @@ See 12, "Blocker found in verification", before switching the rule on.
 
 ### Shared fixes: look upstream first
 
-Before fixing code Encephalon shares with Kun, run `node scripts/encephalon/upstream-fix.mjs <paths...>`. It lists Kun's main commits since the last merged stable release that touch those paths, with each one's age and the first stable release holding it, and reads only the upstream remote.
-If Kun has the fix, wait for its release, or cherry-pick it with `-x` once it is 3 days old. Otherwise fix it here and add the trailer `Encephalon-carried: yes` to the commit.
+Before fixing code Encephalon shares with Kun, run `node scripts/encephalon/upstream-fix.mjs <paths...>`.
+It lists Kun's main commits since the last merged stable release that touch those paths, with each one's age and the first stable release holding it, and reads only the upstream remote.
+If Kun has the fix, wait for its release, or cherry-pick it with `-x` once it is 3 days old.
+Otherwise fix it here and add the trailer `Encephalon-carried: yes` to the commit.
 
 ### The upstream gate
 
