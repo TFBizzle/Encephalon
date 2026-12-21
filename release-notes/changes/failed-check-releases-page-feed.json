@@ -6,6 +6,7 @@
       "area": "updates",
       "title": "A failed update check on Windows and Linux opens your build's own releases page",
       "body": "When an update check cannot be answered, Open the releases page on a Windows or Linux copy now opens the releases page of the feed your build reads, as on a Mac, instead of a GitHub address that does not exist.",
+      "noPicture": "This changes which address a button opens after a failed check, not how any view looks.",
       "provenance": { "origin": "change" }
     }
   ],
