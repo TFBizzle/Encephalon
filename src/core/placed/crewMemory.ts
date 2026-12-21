@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { OWN_COMMAND } from "@shared/codeNames";
 import type { CrewMemoryEvent } from "@shared/load";
 import {
   type CrewProgram,
@@ -336,6 +337,7 @@ function largest<T>(items: readonly T[], size: (item: T) => number): T | undefin
 
 /** The task a slice folder belongs to, by the word in its name. */
 function ownerOfSlice(name: string, owners: ReadonlyMap<string, string>): string | undefined {
-  if (!name.startsWith("infinitary-crew-") || !name.endsWith(".slice")) return undefined;
-  return owners.get(name.slice("infinitary-crew-".length, -".slice".length));
+  const prefix = `${OWN_COMMAND}-crew-`;
+  if (!name.startsWith(prefix) || !name.endsWith(".slice")) return undefined;
+  return owners.get(name.slice(prefix.length, -".slice".length));
 }

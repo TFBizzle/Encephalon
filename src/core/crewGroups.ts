@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { delimiter, join } from "node:path";
+import { OWN_COMMAND } from "@shared/codeNames";
 import { hostEnv } from "./hostEnv";
 import { hostPlatform } from "./platform";
 
@@ -12,10 +13,14 @@ import { hostPlatform } from "./platform";
  * plan, part 2). The app's own processes, and the first mate's model client, stay
  * in the app's group outside it.
  *
- *   infinitary.slice                 CPUWeight
- *   └ infinitary-crew.slice          CPUWeight, MemoryHigh, MemoryMax, MemorySwapMax
- *     └ infinitary-crew-<task>.slice  one per task, its programs' memory counted together
- *       └ infinitary-task-<task>-<n>.scope   one per program the app started
+ *   encephalon.slice                 CPUWeight
+ *   └ encephalon-crew.slice          CPUWeight, MemoryHigh, MemoryMax, MemorySwapMax
+ *     └ encephalon-crew-<task>.slice  one per task, its programs' memory counted together
+ *       └ encephalon-task-<task>-<n>.scope   one per program the app started
+ *
+ * Each name starts with the app's own command (`OWN_COMMAND`), so the official
+ * Infinitary under the same account keeps slices and scopes of its own and
+ * neither app sets the other's limits or reads its programs.
  *
  * The crew slice runs at a lower processor weight, Linux's counterpart of the
  * Mac's below-the-UI clamp (`atUtilityQos`), and holds every task program under
@@ -32,8 +37,9 @@ import { hostPlatform } from "./platform";
  * keeps the app running (`asTaskProgram`).
  */
 
-export const CREW_SLICE = "infinitary-crew.slice";
-const CREW_PARENT_SLICE = "infinitary.slice";
+export const CREW_SLICE = `${OWN_COMMAND}-crew.slice`;
+const CREW_PARENT_SLICE = `${OWN_COMMAND}.slice`;
+const PROBE_UNIT = `${OWN_COMMAND}-probe`;
 /** Below the default 100 every other user slice and service runs at. */
 export const CREW_CPU_WEIGHT = 20;
 const GIB = 1024 ** 3;
@@ -117,7 +123,7 @@ export function ownerWord(owner: string): string {
 }
 
 export function taskSlice(owner: string): string {
-  return `infinitary-crew-${ownerWord(owner)}.slice`;
+  return `${OWN_COMMAND}-crew-${ownerWord(owner)}.slice`;
 }
 
 export type CrewGroupsOff =
@@ -291,18 +297,10 @@ async function detect(host: CrewHost): Promise<CrewGroups> {
   // systemd before 253 refuses OOMPolicy on a scope, and never stops a
   // scope's other programs after one is stopped, so its scopes start without it.
   let oomPolicy = true;
-  let probe = await host.run(
-    systemdRun,
-    [...scopeArgs(CREW_SLICE, "infinitary-probe", true), "true"],
-    env,
-  );
+  let probe = await host.run(systemdRun, [...scopeArgs(CREW_SLICE, PROBE_UNIT, true), "true"], env);
   if (!probe.ok) {
     oomPolicy = false;
-    probe = await host.run(
-      systemdRun,
-      [...scopeArgs(CREW_SLICE, "infinitary-probe", false), "true"],
-      env,
-    );
+    probe = await host.run(systemdRun, [...scopeArgs(CREW_SLICE, PROBE_UNIT, false), "true"], env);
   }
   if (!probe.ok) return { kind: "off", why: "scope-refused" };
   return {
@@ -397,7 +395,7 @@ export function inTaskGroup(
 ): { args: string[]; runtimeDir: string } | undefined {
   const groups = current;
   if (groups.kind !== "on") return undefined;
-  const unit = `infinitary-task-${ownerWord(owner)}-${randomBytes(4).toString("hex")}`;
+  const unit = `${OWN_COMMAND}-task-${ownerWord(owner)}-${randomBytes(4).toString("hex")}`;
   if (launched.size >= MAX_LAUNCHED) {
     const oldest = launched.keys().next().value;
     if (oldest !== undefined) launched.delete(oldest);

@@ -94,7 +94,7 @@ describe("asTaskProgram", () => {
       resetCrewGroups({
         kind: "on",
         crewFolder:
-          "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/infinitary.slice/infinitary-crew.slice",
+          "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/encephalon.slice/encephalon-crew.slice",
         systemdRun,
         runtimeDir: "/run/user/1000",
         oomPolicy: true,

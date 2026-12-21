@@ -886,19 +886,21 @@ A Mac and Windows have no such killer, and start the same programs unchanged.
 On Linux where the person's own systemd runs and hands them the memory controller (`cgroup.subtree_control` of `user@<uid>.service` lists `memory`), each program the app starts for a task also starts in a group of its own: `systemd-run --user --scope` puts it in a scope for that program, inside its task's slice, inside one crew slice (#480; `crewGroups.ts`, `src/core/crewGroups.ts`).
 
 ```
-infinitary.slice                          CPUWeight=20
-└ infinitary-crew.slice                   CPUWeight=20, MemoryHigh, MemoryMax, MemorySwapMax
-  └ infinitary-crew-<task>.slice          one per task
-    └ infinitary-task-<task>-<n>.scope    one per program, OOMPolicy=continue from systemd 253
+encephalon.slice                          CPUWeight=20
+└ encephalon-crew.slice                   CPUWeight=20, MemoryHigh, MemoryMax, MemorySwapMax
+  └ encephalon-crew-<task>.slice          one per task
+    └ encephalon-task-<task>-<n>.scope    one per program, OOMPolicy=continue from systemd 253
 ```
+
+Each name starts with this app's own command (`OWN_COMMAND`), so the official Infinitary under the same account keeps its own slices and scopes, and neither app sets the other's limits or reads its programs.
 
 - **Which programs.**
   The same ones that start at score 500 above, through the same seam (`asTaskProgram`); the first mate's own shell commands go in a slice of their own.
   The app's own processes, the first mate's model client, git, installs and sign-in checks stay in the app's group.
   `systemd-run` makes the scope, moves itself into it and execs the program, so the program keeps its process number, signals, output and exit status.
 - **Processor.**
-  `infinitary.slice` runs at `CPUWeight=20` against the default 100 of its siblings, the app's own service and the desktop's session, Linux's counterpart of the Mac's below-the-UI clamp.
-  A weight divides processor time only among siblings, so it sits on `infinitary.slice`, whose one child is the crew slice, which carries the same weight.
+  `encephalon.slice` runs at `CPUWeight=20` against the default 100 of its siblings, the app's own service and the desktop's session, Linux's counterpart of the Mac's below-the-UI clamp.
+  A weight divides processor time only among siblings, so it sits on `encephalon.slice`, whose one child is the crew slice, which carries the same weight.
   The weight acts only where the person's systemd is handed the `cpu` controller too; Ubuntu 22.04 hands it `memory` and `pids` alone, so there the memory ceiling holds and the weight does nothing.
 - **Memory ceiling.**
   The crew slice holds every task's programs together under one ceiling: the computer's memory, or a lower limit set above the person's systemd such as a container's, less a reserve for the app and the desktop.

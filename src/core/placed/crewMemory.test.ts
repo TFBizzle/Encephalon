@@ -8,7 +8,7 @@ import { startCrewWatch } from "./crewWatch";
 // crewmate. Every file below was read from a disposable Ubuntu 24.04 VM
 // (systemd 255) while a task program ran into the crew's ceiling.
 const CREW =
-  "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/infinitary.slice/infinitary-crew.slice";
+  "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/encephalon.slice/encephalon-crew.slice";
 const groups: CrewGroups = {
   kind: "on",
   crewFolder: CREW,
@@ -63,12 +63,12 @@ describe("the crew's memory watch", () => {
     const hog: CrewProgram = {
       owner: "fxheld",
       program: "python3 hog.py 32",
-      unit: "infinitary-task-fxheld-a1b2c3d4",
+      unit: "encephalon-task-fxheld-a1b2c3d4",
       started: 0,
     };
     const { memory, files, clock, kept } = watch([hog]);
-    const task = `${CREW}/infinitary-crew-fxheld.slice`;
-    const scope = `${task}/infinitary-task-fxheld-a1b2c3d4.scope`;
+    const task = `${CREW}/encephalon-crew-fxheld.slice`;
+    const scope = `${task}/encephalon-task-fxheld-a1b2c3d4.scope`;
     // The runaway's first look: nothing held yet.
     files.set(`${CREW}/memory.events`, events(0));
     files.set(`${task}/memory.events`, events(0));
@@ -120,19 +120,19 @@ describe("the crew's memory watch", () => {
     const holder: CrewProgram = {
       owner: "fxstop",
       program: "python3 hold.py 400",
-      unit: "infinitary-task-fxstop-9a8b7c6d",
+      unit: "encephalon-task-fxstop-9a8b7c6d",
       started: 0,
     };
     const sleeper: CrewProgram = {
       owner: "fxstop",
       program: "sleep 600",
-      unit: "infinitary-task-fxstop-1f2e3d4c",
+      unit: "encephalon-task-fxstop-1f2e3d4c",
       started: 0,
     };
     const { memory, files, clock, kept, asked } = watch([holder, sleeper]);
-    const task = `${CREW}/infinitary-crew-fxstop.slice`;
-    const held = `${task}/infinitary-task-fxstop-9a8b7c6d.scope`;
-    const sleeping = `${task}/infinitary-task-fxstop-1f2e3d4c.scope`;
+    const task = `${CREW}/encephalon-crew-fxstop.slice`;
+    const held = `${task}/encephalon-task-fxstop-9a8b7c6d.scope`;
+    const sleeping = `${task}/encephalon-task-fxstop-1f2e3d4c.scope`;
     files.set(`${CREW}/memory.events`, events(0));
     files.set(`${task}/memory.events`, events(0));
     files.set(`${task}/memory.pressure`, pressure("0.00", 0));
@@ -162,22 +162,22 @@ describe("the crew's memory watch", () => {
       },
     ]);
     // The journal was asked about the ended scope, and named no systemd-oomd stop.
-    expect(asked).toEqual([["infinitary-task-fxstop-9a8b7c6d.scope"]]);
+    expect(asked).toEqual([["encephalon-task-fxstop-9a8b7c6d.scope"]]);
   });
 
   it("tells the task whose program systemd-oomd stopped, which no memory.events counts", async () => {
     const hog: CrewProgram = {
       owner: "fxheld",
       program: "python3 hog.py 32",
-      unit: "infinitary-task-fxheld-a1b2c3d4",
+      unit: "encephalon-task-fxheld-a1b2c3d4",
       started: 0,
     };
-    const ended: CrewProgram = { ...hog, unit: "infinitary-task-fxheld-0b1c2d3e", program: "make" };
+    const ended: CrewProgram = { ...hog, unit: "encephalon-task-fxheld-0b1c2d3e", program: "make" };
     const { memory, files, clock, kept } = watch(
       [hog, ended],
-      ["infinitary-task-fxheld-a1b2c3d4.scope"],
+      ["encephalon-task-fxheld-a1b2c3d4.scope"],
     );
-    const task = `${CREW}/infinitary-crew-fxheld.slice`;
+    const task = `${CREW}/encephalon-crew-fxheld.slice`;
     files.set(`${CREW}/memory.events`, events(1484));
     files.set(`${task}/memory.events`, events(0));
     files.set(`${task}/memory.current`, "600059904\n");
@@ -213,7 +213,7 @@ describe("the crew's memory watch", () => {
   it("tells no stop an emptied slice counted before the app restarted", async () => {
     const programs: CrewProgram[] = [];
     const { memory, files, clock, kept } = watch(programs);
-    const task = `${CREW}/infinitary-crew-fxagain.slice`;
+    const task = `${CREW}/encephalon-crew-fxagain.slice`;
     // The app's first look after a restart: the slice is empty and counts one earlier stop.
     files.set(`${CREW}/memory.events`, events(0));
     files.set(`${task}/memory.events`, events(0, 1));
@@ -224,11 +224,11 @@ describe("the crew's memory watch", () => {
     const client: CrewProgram = {
       owner: "fxagain",
       program: "Claude Code",
-      unit: "infinitary-task-fxagain-0d1e2f3a",
+      unit: "encephalon-task-fxagain-0d1e2f3a",
       started: clock.now,
     };
     programs.push(client);
-    const scope = `${task}/infinitary-task-fxagain-0d1e2f3a.scope`;
+    const scope = `${task}/encephalon-task-fxagain-0d1e2f3a.scope`;
     files.set(`${scope}/memory.events`, events(0));
     files.set(`${scope}/memory.current`, "312475648\n");
     files.set(`${task}/memory.current`, "312475648\n");
@@ -249,12 +249,12 @@ describe("the crew's memory watch", () => {
     const client: CrewProgram = {
       owner: "fxfirst",
       program: "Claude Code",
-      unit: "infinitary-task-fxfirst-4b5c6d7e",
+      unit: "encephalon-task-fxfirst-4b5c6d7e",
       started: 1_000_000,
     };
     const { memory, files, clock, kept } = watch([client]);
-    const task = `${CREW}/infinitary-crew-fxfirst.slice`;
-    const scope = `${task}/infinitary-task-fxfirst-4b5c6d7e.scope`;
+    const task = `${CREW}/encephalon-crew-fxfirst.slice`;
+    const scope = `${task}/encephalon-task-fxfirst-4b5c6d7e.scope`;
     // The slice counts one stop from before the restart; the client is new.
     files.set(`${CREW}/memory.events`, events(0));
     files.set(`${task}/memory.events`, events(0, 1));
@@ -271,11 +271,11 @@ describe("the crew's memory watch", () => {
   it("reads the units systemd-oomd stopped from the person's journal", () => {
     // `journalctl --user --output=json MESSAGE_ID=…` from the VM, fields trimmed.
     const journal = [
-      '{"MESSAGE":"infinitary-task-fxheld-a1b2c3d4.scope: systemd-oomd killed 1 process(es) in this unit.","USER_UNIT":"infinitary-task-fxheld-a1b2c3d4.scope","_PID":"901","_COMM":"systemd","MESSAGE_ID":"d989611b15e44c9dbf31e3c81256e4ed","SYSLOG_IDENTIFIER":"systemd"}',
-      '{"MESSAGE":"Started infinitary-task-fxheld-a1b2c3d4.scope - /usr/bin/python3 hog.py 32.","USER_UNIT":"infinitary-task-fxheld-a1b2c3d4.scope","MESSAGE_ID":"39f53479d3a045ac8e11786248231fbf"}',
-      '{"MESSAGE":"infinitary-task-fxst',
+      '{"MESSAGE":"encephalon-task-fxheld-a1b2c3d4.scope: systemd-oomd killed 1 process(es) in this unit.","USER_UNIT":"encephalon-task-fxheld-a1b2c3d4.scope","_PID":"901","_COMM":"systemd","MESSAGE_ID":"d989611b15e44c9dbf31e3c81256e4ed","SYSLOG_IDENTIFIER":"systemd"}',
+      '{"MESSAGE":"Started encephalon-task-fxheld-a1b2c3d4.scope - /usr/bin/python3 hog.py 32.","USER_UNIT":"encephalon-task-fxheld-a1b2c3d4.scope","MESSAGE_ID":"39f53479d3a045ac8e11786248231fbf"}',
+      '{"MESSAGE":"encephalon-task-fxst',
     ].join("\n");
-    expect(oomdStoppedUnits(journal)).toEqual(["infinitary-task-fxheld-a1b2c3d4.scope"]);
+    expect(oomdStoppedUnits(journal)).toEqual(["encephalon-task-fxheld-a1b2c3d4.scope"]);
   });
 });
 

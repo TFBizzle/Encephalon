@@ -22,7 +22,7 @@ const MANAGER = "/user.slice/user-1000.slice/user@1000.service";
 function ubuntuVm(changes: { files?: Record<string, string | undefined>; refuse?: string[] } = {}) {
   const files: Record<string, string | undefined> = {
     "/proc/meminfo": "MemTotal:        2960756 kB\nMemFree:          1873420 kB\n",
-    "/proc/self/cgroup": `0::${MANAGER}/app.slice/infinitary.service\n`,
+    "/proc/self/cgroup": `0::${MANAGER}/app.slice/encephalon.service\n`,
     [`/sys/fs/cgroup${MANAGER}/cgroup.subtree_control`]: "cpu memory pids\n",
     "/sys/fs/cgroup/user.slice/memory.max": "max\n",
     "/sys/fs/cgroup/user.slice/user-1000.slice/memory.max": "max\n",
@@ -112,7 +112,7 @@ describe("starting the groups", () => {
     const found = await startCrewGroups(host);
     expect(found).toMatchObject({
       kind: "on",
-      crewFolder: `/sys/fs/cgroup${MANAGER}/infinitary.slice/infinitary-crew.slice`,
+      crewFolder: `/sys/fs/cgroup${MANAGER}/encephalon.slice/encephalon-crew.slice`,
       systemdRun: "/usr/bin/systemd-run",
       runtimeDir: "/run/user/1000",
       ceilingBytes: 1_421_201_408,
@@ -124,21 +124,21 @@ describe("starting the groups", () => {
         "--user",
         "set-property",
         "--runtime",
-        "infinitary-crew.slice",
+        "encephalon-crew.slice",
         "CPUWeight=20",
         "MemoryHigh=1279081267",
         "MemoryMax=1421201408",
         "MemorySwapMax=177650176",
       ],
-      ["systemctl", "--user", "set-property", "--runtime", "infinitary.slice", "CPUWeight=20"],
+      ["systemctl", "--user", "set-property", "--runtime", "encephalon.slice", "CPUWeight=20"],
       [
         "/usr/bin/systemd-run",
         "--user",
         "--scope",
         "--quiet",
         "--collect",
-        "--slice=infinitary-crew.slice",
-        "--unit=infinitary-probe",
+        "--slice=encephalon-crew.slice",
+        "--unit=encephalon-probe",
         "--property=OOMPolicy=continue",
         "--",
         "true",
@@ -186,7 +186,7 @@ describe("starting the groups", () => {
   });
 
   it("lowers the ceiling as the app's own memory grows, never for page cache, and never raises it", async () => {
-    const appStat = `/sys/fs/cgroup${MANAGER}/app.slice/infinitary.service/memory.stat`;
+    const appStat = `/sys/fs/cgroup${MANAGER}/app.slice/encephalon.service/memory.stat`;
     const stat = (anon: number, file: number) => `anon ${anon}\nfile ${file}\nkernel 52428800\n`;
     const { host, files, calls } = ubuntuVm({
       files: {
@@ -222,8 +222,8 @@ describe("starting the groups", () => {
       "--scope",
       "--quiet",
       "--collect",
-      "--slice=infinitary-crew.slice",
-      "--unit=infinitary-probe",
+      "--slice=encephalon-crew.slice",
+      "--unit=encephalon-probe",
       "--",
       "true",
     ]);
@@ -238,7 +238,7 @@ describe("a task's programs in its group", () => {
     await startCrewGroups(ubuntuVm().host);
     const started = inTaskGroup("795ec4ec", "pnpm test", "/bin/sh", ["-c", "pnpm test"]);
     const unit = started?.args.find((arg) => arg.startsWith("--unit="))?.slice("--unit=".length);
-    expect(unit).toMatch(/^infinitary-task-795ec4ec-[0-9a-f]{8}$/);
+    expect(unit).toMatch(/^encephalon-task-795ec4ec-[0-9a-f]{8}$/);
     expect(started).toEqual({
       args: [
         "/usr/bin/systemd-run",
@@ -246,7 +246,7 @@ describe("a task's programs in its group", () => {
         "--scope",
         "--quiet",
         "--collect",
-        "--slice=infinitary-crew-795ec4ec.slice",
+        "--slice=encephalon-crew-795ec4ec.slice",
         `--unit=${unit}`,
         "--property=OOMPolicy=continue",
         "--",
