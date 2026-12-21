@@ -153,7 +153,8 @@ Upstream's batch regenerated the generated files after combining changes, and a 
 Encephalon's merges and rebases do the same with one script, `scripts/encephalon/sync-generated.ts`, run while the merge or rebase is stopped on a conflict:
 
 1. **Take the incoming side** of every conflicting file that `.gitattributes` marks `linguist-generated`: the merged-in branch in a merge, `main` in a rebase onto `main`.
-   The script does this with git alone and runs no code from the tree. A file the incoming side deleted stays unmerged and is reported, never guessed at.
+   The script does this with git alone and runs no code from the tree.
+   A file the incoming side deleted stays unmerged and is reported, never guessed at.
 2. **Resolve everything else by hand**, as the conflict rules above say, then run the script again.
 3. **Regenerate once**, when no conflict is left: `scripts/batch-regenerate.ts`'s generators run on the tree and the files they change are staged.
    A generator that changes a file not marked generated stops the step, with nothing staged.
@@ -162,7 +163,8 @@ Encephalon's merges and rebases do the same with one script, `scripts/encephalon
 `android/` and `ios/` are never edited by hand: their generated files come only from the generators in step 3.
 A scratch merge of v0.8.20 into `main` clashes in 141 files, 34 of them generated; step 1 alone resolves those 34 (checked against the release's bytes), and 107 hand-written files remain for step 2.
 
-The regeneration runs the tree's own generators. An upstream sync therefore runs `node scripts/encephalon/sync-generated.ts --take-only`, which stops after step 1, because the sync rule forbids running a release's code on this computer.
+The regeneration runs the tree's own generators.
+An upstream sync therefore runs `node scripts/encephalon/sync-generated.ts --take-only`, which stops after step 1, because the sync rule forbids running a release's code on this computer.
 Where the sync's regeneration runs is the captain's decision; until it is made, a sync's generated files are the release's own.
 
 ### The upstream gate

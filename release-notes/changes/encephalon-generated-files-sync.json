@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "encephalon-generated-files-sync",
+      "reason": "Rebuild the generated files after a merge or rebase onto main with a script, and document it for the sync and the crew; only how Encephalon is built and synced changes."
+    }
+  ]
+}
