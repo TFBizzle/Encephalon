@@ -39,6 +39,12 @@ describe("two Windows accounts as one account", () => {
 
   it("are two accounts when their numbers differ, even by the last part", () => {
     expect(sameAccount(ADMINISTRATOR.user, PERSON.user, ADMINISTRATOR)).toBe(false);
+    expect(
+      sameAccount(
+        "S-1-5-21-1004336348-1177238915-682003330-500",
+        "S-1-5-21-1004336348-1177238915-682003330-501",
+      ),
+    ).toBe(false);
     expect(sameAccount("SY", "BA")).toBe(false);
   });
 });
