@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "surface-name-ledger",
+      "reason": "Internal: a check of the project's own that lists every Infinitary name the code still carries and fails a new one nothing classifies; nothing a person sees changes."
+    }
+  ]
+}
