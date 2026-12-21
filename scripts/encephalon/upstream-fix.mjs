@@ -8,8 +8,9 @@
 //
 //   node scripts/encephalon/upstream-fix.mjs <paths...>
 //
-// It reads the public `upstream` remote only: it fetches its main and tags into
-// its own refs and never pushes. A listed commit may hold the fix or only touch
+// It reads the public `upstream` remote only: it fetches its main into the
+// shared remote-tracking ref refs/remotes/upstream/main, whose reflog dates each
+// commit's first fetch, and its tags into refs/upstream-fix/tags/. It never pushes. A listed commit may hold the fix or only touch
 // the same files, so read each one before deciding. A cherry-pick uses `-x`,
 // which the sync rule relies on.
 
