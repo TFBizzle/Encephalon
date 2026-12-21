@@ -20,7 +20,8 @@
  *
  * Plain Node type stripping, no install.
  *
- *   node scripts/encephalon/surface-names.ts            exits 1 naming each unclassified name
+ *   node scripts/encephalon/surface-names.ts            exits 1 naming each unclassified name and each ledger row
+ *                                                       that counts more names than the scan finds
  *   node scripts/encephalon/surface-names.ts --counts   counts by family and class
  *   node scripts/encephalon/surface-names.ts --list     every name with its class and where it is
  *   node scripts/encephalon/surface-names.ts --rev <commit>   reads that commit's tree, not the working copy
@@ -86,6 +87,11 @@ export const RULES: readonly Rule[] = [
     path: /^(ios|android)\//,
   },
   {
+    class: "parked",
+    why: "the phone apps' build, test and release tooling and their docs: parked with the apps, classified only",
+    path: /^(scripts\/(affected-phone|android-|generate-phone|generate-messages|phone-|render-phone-icon|test-phone|virtual-mac\/phone)|tests\/(affected-android|android-|encephalon-android|generate-messages|phone-|fixtures\/phone-|helpers\/phone)|packaging\/(phone-|play-store|app-store)|docs\/(ios|android|android-build|phone-push)\.md$|docs-site\/src\/content\/docs\/([a-z-]+\/)?iphone-and-ipad\.md$)/,
+  },
+  {
     class: "history",
     why: "published or recorded: release notes, the changelog and notice, the conversion's planning records and the rename's record",
     path: /^(release-notes\/|CHANGELOG\.md$|NOTICE$|docs\/encephalon\/|docs\/infinitary-rename\.md$|src\/shared\/contract-changes\/)/,
@@ -129,6 +135,17 @@ export const RULES: readonly Rule[] = [
   },
   {
     class: "plumbing",
+    why: "the git ref namespace the app publishes and fetches its practice and checkout refs under, which points at no one outside the project (§11 E)",
+    line: /refs\/infinitary\//,
+    families: ["data-folder"],
+  },
+  {
+    class: "plumbing",
+    why: "the product-name swap table, its script and its test, which name the names they swap, as this check names its own (§11 E)",
+    path: /^(product-name\.json|scripts\/product-name\.ts|tests\/product-name\.test\.ts)$/,
+  },
+  {
+    class: "plumbing",
     why: "a shell's process label, which points at no one (§11 E)",
     path: /^src\/core\/(helper\/update|update\/linuxInstall)\.ts$/,
     families: ["data-folder", "file-name"],
@@ -149,7 +166,11 @@ export const RULES: readonly Rule[] = [
 
 export type Hit = { family: string; name: string; at: number };
 
-/** Every name on one line, longest first; a name inside a longer one counts once. */
+/**
+ * Every name on one line, in position order. Where one name sits inside a
+ * longer name at the same spot, the longer one stands and the shorter does not
+ * count, so `"Infinitary.app"` is one code string, not a code string and a file name.
+ */
 export function hitsIn(path: string, line: string): Hit[] {
   const codeFile = !path.endsWith(".md") && !CATALOG.test(path);
   const found: Hit[] = [];
@@ -257,23 +278,26 @@ export function readLedger(root: string): LedgerEntry[] {
   }
 }
 
-/** Every name at the root or at one commit, classified by the rules, then by the ledger. */
-export function ledger(root: string, rev?: string): LedgerRow[] {
-  return classifyScan(scan(root, rev), readLedger(root));
+const keyOf = (path: string, family: string, name: string) => `${path}\t${family}\t${name}`;
+
+/** How many names no rule takes, per file, family and name. */
+function unruledCounts(found: Scanned[]): Map<string, number> {
+  const unruled = new Map<string, number>();
+  for (const { path, hit, text } of found) {
+    if (ruleFor(path, text, hit)) continue;
+    const key = keyOf(path, hit.family, hit.name);
+    unruled.set(key, (unruled.get(key) ?? 0) + 1);
+  }
+  return unruled;
 }
 
 /** The pure part of the check: the rules first, then the ledger's counts for what no rule takes. */
 export function classifyScan(found: Scanned[], entries: LedgerEntry[]): LedgerRow[] {
   const ledgered = new Map<string, number>();
-  for (const entry of entries)
-    ledgered.set(`${entry.path}\t${entry.family}\t${entry.name}`, entry.count);
-  const unruled = new Map<string, number>();
+  for (const entry of entries) ledgered.set(keyOf(entry.path, entry.family, entry.name), entry.count);
+  const unruled = unruledCounts(found);
   const rows = found.map(({ path, line, hit, text }) => {
     const rule = ruleFor(path, text, hit);
-    if (!rule) {
-      const key = `${path}\t${hit.family}\t${hit.name}`;
-      unruled.set(key, (unruled.get(key) ?? 0) + 1);
-    }
     return {
       path,
       line,
@@ -286,10 +310,19 @@ export function classifyScan(found: Scanned[], entries: LedgerEntry[]): LedgerRo
   // A ledger entry covers as many names as it counts; a rise past that is new.
   return rows.map((row) => {
     if (row.class !== null) return row;
-    const key = `${row.path}\t${row.family}\t${row.name}`;
+    const key = keyOf(row.path, row.family, row.name);
     const covered = (ledgered.get(key) ?? 0) >= (unruled.get(key) ?? 0);
     return covered ? { ...row, class: "open" as const, why: OPEN_WHY } : row;
   });
+}
+
+/**
+ * The ledger rows that count more names than the scan still finds: a renamed
+ * name whose row kept its count, which a later sync could bring back unnoticed.
+ */
+export function staleRows(found: Scanned[], entries: LedgerEntry[]): LedgerEntry[] {
+  const unruled = unruledCounts(found);
+  return entries.filter((entry) => entry.count > (unruled.get(keyOf(entry.path, entry.family, entry.name)) ?? 0));
 }
 
 /** The ledger a working copy would write: every name no rule takes, counted. */
@@ -319,7 +352,9 @@ function main(argv: string[]): number {
   }
   const revIndex = argv.indexOf("--rev");
   const rev = revIndex >= 0 ? argv[revIndex + 1] : undefined;
-  const rows = ledger(root, rev);
+  const found = scan(root, rev);
+  const entries = readLedger(root);
+  const rows = classifyScan(found, entries);
   if (argv.includes("--list")) {
     for (const row of rows)
       console.log(`${row.class ?? "UNCLASSIFIED"}\t${row.family}\t${row.name}\t${row.path}:${row.line}`);
@@ -336,8 +371,13 @@ function main(argv: string[]): number {
     console.log(`${String(rows.length).padStart(6)}  every name`);
     return 0;
   }
+  const stale = staleRows(found, entries);
+  for (const entry of stale)
+    console.error(
+      `${LEDGER_FILE}: ${entry.path} lists ${entry.count} ${entry.family} ${entry.name} but the scan finds fewer; lower its count or delete the row`,
+    );
   const unclassified = rows.filter((row) => row.class === null);
-  if (unclassified.length === 0) {
+  if (stale.length === 0 && unclassified.length === 0) {
     console.log(`surface-names: ${rows.length} name(s), every one classified`);
     return 0;
   }
@@ -345,7 +385,9 @@ function main(argv: string[]): number {
     console.error(
       `${row.path}:${row.line}: ${row.name} (${row.family}) is an Infinitary surface name no rule or ledger entry classifies; rename it to Encephalon's, or add the rule that says why it stays (scripts/encephalon/surface-names.ts)`,
     );
-  console.error(`surface-names: ${unclassified.length} unclassified of ${rows.length}`);
+  console.error(
+    `surface-names: ${unclassified.length} unclassified of ${rows.length}, ${stale.length} stale ledger row(s)`,
+  );
   return 1;
 }
 

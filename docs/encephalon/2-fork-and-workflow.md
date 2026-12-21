@@ -208,7 +208,8 @@ The fixed rules, each one an ask:
 - **What the app trusts or how it is signed** changes: `packaging/`, `electron-builder*.yml`, `src/shared/releaseRequirement.ts`, `src/core/update/`, `src/main/compileCache.ts`, the signing and notarizing scripts, and the fork's own `scripts/encephalon*`.
 - **The gate, the project's settings or the crew's instructions** change: `.infinitary/`, `scripts/encephalon/gate/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, the gate's workflow and the event policy file.
   This rule also reads what upstream changed since the last release merged, so an edit the sync left out of the merge still asks.
-  The sync always keeps `main`'s copy of `.infinitary/` and `scripts/encephalon/gate/`; an upstream edit there never arrives with a release.
+  The sync always keeps `main`'s copy of `.infinitary/`, `scripts/encephalon/gate/`, and the surface-name check and its ledger (`scripts/encephalon/surface-names.ts` and `.ledger.json`); an upstream edit there never arrives with a release.
+  The surface-name check is not a fixed rule here: the sync runs it on the merge commit and reads its unclassified names, so a name a release adds stops the sync before review.
 - **A `.gitattributes` file** changes at any depth, or `main`'s own already names a merge driver, a filter or a hidden diff.
   One line there can turn the next conflict into a clean merge or keep a file out of a diff.
 - **An install script** changes: a lifecycle script of any `package.json`, a file the root install scripts run, the packages allowed to run their own (`allowBuilds`), or the package manager's version.

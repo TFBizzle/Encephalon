@@ -4,9 +4,9 @@ name: surface-names
 # every Infinitary name the files still carry is classified, and a new one
 # that no rule or ledger entry takes fails this check. It runs on every pull
 # request, as the sync rule runs it before a sync's review
-# (.infinitary/rules/upstream-sync.md). Its ledger lives beside the script, so
-# the package check's own line in package.json, which upstream edits, is not
-# touched.
+# (.infinitary/rules/upstream-sync.md). It runs from this workflow rather than
+# from package.json's check line, which upstream edits often and would clash on
+# every sync.
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ permissions:
 jobs:
   surface-names:
     name: Pull request · Surface-name ledger
-    runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
