@@ -96,14 +96,16 @@ function write(cwd: string, path: string, text: string): void {
 
 /**
  * What the phone's card generator reads and writes besides the catalogs: the
- * generator and its module loader, the code it bundles, the TypeScript
- * settings that decide how that code compiles, and the hosts and fonts it
- * writes, as the project keeps them.
+ * generator and its module loader, the code it bundles and the profile file
+ * that code imports from outside `src`, the TypeScript settings that decide
+ * how that code compiles, and the hosts and fonts it writes, as the project
+ * keeps them.
  */
 const PHONE_CARD_FILES = [
   "scripts/generate-phone-cards.ts",
   "tsconfig*.json",
   "src",
+  "packaging/encephalon-profile.json",
   "ios/Infinitary/CardRuntime",
   "ios/Infinitary/InfinitaryApp/CardAssets",
   "android/app/src/main/assets/cards",

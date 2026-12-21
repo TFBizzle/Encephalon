@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "semver-5-6-security-fix",
+      "reason": "Library upgrade: the semver 5 and 6 copies the build, lint and packaging tools use move to the releases that fix the same open security alert; nothing a person does in the app changes."
+    }
+  ]
+}
