@@ -510,16 +510,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         console.log("check:changed: the tests that read a changed file were not run, since a step above failed; they run once those pass");
       else
         for (const check of reach) {
-          const [command = "node", ...args] = runCommand(check.id, { main, base, head: snapshot?.commit });
+          const [command = "node", ...args] = runCommand(check.id, { main, base, head: snapshot?.commit, maxWorkers: REACH_WORKERS });
           console.log(`check:changed: ${check.label}`);
-          const ok = await runStreaming({ label: check.label, command, args }, { ...childEnv, REACH_MAX_WORKERS: String(REACH_WORKERS) });
+          const ok = await runStreaming({ label: check.label, command, args }, { ...childEnv });
           if (!ok) console.error(`check:changed: ${check.label} failed`);
           passed &&= ok;
         }
       const hosted = [
         ...new Set([
           ...HOSTED_ONLY.filter((item) => item.checksCode).map((item) => item.workflow),
-          ...CODE_CHECKS_STEPS.filter((item) => item.kind === "hosted").map((item) => `ci.yml's ${item.name ?? item.includes}`),
+          ...CODE_CHECKS_STEPS.filter((item) => item.kind === "hosted").map((item) => `ci.yml's ${item.name ?? item.run}`),
         ]),
       ];
       console.log(`check:changed: these run only on hosted machines, so a pass here leaves them to the pull request's checks: ${hosted.join(", ")}`);

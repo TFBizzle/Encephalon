@@ -21,6 +21,8 @@ export interface Context {
   main: string;
   base: string;
   part?: string;
+  /** The workers the tests may start, when the local check holds them below the runner's own. */
+  maxWorkers?: number;
   /**
    * The commit whose files the change is measured to, when it is not HEAD: the local check names its snapshot
    * of the working copy, so a file edited and not yet committed reaches its readers as a committed one does in CI.
@@ -99,7 +101,7 @@ export const SHARED_CHECKS: readonly SharedCheck[] = [
     reads: ["base", "part"],
     runsIn: "working-copy",
     heavy: true,
-    command: ({ base, part, head }) => ({
+    command: ({ base, part, head, maxWorkers }) => ({
       program: "node",
       args: [
         "scripts/unit-repeats.ts",
@@ -108,6 +110,7 @@ export const SHARED_CHECKS: readonly SharedCheck[] = [
         base,
         ...(head ? ["--head", head] : []),
         ...(part ? ["--part", part] : []),
+        ...(maxWorkers ? ["--max-workers", String(maxWorkers)] : []),
         "--run",
       ],
     }),
@@ -151,8 +154,8 @@ export const HOSTED_ONLY: readonly HostedOnly[] = [
 ];
 
 export interface CodeChecksStep {
-  /** The text a `run` of ci.yml's code-checks job holds. */
-  includes: string;
+  /** The whole text of the step's `run`: a step that changes is no longer the one decided on. */
+  run: string;
   /** What a line naming a hosted-only step calls it. */
   name?: string;
   /** `local` runs in `pnpm check:changed` too, as itself or as its own subset; `setup` checks nothing; `hosted` runs only in CI. */
@@ -162,17 +165,50 @@ export interface CodeChecksStep {
 
 /**
  * Every `run` step of ci.yml's code-checks job that is not a shared check. tests/pr-checks.test.ts holds the job to
- * this list, so a step added there is decided on, not left unrun before a push.
+ * this list, so a step added or edited there is decided on, not left unrun before a push.
  */
 export const CODE_CHECKS_STEPS: readonly CodeChecksStep[] = [
-  { includes: "# A self-hosted machine may keep an earlier job's files here.", kind: "setup", why: "checks out the branch with main, the batches and the release tags" },
-  { includes: "pnpm install --frozen-lockfile", kind: "setup", why: "installs the packages" },
-  { includes: "scripts/unit-repeats.ts --reach --base \"$CHANGE_BASE\" --later-parts", kind: "setup", why: "counts the parts of the tests a change reaches, which the reached-tests check runs" },
-  { includes: "pnpm typecheck", kind: "local", why: "check:changed runs the typecheck" },
-  { includes: "pnpm check", kind: "local", why: "check:changed runs the node scripts pnpm check runs and Biome on the changed files" },
-  { includes: "pnpm lint:adherence", kind: "local", why: "check:changed lints the changed renderer files" },
-  { includes: "# A plain request checks the selected commit against its first parent.", kind: "setup", why: "finds whether the Tailscale helper changed" },
-  { includes: "go test", name: "the Tailscale helper tests", kind: "hosted", why: "the Tailscale helper's Go tests and licence check, only when its files change: they need the Go toolchain, which a crewmate's computer does not hold" },
+  {
+    run: "# A self-hosted machine may keep an earlier job's files here.\nshopt -s dotglob\nrm -rf -- ./*\ngit init -q .\ngit remote add origin \"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY\"\n# The token rides this fetch alone, never the saved config, so no\n# later step reads it from the checkout.\nauth=$(printf 'x-access-token:%s' \"$TOKEN\" | base64 | tr -d '\\n')\necho \"::add-mask::$auth\"\nexport GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=\"http.$GITHUB_SERVER_URL/.extraheader\" GIT_CONFIG_VALUE_0=\"AUTHORIZATION: basic $auth\"\n# Three tries, as actions/checkout makes, for a fetch the network drops.\nfor try in 1 2 3; do\n  if git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin \"$GITHUB_SHA\" \\\n    '+refs/heads/main:refs/remotes/origin/main' \\\n    '+refs/heads/infinitary-batch/*:refs/remotes/origin/infinitary-batch/*' \\\n    '+refs/tags/v*:refs/tags/v*'; then\n    break\n  fi\n  [ \"$try\" = 3 ] && exit 1\n  sleep $((try * 10))\ndone\nunset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0\ngit checkout -q --force -B \"$GITHUB_REF_NAME\" \"$GITHUB_SHA\"\n",
+    kind: "setup",
+    why: "checks out the branch with main, the batches and the release tags",
+  },
+  {
+    run: "pnpm install --frozen-lockfile",
+    kind: "setup",
+    why: "installs the packages",
+  },
+  {
+    run: "node scripts/unit-repeats.ts --reach --base \"$CHANGE_BASE\" --later-parts",
+    kind: "setup",
+    why: "counts the parts of the tests a change reaches, which the reached-tests check runs",
+  },
+  {
+    run: "pnpm typecheck",
+    kind: "local",
+    why: "check:changed runs the typecheck",
+  },
+  {
+    run: "pnpm check",
+    kind: "local",
+    why: "check:changed runs the node scripts pnpm check runs and Biome on the changed files",
+  },
+  {
+    run: "# A plain request checks the selected commit against its first parent.\nchanged=$(git diff --name-only --no-renames \"${CHANGE_BASE:-HEAD^1}\" HEAD -- \\\n  tailscale-helper/ scripts/generate-tailscale-licenses.ts \\\n  android/app/src/main/assets/licenses/tailscale-NOTICE.txt)\nif [ -n \"$changed\" ]; then\n  echo 'run=true' >> \"$GITHUB_OUTPUT\"\nfi\n",
+    kind: "setup",
+    why: "finds whether the Tailscale helper changed",
+  },
+  {
+    run: "(cd tailscale-helper && GOTOOLCHAIN=auto go test -v -tags ts_omit_logtail -count=1 ./...) && node scripts/generate-tailscale-licenses.ts --check",
+    kind: "hosted",
+    why: "the Tailscale helper's Go tests and licence check, which run only when its files change; pnpm check:changed does not start them, so the pull request's check is the first to",
+    name: "the Tailscale helper tests",
+  },
+  {
+    run: "pnpm lint:adherence",
+    kind: "local",
+    why: "check:changed lints the changed renderer files",
+  },
 ];
 
 export function checkById(id: string): SharedCheck {

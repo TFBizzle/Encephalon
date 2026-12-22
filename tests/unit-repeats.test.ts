@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
 import {
   HEAVY_RUN_NEEDS,
@@ -420,6 +420,25 @@ describe("the pull request's direct-reader round", () => {
     expect(reporters({})).toEqual(["--reporter=default", "--reporter=json"]);
   });
 
+  // PERS-57 fix 1: the local check bounds the reached tests' workers with an argument, which no environment of the
+  // test run can add or take away.
+  it("bounds Vitest's workers only when asked to, and passes the bound to every run", () => {
+    const file = "src/shared/actions.test.ts";
+    expect(reachArgs([file], "report.json", {})).not.toContain("--maxWorkers");
+    const bounded = reachArgs([file], "report.json", {}, 1);
+    expect(
+      bounded.slice(bounded.indexOf("--maxWorkers"), bounded.indexOf("--maxWorkers") + 2),
+    ).toEqual(["--maxWorkers", "1"]);
+    const seen: string[][] = [];
+    const run = (args: string[], report: string) => {
+      seen.push(args);
+      writeFileSync(report, JSON.stringify(ran([file])));
+      return 0;
+    };
+    expect(runLinuxReach([file], run, vi.fn(), root, 1)).toBe(0);
+    expect(seen.map((args) => args.includes("--maxWorkers"))).toEqual([true]);
+  });
+
   it("passes when Vitest's report shows every selected reader ran", () => {
     const files = ["src/shared/actions.test.ts", "tests/release-workflows-pr-checks.test.ts"];
     let reportFile = "";
@@ -472,9 +491,6 @@ describe("the pull request's direct-reader round", () => {
   // runner stopped answering in this step, since a worker keeps what every
   // file it ran leaves behind until its run ends.
   describe("a selection wider than one run", () => {
-    // pnpm check:changed runs these tests with REACH_MAX_WORKERS set for its own reached run; the expected arguments are CI's, without it.
-    beforeEach(() => vi.stubEnv("REACH_MAX_WORKERS", ""));
-    afterEach(() => vi.unstubAllEnvs());
     // The project's own test files, as a change that reaches nearly all of them selects them.
     // Listed here rather than through the reach script's own lister: the reach test's real
     // example of a reader that is not direct is this file, which reaches that script only through unit-repeats.

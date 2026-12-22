@@ -63,7 +63,7 @@ describe("the shared pull request checks", () => {
     )
       .map((step) => step.run ?? "")
       .filter((run) => run && !run.includes("scripts/pr-checks.ts run "))
-      .filter((run) => !CODE_CHECKS_STEPS.some((step) => run.includes(step.includes)));
+      .filter((run) => !CODE_CHECKS_STEPS.some((step) => step.run === run));
     expect(undecided).toEqual([]);
   });
 
@@ -102,6 +102,18 @@ describe("the shared pull request checks", () => {
     expect(runCommand("reached-tests", { main: "origin/main", base: "abc", head: "snap" })).toEqual(
       ["node", "scripts/unit-repeats.ts", "--reach", "--base", "abc", "--head", "snap", "--run"],
     );
+    expect(
+      runCommand("reached-tests", { main: "origin/main", base: "abc", maxWorkers: 1 }),
+    ).toEqual([
+      "node",
+      "scripts/unit-repeats.ts",
+      "--reach",
+      "--base",
+      "abc",
+      "--max-workers",
+      "1",
+      "--run",
+    ]);
     expect(runCommand("reached-tests", { main: "origin/main", base: "abc" })).toEqual([
       "node",
       "scripts/unit-repeats.ts",
