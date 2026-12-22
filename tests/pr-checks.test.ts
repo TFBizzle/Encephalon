@@ -123,10 +123,10 @@ describe("the shared pull request checks", () => {
 });
 
 describe("the place the tests a change reaches ask for", () => {
-  // Measured on the PS5: 150 files in two workers peaked at 9245 MiB, above the 2048 MiB a quick check holds.
+  // Measured on the PS5: 150 files in two workers peaked at 9245 MiB and the computer stopped the run, so one worker asks for at most 7168 MiB.
   it("asks for nothing when no test is selected, a small place for one file and the measured ceiling for many", () => {
     expect(reachedTestsNeeds(0)).toBeUndefined();
     expect(reachedTestsNeeds(1)).toEqual({ processors: 1, memoryMib: 5120 });
-    expect(reachedTestsNeeds(150)).toEqual({ processors: 2, memoryMib: 9728 });
+    expect(reachedTestsNeeds(150)).toEqual({ processors: 1, memoryMib: 7168 });
   });
 });

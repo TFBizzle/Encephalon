@@ -207,8 +207,8 @@ export function reachedFileCount(base: string, head: string): number {
 
 /**
  * The place the reached tests ask for: what `unitRepeatsNeeds` sizes for their files and workers, at most the
- * 9.5 GiB this computer's two-worker run of 150 files measured (peak 9245 MiB), since the formula's own ceiling
- * is above the memory a small computer has. No file selected asks for nothing more than the quick steps.
+ * 7 GiB: a two-worker run of 150 files peaked at 9245 MiB on a computer whose programs share an 11 GiB ceiling and
+ * were stopped for it, so one worker runs here and the formula's own ceiling, above that, is not asked for. No file selected asks for nothing more than the quick steps.
  */
 export function reachedTestsNeeds(files: number): HeavyRunNeeds | undefined {
   if (files === 0) return undefined;
@@ -216,10 +216,10 @@ export function reachedTestsNeeds(files: number): HeavyRunNeeds | undefined {
   return { processors: sized.processors, memoryMib: Math.min(sized.memoryMib, REACH_MEMORY_CAP_MIB) };
 }
 
-const REACH_MEMORY_CAP_MIB = 9728;
+const REACH_MEMORY_CAP_MIB = 7168;
 
-/** The workers the reached tests start: the load line's own bound for a local Vitest run. */
-const REACH_WORKERS = 2;
+/** The workers the reached tests start: one, so the run fits beside the editor and agent on a computer of 11 GiB. */
+const REACH_WORKERS = 1;
 
 /** A step that prints as it goes, for the tests that read a changed file, which take minutes. */
 function runStreaming(step: Step, env: NodeJS.ProcessEnv): Promise<boolean> {
