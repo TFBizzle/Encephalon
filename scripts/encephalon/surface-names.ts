@@ -26,7 +26,7 @@
  *   node scripts/encephalon/surface-names.ts --list     every name with its class and where it is
  *   node scripts/encephalon/surface-names.ts --rev <commit>   reads that commit's tree, not the working copy
  *   node scripts/encephalon/surface-names.ts --seed     rewrites the ledger from the working copy: on main only,
- *                                                       a sync classifies its names by hand (upstream-sync.md, step 5)
+ *                                                       a sync classifies its names by hand (upstream-sync.md, step 6)
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";

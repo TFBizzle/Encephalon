@@ -80,7 +80,7 @@ export function renameLine(
   path: string,
   line: string,
 ): { text: string; applied: string[]; imports: string[] } {
-  // A line the surface rules keep as history or parked is recorded data, never a line to swap names in.
+  // A line the surface rules keep as history (recorded data) or parked (phone code, edited only when that work resumes) is never a line to swap names in.
   if (hitsIn(path, line).some((hit) => ["history", "parked"].includes(ruleFor(path, line, hit)?.class ?? ""))) {
     return { text: line, applied: [], imports: [] };
   }
