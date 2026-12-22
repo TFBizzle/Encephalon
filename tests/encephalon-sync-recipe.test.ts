@@ -12,7 +12,6 @@ import {
 } from "../scripts/encephalon/sync-recipe.ts";
 import { CONNECTION_PORT } from "../src/shared/connection";
 
-
 /**
  * The upstream sync's recipe (docs/encephalon/2-fork-and-workflow.md, "The sync recipe"). Its intent is the
  * task's own: replaying the v0.8.20 merge with the recipe leaves none of the failures CI and review found one
@@ -91,7 +90,7 @@ describe("the names the fork changed, on lines a release added", () => {
     const file = "src/core/forge/gitEndpoint/gitEndpoint.ts";
     const text = [
       'import { x } from "./x";',
-      '      this.refuse(response, 401, "Infinitary\'s git route needs the shell\'s key.", {',
+      "      this.refuse(response, 401, \"Infinitary's git route needs the shell's key.\", {",
       '        "www-authenticate": \'Basic realm="Infinitary"\',',
       '          "user-agent": "git/2 (Infinitary)",',
       "      this.refuse(response, 503, `Infinitary has no sign-in to ${host} that serves this task.`);",
@@ -110,16 +109,36 @@ describe("the names the fork changed, on lines a release added", () => {
 
 describe("what the recipe never touches", () => {
   it.each([
-    ["a plumbing name in a test", "src/core/axi/names.test.ts", '  expect(name).toBe("infinitary-task-axi");'],
+    [
+      "a plumbing name in a test",
+      "src/core/axi/names.test.ts",
+      '  expect(name).toBe("infinitary-task-axi");',
+    ],
     [
       "a scratch folder named after a plumbing command",
       "src/core/axi/crewCommandTool.integration.test.ts",
       '    const folder = scratchDir("infinitary-crew-command-tool-");',
     ],
-    ["the official app's name in production code", "src/core/axi/crewCommandTool.ts", "const NAME = `Infinitary ${x}`;"],
-    ["a word catalog", "src/shared/i18n/messages/pl/shell.json", '  "shellName": "Infinitary 47623",'],
-    ["a docs page", "docs-site/src/content/docs/a-computer-with-no-screen.md", "port 47623 on _infinitary._tcp"],
-    ["the phone app", "ios/Infinitary/InfinitaryKit/Tests/Fixture.swift", 'let port = 47623 // Infinitary.exe'],
+    [
+      "the official app's name in production code",
+      "src/core/axi/crewCommandTool.ts",
+      "const NAME = `Infinitary ${x}`;",
+    ],
+    [
+      "a word catalog",
+      "src/shared/i18n/messages/pl/shell.json",
+      '  "shellName": "Infinitary 47623",',
+    ],
+    [
+      "a docs page",
+      "docs-site/src/content/docs/a-computer-with-no-screen.md",
+      "port 47623 on _infinitary._tcp",
+    ],
+    [
+      "the phone app",
+      "ios/Infinitary/InfinitaryKit/Tests/Fixture.swift",
+      "let port = 47623 // Infinitary.exe",
+    ],
   ])("%s", (_name, path, line) => {
     expect(renamed(path, line)).toBe(line);
   });
@@ -166,7 +185,9 @@ describe("a listed place in production code", () => {
   it("leaves a file the fork already has, and says so when upstream moved the line", () => {
     const fork = 'const HOLD_WORDS = { app: OWN_APP_NAME, reason: "Your crew is working" };';
     expect(applyPlace(place as NonNullable<typeof place>, fork).state).toBe("already");
-    expect(applyPlace(place as NonNullable<typeof place>, 'const H = { name: "Infinitary" };').state).toBe("moved");
+    expect(
+      applyPlace(place as NonNullable<typeof place>, 'const H = { name: "Infinitary" };').state,
+    ).toBe("moved");
   });
 
   it("adds a new import line after the last import when none comes from the names file", () => {
