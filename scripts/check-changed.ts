@@ -226,6 +226,27 @@ export function insideTests(env: NodeJS.ProcessEnv = process.env): boolean {
   return Boolean(env.VITEST);
 }
 
+/** The count the first process of a run passes to the payload it starts, so the selection runs once for the place. */
+const REACH_FILES_ENV = "CHECK_CHANGED_REACH_FILES";
+
+/**
+ * The files the reached tests select, counted once for the run. The process that asks the load line for its place
+ * counts in a short-lived child, because the selection leaves that process holding about 2 GiB while it only waits
+ * for its payload; the payload reads the count the first process left in its environment.
+ */
+function reachFileCount(base: string, head: string): number {
+  const passed = process.env[REACH_FILES_ENV];
+  if (passed !== undefined) return Number(passed);
+  const counted = Number(
+    execFileSync(process.execPath, [fileURLToPath(import.meta.url), "--reach-count", base, head], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "inherit"],
+    }).trim(),
+  );
+  process.env[REACH_FILES_ENV] = String(counted);
+  return counted;
+}
+
 /** A step that prints as it goes, for the tests that read a changed file, which take minutes. */
 function runStreaming(step: Step, env: NodeJS.ProcessEnv): Promise<boolean> {
   return new Promise((done) => {
@@ -396,6 +417,10 @@ export function sharedSteps(
 const TYPECHECK: Step = { label: "typecheck", command: "node", args: ["scripts/typecheck.ts", "--pretty"] };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === "--reach-count") {
+    console.log(reachedFileCount(process.argv[3] ?? "", process.argv[4] ?? ""));
+    process.exit(0);
+  }
   // Its own hold's payload is this script started again, after these lines were already said.
   const say = ownHoldPayload() ? () => {} : (line: string) => console.log(line);
   const { base, batch, unread } = changeBase();
@@ -435,7 +460,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const quickNeeds = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
   const headCommit = scope === "full" ? snapshotCommit(tree) : undefined;
   const nested = insideTests();
-  const reachNeeds = headCommit && !nested ? reachedTestsNeeds(reachedFileCount(base, headCommit)) : undefined;
+  const reachNeeds = headCommit && !nested ? reachedTestsNeeds(reachFileCount(base, headCommit)) : undefined;
   const needs =
     quickNeeds && reachNeeds
       ? {

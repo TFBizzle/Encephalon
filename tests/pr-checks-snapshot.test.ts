@@ -87,4 +87,15 @@ describe("snapshotCheckout", () => {
       snapshot.remove();
     }
   });
+
+  // PERS-57 fix 1, the PS5 proof: the process that waits for its place counts the reached files in a child that
+  // exits, not in itself.
+  it("counts the reached files in a short-lived child that prints a bare number and starts no check", () => {
+    const printed = execFileSync(
+      process.execPath,
+      ["scripts/check-changed.ts", "--reach-count", "HEAD", "HEAD"],
+      { encoding: "utf8" },
+    );
+    expect(printed).toBe("0\n");
+  });
 });
