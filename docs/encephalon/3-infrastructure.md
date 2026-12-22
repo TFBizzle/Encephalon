@@ -272,7 +272,7 @@ It has three commands:
 In order, a release:
 
 1. numbers the next patch above the newest `encephalon-v` tag, never below 0.1.31; the crew tags main's head `encephalon-v<version>`;
-2. has the crew run `windows.yml` at the tag with `package_version` and `clean_check` off, and `linux-packages.yml` at the tag, on GitHub's hosted machines, wait for both, and download every file of the `windows-installer`, `linux-packages` and `linux-packages-arm64` artifacts, with their folders (`SHA256SUMS` lists the recipes in `aur/` and `nix/` too);
+2. has the crew run `windows.yml` at the tag with `clean_check` off and no version typed, and `linux-packages.yml` at the tag (both take the tag's version, and fail when a built file's name does not carry it or the tag's tree lacks a file they run), on GitHub's hosted machines, wait for both, and download every file of the `windows-installer`, `linux-packages` and `linux-packages-arm64` artifacts, with their folders (`SHA256SUMS` lists the recipes in `aur/` and `nix/` too);
 3. takes the downloads (`take-downloads`), after which the crew deletes the runs' artifacts, which any signed-in GitHub user can download while they last;
 4. clones the tag and builds, signs and notarizes the Mac app through `scripts/encephalon-release-mac.mjs` under Secrets (the captain approves the key each time, "The release keychain" above), then packs its zip and disk image;
 5. writes the feed files with `scripts/release-feeds.ts`, stable channel only, for Mac, Windows and Linux;

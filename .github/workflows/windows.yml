@@ -311,6 +311,8 @@ jobs:
             .github/actions/pnpm/
             .github/actions/electron-download/
             .github/actions/electron-builder-tools/
+            .github/workflows/windows.yml
+            scripts/encephalon/release-source.mjs
             scripts/fetch-without-credential.sh
             scripts/windows-caption-probe.ps1
             scripts/windows-caption-ui.ps1
@@ -333,6 +335,26 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      # A build from a release tag (encephalon-v<version>) takes that tag's
+      # version, never a typed one, and a request whose source lacks a file
+      # this job runs fails here, before the build, saying so
+      # (scripts/encephalon/release-source.mjs, which the workflow's own
+      # commit supplies since the tag's tree may predate it).
+      - id: source
+        name: Take the version from the release tag and check the source
+        env:
+          REF: ${{ inputs.ref || github.ref }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+          REQUEST: ${{ github.event_name == 'workflow_dispatch' && github.workflow == 'windows' && 'true' || '' }}
+          # The clean machine's jobs run the source's journeys only when asked for.
+          JOBS: ${{ inputs.clean_check && 'build tests check' || 'build tests' }}
+        run: |
+          set -euo pipefail
+          tool=.release-tooling/scripts/encephalon/release-source.mjs
+          # shellcheck disable=SC2086
+          if [[ -n "$REQUEST" ]]; then node "$tool" paths .release-tooling/.github/workflows/windows.yml $JOBS; fi
+          echo "version=$(node "$tool" resolve)" >> "$GITHUB_OUTPUT"
       # A request naming its journeys checks only those, before anything is
       # built, so a name that is no journey fails at once (docs/windows.md,
       # "Named journeys").
@@ -382,7 +404,7 @@ jobs:
         env:
           # The app says Encephalon on screen (docs/encephalon/3-infrastructure.md, section 05).
           ENCEPHALON_WORDS: '1'
-          INFINITARY_RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
+          INFINITARY_RELEASE_VERSION: ${{ steps.source.outputs.version }}
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app
@@ -455,8 +477,8 @@ jobs:
           node -e 'const n = Number(process.env.ROUNDS || "1"); if (!Number.isInteger(n) || n < 1) { console.error("rounds must be a whole number of at least 1, not " + process.env.ROUNDS); process.exit(1); } console.log("rounds=" + JSON.stringify(Array.from({ length: n }, (_, i) => i + 1)) + "\ncount=" + n)' >> "$GITHUB_OUTPUT"
       - id: version
         env:
-          RELEASE_VERSION: ${{ inputs.version || inputs.package_version }}
-        run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+          RELEASE_VERSION: ${{ steps.source.outputs.version }}
+        run: echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
       - uses: ./.release-tooling/.github/actions/electron-builder-tools
         if: ${{ !steps.reuse.outputs.run }}
       # electron-builder reads Electron's zip from the cache the install's
@@ -486,6 +508,8 @@ jobs:
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
           installer="dist/Encephalon-${VERSION}-windows-x64-setup.exe"
           zip="dist/Encephalon-${VERSION}-windows-x64.zip"
+          # The built files, as found, must carry the version the source named.
+          node .release-tooling/scripts/encephalon/release-source.mjs names "$VERSION" dist/Encephalon-*-windows-x64-setup.exe dist/Encephalon-*-windows-x64.zip
           [[ -f "$installer" && -f "$zip" ]] || { echo 'the build did not produce the installer and the zip' >&2; ls dist >&2; exit 1; }
           # Windows' own tar, not Git's, then the packed exe must answer this version.
           unpacked="$RUNNER_TEMP/windows-zip"

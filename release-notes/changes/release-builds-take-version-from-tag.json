@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "release-builds-take-version-from-tag",
+      "reason": "The Windows and Linux builds a release is made from now take their version from the release tag and fail on a mismatch; this changes only how the project builds its releases."
+    }
+  ]
+}
