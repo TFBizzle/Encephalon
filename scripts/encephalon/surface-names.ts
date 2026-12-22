@@ -120,6 +120,11 @@ export const RULES: readonly Rule[] = [
   },
   {
     class: "upstream",
+    why: "the sync recipe names the upstream spellings it replaces in a release's added lines",
+    path: /^scripts\/encephalon\/sync-recipe\.json$/,
+  },
+  {
+    class: "upstream",
     why: "word catalogs, prompts and component notes upstream wrote, kept as they were (the sync rule)",
     path: CATALOG,
   },
