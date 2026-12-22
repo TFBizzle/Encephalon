@@ -7,7 +7,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 
 // The ask: no unit or integration test can start the Claude client installed
 // on the computer running it, guarded once for the whole run
-// (docs/claude-client.md, "In tests"). This worker inherits the run's
+// (docs/claude-client.md, "Notes"). This worker inherits the run's
 // environment from tests/helpers/vitestGlobalSetup.ts.
 
 /** A home where the native installer put a client, and a PATH that holds only that folder. */
