@@ -153,6 +153,7 @@ export function reachArgs(
     "--reporter=json",
     `--outputFile.json=${reportFile}`,
     ...REACH_PROJECTS.flatMap((project) => ["--project", project]),
+    ...(env.REACH_MAX_WORKERS ? ["--maxWorkers", env.REACH_MAX_WORKERS] : []),
     ...files,
   ];
 }

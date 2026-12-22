@@ -1,6 +1,7 @@
 import { execFileSync, spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { matchesGlob, resolve } from "node:path";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { batchBase } from "./affected-phone.ts";
 import { checkCommands } from "./check.ts";
@@ -13,8 +14,10 @@ import {
   passHold,
   takeHeavyRunPlace,
   thisRun,
+  vitestRunNeeds,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
+import { HOSTED_ONLY, runCommand, SHARED_CHECKS, type SharedCheck } from "./pr-checks.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
 
 /**
@@ -163,6 +166,8 @@ export interface Step {
   label: string;
   command: string;
   args: string[];
+  /** Where it runs; the working copy when absent. */
+  cwd?: string;
 }
 
 /**
@@ -188,12 +193,24 @@ export function biomeStep(files: string[]): Step | undefined {
   };
 }
 
+/** The workers the reached tests start: the load line's own bound for a local Vitest run. */
+const REACH_WORKERS = 2;
+
+/** A step that prints as it goes, for the tests that read a changed file, which take minutes. */
+function runStreaming(step: Step, env: NodeJS.ProcessEnv): Promise<boolean> {
+  return new Promise((done) => {
+    const child = spawn(step.command, step.args, { cwd: step.cwd, env, stdio: "inherit" });
+    child.on("error", () => done(false));
+    child.on("close", (status) => done(status === 0));
+  });
+}
+
 function run(
   step: Step,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ step: Step; ok: boolean; output: string }> {
   return new Promise((done) => {
-    const child = spawn(step.command, step.args, { env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(step.command, step.args, { cwd: step.cwd, env, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     child.stdout.on("data", (chunk) => {
       output += chunk;
@@ -263,6 +280,82 @@ export function recheckSteps(recheck: { moved: boolean; changed: readonly string
   return recheck.moved ? "typecheck" : "none";
 }
 
+/**
+ * The ref the shared checks read as main's version. CI fetches origin's main for every run, so a copy that
+ * kept a stale one would read older release-note and language rules than the batch will. A fetch that does
+ * not answer in `LIST_TIMEOUT_MS` leaves the copy's own origin/main, and the line says so.
+ */
+export function freshMain(): { main: string; note?: string } {
+  try {
+    execFileSync("git", ["fetch", "--quiet", "origin", "main"], {
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: LIST_TIMEOUT_MS,
+    });
+    return { main: "origin/main" };
+  } catch (error) {
+    const { stderr, message } = error as { stderr?: string; message?: string };
+    const said = `${stderr ?? ""}`.trim() || message || String(error);
+    return { main: "origin/main", note: `could not fetch origin's main (${said.split("\n").find(Boolean) ?? said}), so the checks read the origin/main this copy holds` };
+  }
+}
+
+/**
+ * A checkout of the working copy's files, committed on top of HEAD, for the checks that read the branch's
+ * commits or merge it onto main: they read HEAD, so without this the edits no commit holds yet (the state a
+ * crewmate runs this check in) would pass them unread. A clean working copy needs no commit and uses HEAD.
+ * `node_modules` is linked in for the language checks, which import the app's modules.
+ */
+export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: string; remove(): void } {
+  const parent = mkdtempSync(join(tmpdir(), "check-changed-snapshot-"));
+  const dir = join(parent, "tree");
+  const commit =
+    git(["rev-parse", "HEAD^{tree}"], cwd) === tree
+      ? git(["rev-parse", "HEAD"], cwd)
+      : execFileSync("git", ["commit-tree", tree, "-p", "HEAD", "-m", "check:changed snapshot"], {
+          cwd,
+          encoding: "utf8",
+          env: {
+            ...process.env,
+            GIT_AUTHOR_NAME: process.env.GIT_AUTHOR_NAME ?? "check:changed",
+            GIT_AUTHOR_EMAIL: process.env.GIT_AUTHOR_EMAIL ?? "check-changed@localhost",
+            GIT_COMMITTER_NAME: process.env.GIT_COMMITTER_NAME ?? "check:changed",
+            GIT_COMMITTER_EMAIL: process.env.GIT_COMMITTER_EMAIL ?? "check-changed@localhost",
+          },
+        }).trim();
+  git(["worktree", "add", "--quiet", "--detach", dir, commit], cwd);
+  symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"));
+  return {
+    dir,
+    remove() {
+      try {
+        git(["worktree", "remove", "--force", dir], cwd);
+      } finally {
+        rmSync(parent, { recursive: true, force: true });
+      }
+    },
+  };
+}
+
+/** The steps for the shared pull request checks that are quick, started as CI's workflow steps start them. */
+export function sharedSteps(
+  checks: readonly SharedCheck[],
+  refs: { main: string; base: string },
+  snapshot: string | undefined,
+): Step[] {
+  return checks
+    .filter((check) => !check.heavy)
+    .map((check) => {
+      const args = [
+        "scripts/pr-checks.ts",
+        "run",
+        check.id,
+        ...check.reads.flatMap((name) => (name === "part" ? [] : [`--${name}`, refs[name]])),
+      ];
+      return { label: check.label, command: "node", args, cwd: check.runsIn === "snapshot" ? snapshot : undefined };
+    });
+}
+
 const TYPECHECK: Step = { label: "typecheck", command: "node", args: ["scripts/typecheck.ts", "--pretty"] };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -302,8 +395,20 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     );
   }
   const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
-  const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
+  const quickNeeds = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
+  // The tests a change reaches run in the same place, after the quick steps.
+  const reachNeeds = scope === "full" ? vitestRunNeeds(REACH_WORKERS).needs : undefined;
+  const needs =
+    quickNeeds && reachNeeds
+      ? {
+          processors: Math.max(quickNeeds.processors, reachNeeds.processors),
+          memoryMib: Math.max(quickNeeds.memoryMib, reachNeeds.memoryMib),
+        }
+      : quickNeeds;
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
+  const { main, note } = scope === "full" ? freshMain() : { main: "origin/main", note: undefined };
+  if (note) say(`check:changed: ${note}`);
+  const snapshot = scope === "full" ? snapshotCheckout(tree) : undefined;
   try {
     if (scope !== "none") writeCompiledMessages();
     const steps: Step[] = [];
@@ -326,29 +431,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         });
       for (const args of checkScripts(scripts.check ?? ""))
         steps.push({ label: args.join(" "), command: "node", args });
-      // The pull request's first step. It reads commits, so it waits for the
-      // branch's first one; before that there is nothing to push.
-      if (base !== git(["rev-parse", "HEAD"]))
-        steps.push({
-          label: "release notes",
-          command: "node",
-          args: ["scripts/release-notes.ts", "change", "--base", base],
-        });
-      else console.log("check:changed: no commit since the base yet, so the release-notes check waits");
-      // The branch check's size headroom, against the same base, uncommitted
-      // edits included.
-      steps.push({
-        label: "size headroom",
-        command: "node",
-        args: ["scripts/file-sizes.ts", "--headroom", "--base", base],
-      });
-      // The phone contract flag, which names the phone build a moved major or
-      // view floor needs before the next alpha; it prints and never fails.
-      steps.push({
-        label: "phone contract",
-        command: "node",
-        args: ["scripts/phone-contract-flag.ts", "--base", base],
-      });
+      // The pull request's own checks, started as CI's steps start them
+      // (scripts/pr-checks.ts). Those that read commits or main's merge run
+      // in a checkout of the working copy committed on top of HEAD.
+      steps.push(...sharedSteps(SHARED_CHECKS, { main, base }, snapshot?.dir));
       // Called directly, not through `pnpm typecheck`, which CI mode refuses.
       steps.push(TYPECHECK);
     }
@@ -369,7 +455,22 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.stdout.write(output);
       if (!ok) console.error(`check:changed: ${step.label} failed`);
     }
-    const passed = results.every((result) => result.ok);
+    let passed = results.every((result) => result.ok);
+    if (scope === "full") {
+      const reach = SHARED_CHECKS.filter((check) => check.heavy);
+      if (!passed)
+        console.log("check:changed: the tests that read a changed file were not run, since a step above failed; they run once those pass");
+      else
+        for (const check of reach) {
+          const [command = "node", ...args] = runCommand(check.id, { main, base });
+          console.log(`check:changed: ${check.label}`);
+          const ok = await runStreaming({ label: check.label, command, args }, { ...childEnv, REACH_MAX_WORKERS: String(REACH_WORKERS) });
+          if (!ok) console.error(`check:changed: ${check.label} failed`);
+          passed &&= ok;
+        }
+      const hosted = [...new Set(HOSTED_ONLY.filter((item) => item.checksCode).map((item) => item.workflow))];
+      console.log(`check:changed: these run only on hosted machines, so a pass here leaves them to the pull request's checks: ${hosted.join(", ")}`);
+    }
     // Only a pass is kept, so a failure always leaves the last pass to compare with.
     if (passed)
       try {
@@ -381,6 +482,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       }
     process.exitCode = passed ? 0 : 1;
   } finally {
+    snapshot?.remove();
     place.close();
   }
 }

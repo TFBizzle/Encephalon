@@ -119,18 +119,18 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // check with main's current rules": the step reads the branch merged onto
     // main, and a pull request's merge commit, which holds main already.
     const notes = gate.find((step) =>
-      step.run?.startsWith("bash scripts/release-notes-change.sh "),
+      step.run?.startsWith("node scripts/pr-checks.ts run release-notes "),
     );
-    expect(notes?.run).toBe('bash scripts/release-notes-change.sh "$MAIN"');
+    expect(notes?.run).toBe('node scripts/pr-checks.ts run release-notes --main "$MAIN"');
     expect(ci.jobs["code-checks"]?.steps).toContain(notes);
     // INF-10199's velocity review, the captain's pick "check language words
     // and pages against main's current version": the language checks read
     // the branch merged onto main too, after the install their Keyboard page
     // check imports through ("the languages step (ci.yml)" below).
     const languages = gate.find((step) =>
-      step.run?.startsWith("bash scripts/languages-on-main.sh "),
+      step.run?.startsWith("node scripts/pr-checks.ts run languages-on-main "),
     );
-    expect(languages?.run).toBe('bash scripts/languages-on-main.sh "$MAIN"');
+    expect(languages?.run).toBe('node scripts/pr-checks.ts run languages-on-main --main "$MAIN"');
     expect(languages?.env?.MAIN).toBe(notes?.env?.MAIN);
     expect(languages?.if).toBe(notes?.if);
     expect(ci.jobs["code-checks"]?.steps).toContain(languages);
@@ -138,18 +138,20 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // contract change that breaks phone views"): the flag reads the change
     // from its base and never fails the check.
     const phoneFlag = gate.find((step) =>
-      step.run?.startsWith("node scripts/phone-contract-flag.ts "),
+      step.run?.startsWith("node scripts/pr-checks.ts run phone-contract "),
     );
-    expect(phoneFlag?.run).toBe('node scripts/phone-contract-flag.ts --base "$CHANGE_BASE"');
+    expect(phoneFlag?.run).toBe(
+      'node scripts/pr-checks.ts run phone-contract --base "$CHANGE_BASE"',
+    );
     expect(phoneFlag?.["continue-on-error"]).toBeFalsy();
     // INF-6259's weekly audit, the captain's pick "Size headroom: refuse a
     // change that grows a code file past, or further past, 1,800 lines": the
     // code checks measure the change from its base and fail on a refusal.
     const headroom = gate.filter((step) =>
-      step.run?.startsWith("node scripts/file-sizes.ts --headroom"),
+      step.run?.startsWith("node scripts/pr-checks.ts run size-headroom"),
     );
     expect(headroom.map((step) => step.run)).toEqual([
-      'node scripts/file-sizes.ts --headroom --base "$CHANGE_BASE"',
+      'node scripts/pr-checks.ts run size-headroom --base "$CHANGE_BASE"',
     ]);
     expect(ci.jobs["code-checks"]?.steps).toContain(headroom[0]);
     expect(headroom[0]?.["continue-on-error"]).toBeFalsy();
@@ -204,17 +206,15 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // the unit, integration and browser tests that read a changed file
     // (docs/testing.md). INF-5493: reached-tests runs its first part, and
     // reached-tests-parts and reached-tests-wide-parts each later part.
-    const [reach, later, wideLater, ...others] = gate.filter(
-      (step) =>
-        step.run?.startsWith("node scripts/unit-repeats.ts --reach ") &&
-        step.run.endsWith(" --run"),
+    const [reach, later, wideLater, ...others] = gate.filter((step) =>
+      step.run?.startsWith("node scripts/pr-checks.ts run reached-tests "),
     );
     expect(others).toEqual([]);
     expect(reach?.run).toBe(
-      'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --run',
+      'node scripts/pr-checks.ts run reached-tests --base "$CHANGE_BASE" --part 1',
     );
     expect(later?.run).toBe(
-      'node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run',
+      'node scripts/pr-checks.ts run reached-tests --base "$CHANGE_BASE" --part "$PART"',
     );
     expect(wideLater?.run).toBe(later?.run);
     // INF-8593: each part that starts at once counts the parts itself after
@@ -427,7 +427,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           : id === "code-checks"
             ? [
                 ...fetched,
-                `bash scripts/release-notes-change.sh ${from}`,
+                `node scripts/pr-checks.ts run release-notes --main ${from}`,
                 headroom[0]?.run,
                 phoneFlag?.run,
                 install,
@@ -448,7 +448,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         ...(change
           ? [
               count?.run,
-              `bash scripts/languages-on-main.sh ${from}`,
+              `node scripts/pr-checks.ts run languages-on-main --main ${from}`,
               // A pushed task branch posts the status its journeys pass; a pull request has no request route.
               ...(eventName === "push" ? [journeyStatus?.run] : []),
               // Each part that starts at once counts the parts, and a change
@@ -722,7 +722,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     ].filter(Boolean);
     expect(ran).toEqual(expected);
     for (const always of ["pnpm typecheck", "pnpm check"]) expect(runs).toContain(always);
-    expect(runs.some((run) => run.startsWith("node scripts/unit-repeats.ts --reach "))).toBe(true);
+    expect(runs.some((run) => run.startsWith("node scripts/pr-checks.ts run reached-tests "))).toBe(
+      true,
+    );
   });
 
   // INF-2915's plan: the startup fixtures, which caught nothing on 504 pull
