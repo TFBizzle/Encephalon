@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { classifyScan, LEDGER_FILE, readLedger, ruleFor, scan, staleRows } from "./surface-names.ts";
+import { classifyScan, hitsIn, LEDGER_FILE, readLedger, ruleFor, scan, staleRows } from "./surface-names.ts";
 
 /**
  * The upstream sync's checked recipe of this fork's differences, replayed on a merged release before its first push
@@ -53,7 +53,7 @@ export type Recipe = {
   renames: Rename[];
   places: Place[];
   profile: { file: string; mustStayDeleted: string[]; switchConstants: string[] };
-  languages: { source: string; root: string; productName: string; keepPlaceholders: string[] };
+  languages: { source: string; root: string; productName: string };
 };
 
 /** biome.json's lineWidth. */
@@ -80,6 +80,10 @@ export function renameLine(
   path: string,
   line: string,
 ): { text: string; applied: string[]; imports: string[] } {
+  // A line the surface rules keep as history or parked is recorded data, never a line to swap names in.
+  if (hitsIn(path, line).some((hit) => ["history", "parked"].includes(ruleFor(path, line, hit)?.class ?? ""))) {
+    return { text: line, applied: [], imports: [] };
+  }
   let text = line;
   const applied: string[] = [];
   const imports: string[] = [];
@@ -186,9 +190,12 @@ export function applyPlace(place: Place, text: string): { text: string; state: P
 type Message = string | { plural: string; [form: string]: string };
 type Catalog = Record<string, Message>;
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T;
+/** Every placeholder a message fills, and a plural's selector, as scripts/generate-messages.ts counts them. */
 const placeholderSet = (message: Message): Set<string> => {
-  const text = typeof message === "string" ? message : Object.values(message).join(" ");
-  return new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? ""));
+  const forms = typeof message === "string" ? [message] : Object.entries(message).filter(([key]) => key !== "plural").map(([, form]) => form);
+  const names = new Set(forms.flatMap((form) => [...form.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? "")));
+  if (typeof message !== "string") names.add(message.plural);
+  return names;
 };
 const wordsOf = (message: Message) => (typeof message === "string" ? message : (message.other ?? message.plural));
 
@@ -211,24 +218,17 @@ export function languageGaps(root: string, recipe: Recipe): LanguageGap[] {
         ? readJson<Catalog>(join(base, language, file))
         : {};
       for (const [key, value] of Object.entries(english)) {
-        if (!(key in own)) gaps.push({ language, file, key, english: wordsOf(value), problem: "missing" });
-        else {
-          const wanted = placeholderSet(value);
-          const held = placeholderSet(own[key] ?? "");
-          // A translation may drop a count the language needs no word for, but never the app's own name and
-          // command, which each message takes from a placeholder so a lowercase name never lands in it.
-          const lost = recipe.languages.keepPlaceholders.filter((name) => wanted.has(name) && !held.has(name));
-          const invented = [...held].filter((name) => !wanted.has(name));
-          if (lost.length > 0 || invented.length > 0)
-            gaps.push({
-              language,
-              file,
-              key,
-              english: wordsOf(value),
-              problem: lost.length > 0 ? `lacks {${lost.join("}, {")}}` : `names {${invented.join("}, {")}}, which the English does not`,
-            });
+        if (!(key in own)) {
+          gaps.push({ language, file, key, english: wordsOf(value), problem: "missing" });
+          continue;
         }
+        const wanted = [...placeholderSet(value)].sort().join(", ");
+        const held = [...placeholderSet(own[key] ?? "")].sort().join(", ");
+        if (wanted !== held)
+          gaps.push({ language, file, key, english: wordsOf(value), problem: `fills {${held}} where English fills {${wanted}}` });
       }
+      for (const key of Object.keys(own))
+        if (!(key in english)) gaps.push({ language, file, key, problem: "not in the English catalog; remove it" });
     }
   }
   const rule = readJson<{ reword: Record<string, { words: Record<string, string> }> }>(resolve(root, productName));
@@ -244,7 +244,6 @@ export type ProfileProblem = { what: string; detail: string };
 export function profileProblems(
   root: string,
   recipe: Recipe,
-  listFiles: (pattern: string) => string[] = (pattern) => gitGrep(root, pattern),
 ): ProfileProblem[] {
   const problems: ProfileProblem[] = [];
   const profile = readJson<{ encephalon: Record<string, unknown>; upstream: Record<string, unknown> }>(
@@ -261,7 +260,8 @@ export function profileProblems(
         detail: `${file}: delete it, and carry its change into ${recipe.profile.file} only when it should go there`,
       });
   const names = recipe.profile.switchConstants.join("|");
-  for (const hit of listFiles(`(${names})[[:space:]]*(:[^=]+)?=[[:space:]]*(true|false)\\b`))
+  // git grep -E on a Mac has no \b; the class below is the word boundary both builds read.
+  for (const hit of gitGrep(root, `(${names})[[:space:]]*(:[^=]+)?=[[:space:]]*(true|false)([^[:alnum:]_]|$)`))
     problems.push({ what: "a switch is hard-coded", detail: `${hit}: read it from the profile (src/shared/encephalonProfile.ts)` });
   return problems;
 }
@@ -301,19 +301,22 @@ function main(argv: string[]): number {
   const check = argv.includes("--check");
   const baseIndex = argv.indexOf("--base");
   const base = (baseIndex >= 0 ? argv[baseIndex + 1] : undefined) ?? "origin/main";
-  const recipe = readRecipe(resolve(root, "scripts/encephalon"));
+  const recipe = readRecipe();
   let asks = 0;
   const say = (line: string) => console.log(line);
 
   say(`sync-recipe: step 1, renames, against ${base}`);
-  const diff = git(root, ["diff", "--text", "--no-ext-diff", "--no-textconv", "-U0", "--diff-filter=AM", base]);
+  const diff = git(root, ["diff", "--text", "--no-ext-diff", "--no-textconv", "-U0", "--find-renames", "--diff-filter=AMR", base]);
   const added = addedLines(diff);
   // One text per file, so a second edit of a file builds on the first and never replaces it.
   const pending = new Map<string, string>();
   let edits = 0;
   for (const [path, lines] of added) {
     if (!existsSync(resolve(root, path))) continue;
-    const done = renameFile(recipe, path, readFileSync(resolve(root, path), "utf8"), lines);
+    const original = readFileSync(resolve(root, path), "utf8");
+    // The diff is read as text, so a binary file would come back changed from the utf8 round trip.
+    if (original.includes("\0")) continue;
+    const done = renameFile(recipe, path, original, lines);
     if (done.edits.length === 0) continue;
     pending.set(path, done.text);
     for (const edit of done.edits) {
@@ -328,6 +331,7 @@ function main(argv: string[]): number {
   }
   for (const place of recipe.places) {
     const file = resolve(root, place.file);
+    if (relative(root, file).startsWith("..")) throw new Error(`${place.id}: ${place.file} is outside the tree`);
     if (!existsSync(file)) {
       say(`  ${place.file}: not in the tree, ${place.id} skipped`);
       continue;

@@ -120,11 +120,6 @@ export const RULES: readonly Rule[] = [
   },
   {
     class: "upstream",
-    why: "the sync recipe names the upstream spellings it replaces in a release's added lines",
-    path: /^scripts\/encephalon\/sync-recipe\.json$/,
-  },
-  {
-    class: "upstream",
     why: "word catalogs, prompts and component notes upstream wrote, kept as they were (the sync rule)",
     path: CATALOG,
   },
@@ -140,8 +135,8 @@ export const RULES: readonly Rule[] = [
   },
   {
     class: "plumbing",
-    why: "this check and its test, which name the names they find, as upstream's old-names.ts names its own",
-    path: /^(scripts\/encephalon\/surface-names\.ts|tests\/surface-names\.test\.ts)$/,
+    why: "this check, the sync recipe and their tests, which name the names they find or swap, as upstream's old-names.ts names its own",
+    path: /^(scripts\/encephalon\/surface-names\.ts|tests\/surface-names\.test\.ts|scripts\/encephalon\/sync-recipe\.json|tests\/encephalon-sync-recipe\.test\.ts)$/,
   },
   {
     class: "plumbing",
