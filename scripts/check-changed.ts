@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -323,7 +323,7 @@ export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: stri
           },
         }).trim();
   git(["worktree", "add", "--quiet", "--detach", dir, commit], cwd);
-  symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"));
+  if (!existsSync(join(dir, "node_modules"))) symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"));
   return {
     dir,
     remove() {
