@@ -57,14 +57,16 @@ describe("the shared pull request checks", () => {
       expect(existsSync(join(root, ".github/workflows", item.workflow)), item.workflow).toBe(true);
   });
 
-  it("decides on every other step of ci.yml's code-checks job: run locally, setup, or hosted only", () => {
-    const undecided = (
+  it("decides on every other step of ci.yml's code-checks job, and lists no step the job lacks", () => {
+    const runs = (
       (loadYamlFile(".github/workflows/ci.yml") as Workflow).jobs?.["code-checks"]?.steps ?? []
     )
       .map((step) => step.run ?? "")
-      .filter((run) => run && !run.includes("scripts/pr-checks.ts run "))
-      .filter((run) => !CODE_CHECKS_STEPS.some((step) => step.run === run));
-    expect(undecided).toEqual([]);
+      .filter((run) => run && !run.includes("scripts/pr-checks.ts run "));
+    expect(runs.filter((run) => !CODE_CHECKS_STEPS.some((step) => step.run === run))).toEqual([]);
+    expect(
+      CODE_CHECKS_STEPS.filter((step) => !runs.includes(step.run)).map((step) => step.why),
+    ).toEqual([]);
   });
 
   it("keeps no workflow step that runs a shared check's script directly", () => {
