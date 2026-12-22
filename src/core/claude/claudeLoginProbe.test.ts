@@ -30,10 +30,10 @@ import { claudeEnvFor, extractAuthUrl, resolveClaudeExecutable } from "./claudeC
  * instead of somebody's screen. Nobody is ever asked to authorize anything.
  * Its current rules live in docs/claude-client.md.
  *
- * Legs are skipped where the client is not installed (a CI runner, or a Mac
- * without Claude Code - the app ships none since F14), because a probe that
- * cannot run must not read as a pass - but the assertions below are the
- * real thing wherever they run.
+ * Legs are skipped where their run names no client (an ordinary test run,
+ * which names none unless asked to: docs/claude-client.md, "Notes"; the app
+ * ships none since F14), because a probe that cannot run must not read as a
+ * pass - but the assertions below are the real thing wherever they run.
  */
 
 const executable = resolveClaudeExecutable();

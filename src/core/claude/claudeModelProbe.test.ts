@@ -39,13 +39,14 @@ vi.setConfig({ testTimeout: 10_000 });
  * The probe costs nothing. It opens a session over an input stream that
  * never yields, so no turn starts and no tokens are spent; it reads the
  * model list and closes. It signs nobody in and opens no browser. It runs
- * under the production credential boundary: the installed executable (or
- * INFINITARY_CLAUDE_CLI), the machine's default login with CLAUDE_CONFIG_DIR
+ * under the production credential boundary: the client its run names with
+ * INFINITARY_CLAUDE_CLI, the machine's default login with CLAUDE_CONFIG_DIR
  * unset, and no ambient key. Since F14 the app ships no client, so this is
- * the one suite that deliberately spawns the developer's own Claude Code.
+ * the one suite that deliberately spawns the developer's own Claude Code,
+ * and a test run names none unless asked to (docs/claude-client.md, "Notes").
  *
- * It is skipped, never passed, where it cannot run: no client installed (a
- * CI runner, or a Mac without Claude Code), or nobody signed in. A probe that
+ * It is skipped, never passed, where it cannot run: no client named (an
+ * ordinary test run, a CI runner), or nobody signed in. A probe that
  * could not read the catalog must not read as a validation. An unreadable
  * catalog - a client that answers nothing - fails.
  *
