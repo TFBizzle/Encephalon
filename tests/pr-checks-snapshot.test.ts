@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { snapshotCheckout, snapshotCommit } from "../scripts/check-changed.ts";
+import { snapshotCheckout } from "../scripts/check-changed.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // Intent: PERS-57's fix 1 - the checks that read commits (release notes, languages on main) must see the edits
@@ -76,7 +76,7 @@ describe("snapshotCheckout", () => {
     writeFileSync(join(repo, "b.txt"), "two\n");
     git(repo, "add", "-A");
     const tree = git(repo, "write-tree");
-    const given = snapshotCommit(tree, repo);
+    const given = git(repo, "commit-tree", tree, "-p", "HEAD", "-m", "a commit made before");
     const before = git(repo, "count-objects", "-v");
     const snapshot = snapshotCheckout(tree, repo, given);
     try {
