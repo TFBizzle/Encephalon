@@ -206,9 +206,10 @@ export function reachedFileCount(base: string, head: string): number {
 }
 
 /**
- * The place the reached tests ask for: what `unitRepeatsNeeds` sizes for their files and workers, at most the
+ * The place the reached tests ask for: what `unitRepeatsNeeds` sizes for their files and workers, at most
  * 7 GiB: a two-worker run of 150 files peaked at 9245 MiB on a computer whose programs share an 11 GiB ceiling and
- * were stopped for it, so one worker runs here and the formula's own ceiling, above that, is not asked for. No file selected asks for nothing more than the quick steps.
+ * were stopped for it, so one worker runs here and the formula's own ceiling, above that, is not asked for.
+ * No file selected asks for nothing more than the quick steps.
  */
 export function reachedTestsNeeds(files: number): HeavyRunNeeds | undefined {
   if (files === 0) return undefined;
