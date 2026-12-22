@@ -1,8 +1,9 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { reachedTestsNeeds, sharedSteps } from "../scripts/check-changed.ts";
-import { HOSTED_ONLY, runCommand, SHARED_CHECKS } from "../scripts/pr-checks.ts";
+import { insideTests, reachedTestsNeeds, sharedSteps } from "../scripts/check-changed.ts";
+import { unitRepeatsNeeds } from "../scripts/heavy-run-place.ts";
+import { CODE_CHECKS_STEPS, HOSTED_ONLY, runCommand, SHARED_CHECKS } from "../scripts/pr-checks.ts";
 import { loadYamlFile, root } from "./helpers/releaseWorkflows";
 
 // Intent: PERS-57's fix 1 (the captain's "Start now"): one shared definition lists the checks a pull request must
@@ -20,11 +21,16 @@ const runsOf = (file: string): string[] =>
     (job.steps ?? []).map((step) => step.run ?? ""),
   );
 
-const startsOnPullRequest = (file: string): boolean => {
+/** Whether a pull request or a pushed task branch starts the workflow: a branch push runs the same checks. */
+const startsOnChange = (file: string): boolean => {
   const on = (loadYamlFile(`.github/workflows/${file}`) as Workflow).on;
-  return typeof on === "string"
-    ? on === "pull_request"
-    : Object.keys((on ?? {}) as object).includes("pull_request");
+  if (typeof on === "string") return on === "pull_request" || on === "pull_request_target";
+  const triggers = (on ?? {}) as Record<string, { branches?: string[] } | null>;
+  return (
+    "pull_request" in triggers ||
+    "pull_request_target" in triggers ||
+    Boolean(triggers.push?.branches?.some((branch) => branch.startsWith("inf/")))
+  );
 };
 
 describe("the shared pull request checks", () => {
@@ -45,10 +51,20 @@ describe("the shared pull request checks", () => {
       ...SHARED_CHECKS.map((check) => check.workflow),
       ...HOSTED_ONLY.map((item) => item.workflow),
     ]);
-    const unnamed = workflowFiles.filter((file) => startsOnPullRequest(file) && !named.has(file));
+    const unnamed = workflowFiles.filter((file) => startsOnChange(file) && !named.has(file));
     expect(unnamed).toEqual([]);
     for (const item of HOSTED_ONLY)
       expect(existsSync(join(root, ".github/workflows", item.workflow)), item.workflow).toBe(true);
+  });
+
+  it("decides on every other step of ci.yml's code-checks job: run locally, setup, or hosted only", () => {
+    const undecided = (
+      (loadYamlFile(".github/workflows/ci.yml") as Workflow).jobs?.["code-checks"]?.steps ?? []
+    )
+      .map((step) => step.run ?? "")
+      .filter((run) => run && !run.includes("scripts/pr-checks.ts run "))
+      .filter((run) => !CODE_CHECKS_STEPS.some((step) => run.includes(step.includes)));
+    expect(undecided).toEqual([]);
   });
 
   it("keeps no workflow step that runs a shared check's script directly", () => {
@@ -123,10 +139,18 @@ describe("the shared pull request checks", () => {
 });
 
 describe("the place the tests a change reaches ask for", () => {
-  // Measured on the PS5: 150 files in two workers peaked at 9245 MiB and the computer stopped the run, so one worker asks for at most 7168 MiB.
-  it("asks for nothing when no test is selected, a small place for one file and the measured ceiling for many", () => {
+  // The formula's own figures are owned by tests/heavy-run-place.test.ts; one worker holds no more than it sizes.
+  it("asks for nothing when no test is selected and for the formula's place in one worker otherwise", () => {
     expect(reachedTestsNeeds(0)).toBeUndefined();
-    expect(reachedTestsNeeds(1)).toEqual({ processors: 1, memoryMib: 5120 });
-    expect(reachedTestsNeeds(150)).toEqual({ processors: 1, memoryMib: 7168 });
+    expect(reachedTestsNeeds(1)).toEqual(unitRepeatsNeeds(1, 1).needs);
+    expect(reachedTestsNeeds(150)).toEqual(unitRepeatsNeeds(150, 1).needs);
+    expect(reachedTestsNeeds(150)?.processors).toBe(1);
+  });
+});
+
+describe("a check started inside the tests it would start", () => {
+  it("is told so by Vitest's own variable and not by a person's shell", () => {
+    expect(insideTests({ VITEST: "true" })).toBe(true);
+    expect(insideTests({})).toBe(false);
   });
 });

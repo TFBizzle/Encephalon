@@ -15,7 +15,6 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
 /** The refs a check reads: main's version, the commit the change started from, and the tests' part. */
-/** The refs a workflow step passes to a check; `head` is the local check's own. */
 export type ReadRef = "main" | "base" | "part";
 
 export interface Context {
@@ -149,6 +148,31 @@ export const HOSTED_ONLY: readonly HostedOnly[] = [
   { workflow: "alpha-wait.yml", why: "waits for an alpha cut on main's check; checks no code", checksCode: false },
   { workflow: "app-store-watch.yml", why: "watches App Store review on a schedule; checks no code", checksCode: false },
   { workflow: "verify.yml", why: "the full verification main and the alphas run, with Mac and Windows lanes; a pull request starts it only on request", checksCode: true },
+];
+
+export interface CodeChecksStep {
+  /** The text a `run` of ci.yml's code-checks job holds. */
+  includes: string;
+  /** What a line naming a hosted-only step calls it. */
+  name?: string;
+  /** `local` runs in `pnpm check:changed` too, as itself or as its own subset; `setup` checks nothing; `hosted` runs only in CI. */
+  kind: "local" | "setup" | "hosted";
+  why: string;
+}
+
+/**
+ * Every `run` step of ci.yml's code-checks job that is not a shared check. tests/pr-checks.test.ts holds the job to
+ * this list, so a step added there is decided on, not left unrun before a push.
+ */
+export const CODE_CHECKS_STEPS: readonly CodeChecksStep[] = [
+  { includes: "# A self-hosted machine may keep an earlier job's files here.", kind: "setup", why: "checks out the branch with main, the batches and the release tags" },
+  { includes: "pnpm install --frozen-lockfile", kind: "setup", why: "installs the packages" },
+  { includes: "scripts/unit-repeats.ts --reach --base \"$CHANGE_BASE\" --later-parts", kind: "setup", why: "counts the parts of the tests a change reaches, which the reached-tests check runs" },
+  { includes: "pnpm typecheck", kind: "local", why: "check:changed runs the typecheck" },
+  { includes: "pnpm check", kind: "local", why: "check:changed runs the node scripts pnpm check runs and Biome on the changed files" },
+  { includes: "pnpm lint:adherence", kind: "local", why: "check:changed lints the changed renderer files" },
+  { includes: "# A plain request checks the selected commit against its first parent.", kind: "setup", why: "finds whether the Tailscale helper changed" },
+  { includes: "go test", name: "the Tailscale helper tests", kind: "hosted", why: "the Tailscale helper's Go tests and licence check, only when its files change: they need the Go toolchain, which a crewmate's computer does not hold" },
 ];
 
 export function checkById(id: string): SharedCheck {

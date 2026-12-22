@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { snapshotCheckout } from "../scripts/check-changed.ts";
+import { snapshotCheckout, snapshotCommit } from "../scripts/check-changed.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // Intent: PERS-57's fix 1 - the checks that read commits (release notes, languages on main) must see the edits
@@ -61,6 +61,28 @@ describe("snapshotCheckout", () => {
     const snapshot = snapshotCheckout(git(repo, "rev-parse", "HEAD^{tree}"), repo);
     try {
       expect(git(snapshot.dir, "rev-parse", "HEAD")).toBe(git(repo, "rev-parse", "HEAD"));
+    } finally {
+      snapshot.remove();
+    }
+  });
+
+  it("uses the commit it is given and makes none of its own", () => {
+    const repo = scratchDir("pr-checks-snapshot-");
+    git(repo, "init", "-q", "-b", "main");
+    mkdirSync(join(repo, "node_modules"));
+    writeFileSync(join(repo, "a.txt"), "one\n");
+    git(repo, "add", "a.txt");
+    git(repo, "commit", "-q", "-m", "first");
+    writeFileSync(join(repo, "b.txt"), "two\n");
+    git(repo, "add", "-A");
+    const tree = git(repo, "write-tree");
+    const given = snapshotCommit(tree, repo);
+    const before = git(repo, "count-objects", "-v");
+    const snapshot = snapshotCheckout(tree, repo, given);
+    try {
+      expect(snapshot.commit).toBe(given);
+      expect(git(snapshot.dir, "rev-parse", "HEAD")).toBe(given);
+      expect(git(repo, "count-objects", "-v")).toBe(before);
     } finally {
       snapshot.remove();
     }

@@ -52,16 +52,10 @@ const VITEST_RUNNER_MIB = 1024;
 export const FEW_LINT_FILES = 40;
 
 /**
- * A full check's one lane runs the quick steps, then the tests a change reaches in two Vitest workers
- * (`vitestRunNeeds`), which the 2048 MiB that held the quick steps alone left short.
- */
-export const FULL_CHECK_FEW_FILES_MIB = 3072;
-
-/**
  * Needs for `scripts/check-changed.ts` after choosing its scope (INF-9271 part 1):
  * - `none`: nothing runs, asks nothing.
  * - `typecheck`: warm incremental `tsrs -b` (measured 0.71 s at 1.38 avg processors on the Mac mini), 1 lane.
- * - `full` linting at most `FEW_LINT_FILES` files: 1 lane in 2 processors and `FULL_CHECK_FEW_FILES_MIB` (INF-10790). Four idle
+ * - `full` linting at most `FEW_LINT_FILES` files: 1 lane in 2 processors (INF-10790). Four idle
  *   processors were rarely free beside the runs a batch merge starts, so such a check waited a
  *   median 3.9 minutes in the Mac mini's line for a run of under a minute.
  * - `full` linting more: 2 lanes within 4 processors (measured 30.75 s at 2.86 avg processors on
@@ -69,8 +63,7 @@ export const FULL_CHECK_FEW_FILES_MIB = 3072;
  */
 export function checkChangedNeeds(scope: CheckChangedScope, lintFiles: number): HeavyRunNeeds | undefined {
   if (scope === "none") return undefined;
-  if (scope === "typecheck") return { processors: 2, memoryMib: 2048 };
-  if (lintFiles <= FEW_LINT_FILES) return { processors: 2, memoryMib: FULL_CHECK_FEW_FILES_MIB };
+  if (scope === "typecheck" || lintFiles <= FEW_LINT_FILES) return { processors: 2, memoryMib: 2048 };
   return { processors: LOCAL_RUN_MAX_PROCESSORS, memoryMib: 4096 };
 }
 

@@ -20,7 +20,7 @@ import {
 import { changedPaths } from "./affected-probes.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { selectLinuxReach } from "./unit-repeats.ts";
-import { HOSTED_ONLY, runCommand, SHARED_CHECKS, type SharedCheck } from "./pr-checks.ts";
+import { CODE_CHECKS_STEPS, HOSTED_ONLY, runCommand, SHARED_CHECKS, type SharedCheck } from "./pr-checks.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
 
 /**
@@ -206,21 +206,25 @@ export function reachedFileCount(base: string, head: string): number {
 }
 
 /**
- * The place the reached tests ask for: what `unitRepeatsNeeds` sizes for their files and workers, at most
- * 7 GiB: a two-worker run of 150 files peaked at 9245 MiB on a computer whose programs share an 11 GiB ceiling and
- * were stopped for it, so one worker runs here and the formula's own ceiling, above that, is not asked for.
+ * The place the reached tests ask for: what `unitRepeatsNeeds` sizes for their files and the workers they start.
  * No file selected asks for nothing more than the quick steps.
  */
 export function reachedTestsNeeds(files: number): HeavyRunNeeds | undefined {
   if (files === 0) return undefined;
-  const sized = unitRepeatsNeeds(files, REACH_WORKERS).needs;
-  return { processors: sized.processors, memoryMib: Math.min(sized.memoryMib, REACH_MEMORY_CAP_MIB) };
+  return unitRepeatsNeeds(files, REACH_WORKERS).needs;
 }
 
-const REACH_MEMORY_CAP_MIB = 7168;
-
-/** The workers the reached tests start: one, so the run fits beside the editor and agent on a computer of 11 GiB. */
+/** The workers the reached tests start: one, so the run holds less beside the editor and agent on a small computer. */
 const REACH_WORKERS = 1;
+
+/**
+ * Whether this check was started from inside a Vitest run. tests/checks-mode.test.ts runs the real `check:changed` in
+ * the working copy and is itself one of the reached tests whenever this script changes, so a nested check that
+ * started the reached tests would start that test again, without end.
+ */
+export function insideTests(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env.VITEST);
+}
 
 /** A step that prints as it goes, for the tests that read a changed file, which take minutes. */
 function runStreaming(step: Step, env: NodeJS.ProcessEnv): Promise<boolean> {
@@ -348,10 +352,13 @@ export function snapshotCommit(tree: string, cwd = process.cwd()): string {
  * crewmate runs this check in) would pass them unread. A clean working copy needs no commit and uses HEAD.
  * `node_modules` is linked in for the language checks, which import the app's modules.
  */
-export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: string; commit: string; remove(): void } {
+export function snapshotCheckout(
+  tree: string,
+  cwd = process.cwd(),
+  commit = snapshotCommit(tree, cwd),
+): { dir: string; commit: string; remove(): void } {
   const parent = mkdtempSync(join(tmpdir(), "check-changed-snapshot-"));
   const dir = join(parent, "tree");
-  const commit = snapshotCommit(tree, cwd);
   git(["worktree", "add", "--quiet", "--detach", dir, commit], cwd);
   if (!existsSync(join(dir, "node_modules"))) symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"));
   return {
@@ -427,7 +434,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
   const quickNeeds = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
   const headCommit = scope === "full" ? snapshotCommit(tree) : undefined;
-  const reachNeeds = headCommit ? reachedTestsNeeds(reachedFileCount(base, headCommit)) : undefined;
+  const nested = insideTests();
+  const reachNeeds = headCommit && !nested ? reachedTestsNeeds(reachedFileCount(base, headCommit)) : undefined;
   const needs =
     quickNeeds && reachNeeds
       ? {
@@ -438,7 +446,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
   const { main, note } = scope === "full" ? freshMain() : { main: "origin/main", note: undefined };
   if (note) say(`check:changed: ${note}`);
-  const snapshot = scope === "full" ? snapshotCheckout(tree) : undefined;
+  const snapshot = scope === "full" ? snapshotCheckout(tree, process.cwd(), headCommit) : undefined;
+  let snapshotKept = Boolean(snapshot);
+  const dropSnapshot = () => {
+    if (!snapshotKept) return;
+    snapshotKept = false;
+    snapshot?.remove();
+  };
   try {
     if (scope !== "none") writeCompiledMessages();
     const steps: Step[] = [];
@@ -485,10 +499,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.stdout.write(output);
       if (!ok) console.error(`check:changed: ${step.label} failed`);
     }
+    // The reached tests read only the snapshot's commit, so its files go before they start.
+    dropSnapshot();
     let passed = results.every((result) => result.ok);
     if (scope === "full") {
       const reach = SHARED_CHECKS.filter((check) => check.heavy);
-      if (!passed)
+      if (nested)
+        console.log("check:changed: the tests that read a changed file are not started again from inside them");
+      else if (!passed)
         console.log("check:changed: the tests that read a changed file were not run, since a step above failed; they run once those pass");
       else
         for (const check of reach) {
@@ -498,7 +516,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           if (!ok) console.error(`check:changed: ${check.label} failed`);
           passed &&= ok;
         }
-      const hosted = [...new Set(HOSTED_ONLY.filter((item) => item.checksCode).map((item) => item.workflow))];
+      const hosted = [
+        ...new Set([
+          ...HOSTED_ONLY.filter((item) => item.checksCode).map((item) => item.workflow),
+          ...CODE_CHECKS_STEPS.filter((item) => item.kind === "hosted").map((item) => `ci.yml's ${item.name ?? item.includes}`),
+        ]),
+      ];
       console.log(`check:changed: these run only on hosted machines, so a pass here leaves them to the pull request's checks: ${hosted.join(", ")}`);
     }
     // Only a pass is kept, so a failure always leaves the last pass to compare with.
@@ -512,7 +535,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       }
     process.exitCode = passed ? 0 : 1;
   } finally {
-    snapshot?.remove();
+    dropSnapshot();
     place.close();
   }
 }

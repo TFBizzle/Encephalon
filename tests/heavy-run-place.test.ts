@@ -415,8 +415,8 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     // INF-10790 (INF-10719 fix 1): a full check linting few files asks one lane's place, so it
     // fits beside the runs a batch merge starts; a wide change keeps the 2-lane place.
     expect(FEW_LINT_FILES).toBe(40);
-    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 3072 });
-    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 3072 });
+    expect(checkChangedNeeds("full", 1)).toEqual({ processors: 2, memoryMib: 2048 });
+    expect(checkChangedNeeds("full", 40)).toEqual({ processors: 2, memoryMib: 2048 });
     expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 4096 });
     expect(checkChangedLanes({ processors: 2, memoryMib: 2048 })).toBe(1);
     expect(checkChangedLanes({ processors: 4, memoryMib: 4096 })).toBe(2);
@@ -526,10 +526,9 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     },
   );
 
-  // INF-10790 (INF-10719 fix 1): the place follows the files the check lints, counted by the script;
-  // PERS-57 fix 1: a full check holds at least the memory of the two Vitest workers of the tests it reaches.
+  // INF-10790 (INF-10719 fix 1): the place follows the files the check lints, counted by the script.
   it.each([
-    { branchFiles: 1, needs: { processors: 2, memoryMib: 3072 } },
+    { branchFiles: 1, needs: { processors: 2, memoryMib: 2048 } },
     { branchFiles: 41, needs: { processors: 4, memoryMib: 4096 } },
   ])(
     "check:changed --full linting $branchFiles file(s) asks $needs.processors processors and leaves the line when stopped",

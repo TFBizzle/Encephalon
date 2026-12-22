@@ -101,8 +101,10 @@ describe("where the heavy checks run", () => {
   // INF-2588 fix 1: a crewmate on a CI-mode computer still lints its changed files before it pushes.
   it("lints changed files and checks generated files in CI mode instead of refusing", () => {
     const { run } = computer("ci");
-    const result = run(scripts["check:changed"] ?? "");
+    // --full, so the check reaches the step that would start the tests again from inside a test.
+    const result = run(`${scripts["check:changed"] ?? ""} --full`);
     expect(result.stdout).toMatch(/check:changed: \d+ changed file/);
+    expect(result.stdout).toContain("are not started again from inside them");
     expect(result.stderr).not.toContain("code-checks");
     expect(result.status, result.stdout + result.stderr).toBe(0);
   });
