@@ -13,6 +13,10 @@ import { scratchDir } from "./helpers/scratchDirs";
  * Vitest's forks pool now replaces a shared worker whose resident memory passed `vmMemoryLimit`
  * before its next file (patches/vitest@4.1.12.patch). A run of the real Vitest over
  * `tests/fixtures/shared-worker-memory` shows it: two files keep 256 MiB each, four keep nothing.
+ *
+ * ENCE-529: a run of one worker gave that worker all its files as one task, whose memory Vitest
+ * read only once they had all run, so it was never replaced. On a 14 GiB Linux computer one
+ * worker ran out of heap in the file after `tests/unit-reach.test.ts`, and the rest never ran.
  */
 
 // One Vitest start: 1.2 s on Linux in a branch check; docs/test-cohorts.md holds the row.
@@ -23,13 +27,14 @@ const KEEP_BYTES = 256 * 1024 ** 2;
 // Above a fresh fixture worker's 70 MiB on a Mac, below one that keeps 256 MiB.
 const LIMIT_BYTES = 192 * 1024 ** 2;
 
-function runFixture(): FileRun[] {
+function runFixture(workers: number): FileRun[] {
   const runs = scratchDir("infinitary-shared-worker-runs-");
   const env = hostEnv({
     TMPDIR: scratchDir("infinitary-shared-worker-tmp-"),
     INFINITARY_SHARED_WORKER_RUNS: runs,
     INFINITARY_SHARED_WORKER_KEEP: String(KEEP_BYTES),
     INFINITARY_SHARED_WORKER_LIMIT: String(LIMIT_BYTES),
+    INFINITARY_SHARED_WORKER_WORKERS: String(workers),
   });
   // The fixture run is a Vitest of its own, not a worker of this one.
   delete env.VITEST;
@@ -53,24 +58,27 @@ function runFixture(): FileRun[] {
     .map((line) => JSON.parse(line) as FileRun);
 }
 
-it("replaces a shared worker past its memory limit before its next file, and keeps sharing one below it", () => {
-  const runs = runFixture();
-  expect(runs.map((run) => run.file).sort()).toEqual([
-    "a-keeps",
-    "b-keeps",
-    "c-light",
-    "d-light",
-    "e-light",
-    "f-light",
-  ]);
-  const filesOf = (pid: number) => runs.filter((run) => run.pid === pid).map((run) => run.file);
-  for (const kept of runs.filter((run) => run.file.endsWith("-keeps"))) {
-    expect(kept.rss, kept.file).toBeGreaterThan(LIMIT_BYTES);
-    expect(filesOf(kept.pid), `the worker that ran ${kept.file}`).toEqual([kept.file]);
-  }
-  const light = runs.filter((run) => run.file.endsWith("-light"));
-  expect(
-    Math.max(...light.map((run) => filesOf(run.pid).length)),
-    JSON.stringify(light),
-  ).toBeGreaterThan(1);
-});
+it.each([2, 1])(
+  "replaces a shared worker past its memory limit before its next file, and keeps sharing one below it, with %i workers",
+  (workers) => {
+    const runs = runFixture(workers);
+    expect(runs.map((run) => run.file).sort()).toEqual([
+      "a-keeps",
+      "b-keeps",
+      "c-light",
+      "d-light",
+      "e-light",
+      "f-light",
+    ]);
+    const filesOf = (pid: number) => runs.filter((run) => run.pid === pid).map((run) => run.file);
+    for (const kept of runs.filter((run) => run.file.endsWith("-keeps"))) {
+      expect(kept.rss, kept.file).toBeGreaterThan(LIMIT_BYTES);
+      expect(filesOf(kept.pid), `the worker that ran ${kept.file}`).toEqual([kept.file]);
+    }
+    const light = runs.filter((run) => run.file.endsWith("-light"));
+    expect(
+      Math.max(...light.map((run) => filesOf(run.pid).length)),
+      JSON.stringify(light),
+    ).toBeGreaterThan(1);
+  },
+);
