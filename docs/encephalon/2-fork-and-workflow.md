@@ -216,6 +216,25 @@ It starts from the default branch's copy, runs the release's generators in a job
 A push with the workflow's own token starts no pull request check, so the sync re-pushes that commit under a new id, and its fixed rules run again with a new label for it, as "The upstream gate" says.
 The re-pushed commit keeps the regenerated trailer, so the workflow leaves it alone.
 
+### The sync recipe
+
+The fork's differences from a release are replayed once, by `scripts/encephalon/sync-recipe.ts`, on the merged tree before the sync's first push, in place of redoing them by hand.
+Its list is `scripts/encephalon/sync-recipe.json`: every rename names its files or lines, its reason and where the fork decided it, and none is a blanket replace.
+The sync keeps `main`'s copy of both files and runs the script from its own folder, so a release cannot change what the recipe rewrites.
+
+| Step | What it does |
+| --- | --- |
+| renames | Applies the listed renames to the lines the release added or moved (tests, and the few listed places), and to nothing else; it leaves lines the surface rules keep as history or parked, and files holding a NUL byte; a cap on edits stops a rename that reaches too far |
+| profile | Checks the switch profile (both sections agree, no switch is hard-coded again, no folded-in file is back) and the language catalogs (every key, placeholder and plural selector the English holds, no key it lacks, every reworded product name) |
+| generated | Lists unmerged paths and conflict markers in any file outside `tests/`; regenerating stays on GitHub |
+| surface | Runs the surface-name check and lowers ledger rows the renames emptied, never raises one |
+
+`node scripts/encephalon/sync-recipe.ts --base origin/main` edits and exits 3 so the edit is committed, or exits 3 with items only a person can settle; `--check` writes nothing.
+Exit 1 means the edit cap was passed and nothing was written; raising the cap is a change to `main`.
+It reads the tree as text and runs nothing from the release.
+
+It cannot cover words a person must write in a language catalog (it lists the missing ones), test edits that follow an upstream API change, and any name the list does not hold yet; a gap found by hand is added to the list in the same change.
+
 ### The upstream gate
 
 **Decided (2026-12-17):** a release merges on its own only when it passes four checks on its final commit; otherwise the sync asks the captain and names what stopped it.
@@ -241,7 +260,7 @@ The fixed rules, each one an ask:
 - **What the app trusts or how it is signed** changes: `packaging/`, `electron-builder*.yml`, `src/shared/releaseRequirement.ts`, `src/core/update/`, `src/main/compileCache.ts`, the signing and notarizing scripts, and the fork's own `scripts/encephalon*`.
 - **The gate, the project's settings or the crew's instructions** change: `.infinitary/`, `scripts/encephalon/gate/`, `AGENTS.md`, `CLAUDE.md`, `.claude/`, the gate's workflow and the event policy file.
   This rule also reads what upstream changed since the last release merged, so an edit the sync left out of the merge still asks.
-  The sync always keeps `main`'s copy of `.infinitary/`, `scripts/encephalon/gate/`, and the surface-name check and its ledger (`scripts/encephalon/surface-names.ts` and `.ledger.json`); an upstream edit there never arrives with a release.
+  The sync always keeps `main`'s copy of `.infinitary/`, `scripts/encephalon/gate/`, and the surface-name check and its ledger (`scripts/encephalon/surface-names.ts` and `.ledger.json`), and the sync recipe and its list; an upstream edit there never arrives with a release.
   The surface-name check is not a fixed rule here: the sync runs it on the merge commit and reads its unclassified names, so a name a release adds stops the sync before review.
 - **A `.gitattributes` file** changes at any depth, or `main`'s own already names a merge driver, a filter or a hidden diff.
   One line there can turn the next conflict into a clean merge or keep a file out of a diff.

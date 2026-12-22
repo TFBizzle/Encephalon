@@ -26,7 +26,7 @@
  *   node scripts/encephalon/surface-names.ts --list     every name with its class and where it is
  *   node scripts/encephalon/surface-names.ts --rev <commit>   reads that commit's tree, not the working copy
  *   node scripts/encephalon/surface-names.ts --seed     rewrites the ledger from the working copy: on main only,
- *                                                       a sync classifies its names by hand (upstream-sync.md, step 5)
+ *                                                       a sync classifies its names by hand (upstream-sync.md, step 6)
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -135,8 +135,8 @@ export const RULES: readonly Rule[] = [
   },
   {
     class: "plumbing",
-    why: "this check and its test, which name the names they find, as upstream's old-names.ts names its own",
-    path: /^(scripts\/encephalon\/surface-names\.ts|tests\/surface-names\.test\.ts)$/,
+    why: "this check, the sync recipe and their tests, which name the names they find or swap, as upstream's old-names.ts names its own",
+    path: /^(scripts\/encephalon\/surface-names\.ts|tests\/surface-names\.test\.ts|scripts\/encephalon\/sync-recipe\.json|tests\/encephalon-sync-recipe\.test\.ts)$/,
   },
   {
     class: "plumbing",

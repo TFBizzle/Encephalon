@@ -1,0 +1,278 @@
+{
+  "$comment": "The fork's differences, replayed on a release merge by scripts/encephalon/sync-recipe.ts (docs/encephalon/2-fork-and-workflow.md, 'The sync recipe'). Each entry names where it came from; a place nobody listed is never touched.",
+  "maxEdits": 400,
+  "renames": [
+    {
+      "id": "release-download-url",
+      "why": "The app reads its releases from its own repository, so a test's download address names it.",
+      "source": "ENCE-371, windowsWorkCopy.test.ts",
+      "files": "test",
+      "find": "https://github\\.com/kunchenguid/infinitary/releases/download/",
+      "replace": "https://github.com/TFBizzle/Encephalon/releases/download/"
+    },
+    {
+      "id": "connection-port",
+      "why": "The connection listens on 47723 and the copy link on 47724, so a test that expects the default port reads Encephalon's.",
+      "source": "ENCE-371, nixosFirewall.test.ts, findHome.test.ts",
+      "files": "test",
+      "find": "(?<![0-9])4762([34])(?![0-9])",
+      "replace": "4772$1"
+    },
+    {
+      "id": "dns-sd-service",
+      "why": "The app announces itself as _encephalon._tcp.",
+      "source": "ENCE-371, dnsSd.test.ts, core.connection.test.ts",
+      "files": "test",
+      "find": "_infinitary(\\\\{0,2}\\._tcp)",
+      "replace": "_encephalon$1"
+    },
+    {
+      "id": "windows-copy-names",
+      "why": "A Windows PC's own copy is Encephalon.exe in EncephalonWork, and the installed folder carries the app's name.",
+      "source": "ENCE-371, windowsCopy.test.ts, trialOrders.ts, windowsZip.ts",
+      "files": "test",
+      "find": "\\bInfinitary(\\\\{0,2}\\.exe|Work\\b|WorkDev\\b|\\\\{0,2}\\.zip)",
+      "replace": "Encephalon$1"
+    },
+    {
+      "id": "mac-launcher-path",
+      "why": "The Mac app is Encephalon.app with an Encephalon launcher.",
+      "source": "ENCE-371, startAtLogin.test.ts",
+      "files": "test",
+      "find": "/Applications/Infinitary(\\\\{0,2}\\.)app/Contents/MacOS/Infinitary\\b",
+      "replace": "/Applications/Encephalon$1app/Contents/MacOS/Encephalon"
+    },
+    {
+      "id": "updater-cache",
+      "why": "The updater's cache folder is encephalon-updater.",
+      "source": "ENCE-371, macUpdateFailures.test.ts",
+      "files": "test",
+      "find": "\\binfinitary-updater\\b",
+      "replace": "encephalon-updater"
+    },
+    {
+      "id": "artifact-file-names-capital",
+      "why": "Release files are named after the app: Encephalon-<version>-mac.zip.",
+      "source": "ENCE-371, macUpdateFailures.test.ts",
+      "files": "test",
+      "find": "\\bInfinitary-(?=\\d+\\.\\d+\\.\\d+|\\$\\{[A-Za-z_.]*(?:VERSION|[Vv]ersion|HOME_APP)\\})",
+      "replace": "Encephalon-"
+    },
+    {
+      "id": "artifact-file-names-lower",
+      "why": "Linux packages are named encephalon-<version>-linux-<arch>.<ext>.",
+      "source": "ENCE-371, package-check-attempts.test.ts",
+      "files": "test",
+      "find": "\\binfinitary-(?=\\d+\\.\\d+\\.\\d+|\\$\\{[A-Za-z_.]*(?:VERSION|[Vv]ersion)\\})",
+      "replace": "encephalon-"
+    },
+    {
+      "id": "crew-slices",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so two apps on one computer keep separate ones.",
+      "source": "ENCE-371, crewGroups.test.ts, crewMemory.test.ts",
+      "files": "test",
+      "lineHas": "slice|scope|unit|systemd|\\.service",
+      "find": "\\binfinitary(?=-(?:crew|task)-(?!axi\\b)[\\w-]+)|\\binfinitary(?=-probe\\b)|\\binfinitary(?=(?:-crew(?:-\\w+)?)?\\.(?:slice|service)\\b)",
+      "replace": "encephalon"
+    },
+    {
+      "id": "policy-registry-key",
+      "why": "The Windows policy key is Software\\Policies\\Encephalon.",
+      "source": "ENCE-83, ENCE-371, readPolicy.test.ts",
+      "files": "test",
+      "find": "(Policies\\\\{1,2})Infinitary\\b",
+      "replace": "$1Encephalon"
+    },
+    {
+      "id": "git-route-realm",
+      "why": "The git route's sign-in realm names this app.",
+      "source": "ENCE-371, gitEndpoint.ts",
+      "files": [
+        "src/core/forge/gitEndpoint/gitEndpoint.ts"
+      ],
+      "find": "'Basic realm=\"Infinitary\"'",
+      "replace": "`Basic realm=\"${OWN_APP_NAME}\"`",
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "git-route-words-quoted",
+      "why": "The git route's refusals and its user agent name this app: a double-quoted string becomes a template that takes OWN_APP_NAME.",
+      "source": "ENCE-371, gitEndpoint.ts",
+      "files": [
+        "src/core/forge/gitEndpoint/gitEndpoint.ts"
+      ],
+      "find": "\"([^\"\\n`]*)\\bInfinitary\\b([^\"\\n`]*)\"",
+      "replace": "`$1${OWN_APP_NAME}$2`",
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "git-route-words-template",
+      "why": "The git route's refusals that are templates already take OWN_APP_NAME.",
+      "source": "ENCE-371, gitEndpoint.ts",
+      "files": [
+        "src/core/forge/gitEndpoint/gitEndpoint.ts"
+      ],
+      "find": "(`[^`\\n]*)\\bInfinitary\\b",
+      "replace": "$1${OWN_APP_NAME}",
+      "import": "OWN_APP_NAME"
+    }
+  ],
+  "places": [
+    {
+      "id": "awake-hold-name",
+      "why": "The name the system shows for the sleep hold is the app's own.",
+      "source": "ENCE-371, d69fe2770b",
+      "file": "src/main/awakeHold.ts",
+      "find": "{ app: \"Infinitary\",",
+      "replace": "{ app: OWN_APP_NAME,",
+      "count": 1,
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "start-failed-title",
+      "why": "The start-failed dialog carries the app's own name.",
+      "source": "ENCE-371, d69fe2770b",
+      "file": "src/main/startFailed.ts",
+      "find": "title: \"Infinitary\",",
+      "replace": "title: OWN_APP_NAME,",
+      "count": 1,
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "windows-copy-exe",
+      "why": "A Windows PC's own copy takes the app's name.",
+      "source": "ENCE-371, d69fe2770b",
+      "file": "src/core/helper/windowsCopy.ts",
+      "find": "export const WINDOWS_COPY_EXE = \"Infinitary.exe\";",
+      "replace": "export const WINDOWS_COPY_EXE = `${OWN_APP_NAME}.exe`;",
+      "count": 1,
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "windows-copy-folders",
+      "why": "A Windows PC's own copy lives in EncephalonWork and EncephalonWorkDev.",
+      "source": "ENCE-371, d69fe2770b",
+      "file": "src/core/helper/windowsCopy.ts",
+      "find": "release: \"InfinitaryWork\",\n  dev: \"InfinitaryWorkDev\",",
+      "replace": "release: `${OWN_APP_NAME}Work`,\n  dev: `${OWN_APP_NAME}WorkDev`,",
+      "count": 1,
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "windows-update-zip",
+      "why": "The Windows update's download is the app's own zip.",
+      "source": "ENCE-371, d69fe2770b",
+      "file": "src/core/helper/update.ts",
+      "find": "join(into, \"Infinitary.zip\")",
+      "replace": "join(into, `${OWN_APP_NAME}.zip`)",
+      "count": 1,
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "git-route-user-agent",
+      "why": "The git route names this app to the code host.",
+      "source": "ENCE-371, gitEndpoint.integration.test.ts",
+      "file": "src/core/forge/gitEndpoint/gitEndpoint.integration.test.ts",
+      "find": "\"git/2 (Infinitary)\"",
+      "replace": "`git/2 (${OWN_APP_NAME})`",
+      "count": 1,
+      "import": "OWN_APP_NAME"
+    },
+    {
+      "id": "crew-slice-names",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so the official app under the same account keeps its own and neither sets the other's limits.",
+      "source": "ENCE-371 review, ec0cc4f73b",
+      "file": "src/core/crewGroups.ts",
+      "find": "export const CREW_SLICE = \"infinitary-crew.slice\";\nconst CREW_PARENT_SLICE = \"infinitary.slice\";",
+      "replace": "export const CREW_SLICE = `${OWN_COMMAND}-crew.slice`;\nconst CREW_PARENT_SLICE = `${OWN_COMMAND}.slice`;\nconst PROBE_UNIT = `${OWN_COMMAND}-probe`;",
+      "count": 1,
+      "import": "OWN_COMMAND"
+    },
+    {
+      "id": "crew-probe-first",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so the official app under the same account keeps its own and neither sets the other's limits.",
+      "source": "ENCE-371 review, ec0cc4f73b",
+      "file": "src/core/crewGroups.ts",
+      "find": "  let probe = await host.run(\n    systemdRun,\n    [...scopeArgs(CREW_SLICE, \"infinitary-probe\", true), \"true\"],\n    env,\n  );",
+      "replace": "  let probe = await host.run(systemdRun, [...scopeArgs(CREW_SLICE, PROBE_UNIT, true), \"true\"], env);",
+      "count": 1,
+      "import": "OWN_COMMAND"
+    },
+    {
+      "id": "crew-probe-second",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so the official app under the same account keeps its own and neither sets the other's limits.",
+      "source": "ENCE-371 review, ec0cc4f73b",
+      "file": "src/core/crewGroups.ts",
+      "find": "    probe = await host.run(\n      systemdRun,\n      [...scopeArgs(CREW_SLICE, \"infinitary-probe\", false), \"true\"],\n      env,\n    );",
+      "replace": "    probe = await host.run(systemdRun, [...scopeArgs(CREW_SLICE, PROBE_UNIT, false), \"true\"], env);",
+      "count": 1,
+      "import": "OWN_COMMAND"
+    },
+    {
+      "id": "crew-task-slice",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so the official app under the same account keeps its own and neither sets the other's limits.",
+      "source": "ENCE-371 review, ec0cc4f73b",
+      "file": "src/core/crewGroups.ts",
+      "find": "return `infinitary-crew-${ownerWord(owner)}.slice`;",
+      "replace": "return `${OWN_COMMAND}-crew-${ownerWord(owner)}.slice`;",
+      "count": 1,
+      "import": "OWN_COMMAND"
+    },
+    {
+      "id": "crew-task-scope",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so the official app under the same account keeps its own and neither sets the other's limits.",
+      "source": "ENCE-371 review, ec0cc4f73b",
+      "file": "src/core/crewGroups.ts",
+      "find": "const unit = `infinitary-task-${ownerWord(owner)}-",
+      "replace": "const unit = `${OWN_COMMAND}-task-${ownerWord(owner)}-",
+      "count": 1,
+      "import": "OWN_COMMAND"
+    },
+    {
+      "id": "crew-memory-slice-owner",
+      "why": "The crew's Linux slices, services and scopes start with the app's own command, so the official app under the same account keeps its own and neither sets the other's limits.",
+      "source": "ENCE-371 review, ec0cc4f73b",
+      "file": "src/core/placed/crewMemory.ts",
+      "find": "  if (!name.startsWith(\"infinitary-crew-\") || !name.endsWith(\".slice\")) return undefined;\n  return owners.get(name.slice(\"infinitary-crew-\".length, -\".slice\".length));",
+      "replace": "  const prefix = `${OWN_COMMAND}-crew-`;\n  if (!name.startsWith(prefix) || !name.endsWith(\".slice\")) return undefined;\n  return owners.get(name.slice(prefix.length, -\".slice\".length));",
+      "count": 1,
+      "import": "OWN_COMMAND"
+    },
+    {
+      "id": "eval-door-names",
+      "why": "A live evaluation finds the person's door through the data folder the app's own launcher reads, which ENCEPHALON_DATA names.",
+      "source": "ENCE-371, 598cc6cda4",
+      "file": "scripts/evals/caseChannel.ts",
+      "find": "[...TASK_CHANNEL_ENV, \"INFINITARY_DATA\"]",
+      "replace": "[...TASK_CHANNEL_ENV, \"ENCEPHALON_DATA\"]",
+      "count": 1
+    },
+    {
+      "id": "eval-door-set",
+      "why": "A live evaluation finds the person's door through the data folder the app's own launcher reads, which ENCEPHALON_DATA names.",
+      "source": "ENCE-371, 598cc6cda4",
+      "file": "scripts/evals/caseChannel.ts",
+      "find": "env.INFINITARY_DATA = join(",
+      "replace": "env.ENCEPHALON_DATA = join(",
+      "count": 1
+    }
+  ],
+  "profile": {
+    "file": "packaging/encephalon-profile.json",
+    "mustStayDeleted": [
+      "packaging/old-cask-switch.json",
+      "packaging/tap-channels.json"
+    ],
+    "switchConstants": [
+      "OFFER_PHONE_APP",
+      "LINK_UPSTREAM_SITE",
+      "PROMOTE_UPSTREAM",
+      "OFFER_MOVE_FROM_FIRSTMATE"
+    ]
+  },
+  "languages": {
+    "source": "en",
+    "root": "src/shared/i18n/messages",
+    "productName": "product-name.json"
+  }
+}

@@ -854,6 +854,7 @@
         "!tests/encephalon-backup-image.test.ts",
         "!tests/upstream-gate.test.ts",
         "!tests/encephalon-sync-generated.test.ts",
+        "!tests/encephalon-sync-recipe-tree.test.ts",
         "!tests/mac-app-launcher.test.ts",
         "!tests/local-codesign.test.ts",
         "!tests/encephalon-release-keychain.test.ts",
