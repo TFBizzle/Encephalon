@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
 import {
   HEAVY_RUN_NEEDS,
@@ -472,6 +472,9 @@ describe("the pull request's direct-reader round", () => {
   // runner stopped answering in this step, since a worker keeps what every
   // file it ran leaves behind until its run ends.
   describe("a selection wider than one run", () => {
+    // pnpm check:changed runs these tests with REACH_MAX_WORKERS set for its own reached run; the expected arguments are CI's, without it.
+    beforeEach(() => vi.stubEnv("REACH_MAX_WORKERS", ""));
+    afterEach(() => vi.unstubAllEnvs());
     // The project's own test files, as a change that reaches nearly all of them selects them.
     // Listed here rather than through the reach script's own lister: the reach test's real
     // example of a reader that is not direct is this file, which reaches that script only through unit-repeats.
