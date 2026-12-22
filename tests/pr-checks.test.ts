@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { sharedSteps } from "../scripts/check-changed.ts";
+import { reachedTestsNeeds, sharedSteps } from "../scripts/check-changed.ts";
 import { HOSTED_ONLY, runCommand, SHARED_CHECKS } from "../scripts/pr-checks.ts";
 import { loadYamlFile, root } from "./helpers/releaseWorkflows";
 
@@ -119,5 +119,14 @@ describe("the shared pull request checks", () => {
       "--base",
       "abc",
     ]);
+  });
+});
+
+describe("the place the tests a change reaches ask for", () => {
+  // Measured on the PS5: 150 files in two workers peaked at 9245 MiB, above the 2048 MiB a quick check holds.
+  it("asks for nothing when no test is selected, a small place for one file and the measured ceiling for many", () => {
+    expect(reachedTestsNeeds(0)).toBeUndefined();
+    expect(reachedTestsNeeds(1)).toEqual({ processors: 1, memoryMib: 5120 });
+    expect(reachedTestsNeeds(150)).toEqual({ processors: 2, memoryMib: 9728 });
   });
 });

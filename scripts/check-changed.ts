@@ -14,8 +14,12 @@ import {
   passHold,
   takeHeavyRunPlace,
   thisRun,
+  unitRepeatsNeeds,
+  type HeavyRunNeeds,
 } from "./heavy-run-place.ts";
+import { changedPaths } from "./affected-probes.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
+import { selectLinuxReach } from "./unit-repeats.ts";
 import { HOSTED_ONLY, runCommand, SHARED_CHECKS, type SharedCheck } from "./pr-checks.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
 
@@ -192,6 +196,28 @@ export function biomeStep(files: string[]): Step | undefined {
   };
 }
 
+/**
+ * How many files the tests a change reaches select, as CI's part steps select them, for the change from `base` to
+ * the snapshot commit. A lockfile edit's package-level reach is left to CI's own count.
+ */
+export function reachedFileCount(base: string, head: string): number {
+  const changed = changedPaths(base, head);
+  return changed ? selectLinuxReach(changed).run.length : 0;
+}
+
+/**
+ * The place the reached tests ask for: what `unitRepeatsNeeds` sizes for their files and workers, at most the
+ * 9.5 GiB this computer's two-worker run of 150 files measured (peak 9245 MiB), since the formula's own ceiling
+ * is above the memory a small computer has. No file selected asks for nothing more than the quick steps.
+ */
+export function reachedTestsNeeds(files: number): HeavyRunNeeds | undefined {
+  if (files === 0) return undefined;
+  const sized = unitRepeatsNeeds(files, REACH_WORKERS).needs;
+  return { processors: sized.processors, memoryMib: Math.min(sized.memoryMib, REACH_MEMORY_CAP_MIB) };
+}
+
+const REACH_MEMORY_CAP_MIB = 9728;
+
 /** The workers the reached tests start: the load line's own bound for a local Vitest run. */
 const REACH_WORKERS = 2;
 
@@ -299,6 +325,22 @@ export function freshMain(): { main: string; note?: string } {
   }
 }
 
+/** The working copy's files, committed on top of HEAD without touching the index or any ref; HEAD itself when nothing is uncommitted. */
+export function snapshotCommit(tree: string, cwd = process.cwd()): string {
+  if (git(["rev-parse", "HEAD^{tree}"], cwd) === tree) return git(["rev-parse", "HEAD"], cwd);
+  return execFileSync("git", ["commit-tree", tree, "-p", "HEAD", "-m", "check:changed snapshot"], {
+    cwd,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: process.env.GIT_AUTHOR_NAME ?? "check:changed",
+      GIT_AUTHOR_EMAIL: process.env.GIT_AUTHOR_EMAIL ?? "check-changed@localhost",
+      GIT_COMMITTER_NAME: process.env.GIT_COMMITTER_NAME ?? "check:changed",
+      GIT_COMMITTER_EMAIL: process.env.GIT_COMMITTER_EMAIL ?? "check-changed@localhost",
+    },
+  }).trim();
+}
+
 /**
  * A checkout of the working copy's files, committed on top of HEAD, for the checks that read the branch's
  * commits or merge it onto main: they read HEAD, so without this the edits no commit holds yet (the state a
@@ -308,20 +350,7 @@ export function freshMain(): { main: string; note?: string } {
 export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: string; commit: string; remove(): void } {
   const parent = mkdtempSync(join(tmpdir(), "check-changed-snapshot-"));
   const dir = join(parent, "tree");
-  const commit =
-    git(["rev-parse", "HEAD^{tree}"], cwd) === tree
-      ? git(["rev-parse", "HEAD"], cwd)
-      : execFileSync("git", ["commit-tree", tree, "-p", "HEAD", "-m", "check:changed snapshot"], {
-          cwd,
-          encoding: "utf8",
-          env: {
-            ...process.env,
-            GIT_AUTHOR_NAME: process.env.GIT_AUTHOR_NAME ?? "check:changed",
-            GIT_AUTHOR_EMAIL: process.env.GIT_AUTHOR_EMAIL ?? "check-changed@localhost",
-            GIT_COMMITTER_NAME: process.env.GIT_COMMITTER_NAME ?? "check:changed",
-            GIT_COMMITTER_EMAIL: process.env.GIT_COMMITTER_EMAIL ?? "check-changed@localhost",
-          },
-        }).trim();
+  const commit = snapshotCommit(tree, cwd);
   git(["worktree", "add", "--quiet", "--detach", dir, commit], cwd);
   if (!existsSync(join(dir, "node_modules"))) symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"));
   return {
@@ -395,7 +424,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     );
   }
   const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
-  const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
+  const quickNeeds = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
+  const headCommit = scope === "full" ? snapshotCommit(tree) : undefined;
+  const reachNeeds = headCommit ? reachedTestsNeeds(reachedFileCount(base, headCommit)) : undefined;
+  const needs =
+    quickNeeds && reachNeeds
+      ? {
+          processors: Math.max(quickNeeds.processors, reachNeeds.processors),
+          memoryMib: Math.max(quickNeeds.memoryMib, reachNeeds.memoryMib),
+        }
+      : quickNeeds;
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
   const { main, note } = scope === "full" ? freshMain() : { main: "origin/main", note: undefined };
   if (note) say(`check:changed: ${note}`);
