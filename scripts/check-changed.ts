@@ -14,7 +14,6 @@ import {
   passHold,
   takeHeavyRunPlace,
   thisRun,
-  vitestRunNeeds,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
 import { HOSTED_ONLY, runCommand, SHARED_CHECKS, type SharedCheck } from "./pr-checks.ts";
@@ -395,16 +394,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     );
   }
   const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
-  const quickNeeds = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
-  // The tests a change reaches run in the same place, after the quick steps.
-  const reachNeeds = scope === "full" ? vitestRunNeeds(REACH_WORKERS).needs : undefined;
-  const needs =
-    quickNeeds && reachNeeds
-      ? {
-          processors: Math.max(quickNeeds.processors, reachNeeds.processors),
-          memoryMib: Math.max(quickNeeds.memoryMib, reachNeeds.memoryMib),
-        }
-      : quickNeeds;
+  const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
   const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
   const { main, note } = scope === "full" ? freshMain() : { main: "origin/main", note: undefined };
   if (note) say(`check:changed: ${note}`);
