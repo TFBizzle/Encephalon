@@ -176,7 +176,8 @@ A Mac and a run from source never ask, and the app started by a command says the
 
 `linux-packages.yml` runs on request and inside every release, where `release.yml`'s `linux` job calls it with the release's source commit and version.
 There it builds with the notes job's verified catalog and the release's diagnostics settings, and verifies the packaged catalog, as the Mac build does.
-A request may name `package_version`, the version the packages carry and report instead of `package.json`'s; it brings no release notes catalog and no diagnostics settings.
+A request at a release tag (`encephalon-v<version>`) takes that tag's version, and one that types another version fails before the build, as does one whose source lacks a file the build or check jobs run; after the build, every package name must carry the version (`scripts/encephalon/release-source.mjs`).
+Otherwise a request may name `package_version`, the version the packages carry and report instead of `package.json`'s; it brings no release notes catalog and no diagnostics settings.
 Each job takes the workflow's local actions, and the scripts the package check and the image fetch run, from a sparse checkout of the workflow's own commit in `.release-tooling`, and runs them against the source: a stable's source is its alpha's commit, which may predate an action the workflow uses (`tests/release-workflows-linux-actions.test.ts`).
 The build reads Electron's zip from the Electron download step's cache through that checkout's reader, `.github/actions/electron-download/zips.mjs`, so electron-builder asks GitHub's release server for nothing the cache holds (`docs/testing.md`, "Downloads from GitHub's release server").
 After the image fetch, the workflow requires Docker to report the pulled image's registry `sha256` digest; Docker verifies downloaded image content against that digest before the container starts.
