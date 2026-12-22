@@ -56,12 +56,12 @@ They need no subscription and never read a real credential.
 
 The installed-client legs are opt-in on disposable Linux only, where the client uses a file-backed store.
 An explicit request on another platform fails before launching the client: a file assertion cannot prove what happened to a macOS Keychain credential.
-An explicit request without an installed client also fails rather than reading as a pass.
+An explicit request in a run that names no client also fails rather than reading as a pass.
 
-Run the empty-store leg on disposable Linux with an installed client:
+Run the empty-store leg on disposable Linux with an installed client, naming it as the run's, since a test run otherwise names none (`docs/claude-client.md`):
 
 ```sh
-INFINITARY_CLAUDE_RENEW_PROBE=1 pnpm test src/core/claude/claudeRenewProbe.test.ts
+INFINITARY_CLAUDE_CLI="$(command -v claude)" INFINITARY_CLAUDE_RENEW_PROBE=1 pnpm test src/core/claude/claudeRenewProbe.test.ts
 ```
 
 The probe lays its own environment over the step’s: the child’s `HOME`, `CLAUDE_CONFIG_DIR`, temporary and XDG directories point at scratch locations, automatic updates are off and a no-op browser opener is supplied.

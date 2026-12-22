@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "test-runs-name-their-claude-client",
+      "reason": "Test-only: every Vitest run names a Claude client path nothing is at unless the run names one, so no unit or integration test starts a Claude client installed on the machine running it. No app behavior changes."
+    }
+  ]
+}

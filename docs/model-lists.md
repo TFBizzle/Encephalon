@@ -250,7 +250,7 @@ OpenAI's Codex rate card prices cached input at a twentieth of fresh input and c
 
 | Check | Where it runs |
 | --- | --- |
-| `claudeModelProbe.test.ts` | where Claude Code is installed and signed in: the mac lane of `verify.yml`, developer Macs |
+| `claudeModelProbe.test.ts` | a run that names an installed, signed-in Claude Code, such as on a developer's Mac (`docs/claude-model-probe.md`, "Running it") |
 | `piCatalogCheck.test.ts` - the **hermetic** Pi check over the pinned catalog through the real runtime factory | main and releases (`ci.yml`'s `unit-tests` and `verify.yml`) |
 | `piCatalogProbe.test.ts` - the live pi.dev overlay | macOS only (the verify job and developer Macs), skipped when pi.dev does not answer |
 
