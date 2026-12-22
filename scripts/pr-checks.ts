@@ -15,6 +15,9 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
 /** The refs a check reads: main's version, the commit the change started from, and the tests' part. */
+/** The refs a workflow step passes to a check; `head` is the local check's own. */
+export type ReadRef = "main" | "base" | "part";
+
 export interface Context {
   main: string;
   base: string;
@@ -32,7 +35,7 @@ export interface SharedCheck {
   /** The workflow file whose step runs it. */
   workflow: string;
   /** Which of `Context`'s refs it reads. */
-  reads: readonly (keyof Context)[];
+  reads: readonly ReadRef[];
   /**
    * `snapshot` reads git history or the branch merged onto main, so locally it runs in a checkout of the
    * working copy's files committed on top of HEAD, which holds the edits no commit has yet;
