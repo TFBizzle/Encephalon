@@ -89,13 +89,30 @@ describe("snapshotCheckout", () => {
   });
 
   // PERS-57 fix 1, the PS5 proof: the process that waits for its place counts the reached files in a child that
-  // exits, not in itself.
-  it("counts the reached files in a short-lived child that prints a bare number and starts no check", () => {
-    const printed = execFileSync(
-      process.execPath,
-      ["scripts/check-changed.ts", "--reach-count", "HEAD", "HEAD"],
-      { encoding: "utf8" },
+  // exits, not in itself, and the place it asks for follows that count.
+  it("counts in a child the files unit-repeats selects for the same change, and starts no check", () => {
+    const repo = scratchDir("pr-checks-reach-count-");
+    git(repo, "init", "-q", "-b", "main");
+    writeFileSync(join(repo, "a.txt"), "one\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "first");
+    mkdirSync(join(repo, "src", "shared"), { recursive: true });
+    writeFileSync(
+      join(repo, "src", "shared", "probe.test.ts"),
+      'import { it } from "vitest";\nit("a", () => {});\n',
     );
-    expect(printed).toBe("0\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "second");
+    const run = (script: string, ...args: string[]) =>
+      execFileSync(process.execPath, [join(process.cwd(), "scripts", script), ...args], {
+        cwd: repo,
+        encoding: "utf8",
+      });
+    const selected = run("unit-repeats.ts", "--reach", "--base", "HEAD~1")
+      .split("\n")
+      .filter((line) => line.startsWith("- `"));
+    expect(selected.length).toBeGreaterThan(0);
+    expect(run("check-changed.ts", "--reach-count", "HEAD~1", "HEAD")).toBe(`${selected.length}\n`);
+    expect(run("check-changed.ts", "--reach-count", "HEAD", "HEAD")).toBe("0\n");
   });
 });
