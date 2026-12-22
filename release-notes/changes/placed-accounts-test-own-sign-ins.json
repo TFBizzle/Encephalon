@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-accounts-test-own-sign-ins",
+      "reason": "Test-only: the placed accounts test's helper reads its sign-ins from the test's own computer vault, so the test no longer starts a Claude client installed on the machine running it. No app behavior changes."
+    }
+  ]
+}

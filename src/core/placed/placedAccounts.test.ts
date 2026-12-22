@@ -43,11 +43,13 @@ import { type HomeConnection, startConnection } from "../connection/connection";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
+import type { ComputerAccounts } from "../helper/accounts";
 import { bindHere, ownAccounts } from "../helper/conversations";
 import { joinHome } from "../helper/join";
 import { PlacedTasks } from "../helper/placedTasks";
 import { type HelperRun, startHelper } from "../helper/run";
 import { SessionHost } from "../helper/sessionHost";
+import { startSignIns } from "../helper/signIns";
 import { WorkingCopies } from "../helper/workingCopies";
 import { absentKeychain } from "../host";
 import { jobExitWake } from "../jobs/jobManager";
@@ -452,10 +454,47 @@ async function world(options: {
     allowance.noteCutOff(accountId, cutOff, null);
   const bound: { described?: string | undefined; resolved?: string | undefined }[] = [];
   let run: HelperRun | undefined;
+  // Its sign-ins answer from the computer's own vault above. The helper
+  // loads them at start once that vault's account is on disk, and the
+  // composed `startComputerAccounts` would read that Claude account with the
+  // real backend: wherever a Claude client is installed, it runs that client
+  // (`--version` and model-list sessions) on the machine's default login,
+  // which leaves the client's own folder in the run's temp root. The
+  // composed forges would look for the machine's GitHub CLI.
+  const computerAccounts: ComputerAccounts = {
+    vault: own.vault,
+    providers: () => [],
+    allowance: () => null,
+    readAllowance: async () => null,
+    setKeepGoingOnCredits: () => {},
+    noteCutOff,
+    recordClaudeRateLimit: () => {},
+    close: () => {},
+  };
   const started = startHelper({
     dataDir,
     say: () => {},
     retryMs: [20],
+    signIns: (start) =>
+      startSignIns({
+        ...start,
+        accounts: async () => computerAccounts,
+        forges: () => ({
+          view: () => ({ signIns: [], hosts: [] }),
+          start: async () => {},
+          startBrowser: async () => {},
+          signInWithKey: async () => ({ ok: false, problem: "not-server", host: null }),
+          signInWithCli: async (host) => ({ ok: false, problem: "missing", host }),
+          cancel: () => {},
+          setCommitIdentity: () => {
+            throw new Error("No hosted connection here.");
+          },
+          signOut: () => {},
+          checkHealth: async () => {},
+          git: { gitSignIn: async () => undefined, rejected: () => {} },
+          close: () => {},
+        }),
+      }),
     conversations: async ({ dataDir: dir, ask }) => {
       const copies = new WorkingCopies(dir, { pool: false });
       const host = new SessionHost({
