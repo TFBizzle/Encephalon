@@ -11,6 +11,7 @@ import {
   jobCores,
   jobMemory,
   TEST_PROCESS_MEMORY_BYTES,
+  TEST_WORKER_HEAP_MIB,
 } from "./scripts/job-cores.ts";
 import { FRAME_FOCUS_BLINK_FEATURE } from "./src/shared/plugins/containment.ts";
 import { chromiumLaunchOptions } from "./tests/helpers/browserChromiumTemp.ts";
@@ -355,8 +356,13 @@ export default defineConfig({
     // replaced before its next file once its resident memory passes the share
     // inMemoryWorkers counts it by, so the workers stay within the job's memory
     // however many files each runs. Published Vitest reads this limit only for
-    // its vm pools; patches/vitest@4.1.12.patch holds the forks pool to it too.
+    // its vm pools; patches/vitest@4.1.12.patch holds the forks pool to it too,
+    // at one worker as at several.
     vmMemoryLimit: TEST_PROCESS_MEMORY_BYTES,
+    // Each worker gets the heap Node gives a computer with 16 GB or more, so a
+    // worker that passes its share inside a file has the same room on a smaller
+    // computer, where Node's own limit sits barely above that share.
+    execArgv: [`--max-old-space-size=${TEST_WORKER_HEAP_MIB}`],
     projects: [
       {
         extends: true,

@@ -1,3 +1,4 @@
+import { getHeapStatistics } from "node:v8";
 import { describe, expect, it } from "vitest";
 import { ciJourneyWorkers, journeyRunNeeds } from "../scripts/heavy-run-place.ts";
 import {
@@ -98,5 +99,15 @@ describe("ciJourneyWorkers", () => {
     expect(ciJourneyWorkers({ ...MAC_MINI, most: E2E_MAX_WORKERS })).toBe(
       Math.min(E2E_MAX_WORKERS, MAC_MINI.cores),
     );
+  });
+});
+
+describe("a test worker's heap", () => {
+  // ENCE-529, the bug a 14 GiB Linux computer found: Node's own heap limit there is
+  // 2240 MiB, and one shared unit worker ran out of heap in tests/affected-journeys.test.ts
+  // after tests/unit-reach.test.ts. A computer with 16 GB or more gives a process a
+  // 4096 MiB old space, a 4288 MiB limit with the young generation's share.
+  it("is the heap Node gives a computer with 16 GB or more, on any computer", () => {
+    expect(getHeapStatistics().heap_size_limit).toBeGreaterThanOrEqual(4096 * 1024 ** 2);
   });
 });

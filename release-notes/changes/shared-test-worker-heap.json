@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "shared-test-worker-heap",
+      "reason": "Give every test worker a 4 GB heap and replace a one-worker run's shared worker between files once it passes its memory share; only how the project is checked changes."
+    }
+  ]
+}

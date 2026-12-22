@@ -41,6 +41,18 @@ export function jobMemory(): number {
 export const TEST_PROCESS_MEMORY_BYTES = 2 * 1024 ** 3;
 
 /**
+ * The JavaScript heap each test worker is given, in MiB (`--max-old-space-size`): what Node
+ * gives a process on a computer with 16 GB or more. Node gives one on a smaller computer half
+ * of that, a 2240 MiB heap limit on a 14 GiB Linux computer, barely above the
+ * `TEST_PROCESS_MEMORY_BYTES` share a shared worker passes inside a file before it is replaced.
+ * There one worker ran `tests/unit-reach.test.ts`, which alone takes it to about 2 GB of heap,
+ * then reached that limit in `tests/affected-journeys.test.ts` and ended with "JavaScript heap
+ * out of memory", and Vitest never ran the files after it; with a 4 GB heap the same two files
+ * pass in one worker (ENCE-529).
+ */
+export const TEST_WORKER_HEAP_MIB = 4096;
+
+/**
  * How many workers the in-memory cohorts (`pure`, `unit`, `unit-isolated`)
  * start: one per core but one, and at least two, as long as the computer's
  * memory holds each and Vitest's own process at `TEST_PROCESS_MEMORY_BYTES`;
