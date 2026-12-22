@@ -91,28 +91,50 @@ describe("snapshotCheckout", () => {
   // PERS-57 fix 1, the PS5 proof: the process that waits for its place counts the reached files in a child that
   // exits, not in itself, and the place it asks for follows that count.
   it("counts in a child the files unit-repeats selects for the same change, and starts no check", () => {
-    const repo = scratchDir("pr-checks-reach-count-");
-    git(repo, "init", "-q", "-b", "main");
-    writeFileSync(join(repo, "a.txt"), "one\n");
-    git(repo, "add", "-A");
-    git(repo, "commit", "-q", "-m", "first");
-    mkdirSync(join(repo, "src", "shared"), { recursive: true });
-    writeFileSync(
-      join(repo, "src", "shared", "probe.test.ts"),
-      'import { it } from "vitest";\nit("a", () => {});\n',
+    // The scripts diff and select in the checkout they live in, so the change is made there: a commit on top of
+    // HEAD that edits one existing test file, written through a private index so no ref, file or index moves.
+    const root = process.cwd();
+    const edited = "tests/pr-checks.test.ts";
+    const index = join(scratchDir("pr-checks-reach-count-"), "index");
+    const gitHere = (args: string[], input?: string) =>
+      execFileSync("git", args, {
+        cwd: root,
+        encoding: "utf8",
+        input,
+        env: {
+          ...process.env,
+          GIT_INDEX_FILE: index,
+          GIT_AUTHOR_NAME: "t",
+          GIT_AUTHOR_EMAIL: "t@t",
+          GIT_COMMITTER_NAME: "t",
+          GIT_COMMITTER_EMAIL: "t@t",
+        },
+      }).trim();
+    gitHere(["read-tree", "HEAD"]);
+    const blob = gitHere(
+      ["hash-object", "-w", "--stdin"],
+      `${readFileSync(join(root, edited), "utf8")}\n`,
     );
-    git(repo, "add", "-A");
-    git(repo, "commit", "-q", "-m", "second");
+    gitHere(["update-index", "--cacheinfo", `100644,${blob},${edited}`]);
+    const changed = gitHere([
+      "commit-tree",
+      gitHere(["write-tree"]),
+      "-p",
+      "HEAD",
+      "-m",
+      "a test edited",
+    ]);
+
     const run = (script: string, ...args: string[]) =>
-      execFileSync(process.execPath, [join(process.cwd(), "scripts", script), ...args], {
-        cwd: repo,
+      execFileSync(process.execPath, [join(root, "scripts", script), ...args], {
+        cwd: root,
         encoding: "utf8",
       });
-    const selected = run("unit-repeats.ts", "--reach", "--base", "HEAD~1")
+    const selected = run("unit-repeats.ts", "--reach", "--base", "HEAD", "--head", changed)
       .split("\n")
       .filter((line) => line.startsWith("- `"));
-    expect(selected.length).toBeGreaterThan(0);
-    expect(run("check-changed.ts", "--reach-count", "HEAD~1", "HEAD")).toBe(`${selected.length}\n`);
+    expect(selected).toContain(`- \`${edited}\``);
+    expect(run("check-changed.ts", "--reach-count", "HEAD", changed)).toBe(`${selected.length}\n`);
     expect(run("check-changed.ts", "--reach-count", "HEAD", "HEAD")).toBe("0\n");
   });
 });
