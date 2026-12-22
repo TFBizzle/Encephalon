@@ -23,7 +23,7 @@
       "why": "The app announces itself as _encephalon._tcp.",
       "source": "ENCE-371, dnsSd.test.ts, core.connection.test.ts",
       "files": "test",
-      "find": "_infinitary(\\\\?\\._tcp)",
+      "find": "_infinitary(\\\\{0,2}\\._tcp)",
       "replace": "_encephalon$1"
     },
     {
@@ -31,7 +31,7 @@
       "why": "A Windows PC's own copy is Encephalon.exe in EncephalonWork, and the installed folder carries the app's name.",
       "source": "ENCE-371, windowsCopy.test.ts, trialOrders.ts, windowsZip.ts",
       "files": "test",
-      "find": "\\bInfinitary(\\.exe|Work\\b|WorkDev\\b|\\.zip)",
+      "find": "\\bInfinitary(\\\\{0,2}\\.exe|Work\\b|WorkDev\\b|\\\\{0,2}\\.zip)",
       "replace": "Encephalon$1"
     },
     {
@@ -39,8 +39,8 @@
       "why": "The Mac app is Encephalon.app with an Encephalon launcher.",
       "source": "ENCE-371, startAtLogin.test.ts",
       "files": "test",
-      "find": "/Applications/Infinitary\\.app/Contents/MacOS/Infinitary\\b",
-      "replace": "/Applications/Encephalon.app/Contents/MacOS/Encephalon"
+      "find": "/Applications/Infinitary(\\\\{0,2}\\.)app/Contents/MacOS/Infinitary\\b",
+      "replace": "/Applications/Encephalon$1app/Contents/MacOS/Encephalon"
     },
     {
       "id": "updater-cache",

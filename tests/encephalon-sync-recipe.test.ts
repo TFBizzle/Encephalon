@@ -38,6 +38,11 @@ describe("the names the fork changed, on lines a release added", () => {
       '        "table inet filter {\\n  chain input {\\n    tcp dport { 47723 } accept\\n  }\\n}\\n",',
     ],
     [
+      "src/core/core.boot.test.ts",
+      '                new RegExp(`^-R .+ _infinitary\\\\._tcp local\\\\. ${CONNECTION_PORT}$`, "m"),',
+      '                new RegExp(`^-R .+ _encephalon\\\\._tcp local\\\\. ${CONNECTION_PORT}$`, "m"),',
+    ],
+    [
       "src/core/update/macUpdateFailures.test.ts",
       '        "for /Users/sam/Library/Caches/infinitary-updater/pending/update.zip.",',
       '        "for /Users/sam/Library/Caches/encephalon-updater/pending/update.zip.",',
