@@ -19,7 +19,7 @@ The read costs nothing.
 The session's input stream never yields a message, so no turn is ever started and no tokens are spent; the session is closed on every path, including the timeout.
 Nobody is signed in, no browser is opened, and nothing but model ids is read or printed.
 
-It runs under the same boundary a crewmate run does (`claudeEnvFor`, see `docs/claude-client.md`): the installed executable or the `INFINITARY_CLAUDE_CLI` override, the account's own login folder named by `CLAUDE_CONFIG_DIR` (left **unset** only for an account still on the Terminal's `~/.claude`), no ambient `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_BASE_URL`, and `settingSources: []`, with only the person's own token command, address and gateway headers as flag settings (`docs/claude-client.md`, "Access a company set up").
+It runs under the same boundary a crewmate run does (`claudeEnvFor`, see `docs/claude-client.md`): the client the `INFINITARY_CLAUDE_CLI` override names, the account's own login folder named by `CLAUDE_CONFIG_DIR` (left **unset** only for an account still on the Terminal's `~/.claude`), no ambient `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_BASE_URL`, and `settingSources: []`, with only the person's own token command, address and gateway headers as flag settings (`docs/claude-client.md`, "Access a company set up").
 
 ## How the two catalogs are compared
 
@@ -56,15 +56,15 @@ Each failure names the ids and the table to edit.
 
 ## Running it
 
-It runs in the ordinary suite - `pnpm test` - and deliberately:
+It runs only in a run that names the installed client, since a test run otherwise names none (`docs/claude-client.md`):
 
 ```
-pnpm exec vitest run src/core/claude/claudeModelProbe.test.ts
+INFINITARY_CLAUDE_CLI="$(command -v claude)" pnpm test src/core/claude/claudeModelProbe.test.ts
 ```
 
 It never reports a pass it did not earn:
 
-- **No client installed** (a CI runner, or a Mac without Claude Code - the app ships no copy since F14): the suite is skipped at collection.
+- **No client named** (a run that names none, a CI runner, or a Mac without Claude Code - the app ships no copy since F14): the suite is skipped at collection.
 - **Nobody signed in**: the probe reads `auth status --json` first and skips with "no Claude subscription is connected on this machine".
   There is no catalog to compare against, so a pass would be a lie.
 - **Known-incomplete older metadata**: a client older than 2.1.293 whose list omits Haiku 5.5 is skipped with a request to use a current client for catalog validation, never reported as a passing entitlement check.

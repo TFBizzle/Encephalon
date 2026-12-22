@@ -10,6 +10,7 @@ import {
 } from "../../scripts/heavy-run-place";
 import { closeChromiumTemp, openChromiumTemp } from "./browserChromiumTemp";
 import { standInDnsSd } from "./dnsSdStandIn";
+import { holdRunnerClaudeClient } from "./runnerClaudeClient";
 import { holdRunnerGitSettings } from "./runnerGitSettings";
 import { leaveRunnerSession } from "./runnerSession";
 import { closeRunTempRoot, leakReport, openRunTempRoot } from "./runTempRoot";
@@ -28,8 +29,9 @@ const BROWSER_ENTRIES = [/^playwright_chromiumdev_profile-/, /^playwright-artifa
  * Every unit and integration test runs with TMPDIR pointed at one private
  * root (tests/helpers/runTempRoot.ts); the run fails if anything is still
  * in it at the end. None of them sees the session that started the run
- * (tests/helpers/runnerSession.ts), and their git none of the person's
- * signing (tests/helpers/runnerGitSettings.ts).
+ * (tests/helpers/runnerSession.ts), their git none of the person's
+ * signing (tests/helpers/runnerGitSettings.ts), and their code no Claude
+ * client the run does not name (tests/helpers/runnerClaudeClient.ts).
  */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
   // Every test reads upstream's values for the on or off choices Encephalon makes, so the
@@ -85,8 +87,13 @@ export default async function setup(project: TestProject): Promise<() => Promise
   const previousDnsSd = process.env.INFINITARY_DNS_SD;
   const dnsSd = previousDnsSd === undefined ? standInDnsSd([]) : undefined;
   if (dnsSd) process.env.INFINITARY_DNS_SD = dnsSd;
+  // Every Claude client a test's code would start is the one the run names,
+  // and a run that names none has none: never this computer's installed
+  // client on its own login (tests/helpers/runnerClaudeClient.ts).
+  const releaseClaudeClient = holdRunnerClaudeClient(run.root);
   return async () => {
     delete process.env[OWNED];
+    releaseClaudeClient();
     if (previousPolicyDir === undefined) delete process.env.INFINITARY_MANAGED_POLICY_DIR;
     if (previousDnsSd === undefined) delete process.env.INFINITARY_DNS_SD;
     try {
