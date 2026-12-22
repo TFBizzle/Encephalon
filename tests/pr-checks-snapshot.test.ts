@@ -41,6 +41,7 @@ describe("snapshotCheckout", () => {
         "edited, not committed\n",
       );
       expect(git(snapshot.dir, "rev-parse", "HEAD^")).toBe(head);
+      expect(snapshot.commit).toBe(git(snapshot.dir, "rev-parse", "HEAD"));
       expect(existsSync(join(snapshot.dir, "node_modules"))).toBe(true);
     } finally {
       snapshot.remove();

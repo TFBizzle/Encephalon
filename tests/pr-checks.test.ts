@@ -83,6 +83,9 @@ describe("the shared pull request checks", () => {
       "2",
       "--run",
     ]);
+    expect(runCommand("reached-tests", { main: "origin/main", base: "abc", head: "snap" })).toEqual(
+      ["node", "scripts/unit-repeats.ts", "--reach", "--base", "abc", "--head", "snap", "--run"],
+    );
     expect(runCommand("reached-tests", { main: "origin/main", base: "abc" })).toEqual([
       "node",
       "scripts/unit-repeats.ts",

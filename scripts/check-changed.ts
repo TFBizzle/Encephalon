@@ -305,7 +305,7 @@ export function freshMain(): { main: string; note?: string } {
  * crewmate runs this check in) would pass them unread. A clean working copy needs no commit and uses HEAD.
  * `node_modules` is linked in for the language checks, which import the app's modules.
  */
-export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: string; remove(): void } {
+export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: string; commit: string; remove(): void } {
   const parent = mkdtempSync(join(tmpdir(), "check-changed-snapshot-"));
   const dir = join(parent, "tree");
   const commit =
@@ -326,6 +326,7 @@ export function snapshotCheckout(tree: string, cwd = process.cwd()): { dir: stri
   if (!existsSync(join(dir, "node_modules"))) symlinkSync(join(cwd, "node_modules"), join(dir, "node_modules"));
   return {
     dir,
+    commit,
     remove() {
       try {
         git(["worktree", "remove", "--force", dir], cwd);
@@ -452,7 +453,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         console.log("check:changed: the tests that read a changed file were not run, since a step above failed; they run once those pass");
       else
         for (const check of reach) {
-          const [command = "node", ...args] = runCommand(check.id, { main, base });
+          const [command = "node", ...args] = runCommand(check.id, { main, base, head: snapshot?.commit });
           console.log(`check:changed: ${check.label}`);
           const ok = await runStreaming({ label: check.label, command, args }, { ...childEnv, REACH_MAX_WORKERS: String(REACH_WORKERS) });
           if (!ok) console.error(`check:changed: ${check.label} failed`);

@@ -19,6 +19,11 @@ export interface Context {
   main: string;
   base: string;
   part?: string;
+  /**
+   * The commit whose files the change is measured to, when it is not HEAD: the local check names its snapshot
+   * of the working copy, so a file edited and not yet committed reaches its readers as a committed one does in CI.
+   */
+  head?: string;
 }
 
 export interface SharedCheck {
@@ -92,9 +97,17 @@ export const SHARED_CHECKS: readonly SharedCheck[] = [
     reads: ["base", "part"],
     runsIn: "working-copy",
     heavy: true,
-    command: ({ base, part }) => ({
+    command: ({ base, part, head }) => ({
       program: "node",
-      args: ["scripts/unit-repeats.ts", "--reach", "--base", base, ...(part ? ["--part", part] : []), "--run"],
+      args: [
+        "scripts/unit-repeats.ts",
+        "--reach",
+        "--base",
+        base,
+        ...(head ? ["--head", head] : []),
+        ...(part ? ["--part", part] : []),
+        "--run",
+      ],
     }),
   },
 ];
