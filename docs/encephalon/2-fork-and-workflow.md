@@ -216,6 +216,24 @@ It starts from the default branch's copy, runs the release's generators in a job
 A push with the workflow's own token starts no pull request check, so the sync re-pushes that commit under a new id, and its fixed rules run again with a new label for it, as "The upstream gate" says.
 The re-pushed commit keeps the regenerated trailer, so the workflow leaves it alone.
 
+### The sync recipe
+
+A release brings upstream's names, switches and generated files, and CI and review used to find the fork's differences one round at a time (the syncs for v0.8.x each scored 6 on it).
+`scripts/encephalon/sync-recipe.ts` replays them once, on the merged tree, before the first push.
+Its list is `scripts/encephalon/sync-recipe.json`: every rename names its files or lines, its reason and where the fork decided it, and none is a blanket replace.
+
+| Step | What it does |
+| --- | --- |
+| renames | Applies the listed renames to the lines the release added (tests, and the few listed places) and to nothing else; a cap on edits stops a rename that reaches too far |
+| profile | Checks the switch profile: both sections agree, no switch is hard-coded again, no folded-in file is back |
+| generated | Fails on a conflict marker in a generated file; regenerating stays on GitHub |
+| surface | Runs the surface-name check and lowers ledger rows the renames emptied, never raises one |
+
+`node scripts/encephalon/sync-recipe.ts --check` writes nothing and exits 3 when it would edit or found a gap; without `--check` it edits and exits 3 so the edit is committed.
+It reads the tree as text and runs nothing from the release.
+
+What it cannot cover, and the sync does by hand: new Polish and other language catalog words that need a person's wording (the recipe lists the missing ones), test edits that follow an upstream API change, and any name the list does not hold yet; a gap found by hand is added to the list in the same change.
+
 ### The upstream gate
 
 **Decided (2026-12-17):** a release merges on its own only when it passes four checks on its final commit; otherwise the sync asks the captain and names what stopped it.

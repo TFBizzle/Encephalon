@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "sync-fork-recipe",
+      "reason": "The upstream sync now replays the fork's own renames, switch profile and generated-file checks before its first push; only how the project merges upstream releases changes."
+    }
+  ]
+}
