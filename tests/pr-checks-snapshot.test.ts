@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { snapshotCheckout } from "../scripts/check-changed.ts";
@@ -136,5 +143,40 @@ describe("snapshotCheckout", () => {
     expect(selected).toContain(`- \`${edited}\``);
     expect(run("check-changed.ts", "--reach-count", "HEAD", changed)).toBe(`${selected.length}\n`);
     expect(run("check-changed.ts", "--reach-count", "HEAD", "HEAD")).toBe("0\n");
+  });
+
+  // PERS-57 fix 1, replaying ENCE-368/517 on a Mac: the merged copy of the release-notes script ran from a path
+  // behind the /var symlink and exited 0 without reading anything, so the missing note passed locally.
+  it("checks the branch merged onto main out at a resolved path, so a script run from it sees itself as the entry point", () => {
+    const repo = scratchDir("pr-checks-merged-");
+    git(repo, "init", "-q", "-b", "main");
+    writeFileSync(join(repo, "a.txt"), "one\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "one");
+    git(repo, "checkout", "-q", "-b", "branch");
+    writeFileSync(join(repo, "b.txt"), "two\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "two");
+    git(repo, "checkout", "-q", "main");
+    writeFileSync(join(repo, "c.txt"), "three\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "three");
+    git(repo, "checkout", "-q", "branch");
+
+    const real = scratchDir("pr-checks-real-tmp-");
+    const link = join(scratchDir("pr-checks-link-"), "tmp");
+    symlinkSync(real, link);
+    const out = execFileSync(
+      "bash",
+      [
+        "-c",
+        `source "${join(process.cwd(), "scripts/merged-onto-main.sh")}"; merged_onto_main main x; echo "$MERGED"; (cd "$MERGED" && pwd -P); git worktree remove --force "$MERGED"`,
+      ],
+      { cwd: repo, encoding: "utf8", env: { ...process.env, TMPDIR: link, RUNNER_TEMP: "" } },
+    )
+      .trim()
+      .split("\n");
+    expect(out[0]).toBe(out[1]);
+    expect(out[0]?.startsWith(realpathSync(real))).toBe(true);
   });
 });
