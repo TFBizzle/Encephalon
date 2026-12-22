@@ -155,7 +155,7 @@ export function withImport(text: string, name: string): string {
   if (new RegExp(`import[^;]*\\b${name}\\b[^;]*from`).test(text)) return text;
   const braces = /import \{([^}]*)\} from "@shared\/codeNames";/.exec(text);
   if (braces) {
-    const names = braces[1]
+    const names = (braces[1] ?? "")
       .split(",")
       .map((n) => n.trim())
       .filter(Boolean);
@@ -188,7 +188,7 @@ type Catalog = Record<string, Message>;
 const readJson = <T>(file: string): T => JSON.parse(readFileSync(file, "utf8")) as T;
 const placeholderSet = (message: Message): Set<string> => {
   const text = typeof message === "string" ? message : Object.values(message).join(" ");
-  return new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]));
+  return new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? ""));
 };
 const wordsOf = (message: Message) => (typeof message === "string" ? message : (message.other ?? message.plural));
 
@@ -214,7 +214,7 @@ export function languageGaps(root: string, recipe: Recipe): LanguageGap[] {
         if (!(key in own)) gaps.push({ language, file, key, english: wordsOf(value), problem: "missing" });
         else {
           const wanted = placeholderSet(value);
-          const held = placeholderSet(own[key]);
+          const held = placeholderSet(own[key] ?? "");
           // A translation may drop a count the language needs no word for, but never the app's own name and
           // command, which each message takes from a placeholder so a lowercase name never lands in it.
           const lost = recipe.languages.keepPlaceholders.filter((name) => wanted.has(name) && !held.has(name));
@@ -300,7 +300,7 @@ function main(argv: string[]): number {
   const root = process.cwd();
   const check = argv.includes("--check");
   const baseIndex = argv.indexOf("--base");
-  const base = baseIndex >= 0 ? argv[baseIndex + 1] : "origin/main";
+  const base = (baseIndex >= 0 ? argv[baseIndex + 1] : undefined) ?? "origin/main";
   const recipe = readRecipe(resolve(root, "scripts/encephalon"));
   let asks = 0;
   const say = (line: string) => console.log(line);
