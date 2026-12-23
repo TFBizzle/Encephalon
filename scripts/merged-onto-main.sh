@@ -24,6 +24,9 @@ merged_onto_main() {
   merged=$(GIT_AUTHOR_NAME=ci GIT_AUTHOR_EMAIL=ci@localhost GIT_COMMITTER_NAME=ci GIT_COMMITTER_EMAIL=ci@localhost \
     git commit-tree "$tree" -p "$(git rev-parse "$main")" -p HEAD -m "The branch merged onto $main")
   MERGED=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/merged-onto-main.XXXXXX")
+  # On macOS the temp folder sits behind a symlink (/var -> /private/var). A Node script started from the
+  # unresolved path does not recognise itself as the entry point and exits 0 having checked nothing.
+  MERGED=$(cd "$MERGED" && pwd -P)
   trap 'git worktree remove --force "$MERGED" >/dev/null 2>&1 || rm -rf "$MERGED"' EXIT
   git worktree add --quiet --detach "$MERGED" "$merged"
 }

@@ -420,6 +420,25 @@ describe("the pull request's direct-reader round", () => {
     expect(reporters({})).toEqual(["--reporter=default", "--reporter=json"]);
   });
 
+  // PERS-57 fix 1: the local check bounds the reached tests' workers with an argument, which no environment of the
+  // test run can add or take away.
+  it("bounds Vitest's workers only when asked to, and passes the bound to every run", () => {
+    const file = "src/shared/actions.test.ts";
+    expect(reachArgs([file], "report.json", {})).not.toContain("--maxWorkers");
+    const bounded = reachArgs([file], "report.json", {}, 1);
+    expect(
+      bounded.slice(bounded.indexOf("--maxWorkers"), bounded.indexOf("--maxWorkers") + 2),
+    ).toEqual(["--maxWorkers", "1"]);
+    const seen: string[][] = [];
+    const run = (args: string[], report: string) => {
+      seen.push(args);
+      writeFileSync(report, JSON.stringify(ran([file])));
+      return 0;
+    };
+    expect(runLinuxReach([file], run, vi.fn(), root, 1)).toBe(0);
+    expect(seen.map((args) => args.includes("--maxWorkers"))).toEqual([true]);
+  });
+
   it("passes when Vitest's report shows every selected reader ran", () => {
     const files = ["src/shared/actions.test.ts", "tests/release-workflows-pr-checks.test.ts"];
     let reportFile = "";

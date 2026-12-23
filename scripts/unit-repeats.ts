@@ -39,7 +39,7 @@ import {
  *   node scripts/unit-repeats.ts [--base <ref>] [--head <ref>] [--workers <n>] [--shard <index/count>] [--full] [--run]
  *     (a full pass is kept in the working copy's git folder, and a later run, unless --full, runs only what changed
  *     since it reaches: scripts/unit-repeats-pass.ts)
- *   node scripts/unit-repeats.ts --reach [--base <ref>] [--part <index>[/<count>]] [--run]   (the branch check:
+ *   node scripts/unit-repeats.ts --reach [--base <ref>] [--part <index>[/<count>]] [--max-workers <n>] [--run]   (the branch check:
  *     edited test files and their unedited direct readers, once, on Linux; a wide selection in parts)
  *   node scripts/unit-repeats.ts --reach [--base <ref>] --needs-part <index>   (a later part's machine: whether this
  *     version's selection has that part, as its `run` output)
@@ -141,6 +141,7 @@ export function reachArgs(
   files: readonly string[],
   reportFile: string,
   env: Readonly<Record<string, string | undefined>> = process.env,
+  maxWorkers?: number,
 ): string[] {
   return [
     "exec",
@@ -153,6 +154,7 @@ export function reachArgs(
     "--reporter=json",
     `--outputFile.json=${reportFile}`,
     ...REACH_PROJECTS.flatMap((project) => ["--project", project]),
+    ...(maxWorkers ? ["--maxWorkers", String(maxWorkers)] : []),
     ...files,
   ];
 }
@@ -308,6 +310,7 @@ export function runLinuxReach(
   run: (args: string[], reportFile: string) => number | null,
   report: (lines: string[]) => void,
   root = ROOT,
+  maxWorkers?: number,
 ): number {
   if (files.length === 0) return 0;
   const runs = reachRuns(files);
@@ -321,7 +324,7 @@ export function runLinuxReach(
     let failed = 0;
     for (const [index, part] of runs.entries()) {
       const file = join(dir, `report-${index + 1}.json`);
-      const status = run(reachArgs(part, file), file);
+      const status = run(reachArgs(part, file, process.env, maxWorkers), file);
       if (status === null) return failed || 1;
       if (status !== 0) {
         failed ||= status;
@@ -644,6 +647,8 @@ async function main(): Promise<void> {
       mine,
       (command) => spawnSync("pnpm", command, { cwd: ROOT, stdio: "inherit" }).status,
       report,
+      ROOT,
+      args.includes("--max-workers") ? Number(value("--max-workers", "")) : undefined,
     );
     return;
   }

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "one-pull-request-check-list",
+      "reason": "One shared list of pull request checks that CI and the local check before a push both run; only how the project is checked changes."
+    }
+  ]
+}

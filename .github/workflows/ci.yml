@@ -222,20 +222,20 @@ jobs:
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
         env:
           MAIN: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
-        run: bash scripts/release-notes-change.sh "$MAIN"
+        run: node scripts/pr-checks.ts run release-notes --main "$MAIN"
       # A change may not grow a code file past the size check's warning line,
       # or further past it, so two changes cannot together pass the ceiling
       # in a merge batch (docs/testing.md, "The size check's headroom").
       # Plain Node, no install.
       - name: Size headroom
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
-        run: node scripts/file-sizes.ts --headroom --base "$CHANGE_BASE"
+        run: node scripts/pr-checks.ts run size-headroom --base "$CHANGE_BASE"
       # A change that moves the contract's major or view floor is flagged
       # with the phone build the next alpha waits for (docs/testing.md, "What
       # a task branch requests"; INF-4500). Plain Node, never fails.
       - name: Phone contract flag
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
-        run: node scripts/phone-contract-flag.ts --base "$CHANGE_BASE"
+        run: node scripts/pr-checks.ts run phone-contract --base "$CHANGE_BASE"
       - uses: ./.github/actions/node-headers
         if: ${{ steps.base.outputs.batch == '' }}
       - uses: ./.github/actions/electron-download
@@ -275,7 +275,7 @@ jobs:
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
         env:
           MAIN: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
-        run: bash scripts/languages-on-main.sh "$MAIN"
+        run: node scripts/pr-checks.ts run languages-on-main --main "$MAIN"
       - name: Find Tailscale helper changes
         id: tailscale-paths
         if: ${{ steps.base.outputs.batch == '' }}
@@ -359,7 +359,7 @@ jobs:
       # the others (INF-5493).
       - name: Unit, integration and browser tests that read a changed file
         if: ${{ steps.base.outputs.batch == '' }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --run
+        run: node scripts/pr-checks.ts run reached-tests --base "$CHANGE_BASE" --part 1
         timeout-minutes: 30
 
   # The browser layer (docs/testing.md, "The browser layer"): every browser
@@ -503,7 +503,7 @@ jobs:
         if: ${{ steps.count.outputs.run == 'true' }}
         env:
           PART: ${{ matrix.part }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run
+        run: node scripts/pr-checks.ts run reached-tests --base "$CHANGE_BASE" --part "$PART"
         timeout-minutes: 30
 
   # The parts past REACH_PARTS_AT_ONCE of the tests a change reaches, when
@@ -559,7 +559,7 @@ jobs:
         if: ${{ steps.base.outputs.batch == '' }}
         env:
           PART: ${{ matrix.part }}/${{ matrix.parts }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --run
+        run: node scripts/pr-checks.ts run reached-tests --base "$CHANGE_BASE" --part "$PART"
         timeout-minutes: 30
 
   # The build and the critical path. A request builds; a change, and a
